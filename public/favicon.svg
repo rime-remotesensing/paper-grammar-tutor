@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Paper Grammar Tutor">
+  <rect width="64" height="64" rx="13" fill="#23435f"/>
+  <path d="M17 11h23l9 9v33H17z" fill="#fff"/>
+  <path d="M40 11v10h9" fill="#cfe5ef"/>
+  <path d="M26 29h14M26 36h14M26 43h8" stroke="#23435f" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="21" cy="29" r="2.5" fill="#d87845"/>
+  <circle cx="21" cy="36" r="2.5" fill="#d87845"/>
+  <circle cx="21" cy="43" r="2.5" fill="#d87845"/>
+</svg>
