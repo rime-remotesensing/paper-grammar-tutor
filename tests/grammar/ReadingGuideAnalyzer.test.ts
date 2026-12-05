@@ -99,4 +99,19 @@ describe('analyzeReadingGuide — Tree-authoritative contract', () => {
     expect(result.duplicateTargetIds).toEqual(['tree-0'])
     expect(result.readingGuide.readingSteps).toEqual([])
   })
+
+  // Phase 1: with no Tree targets (e.g. a paper title with no displayable syntax), unanchored
+  // reading notes such as an empty targetId must not fail the call and drop the expressions.
+  it('with no targets, discards unanchored reading notes and keeps the grounded expressions (no repair call)', async () => {
+    const provider = new StubProvider([JSON.stringify({
+      readingSteps: [{ targetId: '', guidance: 'そのまま読み進める。' }],
+      expressions: [{ text: 'is based on', pattern: 'be based on ~', meaning: '〜に基づく', function: 'on以下を根拠として結ぶ。' }],
+    })])
+    const result = await analyzeReadingGuide({ provider, model: 'm', sentence: SENTENCE, targets: [], temperature: 0.1 })
+    expect(result.success).toBe(true)
+    if (!result.success) return
+    expect(provider.callCount).toBe(1)
+    expect(result.readingGuide.readingSteps).toEqual([])
+    expect(result.readingGuide.expressions.map((e) => e.pattern)).toEqual(['be based on ~'])
+  })
 })

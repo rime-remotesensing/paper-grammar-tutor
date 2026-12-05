@@ -43,9 +43,9 @@ export function isStructureTreeSuppliedByStanza(
  * on that path PredicateStructure's own success or failure has no visible effect (see this
  * module's own doc comment), so surfacing its failure there would blame a currently-correct,
  * fully-rendered Tree for an unrelated, already-inert legacy call. On every other path
- * (`legacy-qwen-fallback`, or Stanza tokens genuinely unavailable) the visible structure
- * genuinely still depends on PredicateStructure -- unchanged, still a real, user-facing
- * failure there. Never suppresses the underlying `structureStatus === 'error'` state itself
+ * (syntax service `unavailable`, or Stanza tokens genuinely unavailable) no PredicateStructure
+ * Tree is displayed any more (Phase 1 removed that Qwen-syntax path) and AnalysisResultPanel
+ * does not start the PredicateStructure call there, so the status stays idle. Never suppresses the underlying `structureStatus === 'error'` state itself
  * (still tracked, still loggable, still what a retry would clear) -- only whether the UI shows
  * a warning/retry FOR that state, scoped by whether anything visible actually depends on it. */
 export function shouldShowPredicateStructureFailureWarning(

@@ -85,7 +85,14 @@ function validate(rawText: string, sentence: string, targets: readonly TreeReadi
   if ('error' in parsed) {
     return { success: false, error: `JSONとして解析できませんでした: ${parsed.error}` }
   }
-  const result = llmReadingGuideSchema.safeParse(parsed.value)
+  // Phase 1: with no Tree targets (no displayable syntax structure, e.g. a paper title), every
+  // reading note would be unanchored by definition -- the model then tends to invent empty
+  // targetIds, which used to fail schema validation and take the (still useful, sentence-wide)
+  // expressions down with them. Reading notes are discarded before validation in that case.
+  const value = targets.length === 0 && parsed.value && typeof parsed.value === 'object' && !Array.isArray(parsed.value)
+    ? { ...(parsed.value as Record<string, unknown>), readingSteps: [] }
+    : parsed.value
+  const result = llmReadingGuideSchema.safeParse(value)
   if (!result.success) {
     return { success: false, error: formatZodIssues(result.error.issues) }
   }

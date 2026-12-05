@@ -463,7 +463,12 @@ const ALREADY_CORRECT_SV_ANALYSIS = singleCoreAnalysis({
   })
 
 describe('analyzeSentenceWithComplementVerification — Prototype 2.5Z passive-core gate integration', () => {
-  it('item 31: canonical forced-core normalization removes a passive PP before focused repair', async () => {
+  // Phase 1 spec change (replaces "item 31: canonical forced-core normalization removes a passive
+  // PP before focused repair"): a NULL_SUBJECT primary core no longer starts forced-core at all,
+  // so neither forced-core nor any focused core repair runs; the empty Qwen core is kept as-is.
+  // The canonical normalization itself stays covered on the primary path (item 32) and in
+  // sentenceCoreSet.test.ts.
+  it('Phase 1: a NULL_SUBJECT primary core starts neither forced-core nor any focused core repair', async () => {
     const provider = new RoutingProvider(
       JSON.stringify(NULL_SUBJECT_ANALYSIS),
       null,
@@ -480,16 +485,14 @@ describe('analyzeSentenceWithComplementVerification — Prototype 2.5Z passive-c
     })
     expect(outcome.success).toBe(true)
     if (!outcome.success) return
-    expect(provider.forcedCoreCalls).toBe(1)
+    expect(provider.forcedCoreCalls).toBe(0)
     expect(provider.focusedPassiveCalls).toBe(0)
     expect(provider.focusedCopularCalls).toBe(0)
+    expect(outcome.result.coreRepair).toEqual({ failureReason: 'NULL_SUBJECT', strategy: 'none', status: 'skipped' })
     expect(outcome.result.passiveRepair.status).toBe('not_applicable')
-    expect(outcome.result.effectiveCore.pattern).toBe('SV')
-    expect(outcome.result.effectiveCore.verb?.text).toBe('can be rotated')
-    expect(outcome.result.effectiveCore.complement).toBeNull()
-    expect(outcome.result.effectiveCore.object).toBeNull()
-    expect(outcome.result.rawCore.pattern).toBe('SV')
-    expect(outcome.result.rawCore.complement).toBeNull()
+    expect(outcome.result.effectiveCore.subject).toBeNull()
+    expect(outcome.result.effectiveCore.verb).toBeNull()
+    expect(outcome.result.effectiveCore).toEqual(outcome.result.rawCore)
   })
 
   it('item 32: canonical normalization removes the PP complement but preserves a non-prefixed O candidate', async () => {
@@ -541,7 +544,9 @@ describe('analyzeSentenceWithComplementVerification — Prototype 2.5Z passive-c
     expect(outcome.result.passiveRepair.status).toBe('not_applicable')
   })
 
-  it('does not invoke a supplied focused passive failure after canonical normalization succeeds', async () => {
+  // Phase 1 spec change: with no forced-core step, a NULL_SUBJECT core never reaches the
+  // passive gate; a supplied (failing) focused passive response is still never consumed.
+  it('Phase 1: a NULL_SUBJECT core never consumes a supplied focused passive failure', async () => {
     const provider = new RoutingProvider(
       JSON.stringify(NULL_SUBJECT_ANALYSIS),
       null,
@@ -558,9 +563,10 @@ describe('analyzeSentenceWithComplementVerification — Prototype 2.5Z passive-c
     })
     expect(outcome.success).toBe(true)
     if (!outcome.success) return
+    expect(provider.forcedCoreCalls).toBe(0)
     expect(provider.focusedPassiveCalls).toBe(0)
     expect(outcome.result.passiveRepair.status).toBe('not_applicable')
     expect(outcome.result.effectiveCore).toEqual(outcome.result.rawCore)
-    expect(outcome.result.effectiveCore.pattern).toBe('SV')
+    expect(outcome.result.effectiveCore.pattern).toBe('other')
   })
 })

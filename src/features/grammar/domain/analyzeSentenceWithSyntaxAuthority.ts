@@ -1,5 +1,6 @@
 import { GRAMMAR_ANALYSIS_PROMPT_VERSION } from '../../../llm/prompts/grammarAnalysisPrompt.ts'
 import { recordStageTiming } from '../../../llm/timing.ts'
+import type { SentenceCoreSet } from '../schemas/grammarAnalysis.schema.ts'
 import {
   analyzeSentenceWithComplementVerification,
   type AnalyzeSentenceWithComplementVerificationOptions,
@@ -9,42 +10,47 @@ import {
 import { analyzeSyntaxAuthority } from './analyzeSyntaxAuthority.ts'
 import { projectPrimaryCore } from './sentenceCoreSet.ts'
 import type { StanzaToken } from './stanzaSyntaxAuthority.ts'
+import { validateCoreSetGrounding, type RejectedSyntaxElement } from './syntaxGrounding.ts'
+import type { Projection } from './textProjection.ts'
 
 /**
- * Prototype 2.6G1 -- the ONLY new call site App.tsx/AnalysisResultPanel.tsx should use going
- * forward. Wraps the existing, UNCHANGED analyzeSentenceWithComplementVerification() (Qwen
- * GrammarAnalysis + every focused repair, exactly as before) and, when the local Stanza
- * syntax service succeeds, OVERRIDES effectiveCore/effectiveCoreSet with the Stanza-derived
- * canonical authority. Nothing about the Qwen pipeline changes: none of its repairs are
- * skipped, none of its output is mutated -- Stanza authority is applied strictly AFTER, so it
- * can never be silently touched by repair logic designed for a different authority (item 13).
+ * Prototype 2.6G1 -- the ONLY call site App.tsx/AnalysisResultPanel.tsx should use. Runs the
+ * existing Qwen GrammarAnalysis chain (vocabulary, reference translation, debug-only legacy
+ * fields) and the local Stanza syntax authority in parallel.
  *
- * Failure policy (item 19): if the Stanza service is unavailable or its parse fails
- * validation, this does NOT silently treat the Qwen core as equivalent-quality canonical
- * authority. `syntaxAuthority.source` is explicitly 'legacy-qwen-fallback' (never silently
- * labelled 'stanza'), a console warning is emitted exactly once per failed sentence, and the
- * existing Qwen-derived effectiveCore/effectiveCoreSet is what the (unredesigned) UI ends up
- * displaying -- the application stays stable and usable rather than showing nothing, but the
- * degraded-authority fact is never hidden from anything that inspects the result.
- *
- * Prototype 2.6G2 additionally carries the raw `stanzaTokens` through on the 'stanza' path so
- * AnalysisResultPanel.tsx can build the full hierarchical Structure Tree
- * (stanzaStructureTree.ts) from the exact same authority the canonical SentenceCoreSet came
- * from, instead of re-deriving anything. `stanzaTokens` is null on the legacy-fallback path --
- * the legacy Tree builder (structureTree.ts) does not need them.
+ * Phase 1 safety policy:
+ * - The Basic Skeleton / Structure Tree syntax comes ONLY from Stanza. When Stanza yields no
+ *   usable core, effectiveCore/effectiveCoreSet are EMPTY -- Qwen's S/V/O/C is never adopted
+ *   as displayed syntax (the former 'legacy-qwen-fallback' path is removed). Qwen's own core
+ *   stays available only as `rawCore`/`rawCoreSet`/`analysis` for debug inspection.
+ * - `syntaxAuthority.status` separates the outcomes the UI must word differently:
+ *   'ok' | 'no-main-predicate' (a normal parse of e.g. a title) | 'service-unavailable' |
+ *   'validation-failed' (the parse-derived core failed structural or grounding checks).
+ * - Every displayable core element must pass the grounding invariants (syntaxGrounding.ts).
+ *   Any rejection makes the whole core 'validation-failed' (undetermined) instead of dropping
+ *   one slot and re-deriving a five-pattern label that would assert a different structure.
  */
 
-export type SyntaxAuthoritySource = 'stanza' | 'legacy-qwen-fallback'
+export type SyntaxAuthoritySource = 'stanza' | 'unavailable'
+export type SyntaxAuthorityStatus = 'ok' | 'no-main-predicate' | 'service-unavailable' | 'validation-failed'
 
 export interface SyntaxAuthorityMeta {
+  /** 'stanza' whenever Stanza returned a parse (whatever its status); 'unavailable' when the
+   * syntax service itself could not be used. */
   source: SyntaxAuthoritySource
-  /** Populated only when source === 'legacy-qwen-fallback'. */
+  status: SyntaxAuthorityStatus
+  /** Human-readable detail for every non-'ok' status; null when status === 'ok'. */
   unavailableReason: string | null
+  /** Elements rejected by the grounding invariants (non-empty only for 'validation-failed'
+   * caused by grounding). Kept for debug display and evaluation. */
+  rejectedElements: RejectedSyntaxElement[]
 }
 
 export interface VerifiedSentenceAnalysisWithSyntaxAuthority extends VerifiedSentenceAnalysis {
   syntaxAuthority: SyntaxAuthorityMeta
-  /** Non-null exactly when syntaxAuthority.source === 'stanza'. */
+  /** Raw Stanza tokens whenever Stanza returned a parse (any status other than
+   * 'service-unavailable'); null otherwise. The Structure Tree is built from these only when
+   * status === 'ok'. */
   stanzaTokens: StanzaToken[] | null
 }
 
@@ -52,16 +58,25 @@ export type AnalyzeWithSyntaxAuthorityOutcome =
   | { success: true; result: VerifiedSentenceAnalysisWithSyntaxAuthority; recoveryUsed: boolean }
   | { success: false; error: string }
 
+export interface AnalyzeSentenceWithSyntaxAuthorityOptions extends AnalyzeSentenceWithComplementVerificationOptions {
+  /** Projection of `sentence` back to the user's source text. Enables the synthetic-only
+   * grounding check (an element made only of characters with no source counterpart). */
+  projection?: Projection | null
+}
+
+/** Bumped whenever this pipeline's result semantics change, so no in-memory entry produced by
+ * an older policy (e.g. a Qwen-fallback core) can be replayed. */
+const SENTENCE_ANALYSIS_PIPELINE_VERSION = 'phase1-safety-1'
+
+const EMPTY_CORE_SET: SentenceCoreSet = { subject: null, subjectHead: null, predicateCores: [] }
+
 /**
- * In-memory cache for the whole pipeline this function orchestrates (Qwen grammar analysis +
- * every focused-repair gate + the Stanza syntax authority lookup), keyed on the exact
- * sentence text, model, temperature, and the grammar-analysis prompt/schema version so a
- * prompt-wording change can never silently reuse a stale cached result. Entirely separate
- * from analyzeSyntaxAuthority.ts's own Stanza-only cache (different key space, different
- * Map) -- this cache exists to skip the far more expensive Qwen chain on a repeat selection
- * of the same sentence, not to replace the Stanza cache. Values are promises so concurrent
- * requests for the same key share one run instead of firing the Qwen chain twice; a failed
- * outcome is evicted immediately so the next "解析" click gets a clean retry.
+ * In-memory cache for the whole pipeline (Qwen chain + Stanza authority), keyed on pipeline
+ * version, grammar prompt version, model, temperature, sentence, and the projection's
+ * synthetic-character layout (which the grounding check depends on). Values are promises so
+ * concurrent requests share one run. Evicted: any failed outcome, and any result whose syntax
+ * status is 'service-unavailable' -- a transient service outage must never stick to a
+ * sentence after the service recovers.
  */
 let cache = new Map<string, Promise<AnalyzeWithSyntaxAuthorityOutcome>>()
 
@@ -69,12 +84,20 @@ export function resetSentenceAnalysisCache(): void {
   cache = new Map()
 }
 
-function cacheKey(options: AnalyzeSentenceWithComplementVerificationOptions): string {
-  return `v${GRAMMAR_ANALYSIS_PROMPT_VERSION}|${options.model}|${options.temperature}|${options.sentence}`
+function projectionSignature(projection: Projection | null | undefined): string {
+  if (!projection) return '-'
+  const synthetic: number[] = []
+  projection.sourceIndexOf.forEach((index, i) => { if (index === null) synthetic.push(i) })
+  const runs = (projection.syntheticRunSourceRanges ?? []).map((r) => `${r.analysisStart}-${r.analysisEnd}`)
+  return `${synthetic.join(',')}/${runs.join(',')}`
+}
+
+function cacheKey(options: AnalyzeSentenceWithSyntaxAuthorityOptions): string {
+  return `${SENTENCE_ANALYSIS_PIPELINE_VERSION}|v${GRAMMAR_ANALYSIS_PROMPT_VERSION}|${options.model}|${options.temperature}|${options.sentence}|${projectionSignature(options.projection)}`
 }
 
 export async function analyzeSentenceWithSyntaxAuthority(
-  options: AnalyzeSentenceWithComplementVerificationOptions,
+  options: AnalyzeSentenceWithSyntaxAuthorityOptions,
 ): Promise<AnalyzeWithSyntaxAuthorityOutcome> {
   const key = cacheKey(options)
   const cached = cache.get(key)
@@ -83,50 +106,77 @@ export async function analyzeSentenceWithSyntaxAuthority(
   const promise = runAnalyzeSentenceWithSyntaxAuthority(options)
   cache.set(key, promise)
   const result = await promise
-  if (!result.success && cache.get(key) === promise) cache.delete(key)
+  const transientSyntaxFailure = result.success && result.result.syntaxAuthority.status === 'service-unavailable'
+  if ((!result.success || transientSyntaxFailure) && cache.get(key) === promise) cache.delete(key)
   return result
 }
 
+interface ResolvedSyntax {
+  meta: SyntaxAuthorityMeta
+  coreSet: SentenceCoreSet
+  tokens: StanzaToken[] | null
+}
+
+async function resolveSyntax(options: AnalyzeSentenceWithSyntaxAuthorityOptions): Promise<ResolvedSyntax> {
+  const syntax = await analyzeSyntaxAuthority(options.sentence)
+  if (syntax.status === 'no-main-predicate') {
+    return {
+      meta: { source: 'stanza', status: 'no-main-predicate', unavailableReason: syntax.reason, rejectedElements: [] },
+      coreSet: EMPTY_CORE_SET,
+      tokens: syntax.tokens,
+    }
+  }
+  if (syntax.status === 'unavailable') {
+    const status: SyntaxAuthorityStatus = syntax.reasonCode === 'service-unavailable' ? 'service-unavailable' : 'validation-failed'
+    return {
+      meta: { source: status === 'service-unavailable' ? 'unavailable' : 'stanza', status, unavailableReason: syntax.reason, rejectedElements: [] },
+      coreSet: EMPTY_CORE_SET,
+      tokens: syntax.tokens,
+    }
+  }
+  const rejected = validateCoreSetGrounding({ text: options.sentence, tokens: syntax.tokens, projection: options.projection }, syntax.coreSet)
+  if (rejected.length > 0) {
+    return {
+      meta: {
+        source: 'stanza',
+        status: 'validation-failed',
+        unavailableReason: `grounding invariants rejected ${rejected.length} element(s): ${rejected.map((r) => `${r.slot} [${r.violations.join(',')}]`).join('; ')}`,
+        rejectedElements: rejected,
+      },
+      coreSet: EMPTY_CORE_SET,
+      tokens: syntax.tokens,
+    }
+  }
+  return { meta: { source: 'stanza', status: 'ok', unavailableReason: null, rejectedElements: [] }, coreSet: syntax.coreSet, tokens: syntax.tokens }
+}
+
 async function runAnalyzeSentenceWithSyntaxAuthority(
-  options: AnalyzeSentenceWithComplementVerificationOptions,
+  options: AnalyzeSentenceWithSyntaxAuthorityOptions,
 ): Promise<AnalyzeWithSyntaxAuthorityOutcome> {
   const startedAt = performance.now()
-  // The Stanza syntax lookup only ever depends on the raw sentence text (see
-  // analyzeSyntaxAuthority.ts's own doc comment: "never reads or is informed by Qwen/
-  // GrammarAnalysis output") -- it is safe to run concurrently with the whole Qwen chain
-  // rather than strictly after it, since neither result feeds the other's input.
-  const [outcome, syntax]: [AnalyzeWithComplementVerificationOutcome, Awaited<ReturnType<typeof analyzeSyntaxAuthority>>] =
-    await Promise.all([
-      analyzeSentenceWithComplementVerification(options),
-      analyzeSyntaxAuthority(options.sentence),
-    ])
+  // The Stanza lookup depends only on the sentence text (never on Qwen output), so it runs
+  // concurrently with the whole Qwen chain.
+  const [outcome, syntax]: [AnalyzeWithComplementVerificationOutcome, ResolvedSyntax] = await Promise.all([
+    analyzeSentenceWithComplementVerification(options),
+    resolveSyntax(options),
+  ])
   recordStageTiming('analyzeSentenceWithSyntaxAuthority (grammar+stanza, parallel)', performance.now() - startedAt)
   if (!outcome.success) return outcome
 
-  if (syntax.status === 'ok') {
-    return {
-      success: true,
-      recoveryUsed: outcome.recoveryUsed,
-      result: {
-        ...outcome.result,
-        effectiveCoreSet: syntax.coreSet,
-        effectiveCore: projectPrimaryCore(syntax.coreSet),
-        syntaxAuthority: { source: 'stanza', unavailableReason: null },
-        stanzaTokens: syntax.tokens,
-      },
-    }
+  if (syntax.meta.status !== 'ok') {
+    // eslint-disable-next-line no-console -- intentionally non-silent: the UI shows the status,
+    // and the reason stays inspectable here.
+    console.warn(`[stanzaSyntaxAuthority] ${syntax.meta.status}: ${syntax.meta.unavailableReason}`)
   }
-
-  // eslint-disable-next-line no-console -- intentionally non-silent (item 19): never pretend
-  // the legacy Qwen core is Stanza-quality canonical authority without saying so somewhere.
-  console.warn(`[stanzaSyntaxAuthority] unavailable for this sentence, falling back to legacy Qwen core: ${syntax.reason}`)
   return {
     success: true,
     recoveryUsed: outcome.recoveryUsed,
     result: {
       ...outcome.result,
-      syntaxAuthority: { source: 'legacy-qwen-fallback', unavailableReason: syntax.reason },
-      stanzaTokens: null,
+      effectiveCoreSet: syntax.coreSet,
+      effectiveCore: projectPrimaryCore(syntax.coreSet),
+      syntaxAuthority: syntax.meta,
+      stanzaTokens: syntax.tokens,
     },
   }
 }
