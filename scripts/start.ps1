@@ -64,13 +64,6 @@ try {
         stanza = [int](Get-ConfiguredValue 'PGT_STANZA_PORT' '8010')
         ollama = [int](Get-ConfiguredValue 'PGT_OLLAMA_PORT' '11434')
     }
-    foreach ($entry in $ports.GetEnumerator()) {
-        $listeners = Get-NetTCPConnection -State Listen -LocalPort $entry.Value -ErrorAction SilentlyContinue
-        if ($listeners) {
-            $pids = ($listeners.OwningProcess | Sort-Object -Unique) -join ', '
-            throw "port $($entry.Value) ($($entry.Key)) は使用中です。PID: $pids。自動停止はしません。"
-        }
-    }
 
     Write-Host 'Docker imageをbuildし、serviceを起動します。初回は時間がかかります。'
     docker compose up --build -d
