@@ -1,0 +1,62 @@
+# Safety evaluation (Phase 0 baseline / Phase 1)
+
+Development-branch evaluation assets for the English-analysis safety work. Product code and
+its unit tests live on `main`; this directory (research/evaluation tooling, gold candidates,
+recorded baselines) lives on `develop`, per the repository's branch policy.
+
+## What is measured, and what is NOT
+
+| Family | Source of truth | Status |
+|---|---|---|
+| Fabricated / ungrounded / placeholder-leak displayed elements | gold-free checks on every displayed element | measured |
+| Wrong-role elements, correct-display rate, undetermined rate, false rejection, non-clausal-as-complete | `cases.ts` (48 candidates) + existing 96-sentence repo gold | measured, **provisional** |
+| Complete-sentence Basic Skeleton accuracy | same gold | measured, **provisional** |
+| Existing Tree metrics (`metrics.ts evaluateTree`) | 96-sentence gold attachments | measured only where analysis text == raw text |
+| Parser accuracy (LAS/UAS) | — | **not measured** (no gold dependency trees) |
+| Converter-only accuracy (gold tree in) | — | **not measured** (no gold dependency trees) |
+| Parser-vs-converter attribution per case | heuristic `triage` label | heuristic only |
+| LLM-explanation / structure consistency, translation quality | — | **not measured** in Phase 0/1 |
+| LLM call count, latency per stage, container CPU/RAM, whole-GPU VRAM | runner instrumentation + `sample-resources.ts` | measured |
+
+### Gold provenance
+
+- `cases.ts`: 48 constructed academic-style sentences + 1 user-reported paper title.
+  Annotation status `provisional-ai-single`: one AI annotator (Claude), written from grammar
+  alone without looking at model output; **no human verification, no agreement figures**.
+  All cases are `development`; no holdout exists yet. Future holdout items must come from
+  papers that contribute nothing to the development split.
+- 96-sentence corpus (`../generalization/dataset.ts`, `blindHoldoutV2.ts`): existing gold; its
+  independence was not re-audited, and its schema requires non-null S/V (clausal-only).
+
+### Parity is change detection, not accuracy
+
+`regenerate-stanza-artifacts.ts` rebuilds the 96-sentence raw Stanza artifacts from the
+running service (`default` package, Stanza 1.14.0), each file carrying a `generatedBy`
+identity header. The parity test and the corpus "hard gates" compare implementations on these
+parses; passing them says nothing about linguistic correctness.
+
+## Files
+
+- `cases.ts` — candidate set and gold schema (supports implied subjects, truncated subjects,
+  discontinuous / alternative verb readings, `notApplicable` pattern).
+- `run.ts` + `adapters/{baseline,phase1}.ts` — run a source tree the way the UI does and record
+  what the user would see, every LLM call, every Stanza call, and parser internals.
+- `run-variant.sh` — full run (all cases once + known failures 4 more times) with resource sampling.
+- `score.ts` — metrics per run; `compare.ts` — baseline vs phase1 Markdown report.
+- `grounding-false-rejection-check.ts` — deterministic probe of the grounding invariants.
+- `../baselines/phase0-safety-2026-12-05/` — recorded outputs.
+
+## Asset policy (Phase 1 close-out)
+
+| Path | Commit to develop? | Notes |
+|---|---|---|
+| `benchmark/safety-eval/*.ts, *.sh, *.md` | yes | tooling + docs; no absolute paths (worktree paths are passed as arguments / env vars) |
+| `../baselines/phase0-safety-2026-12-05/{baseline,phase1,phase1-final,interleave}/` | yes | raw run records (JSONL), resource CSV, logs — the evidence behind every reported number; `srcRoot` holds a portable id (`baseline/src`, `phase1/src`) |
+| `../baselines/phase0-safety-2026-12-05/final/`, `rescored/`, `*-score.json`, `comparison*.md` | yes (small) | derived; reproducible with `score.ts` / `compare.ts` |
+| `../baselines/phase0-safety-2026-12-05/stanza-raw/` | yes | regenerated 96-sentence parses with identity header (needed for parity/gates; reproducible only with the same Stanza model) |
+| `../baselines/phase0-safety-2026-12-05/smoke/` | optional | 2-case harness smoke test; can be deleted |
+| `../results/generalization/*` | no (gitignored) | working copies of `stanza-raw/` read by the tests |
+
+Records never store API keys or credentials (none are used: all services are local). Source
+texts are constructed except one user-reported title (bibliographic source/license unverified).
+The 96-sentence corpus texts come from the existing repository dataset.

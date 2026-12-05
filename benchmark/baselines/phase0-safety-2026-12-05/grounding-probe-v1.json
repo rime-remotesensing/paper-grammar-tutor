@@ -1,0 +1,30 @@
+{
+  "summary": {
+    "cases": 144,
+    "coreSetsChecked": 129,
+    "coreRejectedCases": 1,
+    "treeNodesChecked": 676,
+    "treeRejectedCases": 0
+  },
+  "rejectedRows": [
+    {
+      "id": "title-question",
+      "set": "candidates",
+      "text": "How does cloud cover affect burned area detection?",
+      "analysisText": "How does cloud cover affect burned area detection?",
+      "coreRejected": [
+        {
+          "slot": "predicateCores.0.verb",
+          "text": "does cloud cover affect",
+          "start": 4,
+          "end": 27,
+          "violations": [
+            "subject-verb-overlap"
+          ]
+        }
+      ],
+      "treeRejected": [],
+      "treeNodeCount": 4
+    }
+  ]
+}
