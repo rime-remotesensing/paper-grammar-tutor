@@ -1,19 +1,24 @@
 import type { LLMProvider } from '../../../llm/types.ts'
 import { analyzeSentence, type AnalyzeSentenceResult } from './GrammarAnalyzer.ts'
-import { mergeRecoveredSentenceCore, recoverSentenceCore } from './sentenceCoreRecovery.ts'
 import { classifySentenceCoreFailure, type SentenceCoreFailureReason } from './sentenceCoreFailureReason.ts'
 import { getFocusedSubjectVerbRepair } from './focusedSubjectVerbRepairService.ts'
 import { mergeFocusedSubjectVerbRepair } from './mergeFocusedSubjectVerbRepair.ts'
 import { projectPrimaryCore, replacePrimaryCoreFromRepair } from './sentenceCoreSet.ts'
 
+/** 'confirmingCore' is no longer emitted (automatic forced-core recovery was removed in
+ * Phase 1); it stays in the union only so existing phase-label consumers keep compiling. */
 export type AnalyzeWithAutoRecoveryPhase = 'analyzing' | 'confirmingCore' | 'repairingSubjectVerb'
 
-export type CoreRepairStrategy = 'none' | 'forced-core' | 'focused-sv'
+export type CoreRepairStrategy = 'none' | 'focused-sv'
 
 export interface CoreRepairMeta {
   failureReason: SentenceCoreFailureReason
   strategy: CoreRepairStrategy
-  status: 'not-needed' | 'repaired'
+  /** 'skipped': the Qwen core is incomplete but no repair is attempted (Phase 1: a null
+   * subject/verb is NOT evidence that the input is a complete sentence). 'failed': a focused
+   * repair was attempted and failed technically; the raw core is kept and the analysis
+   * continues (the Qwen core is never displayed as syntax, so this is not fatal). */
+  status: 'not-needed' | 'repaired' | 'skipped' | 'failed'
 }
 
 export type AnalyzeWithAutoRecoveryOutcome =
@@ -52,13 +57,17 @@ export interface AnalyzeSentenceWithAutoRecoveryOptions {
  *                              object/complement itself — those are preserved from the raw
  *                              core only when mechanically safe (see
  *                              mergeFocusedSubjectVerbRepair.ts), never guessed.
- *   - everything else       -> the existing, UNCHANGED forced-core recovery
- *                              (recoverSentenceCore/mergeRecoveredSentenceCore) — still the
- *                              validated path for NULL_SUBJECT/NULL_VERB/
- *                              SUBJECT_HEAD_OUTSIDE since Prototype 2.2.
- * A Focused Subject-Verb Repair technical failure does NOT cascade to forced-core (that
- * path was already measured unsuited to this failure shape) — it fails the exact same safe
- * way forced-core failure always has, rather than risk asserting a wrong core.
+ *   - everything else       -> NO repair call (Phase 1). Forced-core recovery used to run here
+ *                              automatically, but its prompt asserts "the input is a confirmed
+ *                              complete sentence" and its schema forces non-null S/V -- for a
+ *                              title, heading, or noun phrase (where null S/V is the CORRECT
+ *                              answer) it fabricated predicates such as "is used". A null
+ *                              subject/verb alone never justifies that assumption, so the raw
+ *                              analysis is returned with coreRepair.status 'skipped'.
+ *                              (recoverSentenceCore itself is kept for later removal.)
+ * A Focused Subject-Verb Repair technical failure is NOT fatal any more: the Qwen core is
+ * never displayed as syntax (Stanza is the only syntax authority), so failing the whole
+ * analysis would only throw away an otherwise valid Stanza result, vocabulary, and translation.
  */
 export async function analyzeSentenceWithAutoRecovery(
   options: AnalyzeSentenceWithAutoRecoveryOptions,
@@ -81,6 +90,12 @@ export async function analyzeSentenceWithAutoRecovery(
   if (failureReason === 'SUBJECT_VERB_OVERLAP') {
     onPhaseChange?.('repairingSubjectVerb')
     const rawCore = grammarResult.analysis.sentenceCore
+    const keepRaw: AnalyzeWithAutoRecoveryOutcome = {
+      success: true,
+      result: grammarResult,
+      recoveryUsed: false,
+      coreRepair: { failureReason, strategy: 'focused-sv', status: 'failed' },
+    }
     let focused: Awaited<ReturnType<typeof getFocusedSubjectVerbRepair>>
     try {
       focused = await getFocusedSubjectVerbRepair({
@@ -93,11 +108,11 @@ export async function analyzeSentenceWithAutoRecovery(
         rawVerb: rawCore.verb,
       })
     } catch {
-      return { success: false, error: '文の骨格を確定できませんでした。' }
+      return keepRaw
     }
 
     if (!focused.success) {
-      return { success: false, error: '文の骨格を確定できませんでした。' }
+      return keepRaw
     }
 
     const { core: repairedCore } = mergeFocusedSubjectVerbRepair(rawCore, focused.result)
@@ -111,28 +126,10 @@ export async function analyzeSentenceWithAutoRecovery(
     }
   }
 
-  onPhaseChange?.('confirmingCore')
-  let recovered: Awaited<ReturnType<typeof recoverSentenceCore>>
-  try {
-    recovered = await recoverSentenceCore({
-      provider,
-      model,
-      sentence: grammarResult.analysis.normalizedText,
-      temperature,
-    })
-  } catch {
-    return { success: false, error: '文の骨格を確定できませんでした。' }
-  }
-
-  if (!recovered.success) {
-    return { success: false, error: '文の骨格を確定できませんでした。' }
-  }
-
-  const mergedAnalysis = mergeRecoveredSentenceCore(grammarResult.analysis, recovered.sentenceCoreSet)
   return {
     success: true,
-    result: { analysis: mergedAnalysis, meta: grammarResult.meta },
-    recoveryUsed: true,
-    coreRepair: { failureReason, strategy: 'forced-core', status: 'repaired' },
+    result: grammarResult,
+    recoveryUsed: false,
+    coreRepair: { failureReason, strategy: 'none', status: 'skipped' },
   }
 }

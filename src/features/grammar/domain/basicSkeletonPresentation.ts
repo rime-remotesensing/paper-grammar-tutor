@@ -1,4 +1,6 @@
-import type { SentenceCore, SentenceCoreSet } from '../schemas/grammarAnalysis.schema.ts'
+import type { SentenceCore, SentenceCoreSet, Span } from '../schemas/grammarAnalysis.schema.ts'
+import { restoreTextForRange } from './mathRunPresentation.ts'
+import type { Projection } from './textProjection.ts'
 
 /**
  * Prototype 2.6G2-F1 -- Basic Skeleton canonical presentation-text selection, isolated from
@@ -13,7 +15,8 @@ import type { SentenceCore, SentenceCoreSet } from '../schemas/grammarAnalysis.s
  * `??` (never `||`) is deliberate: a genuinely empty string is a valid rendered value and must
  * not be treated the same as "no override".
  *
- * Zero Tree dependency -- this module imports only plain schema types.
+ * Zero Tree dependency -- this module imports only plain schema types (plus the shared
+ * MATH_EXPR text-restoration helper below).
  */
 export interface BasicSkeletonDisplayText {
   subject: string | undefined
@@ -32,5 +35,28 @@ export function getBasicSkeletonDisplayText(
     indirectObject: primary?.indirectObjectPresentationText ?? legacyCore.indirectObject?.text,
     object: primary?.objectPresentationText ?? legacyCore.object?.text,
     complement: primary?.complementPresentationText ?? legacyCore.complement?.text,
+  }
+}
+
+/**
+ * Phase 1 -- restores the internal "MATH_EXPR" Stanza-shielding token in Basic Skeleton text to
+ * the source mathematics it stands for, exactly as restoreMathRunsInStructureTree already does
+ * for the Structure Tree. Without this, "We set λ = 0.1 ..." displayed O = "MATH_EXPR", a word
+ * that does not exist in the source. Only synthetic runs with a recorded source range are
+ * restored; nothing else is touched.
+ */
+export function restoreBasicSkeletonMathRuns(
+  display: BasicSkeletonDisplayText,
+  core: Pick<SentenceCore, 'subject' | 'indirectObject' | 'object' | 'complement'>,
+  projection: Projection,
+  sourceText: string,
+): BasicSkeletonDisplayText {
+  const restore = (text: string | undefined, span: Span | null) =>
+    text === undefined || span === null ? text : restoreTextForRange(text, span.start, span.end, projection, sourceText)
+  return {
+    subject: restore(display.subject, core.subject),
+    indirectObject: restore(display.indirectObject, core.indirectObject),
+    object: restore(display.object, core.object),
+    complement: restore(display.complement, core.complement),
   }
 }

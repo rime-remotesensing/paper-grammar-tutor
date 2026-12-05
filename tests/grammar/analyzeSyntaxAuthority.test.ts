@@ -38,21 +38,39 @@ describe('analyzeSyntaxAuthority failure policy', () => {
     mockedFetch.mockRejectedValue(new StanzaSyntaxUnavailableError('Stanza syntax service is unreachable'))
     const result = await analyzeSyntaxAuthority('It works.')
     expect(result.status).toBe('unavailable')
+    if (result.status === 'unavailable') expect(result.reasonCode).toBe('service-unavailable')
   })
 
   it('reports unavailable when Stanza returns no tokens', async () => {
     mockedFetch.mockResolvedValue({ tokens: [] })
     const result = await analyzeSyntaxAuthority('...')
     expect(result.status).toBe('unavailable')
+    if (result.status === 'unavailable') expect(result.reasonCode).toBe('service-unavailable')
   })
 
-  it('reports unavailable when no main-clause predicate is found', async () => {
-    // A subject-only fragment with no root verb at all -- nothing for a clause to anchor on.
+  // Phase 1 spec change (replaces "reports unavailable when no main-clause predicate is found"):
+  // a successful parse without a main-clause predicate (a title, heading, noun phrase) is a
+  // normal result and must never be conflated with a service failure.
+  it('reports no-main-predicate (not unavailable) for a successful parse with no predicate-like root', async () => {
+    const tokens = [
+      { id: 1, text: 'Bayesian', lemma: 'Bayesian', upos: 'ADJ', head: 3, deprel: 'amod', start: 0, end: 8 },
+      { id: 2, text: 'logistic', lemma: 'logistic', upos: 'ADJ', head: 3, deprel: 'amod', start: 9, end: 17 },
+      { id: 3, text: 'regression', lemma: 'regression', upos: 'NOUN', head: 0, deprel: 'root', start: 18, end: 28 },
+      { id: 4, text: '.', lemma: '.', upos: 'PUNCT', head: 3, deprel: 'punct', start: 28, end: 29 },
+    ]
+    mockedFetch.mockResolvedValue({ tokens })
+    const result = await analyzeSyntaxAuthority('Bayesian logistic regression.')
+    expect(result.status).toBe('no-main-predicate')
+    if (result.status === 'no-main-predicate') expect(result.tokens).toEqual(tokens)
+  })
+
+  it('caches a no-main-predicate result like any other deterministic parse', async () => {
     mockedFetch.mockResolvedValue({
       tokens: [{ id: 1, text: 'Nothing', lemma: 'nothing', upos: 'PRON', head: 0, deprel: 'dep', start: 0, end: 7 }],
     })
-    const result = await analyzeSyntaxAuthority('Nothing')
-    expect(result.status).toBe('unavailable')
+    expect((await analyzeSyntaxAuthority('Nothing')).status).toBe('no-main-predicate')
+    expect((await analyzeSyntaxAuthority('Nothing')).status).toBe('no-main-predicate')
+    expect(mockedFetch).toHaveBeenCalledTimes(1)
   })
 
   it('caches a successful result: repeat calls for the same text make exactly one HTTP call', async () => {

@@ -21,9 +21,10 @@ describe('Prototype 2.6G2-D2 -- PredicateStructure failure UI scoping', () => {
       expect(isStructureTreeSuppliedByStanza('stanza', false)).toBe(false)
     })
 
-    it('false on the legacy-qwen-fallback path regardless of stanzaTokens', () => {
-      expect(isStructureTreeSuppliedByStanza('legacy-qwen-fallback', true)).toBe(false)
-      expect(isStructureTreeSuppliedByStanza('legacy-qwen-fallback', false)).toBe(false)
+    // Phase 1: the legacy-qwen-fallback source no longer exists; the non-Stanza source is now 'unavailable'.
+    it('false when the syntax service is unavailable, regardless of stanzaTokens', () => {
+      expect(isStructureTreeSuppliedByStanza('unavailable', true)).toBe(false)
+      expect(isStructureTreeSuppliedByStanza('unavailable', false)).toBe(false)
     })
   })
 
@@ -63,7 +64,7 @@ describe('Prototype 2.6G2-D2 -- PredicateStructure failure UI scoping', () => {
     })
 
     it('(7) existing retry behavior remains valid where PredicateStructure still owns the visible structure (legacy/non-Stanza path)', () => {
-      const suppliedByStanza = isStructureTreeSuppliedByStanza('legacy-qwen-fallback', false)
+      const suppliedByStanza = isStructureTreeSuppliedByStanza('unavailable', false)
       expect(shouldShowPredicateStructureFailureWarning('error', suppliedByStanza)).toBe(true)
     })
   })

@@ -64,40 +64,52 @@ describe('analyzeSentenceWithAutoRecovery — normal valid core', () => {
   })
 })
 
-describe('analyzeSentenceWithAutoRecovery — "Data was recorded..." null-subject auto-recovery', () => {
-  it('automatically recovers with exactly 1 forced-core call, no user action required', async () => {
-    const emptyCoreFixture: LlmGrammarAnalysis = withSingleCoreFixture(validAnalysisFixture, {
-        subject: null,
-        subjectHead: null,
-        verb: null,
-        indirectObject: null,
-        object: null,
-        complement: null,
-      })
-    const forcedCoreResponse = JSON.stringify({
-      subject: span('Data', 0, 4),
-      subjectHead: span('Data', 0, 4),
-      predicateCores: [{ connector: null, verb: span('was recorded', 5, 17), indirectObject: null, object: null, complement: null }],
-    })
-    const provider = new StubProvider([JSON.stringify(emptyCoreFixture), forcedCoreResponse])
+// Phase 1 spec change (replaces "automatically recovers with exactly 1 forced-core call"):
+// a null subject/verb is NOT evidence that the input is a complete sentence -- for a title or a
+// noun phrase it is the CORRECT answer. The forced-core call (whose prompt asserts a confirmed
+// complete sentence) is therefore never started automatically; the raw analysis is returned
+// with coreRepair.status 'skipped'. A forced-core response queued on the stub proves it is
+// never consumed, so a fabricated predicate such as "is used" can never be adopted.
+describe('analyzeSentenceWithAutoRecovery — null subject/verb never auto-starts forced-core (Phase 1)', () => {
+  const emptyCore = { subject: null, subjectHead: null, verb: null, indirectObject: null, object: null, complement: null }
+  const fabricatedForcedCore = JSON.stringify({
+    subject: span('Bayesian logistic regression', 0, 28),
+    subjectHead: span('regression', 18, 28),
+    predicateCores: [{ connector: null, verb: span('is used', -1, -1), indirectObject: null, object: null, complement: null }],
+  })
+
+  it('returns the raw analysis after exactly 1 call when the Qwen core has no subject and no verb', async () => {
+    const provider = new StubProvider([JSON.stringify(withSingleCoreFixture(validAnalysisFixture, emptyCore)), fabricatedForcedCore])
     const phases: string[] = []
     const outcome = await analyzeSentenceWithAutoRecovery({
       provider,
       model: 'test-model',
-      sentence: 'Data was recorded.',
+      sentence: 'Adaptive spectral unmixing for automatic correction of land cover maps.',
       temperature: 0.1,
       onPhaseChange: (p) => phases.push(p),
     })
 
     expect(outcome.success).toBe(true)
     if (!outcome.success) return
-    expect(outcome.recoveryUsed).toBe(true)
-    expect(outcome.coreRepair).toEqual({ failureReason: 'NULL_SUBJECT', strategy: 'forced-core', status: 'repaired' })
-    expect(provider.callCount).toBe(2)
-    expect(phases).toEqual(['analyzing', 'confirmingCore'])
-    expect(outcome.result.analysis.sentenceCore.subject?.text).toBe('Data')
-    expect(outcome.result.analysis.sentenceCore.verb?.text).toBe('was recorded')
-    expect(outcome.result.analysis.sentenceCore.pattern).toBe('SV')
+    expect(provider.callCount).toBe(1)
+    expect(phases).toEqual(['analyzing'])
+    expect(outcome.recoveryUsed).toBe(false)
+    expect(outcome.coreRepair).toEqual({ failureReason: 'NULL_SUBJECT', strategy: 'none', status: 'skipped' })
+    expect(outcome.result.analysis.sentenceCore.subject).toBeNull()
+    expect(outcome.result.analysis.sentenceCore.verb).toBeNull()
+  })
+
+  it('does not start forced-core for a null verb alone either', async () => {
+    const provider = new StubProvider([
+      JSON.stringify(withSingleCoreFixture(validAnalysisFixture, { ...emptyCore, subject: span('Data', 0, 4), subjectHead: span('Data', 0, 4) })),
+      fabricatedForcedCore,
+    ])
+    const outcome = await analyzeSentenceWithAutoRecovery({ provider, model: 'test-model', sentence: 'Data preprocessing and feature extraction', temperature: 0.1 })
+
+    expect(outcome.success).toBe(true)
+    if (!outcome.success) return
+    expect(provider.callCount).toBe(1)
+    expect(outcome.coreRepair).toEqual({ failureReason: 'NULL_VERB', strategy: 'none', status: 'skipped' })
   })
 })
 
@@ -142,7 +154,10 @@ describe('analyzeSentenceWithAutoRecovery — "The sensor recorded data." overla
     expect(core.pattern).toBe('SVO')
   })
 
-  it('does not cascade to forced-core when Focused Subject-Verb Repair fails technically (item 25: safe failure, not blind fallback)', async () => {
+  // Phase 1 spec change: a technical Focused S/V failure keeps the raw analysis instead of
+  // failing the whole analysis (the Qwen core is never displayed as syntax, so failing would
+  // only discard a valid Stanza result, vocabulary and translation). Still never cascades.
+  it('does not cascade to forced-core and does not fail the analysis when Focused Subject-Verb Repair fails technically', async () => {
     const overlappingFixture: LlmGrammarAnalysis = withSingleCoreFixture(validAnalysisFixture, {
         subject: span('The sensor recorded data', 0, 25),
         subjectHead: span('sensor', 4, 10),
@@ -159,15 +174,22 @@ describe('analyzeSentenceWithAutoRecovery — "The sensor recorded data." overla
       temperature: 0.1,
     })
 
-    expect(outcome.success).toBe(false)
+    expect(outcome.success).toBe(true)
+    if (!outcome.success) return
+    expect(outcome.coreRepair).toEqual({ failureReason: 'SUBJECT_VERB_OVERLAP', strategy: 'focused-sv', status: 'failed' })
+    expect(outcome.recoveryUsed).toBe(false)
+    expect(outcome.result.analysis.sentenceCore.subject?.text).toBe('The sensor recorded data') // raw, unmodified
     // 1 GrammarAnalysis call + at most 1 repair attempt inside Focused S/V Repair itself
-    // (MAX_REPAIR_ATTEMPTS=1) — never a THIRD call cascading into forced-core.
+    // (MAX_REPAIR_ATTEMPTS=1) — never a further call cascading into forced-core.
     expect(provider.callCount).toBe(3)
   })
 })
 
-describe('analyzeSentenceWithAutoRecovery — subjectHead outside subject auto-recovery', () => {
-  it('triggers exactly 1 forced-core call when subjectHead is not contained within subject', async () => {
+// Phase 1 spec change (replaces "triggers exactly 1 forced-core call"): SUBJECT_HEAD_OUTSIDE is
+// also routed to no repair call; the broken Qwen core is kept only as debug data and is never
+// displayed as syntax (Stanza is the sole syntax authority).
+describe('analyzeSentenceWithAutoRecovery — subjectHead outside subject (Phase 1: no forced-core)', () => {
+  it('makes no forced-core call when subjectHead is not contained within subject', async () => {
     const badContainmentFixture: LlmGrammarAnalysis = withSingleCoreFixture(validAnalysisFixture, {
         subject: span('sensor', 4, 10),
         subjectHead: span('The sensor recorded', 0, 20),
@@ -189,54 +211,18 @@ describe('analyzeSentenceWithAutoRecovery — subjectHead outside subject auto-r
       temperature: 0.1,
     })
 
-    expect(provider.callCount).toBe(2)
+    expect(provider.callCount).toBe(1)
     expect(outcome.success).toBe(true)
+    if (!outcome.success) return
+    expect(outcome.coreRepair).toEqual({ failureReason: 'SUBJECT_HEAD_OUTSIDE', strategy: 'none', status: 'skipped' })
   })
 })
 
-describe('analyzeSentenceWithAutoRecovery — forced-recovery failure', () => {
-  it('ends in a final error state without looping when the forced-core response is invalid', async () => {
-    const emptyCoreFixture: LlmGrammarAnalysis = withSingleCoreFixture(validAnalysisFixture,
-      { subject: null, subjectHead: null, verb: null, indirectObject: null, object: null, complement: null })
-    const provider = new StubProvider([JSON.stringify(emptyCoreFixture), 'not valid json'])
-    const outcome = await analyzeSentenceWithAutoRecovery({
-      provider,
-      model: 'test-model',
-      sentence: 'Data was recorded.',
-      temperature: 0.1,
-    })
-
-    expect(outcome.success).toBe(false)
-    // Exactly 2 calls total: the primary GrammarAnalysis call plus ONE forced-core
-    // attempt — recoverSentenceCore itself has no retry loop, and
-    // analyzeSentenceWithAutoRecovery must not add one on top.
-    expect(provider.callCount).toBe(2)
-    if (outcome.success) return
-    expect(outcome.error.length).toBeGreaterThan(0)
-  })
-
-  it('ends in a final error state when the forced-core result is itself structurally broken', async () => {
-    const emptyCoreFixture: LlmGrammarAnalysis = withSingleCoreFixture(validAnalysisFixture,
-      { subject: null, subjectHead: null, verb: null, indirectObject: null, object: null, complement: null })
-    // Forced-core response repeats the "subject swallows the clause" mistake.
-    const brokenForcedCore = JSON.stringify({
-      subject: span('Data was recorded', 0, 18),
-      subjectHead: span('Data', 0, 4),
-      predicateCores: [{ connector: null, verb: span('was recorded', 5, 17), indirectObject: null, object: null, complement: null }],
-    })
-    const provider = new StubProvider([JSON.stringify(emptyCoreFixture), brokenForcedCore])
-    const outcome = await analyzeSentenceWithAutoRecovery({
-      provider,
-      model: 'test-model',
-      sentence: 'Data was recorded.',
-      temperature: 0.1,
-    })
-
-    expect(outcome.success).toBe(false)
-    expect(provider.callCount).toBe(2)
-  })
-
-  it('catches a thrown provider error during forced-core recovery and fails safely', async () => {
+// Phase 1 spec change (replaces the three "forced-recovery failure" error-state tests): with no
+// forced-core call there is no forced-core failure mode -- an empty Qwen core neither fails the
+// analysis nor triggers a second LLM call, whatever a second response would have been.
+describe('analyzeSentenceWithAutoRecovery — empty Qwen core with no forced-core (Phase 1)', () => {
+  it('does not fail the analysis and makes no second call, even if a second call would throw', async () => {
     class ThrowsOnSecondCall implements LLMProvider {
       callCount = 0
       async listModels(): Promise<ModelInfo[]> {
@@ -265,7 +251,7 @@ describe('analyzeSentenceWithAutoRecovery — forced-recovery failure', () => {
       temperature: 0.1,
     })
 
-    expect(outcome.success).toBe(false)
-    expect(provider.callCount).toBe(2)
+    expect(outcome.success).toBe(true)
+    expect(provider.callCount).toBe(1)
   })
 })

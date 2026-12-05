@@ -230,6 +230,9 @@ export default function App() {
         provider,
         model: selectedModel,
         sentence: analysisInput,
+        // Phase 1: lets the grounding invariants tell source-backed text from synthetic
+        // characters (e.g. an appended closing period).
+        projection,
         temperature: DEFAULT_TEMPERATURE,
         onPhaseChange: (phase) => {
           if (analyzeRequestGuardRef.current.isCurrent(requestId)) setAnalyzePhase(phase)
