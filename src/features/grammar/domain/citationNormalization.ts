@@ -85,10 +85,10 @@ export function removeCitationMarkersForAnalysis(text: string): string {
  * only of how its removal is recorded against the source mapping.
  */
 export function removeCitationMarkersFromProjection(input: Projection): Projection {
-  let result = removeMatches(input, new RegExp(`\\s+(?:${CITATION_SEQUENCE_SOURCE})`, 'g'))
-  result = removeMatches(result, new RegExp(`^(?:${CITATION_SEQUENCE_SOURCE})\\s*`, 'g'))
-  result = removeMatches(result, new RegExp(`\\s+${AUTHOR_YEAR_CITATION_SOURCE}`, 'gu'))
-  result = removeMatches(result, new RegExp(`^${AUTHOR_YEAR_CITATION_SOURCE}\\s*`, 'gu'))
+  let result = removeMatches(input, new RegExp(`\\s+(?:${CITATION_SEQUENCE_SOURCE})`, 'g'), 'citation')
+  result = removeMatches(result, new RegExp(`^(?:${CITATION_SEQUENCE_SOURCE})\\s*`, 'g'), 'citation')
+  result = removeMatches(result, new RegExp(`\\s+${AUTHOR_YEAR_CITATION_SOURCE}`, 'gu'), 'citation')
+  result = removeMatches(result, new RegExp(`^${AUTHOR_YEAR_CITATION_SOURCE}\\s*`, 'gu'), 'citation')
   result = collapseInternalSpaces(result)
   return result
 }

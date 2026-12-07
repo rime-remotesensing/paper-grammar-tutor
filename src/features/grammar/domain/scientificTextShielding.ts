@@ -46,77 +46,93 @@
  *     merged sentence). This single rule, driven purely by the general grammatical fact that
  *     English sentences begin with a capital letter, correctly discriminates both live cases
  *     without matching any specific word or sentence.
+ *
+ * Phase 2A — revised policy, superseding the drop rule of item 1 and the non-letter abstention
+ * of item 2 above (evidence: benchmark/safety-eval/math-representation-probe.ts on
+ * the develop branch; 20 role templates × 6 representations against the running Stanza service):
+ *
+ *  A. EVERY display equation becomes one analysis-only noun phrase ("the formula"), wherever it
+ *     sits -- subject, object, complement, object of a preposition, apposition. Dropping it
+ *     (the former behaviour outside the dangling-preposition case) deleted real arguments: a
+ *     sentence-initial equation subject ("[式 (3)] gives ...") reached Stanza as a subjectless
+ *     "gives ...", and a sentence-final complement ("... is [式 (3)].") lost the root. Measured:
+ *     "the formula" kept the control parse's role in 19/19 argument templates and agreed with
+ *     the control on 185/188 surrounding tokens; dropping kept 163/188 and no roles. Adjacent
+ *     equations separated only by whitespace form ONE surrogate (one display block).
+ *  B. The surrogate records an 'equation-surrogate' SyntheticRunSourceRange covering the
+ *     equation's own source range (carried from the 'equation-placeholder' range that
+ *     equationPlaceholder.ts recorded), so Basic Skeleton / Structure Tree / source highlight
+ *     restore and highlight "[式 (N)]" by POSITION. Nothing anywhere searches for the
+ *     surrogate's spelling, so a source sentence that itself says "the formula" is untouched.
+ *  C. Sentence continuation after an equation: a following ",", ";" or ":" (after optional
+ *     closing brackets) always continues the sentence -- these marks never end an English
+ *     sentence. Previously the capitalization check gave up on any non-letter, so
+ *     "The score, defined by [式 (3)], approaches unity." lost its whole main clause. Otherwise
+ *     the capitalization signal is unchanged (lowercase letter = continuation; anything else =
+ *     this sentence's end). At a boundary, a terminal ".", "!" or "?" directly after the
+ *     equation is kept from the source, and the cut-off rest is recorded in
+ *     `removedSourceRanges` ('after-sentence-boundary').
  */
 
-import { appendSynthetic, collapseInternalSpaces, trimProjection, type Projection } from './textProjection.ts'
+import { ProjectionBuilder, collapseInternalSpaces, appendSynthetic, projectionFromSource, trimProjection, type Projection, type SyntheticRunSourceRange } from './textProjection.ts'
 
 const DISPLAY_EQUATION_PATTERN = /\[EQUATION(?:_\d{1,3})?\]/g
 
-/** Live-verified (2.8A audit) against the actual Stanza service: parses as a plain two-token
- * NP (DET + NOUN), attaching as an ordinary oblique/object argument with no spurious clause
- * structure. Used ONLY when the immediately preceding word is a closed-class preposition with
- * nothing else in the clause to govern -- never shown in the user-facing source display. */
+/** Live-verified (2.8A audit, re-measured in Phase 2A) against the actual Stanza service:
+ * parses as a plain two-token NP (DET + NOUN) taking the role of the equation it replaces.
+ * Analysis-only: never displayed (restored by position to the source equation). */
 const EQUATION_SURROGATE = 'the formula'
 
-/** A closed, general grammatical class (not tied to any specific sentence/example) -- when a
- * display equation is the only thing following one of these, removing it entirely would leave
- * a dangling preposition with no object at all. */
-const DANGLING_PREPOSITIONS = new Set(['as', 'of', 'in', 'by', 'with', 'from', 'to', 'on', 'at', 'for'])
-
-function endsWithDanglingPreposition(before: string): boolean {
-  const match = /([A-Za-z]+)\s*$/.exec(before)
-  if (!match) return false
-  return DANGLING_PREPOSITIONS.has(match[1].toLowerCase())
+/** Whether the sentence goes on after a display equation (see module doc, item C). Never
+ * inspects specific words. */
+function continuesAfterEquation(after: string): boolean {
+  const rest = after.replace(/^[\s)\]}]+/u, '')
+  if (rest.length === 0) return false
+  if (/^[,;:]/.test(rest)) return true
+  const first = rest[0]!
+  return /\p{Ll}/u.test(first)
 }
 
-/** General capitalization signal (item 14/15): never inspects specific words. Abstains
- * (returns false -- treat as a boundary) whenever nothing follows, or the first character
- * isn't a letter at all (a digit, symbol, or quote -- never guess past those). */
-function looksLikeSentenceContinuation(after: string): boolean {
-  const trimmed = after.trimStart()
-  if (trimmed.length === 0) return false
-  const first = trimmed[0]
-  if (!/[A-Za-z]/.test(first)) return false
-  return first === first.toLowerCase() && first !== first.toUpperCase()
+interface EquationGroup {
+  start: number
+  end: number
+  members: Array<{ start: number; end: number }>
 }
 
-function finalizeShieldedText(text: string): string {
-  const collapsed = text.replace(/[ \t]{2,}/g, ' ').trim()
-  if (collapsed.length === 0) return collapsed
-  return /[.!?]$/.test(collapsed) ? collapsed : `${collapsed}.`
-}
-
-/**
- * Processes every display-equation placeholder in `text` in order (see module doc comment).
- * A no-op when no placeholder is present.
- */
-export function shieldDisplayEquationsForAnalysis(text: string): string {
+/** Display-equation placeholders in order; placeholders separated only by whitespace form one
+ * group (one display block). */
+function equationGroups(text: string): EquationGroup[] {
+  const groups: EquationGroup[] = []
   DISPLAY_EQUATION_PATTERN.lastIndex = 0
-  let result = ''
-  let cursor = 0
   let match: RegExpExecArray | null
-
   while ((match = DISPLAY_EQUATION_PATTERN.exec(text)) !== null) {
-    const before = text.slice(cursor, match.index)
-    const after = text.slice(match.index + match[0].length)
-    result += before
-    if (endsWithDanglingPreposition(before)) {
-      result += result.endsWith(' ') || before.length === 0 ? EQUATION_SURROGATE : ` ${EQUATION_SURROGATE}`
-    }
-    cursor = match.index + match[0].length
-
-    if (!looksLikeSentenceContinuation(after)) {
-      return finalizeShieldedText(result)
+    const member = { start: match.index, end: match.index + match[0].length }
+    const last = groups[groups.length - 1]
+    if (last && /^\s*$/.test(text.slice(last.end, member.start))) {
+      last.end = member.end
+      last.members.push(member)
+    } else {
+      groups.push({ start: member.start, end: member.end, members: [member] })
     }
   }
-
-  result += text.slice(cursor)
-  return finalizeShieldedText(result)
+  return groups
 }
 
-/** Projection equivalent of `finalizeShieldedText`: collapses runs of spaces/tabs, trims, and
- * ensures a terminal sentence-ending punctuation mark -- the appended "." (when needed) is
- * synthetic, since it never appears at that position in the source. */
+/** The source range a group of placeholders stands for: from the first member's recorded
+ * source start to the last member's recorded source end. Null when any member has no recorded
+ * range (e.g. the string-only twin, whose input has no source mapping). */
+function groupSourceRange(input: Projection, group: EquationGroup): { start: number; end: number } | null {
+  const ranges = input.syntheticRunSourceRanges ?? []
+  const rangeOf = (m: { start: number; end: number }): SyntheticRunSourceRange | undefined =>
+    ranges.find((r) => r.analysisStart === m.start && r.analysisEnd === m.end)
+  const first = rangeOf(group.members[0]!)
+  const last = rangeOf(group.members[group.members.length - 1]!)
+  if (!first || !last || group.members.some((m) => !rangeOf(m))) return null
+  return { start: first.sourceStart, end: last.sourceEnd }
+}
+
+/** Collapses runs of spaces/tabs, trims, and ensures a terminal sentence-ending punctuation
+ * mark -- the appended "." (when needed) is pure synthetic. */
 function finalizeShieldedProjection(input: Projection): Projection {
   const collapsed = trimProjection(collapseInternalSpaces(input))
   if (collapsed.text.length === 0) return collapsed
@@ -124,42 +140,69 @@ function finalizeShieldedProjection(input: Projection): Projection {
 }
 
 /**
- * Prototype 2.6G2.8E — `Projection`-carrying twin of `shieldDisplayEquationsForAnalysis`,
- * mirroring its exact same per-occurrence loop (dangling-preposition surrogate insertion,
- * capitalization-based continuation/boundary decision, finalization) so the two can never
- * drift apart. The surrogate text ("the formula") and any appended closing period are always
- * synthetic (no literal source origin) -- neither may ever be highlighted as source text.
+ * Replaces every display-equation placeholder ("[EQUATION_N]") with the analysis surrogate,
+ * recording its source range, and ends the analysis text at an equation that ends the sentence
+ * (see the module doc comment). A no-op apart from finalization when no placeholder is present.
  */
 export function shieldDisplayEquationsInProjection(input: Projection): Projection {
-  DISPLAY_EQUATION_PATTERN.lastIndex = 0
-  let resultText = ''
-  const resultSourceIndexOf: (number | null)[] = []
+  const b = new ProjectionBuilder(input)
   let cursor = 0
-  let match: RegExpExecArray | null
+  for (const group of equationGroups(input.text)) {
+    b.copy(cursor, group.start)
+    const previous = b.text[b.text.length - 1]
+    if (previous !== undefined && !/[\s([{"'“‘]/u.test(previous)) b.synthetic(' ')
+    const source = groupSourceRange(input, group)
+    if (source) b.syntheticForSource(EQUATION_SURROGATE, source.start, source.end, 'equation-surrogate')
+    else b.synthetic(EQUATION_SURROGATE)
+    const after = input.text.slice(group.end)
+    const next = after[0]
+    if (next !== undefined && !/[\s.,;:!?)\]}"'”’]/u.test(next)) b.synthetic(' ')
+    cursor = group.end
 
-  const appendCopied = (start: number, end: number) => {
-    resultText += input.text.slice(start, end)
-    for (let i = start; i < end; i++) resultSourceIndexOf.push(input.sourceIndexOf[i])
-  }
-  const appendSyntheticText = (value: string) => {
-    resultText += value
-    for (let i = 0; i < value.length; i++) resultSourceIndexOf.push(null)
-  }
-
-  while ((match = DISPLAY_EQUATION_PATTERN.exec(input.text)) !== null) {
-    const before = input.text.slice(cursor, match.index)
-    const after = input.text.slice(match.index + match[0].length)
-    appendCopied(cursor, match.index)
-    if (endsWithDanglingPreposition(before)) {
-      appendSyntheticText(resultText.endsWith(' ') || before.length === 0 ? EQUATION_SURROGATE : ` ${EQUATION_SURROGATE}`)
-    }
-    cursor = match.index + match[0].length
-
-    if (!looksLikeSentenceContinuation(after)) {
-      return finalizeShieldedProjection({ text: resultText, sourceIndexOf: resultSourceIndexOf })
+    if (!continuesAfterEquation(after)) {
+      const terminal = /^[ \t]*[.!?]/.exec(after)
+      if (terminal) {
+        b.copy(cursor, cursor + terminal[0].length)
+        cursor += terminal[0].length
+      }
+      b.recordRemoved(cursor, input.text.length, 'after-sentence-boundary')
+      return finalizeShieldedProjection(b.build())
     }
   }
+  b.copy(cursor, input.text.length)
+  return finalizeShieldedProjection(b.build())
+}
 
-  appendCopied(cursor, input.text.length)
-  return finalizeShieldedProjection({ text: resultText, sourceIndexOf: resultSourceIndexOf })
+/**
+ * Phase 2A — the alternative representation: every display-equation surrogate removed from the
+ * analysis text (with one bordering space, so no double space or space-before-punctuation is
+ * left), its source equation recorded as 'equation-not-analyzed'. Only used when
+ * equationRepresentationSelection.ts finds that the surrogate disturbed the parse of the
+ * surrounding source words. Works purely from the recorded ranges (never the spelling).
+ */
+export function withoutEquationSurrogates(input: Projection): Projection {
+  const ranges = (input.syntheticRunSourceRanges ?? []).filter((r) => r.kind === 'equation-surrogate')
+  if (ranges.length === 0) return input
+  const b = new ProjectionBuilder(input)
+  const text = input.text
+  let cursor = 0
+  for (const r of ranges) {
+    let from = r.analysisStart
+    let to = r.analysisEnd
+    const next = text[to]
+    if (from > cursor && text[from - 1] === ' ' && (next === undefined || /[\s.,;:!?)\]}]/u.test(next))) from -= 1
+    else if (next === ' ') to += 1
+    b.copy(cursor, from)
+    // the equation itself is recorded; the bordering space is plain whitespace (not recorded)
+    b.recordRemoved(r.analysisStart, r.analysisEnd, 'equation-not-analyzed')
+    cursor = to
+  }
+  b.copy(cursor, text.length)
+  return trimProjection(collapseInternalSpaces(b.build()))
+}
+
+/** String twin of `shieldDisplayEquationsInProjection` (same function, text only), so the two
+ * can never drift apart. */
+export function shieldDisplayEquationsForAnalysis(text: string): string {
+  return shieldDisplayEquationsInProjection(projectionFromSource(text)).text
 }

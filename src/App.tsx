@@ -15,12 +15,8 @@ import { useFloatingAnalysis } from './features/grammar/hooks/useFloatingAnalysi
 import type { VerifiedSentenceAnalysisWithSyntaxAuthority } from './features/grammar/domain/analyzeSentenceWithSyntaxAuthority'
 import { analyzeSentenceWithSyntaxAuthority } from './features/grammar/domain/analyzeSentenceWithSyntaxAuthority'
 import { restoreEquationPlaceholdersInFreeText } from './features/grammar/domain/equationPlaceholder'
-import {
-  canStartAnalysis,
-  normalizeSentenceForReadingGuide,
-  projectSentenceForGrammarAnalysis,
-  trimSentenceForAnalysis,
-} from './features/grammar/domain/grammarInputNormalization'
+import { selectGrammarAnalysisProjections } from './features/grammar/domain/equationRepresentationSelection'
+import { canStartAnalysis, trimSentenceForAnalysis } from './features/grammar/domain/grammarInputNormalization'
 import { getModelSizeAdvisory } from './features/grammar/domain/modelSizeAdvisory'
 import { projectionFromSource, type Projection } from './features/grammar/domain/textProjection'
 import { OcrFallbackPanel, type OcrStatus, type PaddleStatus, type HighResStatus } from './features/ocr/components/OcrFallbackPanel'
@@ -95,8 +91,9 @@ export default function App() {
   // Prototype 2.6G2.8M2.2c: source-faithful text for ReadingGuide/Ollama only -- see
   // grammarInputNormalization.ts's normalizeSentenceForReadingGuide doc comment for why this
   // must stay a separate string from `analyzedProjection.text` (the Stanza-facing, MATH_EXPR-
-  // shielded one).
-  const [analyzedReadingGuideText, setAnalyzedReadingGuideText] = useState<string | null>(null)
+  // shielded one). Phase 2A: kept as its own Projection, so ReadingGuide expressions grounded
+  // against it can be mapped back to the source by position.
+  const [analyzedReadingGuideProjection, setAnalyzedReadingGuideProjection] = useState<Projection | null>(null)
   const [analyzeError, setAnalyzeError] = useState<string | null>(null)
   // Guards the "骨格を見る" flow (GrammarAnalysis + automatic forced-core recovery +
   // focused complement verification, Prototype 2.2/2.3I) against a slow in-flight call
@@ -220,12 +217,16 @@ export default function App() {
       // normalized to "[EQUATION_N]" -- so the whole analysis pipeline (including span
       // offset resolution) operates on one consistent representation. The textarea itself
       // is never touched.
-      const projection = projectSentenceForGrammarAnalysis(trimmedSentence)
+      //
+      // Phase 2A: a sentence with a display equation may be parsed with and without the
+      // equation's analysis surrogate to choose the representation (see
+      // equationRepresentationSelection.ts); the ReadingGuide projection follows the same choice.
+      // Prototype 2.6G2.8M2.2c: the ReadingGuide projection is computed alongside, never derived
+      // FROM analysisInput -- see normalizeSentenceForReadingGuide's own doc comment.
+      const { projection, readingGuideProjection } = await selectGrammarAnalysisProjections(trimmedSentence)
+      if (!analyzeRequestGuardRef.current.isCurrent(requestId)) return
       const analysisInput = projection.text
       const sourceTextAtAnalysisTime = trimmedSentence
-      // Prototype 2.6G2.8M2.2c: computed alongside, never derived FROM analysisInput -- see
-      // normalizeSentenceForReadingGuide's own doc comment.
-      const readingGuideInput = normalizeSentenceForReadingGuide(trimmedSentence)
       const outcome = await analyzeSentenceWithSyntaxAuthority({
         provider,
         model: selectedModel,
@@ -246,12 +247,12 @@ export default function App() {
         setResult({ ...outcome.result, analysis: restoreEquationPlaceholdersInFreeText(outcome.result.analysis) })
         setAnalyzedSourceText(sourceTextAtAnalysisTime)
         setAnalyzedProjection(projection)
-        setAnalyzedReadingGuideText(readingGuideInput)
+        setAnalyzedReadingGuideProjection(readingGuideProjection)
       } else {
         setResult(null)
         setAnalyzedSourceText(null)
         setAnalyzedProjection(null)
-        setAnalyzedReadingGuideText(null)
+        setAnalyzedReadingGuideProjection(null)
         setAnalyzeError(outcome.error)
       }
     } catch (err) {
@@ -259,7 +260,7 @@ export default function App() {
       setResult(null)
       setAnalyzedSourceText(null)
       setAnalyzedProjection(null)
-      setAnalyzedReadingGuideText(null)
+      setAnalyzedReadingGuideProjection(null)
       setAnalyzeError(
         err instanceof LLMProviderError
           ? err.message
@@ -614,8 +615,9 @@ export default function App() {
               projectionFromSource(result.analysis.originalText)
             }
             readingGuideText={
-              analyzedReadingGuideText ?? result.analysis.originalText
+              analyzedReadingGuideProjection?.text ?? result.analysis.originalText
             }
+            readingGuideProjection={analyzedReadingGuideProjection ?? undefined}
             provider={provider}
             model={selectedModel}
           />

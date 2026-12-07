@@ -1,7 +1,7 @@
 import type { SentenceCoreSet, Span } from '../schemas/grammarAnalysis.schema.ts'
 import type { StanzaToken } from './stanzaSyntaxAuthority.ts'
 import type { StructureTreeNode } from './structureTree.ts'
-import type { Projection } from './textProjection.ts'
+import { syntheticRangeRelation, type Projection } from './textProjection.ts'
 
 /**
  * Phase 1 -- parser-independent grounding invariants for syntax elements that may be DISPLAYED
@@ -16,11 +16,17 @@ import type { Projection } from './textProjection.ts'
  *   parser's own token boundaries, never against an ASCII word regex;
  * - a constituent spanning a removed citation or an interrupting adverb ("can also be reduced"):
  *   only the element's two ends must sit on token boundaries;
- * - a span that contains MATH_EXPR (a synthetic run with a recorded source range) or the display-
- *   equation surrogate "the formula" -- both stand in for real source mathematics.
+ * - a span that contains, or lies inside, a recorded synthetic run (MATH_EXPR, or the display-
+ *   equation surrogate) -- each stands in for real source mathematics with a recorded source range.
  * Rejected: offsets outside the text, text that does not match its offsets, an end landing
- * inside a token (e.g. "is" grounded inside "revision"), and an element made only of synthetic
- * characters that have no source counterpart at all (e.g. an appended closing ".").
+ * inside a token (e.g. "is" grounded inside "revision"), an element made only of synthetic
+ * characters that have no source counterpart at all (e.g. an appended closing "."), and
+ * (Phase 2A) an element that cuts through a synthetic run -- part of a placeholder has no source
+ * rendering, so it could only be shown as internal wording.
+ *
+ * Phase 2A: "source-backed" is decided from the recorded synthetic ranges alone; the former
+ * literal search for the surrogate's spelling is gone (a source sentence containing "the
+ * formula" is ordinary source text, and the surrogate is now recorded like MATH_EXPR).
  */
 
 export type GroundingViolation =
@@ -33,6 +39,7 @@ export type GroundingViolation =
   | 'subject-verb-overlap'
   | 'subject-head-outside-subject'
   | 'predicate-order'
+  | 'partial-synthetic-run'
 
 export interface RejectedSyntaxElement {
   slot: string
@@ -50,25 +57,12 @@ export interface GroundingContext {
   projection?: Projection | null
 }
 
-/** The display-equation surrogate inserted by scientificTextShielding.ts. It replaces a real
- * source equation, so it counts as source-backed (unlike an appended terminal "."). */
-const EQUATION_SURROGATE = 'the formula'
 const WORD_CHAR = /[\p{L}\p{N}]/u
 
 function sourceBackedMask(projection: Projection): boolean[] {
   const mask = projection.sourceIndexOf.map((index) => index !== null)
   for (const run of projection.syntheticRunSourceRanges ?? []) {
     for (let i = run.analysisStart; i < run.analysisEnd && i < mask.length; i++) mask[i] = true
-  }
-  let from = 0
-  for (;;) {
-    const at = projection.text.indexOf(EQUATION_SURROGATE, from)
-    if (at < 0) break
-    const end = at + EQUATION_SURROGATE.length
-    if (projection.sourceIndexOf.slice(at, end).every((index) => index === null)) {
-      for (let i = at; i < end; i++) mask[i] = true
-    }
-    from = end
   }
   return mask
 }
@@ -79,6 +73,7 @@ interface PreparedContext {
   tokenStarts: Set<number> | null
   tokenEnds: Set<number> | null
   backed: boolean[] | null
+  projection: Projection | null
 }
 
 function prepare(ctx: GroundingContext): PreparedContext {
@@ -90,6 +85,7 @@ function prepare(ctx: GroundingContext): PreparedContext {
     tokenStarts: tokens ? new Set(tokens.map((t) => t.start)) : null,
     tokenEnds: tokens ? new Set(tokens.map((t) => t.end)) : null,
     backed: projectionMatches ? sourceBackedMask(ctx.projection!) : null,
+    projection: projectionMatches ? ctx.projection! : null,
   }
 }
 
@@ -116,6 +112,9 @@ function elementViolations(prepared: PreparedContext, span: { text: string; star
       if (!/\s/.test(text[i]!) && prepared.backed[i]) { anyBacked = true; break }
     }
     if (!anyBacked) violations.push('synthetic-only')
+  }
+  if (prepared.projection && syntheticRangeRelation(prepared.projection, span.start, span.end) === 'partial') {
+    violations.push('partial-synthetic-run')
   }
   return violations
 }

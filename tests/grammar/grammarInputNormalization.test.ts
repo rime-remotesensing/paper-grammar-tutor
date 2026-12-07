@@ -49,8 +49,11 @@ describe('normalizeSentenceForGrammarAnalysis', () => {
     const source =
       'The factor C is a function of the fitted gain (b) and offset (a) [9] [式 (8)] ' +
       'and is added to the linear correction model as a constant term [式 (9)]'
+    // Phase 2A spec change: every display equation now becomes the analysis surrogate (never
+    // dropped), with its source range recorded for positional restoration -- see
+    // scientificTextShielding.ts, Phase 2A item A.
     expect(normalizeSentenceForGrammarAnalysis(source)).toBe(
-      'The factor C is a function of the fitted gain (b) and offset (a) and is added to the linear correction model as a constant term.',
+      'The factor C is a function of the fitted gain (b) and offset (a) the formula and is added to the linear correction model as a constant term the formula.',
     )
   })
 })

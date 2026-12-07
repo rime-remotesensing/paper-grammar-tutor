@@ -143,9 +143,9 @@ export function projectAnalysisSpanToSourceHighlight(
 
   // Prototype 2.6G2.8M2: a math-run placeholder (e.g. an internal "MATH_EXPR" token
   // standing in for "k = 0.5") is entirely synthetic character-by-character, so the
-  // ordinary per-character lookup below would find nothing -- but unlike the equation
-  // surrogate ("the formula", which stands in for REMOVED content with no source range left
-  // to show), the WHOLE original source run is still known here. A span contained within a
+  // ordinary per-character lookup below would find nothing -- but the WHOLE original source
+  // run is still known here (since Phase 2A the display-equation surrogate records its source
+  // range the same way, so it is highlightable too). A span contained within a
   // recorded synthetic run highlights that run's complete original source range as one run.
   const syntheticRun = (projection.syntheticRunSourceRanges ?? []).find(
     (range) => activeSpan.start >= range.analysisStart && activeSpan.end <= range.analysisEnd,
@@ -158,7 +158,28 @@ export function projectAnalysisSpanToSourceHighlight(
   let runStart: number | null = null
   let runEnd: number | null = null // exclusive
 
+  // Phase 2A: a recorded synthetic range lying INSIDE the span (e.g. the display-equation
+  // surrogate inside "The weighting term in the formula") contributes its whole source range,
+  // merged with the neighbouring source characters when contiguous -- so the highlight covers
+  // "The weighting term in [式 (7)]" exactly like the displayed text. Ranges the span only cuts
+  // through contribute nothing (no faithful mapping exists).
+  const containedRanges = (projection.syntheticRunSourceRanges ?? []).filter(
+    (range) => range.analysisStart >= activeSpan.start && range.analysisEnd <= activeSpan.end,
+  )
+
   for (let i = activeSpan.start; i < activeSpan.end; i++) {
+    const contained = containedRanges.find((range) => range.analysisStart === i)
+    if (contained) {
+      if (runStart !== null && contained.sourceStart === runEnd) {
+        runEnd = contained.sourceEnd
+      } else {
+        if (runStart !== null) runs.push({ start: runStart, end: runEnd as number })
+        runStart = contained.sourceStart
+        runEnd = contained.sourceEnd
+      }
+      i = contained.analysisEnd - 1
+      continue
+    }
     const sourceIndex = projection.sourceIndexOf[i]
     if (sourceIndex === null) {
       if (runStart !== null) {

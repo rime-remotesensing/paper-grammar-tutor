@@ -60,3 +60,32 @@ export function restoreBasicSkeletonMathRuns(
     complement: restore(display.complement, core.complement),
   }
 }
+
+/**
+ * Phase 2A (browser verification follow-up) -- the subject head ("（…）" after S) and V are
+ * displayed too, and were shown as raw analysis text: for "[式 (3)] gives …" the head token is the
+ * surrogate's own noun "formula", so S showed "[式 (3)]（formula）". Both are now rendered from
+ * their analysis span BY POSITION (restoreTextForRange): a head inside a recorded surrogate range
+ * shows that range's source equation; a head on copied source text (including a source that
+ * itself says "The formula") is unchanged. The head is omitted when its rendering equals the
+ * displayed subject (the equation itself is the head -- "[式 (3)]（[式 (3)]）" would only repeat
+ * it). Nothing searches for the surrogate's spelling.
+ */
+export function getSubjectHeadDisplayText(
+  core: Pick<SentenceCore, 'subject' | 'subjectHead'>,
+  displayedSubject: string | undefined,
+  projection: Projection,
+  sourceText: string,
+): string | null {
+  const head = core.subjectHead
+  if (head === null || core.subject === null) return null
+  const text = restoreTextForRange(head.text, head.start, head.end, projection, sourceText)
+  const subject = displayedSubject ?? restoreTextForRange(core.subject.text, core.subject.start, core.subject.end, projection, sourceText)
+  return text === subject ? null : text
+}
+
+/** Phase 2A -- V rendered by position, like every other displayed slot (see above). */
+export function getVerbDisplayText(core: Pick<SentenceCore, 'verb'>, projection: Projection, sourceText: string): string | undefined {
+  const verb = core.verb
+  return verb === null ? undefined : restoreTextForRange(verb.text, verb.start, verb.end, projection, sourceText)
+}

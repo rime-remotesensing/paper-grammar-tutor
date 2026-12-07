@@ -13,6 +13,36 @@ export interface StanzaAnalyzeResult {
   tokens: StanzaToken[]
 }
 
+/**
+ * Phase 2A -- the Stanza service is Python: its token `start`/`end` count Unicode code points.
+ * TypeScript strings index UTF-16 code units. The two agree only while every character before a
+ * token is in the Basic Multilingual Plane; one astral character (e.g. a PDF's mathematical
+ * italic "𝑥", U+1D465) shifted every later offset by one (live-verified: "as" came back as
+ * text.slice -> " a"), and the grounding invariants then rejected the whole analysis.
+ *
+ * Converts each token's offsets from code points to UTF-16 units of `text` -- by position only
+ * (never by searching for the token's text) -- and leaves a token unchanged when the converted
+ * slice would not reproduce its own text, so a token is never moved onto different characters.
+ * A no-op for BMP-only text.
+ */
+export function convertCodePointOffsetsToUtf16(text: string, tokens: StanzaToken[]): StanzaToken[] {
+  if (!/[\uD800-\uDBFF]/.test(text)) return tokens
+  const utf16At: number[] = []
+  let unit = 0
+  for (const ch of text) {
+    utf16At.push(unit)
+    unit += ch.length
+  }
+  utf16At.push(unit)
+  return tokens.map((token) => {
+    if (text.slice(token.start, token.end) === token.text) return token
+    const start = utf16At[token.start]
+    const end = utf16At[token.end]
+    if (start === undefined || end === undefined || text.slice(start, end) !== token.text) return token
+    return { ...token, start, end }
+  })
+}
+
 export class StanzaSyntaxUnavailableError extends Error {
   readonly cause?: unknown
   constructor(message: string, cause?: unknown) {
@@ -39,7 +69,7 @@ export async function fetchStanzaAnalysis(text: string, baseUrl: string = STANZA
     if (!body || typeof body !== 'object' || !Array.isArray((body as { tokens?: unknown }).tokens)) {
       throw new StanzaSyntaxUnavailableError('Stanza syntax service returned a malformed response')
     }
-    return { tokens: (body as { tokens: StanzaToken[] }).tokens }
+    return { tokens: convertCodePointOffsetsToUtf16(text, (body as { tokens: StanzaToken[] }).tokens) }
   } catch (error) {
     if (error instanceof StanzaSyntaxUnavailableError) throw error
     throw new StanzaSyntaxUnavailableError('Stanza syntax service is unreachable', error)
