@@ -38,7 +38,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-SERVICE_VERSION = "prototype-2.6g1"
+SERVICE_VERSION = "phase3b-xpos-1"
 STANZA_VERSION = stanza.__version__
 STANZA_LANG = "en"
 STANZA_PACKAGE = "default"  # resolves to the "combined" UD-English package + 1B-word charlm
@@ -104,6 +104,10 @@ class Token(BaseModel):
     # needed). Consumed by the TypeScript Tree layer's shared-auxiliary compatibility gate;
     # this service still does no grammar interpretation of its own.
     feats: str | None = None
+    # Phase 3B -- the language-specific (Penn Treebank) tag, e.g. "VBG" / "VBN", forwarded
+    # verbatim from the SAME `pos` processor output (no new processor, no model change).
+    # Used only by the vocabulary part-of-speech display (gerund vs participle evidence).
+    xpos: str | None = None
 
 
 class AnalyzeResponse(BaseModel):
@@ -144,6 +148,7 @@ def _ground_tokens(text: str, sentence) -> list[Token]:
                 start=start,
                 end=end,
                 feats=word.feats,
+                xpos=word.xpos,
             )
         )
         cursor = end

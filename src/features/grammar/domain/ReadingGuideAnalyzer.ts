@@ -1,5 +1,5 @@
 import { MAX_REPAIR_ATTEMPTS } from '../../../config/settings.ts'
-import { READING_GUIDE_JSON_SCHEMA } from '../schemas/readingGuide.jsonSchema.ts'
+import { readingGuideJsonSchemaFor } from '../schemas/readingGuide.jsonSchema.ts'
 import { llmReadingGuideSchema, type ReadingGuide } from '../schemas/readingGuide.schema.ts'
 import type { LLMProvider } from '../../../llm/types.ts'
 import {
@@ -7,6 +7,8 @@ import {
   buildReadingGuideRepairPrompt,
 } from '../../../llm/prompts/readingGuidePrompt.ts'
 import { tryParseJson } from '../../../utils/jsonExtract.ts'
+import { readingGuideCharBudget } from '../../../llm/prompts/readingGuidePrompt.ts'
+import { restoreEquationPlaceholdersForDisplay } from './equationPlaceholder.ts'
 import { groundReadingGuide } from './readingGuideGrounding.ts'
 import type { TreeReadingTarget } from './treeReadingTargets.ts'
 
@@ -18,6 +20,12 @@ export interface AnalyzeReadingGuideOptions {
   sentence: string
   targets: readonly TreeReadingTarget[]
   temperature: number
+  /** Phase 3C: "word/UPOS" line of the parse, or null. */
+  parsedWords?: string | null
+  /** Context length (tokens) of the request; also sizes the prompt budget. Absent: 4096 budget. */
+  contextTokens?: number
+  /** Phase 3E: cancels the LLM call(s). */
+  signal?: AbortSignal
 }
 
 export type AnalyzeReadingGuideResult =
@@ -38,28 +46,35 @@ export async function analyzeReadingGuide(
   options: AnalyzeReadingGuideOptions,
 ): Promise<AnalyzeReadingGuideResult> {
   const { provider, model, sentence, targets, temperature } = options
+  const parsedWords = options.parsedWords ?? null
+  const jsonSchema = readingGuideJsonSchemaFor(targets.map((t) => t.targetId))
 
-  const prompt = buildReadingGuidePrompt(sentence, targets)
+  const charBudget = readingGuideCharBudget(options.contextTokens)
+  const prompt = buildReadingGuidePrompt(sentence, targets, parsedWords, charBudget)
   let generation = await provider.generateStructured({
     model,
     systemPrompt: prompt.system,
     userPrompt: prompt.user,
-    jsonSchema: READING_GUIDE_JSON_SCHEMA,
+    jsonSchema,
     temperature,
     callLabel: 'reading-guide.initial',
+    signal: options.signal,
+    ...(options.contextTokens ? { contextTokens: options.contextTokens } : {}),
   })
 
   let attempt = validate(generation.rawText, sentence, targets)
 
   for (let repairCount = 0; repairCount < MAX_REPAIR_ATTEMPTS && !attempt.success; repairCount++) {
-    const repairPrompt = buildReadingGuideRepairPrompt(sentence, targets, generation.rawText, attempt.error)
+    const repairPrompt = buildReadingGuideRepairPrompt(sentence, targets, generation.rawText, attempt.error, parsedWords, charBudget)
     generation = await provider.generateStructured({
       model,
       systemPrompt: repairPrompt.system,
       userPrompt: repairPrompt.user,
-      jsonSchema: READING_GUIDE_JSON_SCHEMA,
+      jsonSchema,
       temperature,
       callLabel: `reading-guide.repair.${repairCount + 1}`,
+      signal: options.signal,
+      ...(options.contextTokens ? { contextTokens: options.contextTokens } : {}),
     })
     attempt = validate(generation.rawText, sentence, targets)
   }
@@ -89,17 +104,34 @@ function validate(rawText: string, sentence: string, targets: readonly TreeReadi
   // reading note would be unanchored by definition -- the model then tends to invent empty
   // targetIds, which used to fail schema validation and take the (still useful, sentence-wide)
   // expressions down with them. Reading notes are discarded before validation in that case.
-  const value = targets.length === 0 && parsed.value && typeof parsed.value === 'object' && !Array.isArray(parsed.value)
+  let value = targets.length === 0 && parsed.value && typeof parsed.value === 'object' && !Array.isArray(parsed.value)
     ? { ...(parsed.value as Record<string, unknown>), readingSteps: [] }
     : parsed.value
+  // Phase 3 final: readingSteps keyed by targetId ({"tree-0": "...", ...}); an empty note means
+  // "no note for this target". Converted to the array form validated below.
+  const steps = value && typeof value === 'object' ? (value as Record<string, unknown>).readingSteps : undefined
+  if (steps && typeof steps === 'object' && !Array.isArray(steps)) {
+    value = {
+      ...(value as Record<string, unknown>),
+      readingSteps: Object.entries(steps as Record<string, unknown>)
+        .filter(([, guidance]) => typeof guidance === 'string' && guidance.trim() !== '')
+        .map(([targetId, guidance]) => ({ targetId, guidance })),
+    }
+  }
   const result = llmReadingGuideSchema.safeParse(value)
   if (!result.success) {
     return { success: false, error: formatZodIssues(result.error.issues) }
   }
   const grounded = groundReadingGuide(result.data, sentence, targets)
+  // Phase 3C: the LLM sees "[EQUATION_n]"; every generated free-text field shows the source "[式 (n)]"
+  // (expression text / offsets stay in the LLM-text coordinates they were grounded in)
+  const restore = restoreEquationPlaceholdersForDisplay
   return {
     success: true,
-    readingGuide: grounded.readingGuide,
+    readingGuide: {
+      readingSteps: grounded.readingGuide.readingSteps.map((s) => ({ ...s, guidance: restore(s.guidance) })),
+      expressions: grounded.readingGuide.expressions.map((e) => ({ ...e, pattern: restore(e.pattern), meaning: restore(e.meaning), function: restore(e.function) })),
+    },
     invalidTargetIds: grounded.invalidTargetIds,
     duplicateTargetIds: grounded.duplicateTargetIds,
   }

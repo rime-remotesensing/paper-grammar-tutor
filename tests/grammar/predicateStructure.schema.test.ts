@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { llmPredicateStructureSchema } from '../../src/features/grammar/schemas/predicateStructure.schema'
-import { PREDICATE_STRUCTURE_JSON_SCHEMA } from '../../src/features/grammar/schemas/predicateStructure.jsonSchema'
 
 // Prototype 2.3C item 36 — schema tests: 1 predicate / 2 coordinated / 3 predicates /
 // nested dependents / invalid relation / malformed dependent / exact source grounding
@@ -122,23 +121,5 @@ describe('llmPredicateStructureSchema — structural invariants', () => {
   it('accepts subjectModifiers/sentenceModifiers as leaves with a role, no children field', () => {
     const valid = structure({ subjectModifiers: [leaf('of X, Y and Z', 'modifier')], sentenceModifiers: [leaf('Although...', 'clause')] })
     expect(llmPredicateStructureSchema.safeParse(valid).success).toBe(true)
-  })
-})
-
-describe('PREDICATE_STRUCTURE_JSON_SCHEMA — no numeric parent references, no $ref (Prototype 2.2A lesson)', () => {
-  it('never declares parent/parentIndex/nodeId', () => {
-    const serialized = JSON.stringify(PREDICATE_STRUCTURE_JSON_SCHEMA)
-    expect(serialized).not.toContain('"parent"')
-    expect(serialized).not.toContain('"parentIndex"')
-    expect(serialized).not.toContain('"nodeId"')
-  })
-
-  it('never uses $ref (fixed-depth, not recursive)', () => {
-    const serialized = JSON.stringify(PREDICATE_STRUCTURE_JSON_SCHEMA)
-    expect(serialized).not.toContain('$ref')
-  })
-
-  it('required fields are exactly subjectModifiers/predicates/sentenceModifiers', () => {
-    expect(PREDICATE_STRUCTURE_JSON_SCHEMA.required).toEqual(['subjectModifiers', 'predicates', 'sentenceModifiers'])
   })
 })

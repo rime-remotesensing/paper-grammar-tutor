@@ -147,7 +147,8 @@ describe('selectGrammarAnalysisProjections', () => {
     const result = await selectGrammarAnalysisProjections('The update rule [式 (6)] converges.')
     expect(result.representation).toBe('without-equation')
     expect(result.projection.text).toBe('The update rule converges.')
-    expect(result.readingGuideProjection.text).toBe('The update rule converges.')
+    // Phase 3C: the LLM text keeps the equation (source-faithful), whatever the analysis representation
+    expect(result.llmProjection.text).toBe('The update rule [EQUATION_6] converges.')
     expect(mockedFetch).toHaveBeenCalledTimes(2)
   })
 })

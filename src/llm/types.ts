@@ -19,6 +19,12 @@ export interface GenerateStructuredRequest {
    * request is (e.g. "grammar-analysis.initial", "grammar-analysis.repair.1"). Purely
    * diagnostic -- providers may ignore it; it never affects the request sent to the LLM. */
   callLabel?: string
+  /** Phase 3E: aborting it cancels the request. The provider closes the HTTP request and rejects
+   * with an AbortError (llm/abortableCache.ts CancelledError) instead of a provider error. */
+  signal?: AbortSignal
+  /** Context length (tokens) for this request (Ollama `num_ctx`). Absent: the server default.
+   * Changing it makes Ollama reload the model with that context. */
+  contextTokens?: number
 }
 
 export interface GenerateStructuredResult {

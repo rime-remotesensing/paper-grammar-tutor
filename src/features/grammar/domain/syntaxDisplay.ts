@@ -1,4 +1,4 @@
-import type { SyntaxAuthorityMeta } from './analyzeSentenceWithSyntaxAuthority.ts'
+import type { SyntaxAuthorityMeta } from './syntaxTrack.ts'
 import type { StanzaToken } from './stanzaSyntaxAuthority.ts'
 import { buildStanzaHierarchicalTree } from './stanzaStructureTree.ts'
 import type { StructureTreeNode } from './structureTree.ts'

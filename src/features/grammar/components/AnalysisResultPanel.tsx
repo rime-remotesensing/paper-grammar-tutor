@@ -2,34 +2,26 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { DEFAULT_TEMPERATURE } from '../../../config/settings'
 import type { LLMProvider } from '../../../llm/types'
 import type { AnalysisSession } from '../domain/analysisSession'
-import type { SyntaxAuthorityMeta } from '../domain/analyzeSentenceWithSyntaxAuthority'
+import type { SyntaxAuthorityMeta } from '../domain/syntaxTrack'
 import { createRequestGuard } from '../../ocr/domain/requestGuard'
 import { getReadingGuide } from '../domain/readingGuideService'
-import { startReadingSupport } from '../domain/readingSupportOrchestrator'
-import { applyFocusedWhereClauseRepair } from '../domain/whereClauseRelocation'
 import { buildDisplayedStructureTree } from '../domain/syntaxDisplay'
-import { buildSyntaxView, STATE_NOTICE, usesLegacyStructureCalls } from '../domain/syntax/syntaxView'
+import { buildSyntaxView, STATE_NOTICE } from '../domain/syntax/syntaxView'
 import { StructureTreeView } from './StructureTreeView'
 import { TreeContextualReadingPanel } from './TreeContextualReadingPanel'
 import type { ReadingGuide } from '../schemas/readingGuide.schema'
-import { isSentenceCoreFailure } from '../domain/sentenceCoreRecovery'
 import { projectPrimaryCore } from '../domain/sentenceCoreSet'
 import type { StructureTreeNode } from '../domain/structureTree'
 import { structureTreeNodeKey, structureTreeNodeSpan } from '../domain/treeReadingMatching'
 import { activeTreeNodeKey, EMPTY_TREE_READING_INTERACTION, reduceTreeReadingInteraction } from '../domain/treeReadingInteraction'
-import { findVocabularyForTreeNode, groundVocabularyForDisplay, vocabularyPartOfSpeechLabel } from '../domain/vocabularyPresentation'
+import { filterExpressionsByParse, presentVocabulary, vocabularyForTreeSpan } from '../domain/learningSupportPresentation'
 import { restoreMathRunsInStructureTree } from '../domain/mathRunPresentation'
 import { prepareExpressionsForDisplay } from '../domain/expressionPresentation'
 import { projectAnalysisSpanToSourceHighlight } from '../domain/sourceSentenceHighlight'
 import type { Projection } from '../domain/textProjection'
-import { deriveTreeReadingTargets, findTreeReadingTargetForNode } from '../domain/treeReadingTargets'
-import type {
-  ClauseKind,
-  GrammaticalRole,
-  ModifierKind,
-  SentenceCoreSet,
-  Span,
-} from '../schemas/grammarAnalysis.schema'
+import { findTreeReadingTargetForNode } from '../domain/treeReadingTargets'
+import { deriveReadingGuideRequest } from '../domain/readingTargetSyntax'
+import type { SentenceCoreSet, Span } from '../schemas/grammarAnalysis.schema'
 
 interface AnalysisResultPanelProps {
   /** Phase 2C: one analysis request (analysisSession.ts), progressively filled by the syntax
@@ -41,41 +33,15 @@ interface AnalysisResultPanelProps {
   /** The exact source->analysis character mapping captured with the request (Prototype
    * 2.6G2.8E): the authority for projecting a Tree span back to the source sentence. */
   projection: Projection
-  /** Phase 2A: projection of the source-faithful ReadingGuide text (Prototype 2.6G2.8M2.2c --
-   * no MATH_EXPR), the coordinate space of the ReadingGuide expressions. */
-  readingGuideProjection: Projection
+  /** Phase 3C: projection of the text every LLM call receives (llmInputProjection.ts: source-
+   * faithful mathematics, "[EQUATION_n]" for display equations) -- the coordinate space of the
+   * vocabulary and of the Reading Guide expressions. */
+  llmProjection: Projection
   provider: LLMProvider
   model: string | null
   /** Re-runs only the grammar track (vocabulary / translation) of this request. */
   onRetryGrammar: () => void
   onNoteChange: (note: string) => void
-}
-
-const MODIFIER_KIND_LABEL: Record<ModifierKind, string> = {
-  prepositionalPhrase: '前置詞句',
-  participlePhrase: '分詞句',
-  infinitivePhrase: '不定詞句',
-  relativeClause: '関係詞節',
-  adverbialPhrase: '副詞句',
-  appositive: '同格',
-  other: 'その他',
-}
-
-const CLAUSE_KIND_LABEL: Record<ClauseKind, string> = {
-  nounClause: '名詞節',
-  adjectiveClause: '形容詞節',
-  adverbClause: '副詞節',
-  other: 'その他',
-}
-
-const GRAMMATICAL_ROLE_LABEL: Record<GrammaticalRole, string> = {
-  subject: '主語',
-  object: '目的語',
-  complement: '補語',
-  modifier: '修飾',
-  adverbial: '副詞的修飾',
-  apposition: '同格',
-  other: 'その他',
 }
 
 type AsyncStatus = 'idle' | 'loading' | 'success' | 'error'
@@ -110,9 +76,8 @@ function findTreeNode(nodes: readonly StructureTreeNode[], key: string): Structu
   return null
 }
 
-export function AnalysisResultPanel({ session, projection, readingGuideProjection, provider, model, onRetryGrammar, onNoteChange }: AnalysisResultPanelProps) {
+export function AnalysisResultPanel({ session, projection, llmProjection, provider, model, onRetryGrammar, onNoteChange }: AnalysisResultPanelProps) {
   const sourceText = session.sourceText
-  const readingGuideText = readingGuideProjection.text
   const [treeInteraction, dispatchTreeInteraction] = useReducer(
     reduceTreeReadingInteraction,
     EMPTY_TREE_READING_INTERACTION,
@@ -132,7 +97,6 @@ export function AnalysisResultPanel({ session, projection, readingGuideProjectio
   const stanzaTokens = syntaxValue?.stanzaTokens ?? null
   const effectiveCoreSet = syntaxValue?.coreSet ?? EMPTY_CORE_SET
   const core = useMemo(() => syntaxValue?.core ?? projectPrimaryCore(EMPTY_CORE_SET), [syntaxValue])
-  const coreFailure = isSentenceCoreFailure(core)
   const displayedTree = useMemo(
     () => buildDisplayedStructureTree(analysisText, syntaxAuthority, stanzaTokens, projection, syntaxValue?.syntax ?? null, effectiveCoreSet),
     // the syntax track result is the identity of everything above
@@ -151,12 +115,11 @@ export function AnalysisResultPanel({ session, projection, readingGuideProjectio
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [syntaxValue, projection, sourceText, displayedTree])
   const showStructure = syntaxSettled && syntaxView.state === 'structure'
-  const legacyStructureCalls = usesLegacyStructureCalls(syntaxAuthority, !coreFailure)
   // Prototype 2.6G2.8M2.2a Track B: every text-bearing field of the Tree is restored once, here,
   // so the internal "MATH_EXPR" token is never shown; offsets are untouched.
   const tree = useMemo(() => restoreMathRunsInStructureTree(displayedTree.nodes, projection, sourceText), [displayedTree, projection, sourceText])
 
-  // ---- grammar track (Qwen: vocabulary, reference translation, debug fields) ----------------
+  // ---- learning-support track (Qwen: vocabulary + reference translation; Phase 3A) ----------
   const grammarStatus = session.grammar.status
   const grammar = session.grammar.value
 
@@ -164,25 +127,33 @@ export function AnalysisResultPanel({ session, projection, readingGuideProjectio
   const [readingGuideStatus, setReadingGuideStatus] = useState<AsyncStatus>('idle')
   const [readingGuide, setReadingGuide] = useState<ReadingGuide | null>(null)
   const readingGuideGuardRef = useRef(createRequestGuard())
-  // The legacy structure calls (PredicateStructure / where-clause / relative-link) are still
-  // made where Phase 2B made them, but nothing they return is displayed (the Tree is the Stanza
-  // Tree); removing them is Phase 3. They now run AFTER ReadingGuide, so the serial Ollama
-  // queue never makes a visible result wait for them.
-  const legacyGuardRef = useRef(createRequestGuard())
 
-  const readingTargetsFor = () => deriveTreeReadingTargets(tree, analysisText, projection, sourceText)
+  // Phase 3C: the Reading Guide request -- LLM text, Tree targets WITH parse facts (a whole
+  // prepositional phrase is one target), and the parsed-words line (readingTargetSyntax.ts).
+  const readingGuideRequest = useMemo(
+    () => deriveReadingGuideRequest({ session, tree, sourceText }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the syntax result / projections are the identity
+    [tree, session.syntax, session.projection, session.llmProjection, sourceText],
+  )
+
+  // Phase 3E: the AbortController of the running Reading Guide request; aborted when a newer run
+  // starts, on retry, and when the panel unmounts (a new sentence, a clear, Floating toggle). The
+  // shared LLM call survives a quick remount (llm/abortableCache.ts grace period).
+  const readingGuideAbortRef = useRef<AbortController | null>(null)
 
   const runReadingGuide = async (requestId: number): Promise<void> => {
     if (!model) return
+    readingGuideAbortRef.current?.abort()
+    const controller = new AbortController()
+    readingGuideAbortRef.current = controller
     setReadingGuideStatus('loading')
     try {
       const outcome = await getReadingGuide({
         provider,
         model,
-        originalText: readingGuideText,
-        sentenceCore: core,
-        targets: readingTargetsFor(),
+        ...readingGuideRequest.params,
         temperature: DEFAULT_TEMPERATURE,
+        signal: controller.signal,
       })
       if (!readingGuideGuardRef.current.isCurrent(requestId)) return
       if (outcome.success) {
@@ -197,36 +168,6 @@ export function AnalysisResultPanel({ session, projection, readingGuideProjectio
     }
   }
 
-  const runLegacyStructureCalls = async (requestId: number): Promise<void> => {
-    if (!model || !legacyStructureCalls) return
-    const { structure: structurePromise, relativeLink: relativeLinkPromise } = startReadingSupport({
-      provider,
-      model,
-      originalText: analysisText,
-      sentenceCore: core,
-      temperature: DEFAULT_TEMPERATURE,
-    })
-    try {
-      const outcome = await structurePromise
-      if (!legacyGuardRef.current.isCurrent(requestId)) return
-      if (outcome.success) {
-        await applyFocusedWhereClauseRepair({
-          provider,
-          model,
-          temperature: DEFAULT_TEMPERATURE,
-          sentence: analysisText,
-          sentenceCore: core,
-          structure: outcome.structure,
-        })
-      }
-    } catch {
-      // not displayed; a failure has no visible effect
-    }
-    if (relativeLinkPromise) {
-      try { await relativeLinkPromise } catch { /* not displayed */ }
-    }
-  }
-
   // Starts once the syntax track has settled (ready OR failed: ReadingGuide still runs, with no
   // Tree targets, when there is no structure), and again only for a new syntax result / model.
   // Grammar-track progress never restarts it, and never resets the Tree pin.
@@ -234,13 +175,14 @@ export function AnalysisResultPanel({ session, projection, readingGuideProjectio
     setReadingGuideStatus('idle')
     setReadingGuide(null)
     const readingGuideRequestId = readingGuideGuardRef.current.next()
-    const legacyRequestId = legacyGuardRef.current.next()
     dispatchTreeInteraction({ type: 'clearPin' })
     if (!model || !syntaxSettled) return
-    void (async () => {
-      await runReadingGuide(readingGuideRequestId)
-      if (readingGuideGuardRef.current.isCurrent(readingGuideRequestId)) await runLegacyStructureCalls(legacyRequestId)
-    })()
+    void runReadingGuide(readingGuideRequestId)
+    return () => {
+      // a newer run / unmount: this run's LLM work is no longer needed
+      readingGuideAbortRef.current?.abort()
+      readingGuideAbortRef.current = null
+    }
     // syntaxValue / syntaxSettled / model are the identity of this reading support run.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [syntaxValue, syntaxSettled, model])
@@ -252,20 +194,25 @@ export function AnalysisResultPanel({ session, projection, readingGuideProjectio
   const activeKey = activeTreeNodeKey(treeInteraction)
   const activeNode = activeKey ? findTreeNode(tree, activeKey) : null
   const activeSpan = activeNode ? structureTreeNodeSpan(activeNode) : null
-  const readingTargets = useMemo(() => deriveTreeReadingTargets(tree, analysisText, projection, sourceText), [tree, analysisText, projection, sourceText])
-  const activeReadingTarget = findTreeReadingTargetForNode(activeNode, readingTargets)
+  const activeReadingTarget = findTreeReadingTargetForNode(activeNode, readingGuideRequest.targets)
   const readingSteps = readingGuide?.readingSteps ?? []
-  // Prototype 2.6G2.8M2.2c / Phase 2A: ReadingGuide expressions are grounded against the
-  // ReadingGuide text, so its own projection is passed (same coordinate space).
-  const displayedExpressions = prepareExpressionsForDisplay(readingGuide?.expressions ?? [], undefined, readingGuideProjection, sourceText)
-  // Vocabulary spans are relative to the grammar track's normalized text.
-  const groundedVocabulary = useMemo(
-    () => (grammar ? groundVocabularyForDisplay(grammar.analysis.vocabulary, grammar.analysis.normalizedText, projection, sourceText) : []),
-    [grammar, projection, sourceText],
+  // Phase 3C: expressions are grounded in the LLM text; one made only of function words is dropped
+  // by the parse (filterExpressionsByParse), then grouped / restored as before.
+  const displayedExpressions = prepareExpressionsForDisplay(
+    filterExpressionsByParse(readingGuide?.expressions ?? [], llmProjection, session.projection, session.syntax.status === 'ready' ? syntaxValue : null),
+    undefined,
+    llmProjection,
+    sourceText,
   )
-  const displayedVocabulary = activeSpan
-    ? findVocabularyForTreeNode(activeSpan, groundedVocabulary)
-    : groundedVocabulary
+  // Phase 3B: the LLM chooses the vocabulary and its contextual meaning; the part of speech, verb
+  // form, role and phrase kind come from the parse (learningSupportPresentation.ts). Items are in
+  // SOURCE coordinates, so the Tree filter compares source ranges.
+  const vocabulary = useMemo(
+    () => (grammar ? presentVocabulary({ learning: grammar, session, syntaxValue: session.syntax.status === 'ready' ? syntaxValue : null, sourceText }) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- session.projection / syntax result are the identity
+    [grammar, syntaxValue, session.syntax.status, session.projection, sourceText],
+  )
+  const displayedVocabulary = vocabularyForTreeSpan(vocabulary, activeSpan, projection)
   const sourceHighlight = projectAnalysisSpanToSourceHighlight(sourceText, projection, activeSpan)
 
   return (
@@ -431,15 +378,21 @@ export function AnalysisResultPanel({ session, projection, readingGuideProjectio
                   <li key={`${v.start}:${v.end}`}>
                     <p className="vocabulary-card-heading">
                       <span className="card-title">{v.word}</span>
-                      <span className="vocabulary-pos">{vocabularyPartOfSpeechLabel(v.partOfSpeech)}</span>
+                      <span className="vocabulary-pos">
+                        {[v.partOfSpeechLabel ?? (syntaxSettled ? '品詞：判定できません' : '品詞を確認中…'), v.kindLabel].filter(Boolean).join('・')}
+                      </span>
                     </p>
                     <p>{v.contextualMeaning}</p>
+                    {v.grammar?.role && <p className="empty-note">文中の働き：{v.grammar.role}</p>}
                   </li>
                 ))}
               </ul>
             )}
             {grammar && !grammar.meta.schemaValid && (
-              <p className="analysis-warning" role="alert">語彙・参考訳の生成結果を正しく取得できませんでした。表示できる範囲の情報です。</p>
+              <>
+                <p className="analysis-warning" role="alert">語彙・参考訳の生成結果を正しく取得できませんでした。表示できる範囲の情報です。</p>
+                <button type="button" onClick={onRetryGrammar}>再試行</button>
+              </>
             )}
           </div>
         </section>
@@ -502,66 +455,8 @@ export function AnalysisResultPanel({ session, projection, readingGuideProjectio
       {grammar && (
       <>
       <details className="meta-details">
-        <summary>従来の解析情報（デバッグ用）</summary>
-        <section>
-          <h2>修飾関係</h2>
-          {grammar.analysis.modifiers.length === 0 ? (
-            <p className="empty-note">特筆すべき修飾関係はありません。</p>
-          ) : (
-            <ul className="card-list">
-              {grammar.analysis.modifiers.map((m, i) => (
-                <li key={i}>
-                  <p className="card-title">{m.phrase.text}</p>
-                  <p>
-                    種類: {MODIFIER_KIND_LABEL[m.kind]} / 修飾先: {spanText(m.target, '不明')}
-                  </p>
-                  <p>{m.explanation}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section>
-          <h2>節</h2>
-          {grammar.analysis.clauses.length === 0 ? (
-            <p className="empty-note">従属節は検出されませんでした。</p>
-          ) : (
-            <ul className="card-list">
-              {grammar.analysis.clauses.map((c, i) => (
-                <li key={i}>
-                  <p className="card-title">{c.span.text}</p>
-                  <p>
-                    種類: {CLAUSE_KIND_LABEL[c.kind]} / 役割: {GRAMMATICAL_ROLE_LABEL[c.grammaticalRole]}
-                  </p>
-                  <p>{c.roleExplanation}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {grammar.analysis.phrases.length > 0 && (
-          <section>
-            <h2>熟語・定型表現</h2>
-            <ul className="card-list">
-              {grammar.analysis.phrases.map((p, i) => (
-                <li key={i}>
-                  <p className="card-title">{p.span.text}</p>
-                  <p>{p.meaning}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-      </details>
-
-      <details className="meta-details">
         <summary>解析メタ情報（デバッグ用）</summary>
         <dl>
-          <dt>confidence</dt>
-          <dd>{grammar.analysis.confidence.toFixed(2)}</dd>
           <dt>schemaValid</dt>
           <dd>{String(grammar.meta.schemaValid)}</dd>
           <dt>regenerated</dt>
@@ -574,32 +469,7 @@ export function AnalysisResultPanel({ session, projection, readingGuideProjectio
               <dd>{grammar.meta.parseError}</dd>
             </>
           )}
-          <dt>coreRepair</dt>
-          <dd>
-            {grammar.coreRepair.failureReason} → {grammar.coreRepair.strategy} ({grammar.coreRepair.status})
-          </dd>
-          <dt>complementVerification</dt>
-          <dd>
-            {grammar.verification.status}
-            {grammar.verification.classification && ` (${grammar.verification.classification} / ${grammar.verification.reasonCode})`}
-          </dd>
-          {grammar.verification.status === 'confirmed_supplementary_ing' && (
-            <>
-              <dt>rawC（検証前・置換前）</dt>
-              <dd>{grammar.rawCore.complement?.text ?? 'null'}</dd>
-            </>
-          )}
         </dl>
-        {grammar.analysis.needsMoreContext && (
-          <p className="empty-note">前後の文脈があるとより正確に解析できる可能性があります。</p>
-        )}
-        {grammar.analysis.uncertainties.length > 0 && (
-          <ul>
-            {grammar.analysis.uncertainties.map((u, i) => (
-              <li key={i}>{u}</li>
-            ))}
-          </ul>
-        )}
       </details>
       </>
       )}

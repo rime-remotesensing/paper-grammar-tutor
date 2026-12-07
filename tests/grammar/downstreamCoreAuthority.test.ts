@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { getPredicateStructure, resetPredicateStructureCache } from '../../src/features/grammar/domain/predicateStructureService'
 import { getReadingGuide, resetReadingGuideCache } from '../../src/features/grammar/domain/readingGuideService'
 import type { SentenceCore } from '../../src/features/grammar/schemas/grammarAnalysis.schema'
 import type {
@@ -59,12 +58,6 @@ class CountingProvider implements LLMProvider {
   }
 }
 
-const VALID_STRUCTURE_RESPONSE = JSON.stringify({
-  subjectModifiers: [],
-  predicates: [{ text: 'describe', relation: 'main', dependents: [{ text: 'the method', role: 'object', children: [] }] }],
-  sentenceModifiers: [],
-})
-
 const VALID_READING_GUIDE_RESPONSE = JSON.stringify({
   readingSteps: [{ targetId: 'tree-0', guidance: 'Weを先に受け取る。' }],
   expressions: [],
@@ -77,24 +70,7 @@ const TARGETS = [{
 }]
 
 beforeEach(() => {
-  resetPredicateStructureCache()
   resetReadingGuideCache()
-})
-
-describe('predicateStructureService — rawCore vs effectiveCore never share a cache entry', () => {
-  it('calling with rawCore then effectiveCore triggers TWO separate LLM calls (different cache keys)', async () => {
-    const provider = new CountingProvider(VALID_STRUCTURE_RESPONSE)
-    await getPredicateStructure({ provider, model: 'test-model', originalText: SENTENCE, sentenceCore: RAW_SVOC_CORE, temperature: 0.1 })
-    await getPredicateStructure({ provider, model: 'test-model', originalText: SENTENCE, sentenceCore: EFFECTIVE_SVO_CORE, temperature: 0.1 })
-    expect(provider.callCount).toBe(2)
-  })
-
-  it('calling with the SAME effectiveCore twice reuses the cache (one call)', async () => {
-    const provider = new CountingProvider(VALID_STRUCTURE_RESPONSE)
-    await getPredicateStructure({ provider, model: 'test-model', originalText: SENTENCE, sentenceCore: EFFECTIVE_SVO_CORE, temperature: 0.1 })
-    await getPredicateStructure({ provider, model: 'test-model', originalText: SENTENCE, sentenceCore: EFFECTIVE_SVO_CORE, temperature: 0.1 })
-    expect(provider.callCount).toBe(1)
-  })
 })
 
 describe('readingGuideService — rawCore vs effectiveCore never share a cache entry', () => {

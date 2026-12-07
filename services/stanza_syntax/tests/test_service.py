@@ -42,7 +42,7 @@ def test_analyze_schema_shape(client: TestClient) -> None:
     assert "tokens" in body
     assert len(body["tokens"]) > 0
     for token in body["tokens"]:
-        for key in ("id", "text", "lemma", "upos", "head", "deprel", "start", "end", "feats"):
+        for key in ("id", "text", "lemma", "upos", "head", "deprel", "start", "end", "feats", "xpos"):
             assert key in token
         assert isinstance(token["id"], int)
         assert isinstance(token["start"], int)
@@ -64,6 +64,17 @@ def test_feats_exposes_verb_form(client: TestClient) -> None:
     assert collected["feats"] is not None and "VerbForm=Part" in collected["feats"]
     assert analyzed["feats"] is not None and "VerbForm=Part" in analyzed["feats"]
     assert and_token["feats"] is None
+
+
+
+def test_xpos_is_forwarded(client: TestClient) -> None:
+    # Phase 3B -- the Penn Treebank tag of the same pos processor (gerund / participle evidence).
+    text = "Collecting data, the team analyzed the collected samples."
+    tokens = client.post("/analyze", json={"text": text}).json()["tokens"]
+    collecting = next(t for t in tokens if t["text"] == "Collecting")
+    collected = next(t for t in tokens if t["text"] == "collected")
+    assert collecting["xpos"] == "VBG"
+    assert collected["xpos"] == "VBN"
 
 
 def test_source_offsets_are_exact(client: TestClient) -> None:

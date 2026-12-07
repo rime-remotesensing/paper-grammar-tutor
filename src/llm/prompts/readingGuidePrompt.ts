@@ -3,11 +3,34 @@ import type { TreeReadingTarget } from '../../features/grammar/domain/treeReadin
 const READING_GUIDE_SYSTEM_PROMPT = `Help a Japanese-speaking reader process an English
 sentence left-to-right. The application supplies authoritative Structure Tree targets.
 
+Parse facts:
+- A target may carry "syntax": facts from a dependency parser, written in Japanese grammar terms --
+  the unit kind (名詞句, 前置詞句, 過去分詞の句, 動名詞句, to不定詞句, 定形の節 ...), its role in the
+  sentence, its head word and the head's part of speech (UPOS), the verb form, what it attaches
+  to, and whether it contains coordination. Treat these facts as given and never contradict them: a head tagged
+  NOUN is a noun, not a verb; a participle or gerund is not a finite main verb; a target the
+  facts call a modifier of a noun does not modify the verb. Use the facts to explain HOW the
+  part is read; do not merely restate them as grammar labels.
+- ONLY when syntax.uncertain is true: do not present that relation as certain; give the reading
+  that fits the meaning and mark it as a likely reading. When the facts are not uncertain, state
+  the relation directly -- never add a hedge, and never write a note that only repeats the text.
+  Every note says what the part adds or what it attaches to (and, for a modifier, from which side).
+- Use only the grammar terms the facts give (their unit and role, in Japanese); do not add other
+  grammar labels of your own -- describe the relation in plain words instead.
+- Write grammar terms in Japanese exactly as the facts give them (句, 節, 名詞句, 前置詞句 ...).
+  Never write 短語 (a Chinese term; Japanese uses 句), never use Chinese words (e.g. write と, not
+  和, for "and"), and never copy English grammar labels or Chinese sentences into the guidance.
+- A target whose syntax.unit is "前置詞句" is ONE unit of meaning (the preposition,
+  its noun phrase and that noun phrase's modifiers): explain what relation the whole phrase
+  expresses (e.g. condition, contrast, addition, viewpoint, means, place, time) and what it
+  qualifies. Never explain the preposition or the noun alone.
+
 readingSteps:
-- Return only targetId and a concise Japanese guidance string.
-- Use ONLY targetIds in the supplied target list. Never invent an ID, source text, or offset.
-- A target may be omitted when it has no useful reading guidance. Do not force a note for a
-  trivial copular verb.
+- readingSteps is an object whose keys are exactly the supplied targetIds; each value is one
+  concise guidance string in JAPANESE (never English or Chinese), or "" when the target needs no
+  note. Never invent an ID, source text, or offset.
+- Give a note for each target that has something useful to explain; use "" (or leave it out) rather than a note
+  that only names the grammar role.
 - Explain HOW to read: what to take first, what attaches next, what an element modifies, or
   how coordinated items correspond. A short gloss is fine, but never translate the full
   sentence.
@@ -93,6 +116,10 @@ expressions:
   be the single contiguous span that includes that same preposition -- never split one fixed
   phrase into a bare-verb entry plus a separate preposition-phrase entry.
 - Return [] when there is no useful expression; never invent one.
+- Keep expressions consistent with the "Parsed words" line (word/UPOS). A single preposition, or a
+  preposition followed by an ordinary noun used only in its literal sense, is NOT an expression.
+  A multiword preposition (preposition + noun + preposition working as one preposition) or a
+  fixed prepositional frame IS an expression, and its pattern keeps all of its words.
 
 Example expressions output for "The estimates are based on ground-truth measurements and are
 evaluated in terms of root-mean-square error, which stems from instrument noise.":
@@ -116,13 +143,23 @@ export interface ReadingGuidePromptPair {
   user: string
 }
 
+/** Bump whenever the prompt or the target payload changes; part of the Reading Guide cache key. */
+/** 3: parse facts in Japanese grammar terms; no 短語 / English labels in the guidance.
+ * 4: compact target lines + the prompt size budget (READING_GUIDE_PROMPT_CHAR_BUDGET).
+ * 5: the likely-reading hedge only for uncertain facts; every note states the relation.
+ * 6: exactly one note per target, a note for every target (repeats emptied whole sentences).
+ * 7: readingSteps keyed by targetId (request-specific schema), "" for no note; Japanese only. */
+export const READING_GUIDE_PROMPT_VERSION = 8 // 8: optional keys; equation rule only with an equation; only the facts' grammar terms
+
 export function buildReadingGuidePrompt(
   sentence: string,
   targets: readonly TreeReadingTarget[],
+  parsedWords: string | null = null,
+  charBudget: number = READING_GUIDE_PROMPT_CHAR_BUDGET,
 ): ReadingGuidePromptPair {
   return {
     system: READING_GUIDE_SYSTEM_PROMPT,
-    user: buildUserPrompt(sentence, targets),
+    user: buildUserPrompt(sentence, targets, parsedWords, charBudget),
   }
 }
 
@@ -131,10 +168,12 @@ export function buildReadingGuideRepairPrompt(
   targets: readonly TreeReadingTarget[],
   previousRawText: string,
   validationError: string,
+  parsedWords: string | null = null,
+  charBudget: number = READING_GUIDE_PROMPT_CHAR_BUDGET,
 ): ReadingGuidePromptPair {
   return {
     system: READING_GUIDE_SYSTEM_PROMPT,
-    user: `${buildUserPrompt(sentence, targets)}
+    user: `${buildUserPrompt(sentence, targets, parsedWords, charBudget)}
 
 Your previous output was invalid:
 ${previousRawText}
@@ -147,15 +186,65 @@ source text in readingSteps.`,
   }
 }
 
-function buildUserPrompt(sentence: string, targets: readonly TreeReadingTarget[]): string {
+/**
+ * Phase 3C — prompt size budget. The model runs with a 4096-token context; a longer prompt is
+ * silently truncated by Ollama (its first half is dropped, rules included). Long sentences with
+ * many targets already exceeded it in Phase 2C (an 80-word sentence: ~4150 tokens); the parse facts
+ * would push them to ~5800. The user prompt is therefore compact (one target per line, fields equal
+ * to displayText left out) and, when system + user still exceed the budget, it is reduced step by
+ * step: first the parsed-words line, then the parse facts down to unit / uncertainty, then the
+ * duplicated target texts. ~4 characters per token was measured on the Phase 3 quality set.
+ */
+export const READING_GUIDE_PROMPT_CHAR_BUDGET = 13_500
+
+/** The character budget for a context of `contextTokens` (~3.9 characters per token measured;
+ * ~600 tokens kept for the answer). 4096 tokens -> READING_GUIDE_PROMPT_CHAR_BUDGET. */
+export function readingGuideCharBudget(contextTokens: number | undefined): number {
+  if (!contextTokens || contextTokens <= 4096) return READING_GUIDE_PROMPT_CHAR_BUDGET
+  return Math.floor((contextTokens - 600) * 3.9)
+}
+
+type Detail = 0 | 1 | 2 | 3
+
+/** The parse facts as sent to the LLM (token ids and empty fields are left out). */
+function compactSyntax(facts: NonNullable<TreeReadingTarget['syntax']>, parentDisplayText: string | null, detail: Detail): Record<string, unknown> {
+  if (detail >= 2) return { unit: facts.unit, ...(facts.uncertain ? { uncertain: true } : {}) }
+  return {
+    unit: facts.unit,
+    role: facts.role,
+    ...(facts.head ? { head: facts.head, headPos: facts.headPos } : {}),
+    ...(facts.verbForm ? { verbForm: facts.verbForm } : {}),
+    ...(facts.attachesTo && facts.attachesTo !== parentDisplayText ? { attachesTo: facts.attachesTo } : {}),
+    ...(facts.coordinated ? { coordinated: true } : {}),
+    ...(facts.uncertain ? { uncertain: true, uncertainty: facts.uncertainty } : {}),
+  }
+}
+
+function buildUserPrompt(sentence: string, targets: readonly TreeReadingTarget[], parsedWords: string | null, charBudget: number): string {
+  const fits = (user: string) => READING_GUIDE_SYSTEM_PROMPT.length + user.length <= charBudget
+  for (const detail of [0, 1, 2, 3] as const) {
+    const user = buildUserPromptAt(sentence, targets, parsedWords, detail)
+    if (fits(user)) return user
+  }
+  // Still too long (a very long sentence): list as many targets as fit, in Tree order. Notes for
+  // the others are simply missing (a target may have no note) -- better than Ollama silently
+  // dropping the beginning of the prompt, i.e. the rules.
+  for (let n = targets.length - 1; n >= 1; n--) {
+    const user = buildUserPromptAt(sentence, targets.slice(0, n), parsedWords, 3, targets.length)
+    if (fits(user)) return user
+  }
+  return buildUserPromptAt(sentence, targets.slice(0, 1), parsedWords, 3, targets.length)
+}
+
+function buildUserPromptAt(sentence: string, targets: readonly TreeReadingTarget[], parsedWords: string | null, detail: Detail, totalTargets = targets.length): string {
   const compactTargets = targets.map((target) => ({
     targetId: target.targetId,
     displayText: target.displayText,
-    authorityText: target.authorityText,
-    interactionText: target.interactionText,
+    ...(detail < 3 && target.authorityText !== target.displayText ? { authorityText: target.authorityText } : {}),
+    ...(detail < 3 && target.interactionText !== target.displayText ? { interactionText: target.interactionText } : {}),
     role: target.role,
-    parentTargetId: target.parentTargetId,
-    parentDisplayText: target.parentDisplayText,
+    ...(target.parentTargetId !== null ? { parentTargetId: target.parentTargetId, parentDisplayText: target.parentDisplayText } : {}),
+    ...(target.syntax ? { syntax: compactSyntax(target.syntax, target.parentDisplayText, detail) } : {}),
   }))
   const requirements: string[] = []
   for (const target of targets) {
@@ -165,13 +254,28 @@ function buildUserPrompt(sentence: string, targets: readonly TreeReadingTarget[]
     if (target.parentDisplayText && ['modifier', 'condition', 'range', 'clause', 'relativeClause'].includes(target.role)) {
       requirements.push(`${target.targetId}: explain how this information attaches to parent "${target.parentDisplayText}" from the right.`)
     }
+    if (target.syntax?.unit === '前置詞句') {
+      requirements.push(`${target.targetId}: explain the WHOLE prepositional phrase as one unit of meaning.`)
+    }
+    if (target.syntax?.uncertain) {
+      requirements.push(`${target.targetId}: the parse is uncertain here; do not state the relation as certain.`)
+    }
     if (target.interactionText !== target.displayText) {
       requirements.push(`${target.targetId}: take displayText first, then explain that later information in interactionText is attached.`)
     }
+  }
+  // Phase 3 final: the equation rule only when the sentence has a display equation (stated always,
+  // it made the model invent placeholders such as "[式 (0)]" in sentences without one)
+  if (/\[EQUATION(?:_\d+)?\]/.test(sentence)) {
+    requirements.push('EQUATIONS: "[EQUATION]" / "[EQUATION_n]" is one displayed equation: keep it exactly as written and never invent another one. Copy mathematical symbols and values exactly as printed.')
   }
   if (/\brespectively\b/i.test(sentence)) {
     requirements.push('RESPECTIVELY: explicitly write every concrete first-list → second-list pair; a generic respectively explanation is invalid.')
   }
 
-  return `Sentence:\n${sentence}\n\nAuthoritative Tree reading targets:\n${JSON.stringify(compactTargets, null, 2)}\n\nMandatory checks for this request:\n${requirements.join('\n') || '- Follow the general rules.'}`
+  const words = parsedWords && detail === 0 ? `\n\nParsed words (word/UPOS):\n${parsedWords}` : ''
+  const targetLines = `[\n${compactTargets.map((t) => JSON.stringify(t)).join(',\n')}\n]`
+  const limited = targets.length < totalTargets ? `\n(Only the first ${targets.length} of ${totalTargets} targets are listed because of the prompt size limit.)` : ''
+  return `Sentence:\n${sentence}${words}\n\nAuthoritative Tree reading targets (fields equal to displayText are omitted):\n${targetLines}${limited}\n\nMandatory checks for this request:\n${requirements.join('\n') || '- Follow the general rules.'}
+- Write every note in Japanese.`
 }

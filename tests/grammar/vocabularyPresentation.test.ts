@@ -35,6 +35,7 @@ describe('prepareVocabularyForDisplay', () => {
       word: 'respectively',
       contextualMeaning: 'それぞれ、各々その順に',
       partOfSpeech: 'adverb',
+      kind: 'general',
       start: 23,
       end: 35,
     }])

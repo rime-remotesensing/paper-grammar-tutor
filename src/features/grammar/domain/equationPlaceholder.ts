@@ -50,10 +50,7 @@ export function restoreEquationPlaceholdersForDisplay(text: string): string {
  * utility; callers pass their own already-typed object and get the same shape back. */
 interface FreeTextAnalysisFields {
   referenceTranslation: string | null
-  vocabulary: { word: string; contextualMeaning: string; partOfSpeech: string }[]
-  phrases: { meaning: string }[]
-  modifiers: { explanation: string }[]
-  clauses: { roleExplanation: string }[]
+  vocabulary: { word: string; contextualMeaning: string }[]
 }
 
 /**
@@ -68,8 +65,5 @@ export function restoreEquationPlaceholdersInFreeText<T extends FreeTextAnalysis
     ...analysis,
     referenceTranslation: analysis.referenceTranslation === null ? null : restoreEquationPlaceholdersForDisplay(analysis.referenceTranslation),
     vocabulary: analysis.vocabulary.map((v) => ({ ...v, contextualMeaning: restoreEquationPlaceholdersForDisplay(v.contextualMeaning) })),
-    phrases: analysis.phrases.map((p) => ({ ...p, meaning: restoreEquationPlaceholdersForDisplay(p.meaning) })),
-    modifiers: analysis.modifiers.map((m) => ({ ...m, explanation: restoreEquationPlaceholdersForDisplay(m.explanation) })),
-    clauses: analysis.clauses.map((c) => ({ ...c, roleExplanation: restoreEquationPlaceholdersForDisplay(c.roleExplanation) })),
   }
 }

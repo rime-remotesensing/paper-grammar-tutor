@@ -40,6 +40,11 @@ export interface StanzaToken {
    * on any fixture/path that never set it (e.g. pre-2.6G2.6C6A synthetic test tokens) --
    * treated as "no evidence available", never as a positive match. */
   feats?: string | null
+  /** Phase 3B -- the Penn Treebank tag ("VBG", "VBN", "NN", ...) from the same Stanza `pos`
+   * processor, when the syntax service forwards it (services/stanza_syntax/main.py,
+   * serviceVersion "phase3b-xpos-1"). Optional: an older running service omits it, and every
+   * consumer treats its absence as "no evidence". Read only by vocabularyGrammar.ts. */
+  xpos?: string | null
 }
 
 export function normalizeDep(dep: string): string {

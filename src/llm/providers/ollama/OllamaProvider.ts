@@ -4,6 +4,7 @@ import {
   LIST_MODELS_TIMEOUT_MS,
   OLLAMA_KEEP_ALIVE,
 } from '../../../config/settings.ts'
+import { CancelledError } from '../../abortableCache.ts'
 import { recordOllamaCall } from '../../timing.ts'
 import type {
   GenerateStructuredRequest,
@@ -95,13 +96,16 @@ export class OllamaProvider implements LLMProvider {
               { role: 'user', content: request.userPrompt },
             ],
             format: request.jsonSchema,
-            options: { temperature: request.temperature },
+            options: { temperature: request.temperature, ...(request.contextTokens ? { num_ctx: request.contextTokens } : {}) },
             keep_alive: OLLAMA_KEEP_ALIVE,
           }),
         },
         GENERATE_TIMEOUT_MS,
+        request.signal,
       )
     } catch (err) {
+      // Phase 3E: the caller cancelled (a newer analysis, a clear): not a provider failure
+      if (request.signal?.aborted) throw new CancelledError()
       throw new LLMProviderError(describeNetworkError(err), err)
     }
 
@@ -110,7 +114,13 @@ export class OllamaProvider implements LLMProvider {
       throw new LLMProviderError(`Ollama responded with HTTP ${res.status}: ${body.slice(0, 300)}`)
     }
 
-    const data = (await res.json()) as OllamaChatResponse
+    let data: OllamaChatResponse
+    try {
+      data = (await res.json()) as OllamaChatResponse
+    } catch (err) {
+      if (request.signal?.aborted) throw new CancelledError()
+      throw new LLMProviderError('Ollama response could not be read', err)
+    }
     const rawText = data.message?.content
     if (typeof rawText !== 'string') {
       throw new LLMProviderError('Ollama response did not contain message.content')
@@ -153,13 +163,19 @@ async function fetchWithTimeout(
   url: string,
   init: RequestInit,
   timeoutMs: number,
+  external?: AbortSignal,
 ): Promise<Response> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
+  // Phase 3E: a caller's cancellation aborts the same fetch (closing the HTTP connection)
+  const onExternalAbort = () => controller.abort()
+  if (external?.aborted) controller.abort()
+  else external?.addEventListener('abort', onExternalAbort, { once: true })
   try {
     return await fetch(url, { ...init, signal: controller.signal })
   } finally {
     clearTimeout(timer)
+    external?.removeEventListener('abort', onExternalAbort)
   }
 }
 
