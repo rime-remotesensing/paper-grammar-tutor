@@ -1,10 +1,10 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { DEFAULT_TEMPERATURE } from '../../../config/settings'
 import type { LLMProvider } from '../../../llm/types'
-import type { VerifiedSentenceAnalysisWithSyntaxAuthority } from '../domain/analyzeSentenceWithSyntaxAuthority'
+import type { AnalysisSession } from '../domain/analysisSession'
+import type { SyntaxAuthorityMeta } from '../domain/analyzeSentenceWithSyntaxAuthority'
 import { createRequestGuard } from '../../ocr/domain/requestGuard'
 import { getReadingGuide } from '../domain/readingGuideService'
-import { getPredicateStructure } from '../domain/predicateStructureService'
 import { startReadingSupport } from '../domain/readingSupportOrchestrator'
 import { applyFocusedWhereClauseRepair } from '../domain/whereClauseRelocation'
 import { buildDisplayedStructureTree } from '../domain/syntaxDisplay'
@@ -12,9 +12,8 @@ import { buildSyntaxView, STATE_NOTICE, usesLegacyStructureCalls } from '../doma
 import { StructureTreeView } from './StructureTreeView'
 import { TreeContextualReadingPanel } from './TreeContextualReadingPanel'
 import type { ReadingGuide } from '../schemas/readingGuide.schema'
-import type { PredicateStructure } from '../schemas/predicateStructure.schema'
-import type { GroundedRelativeLinkRelation } from '../domain/relativeLinkGrounding'
 import { isSentenceCoreFailure } from '../domain/sentenceCoreRecovery'
+import { projectPrimaryCore } from '../domain/sentenceCoreSet'
 import type { StructureTreeNode } from '../domain/structureTree'
 import { structureTreeNodeKey, structureTreeNodeSpan } from '../domain/treeReadingMatching'
 import { activeTreeNodeKey, EMPTY_TREE_READING_INTERACTION, reduceTreeReadingInteraction } from '../domain/treeReadingInteraction'
@@ -24,39 +23,32 @@ import { prepareExpressionsForDisplay } from '../domain/expressionPresentation'
 import { projectAnalysisSpanToSourceHighlight } from '../domain/sourceSentenceHighlight'
 import type { Projection } from '../domain/textProjection'
 import { deriveTreeReadingTargets, findTreeReadingTargetForNode } from '../domain/treeReadingTargets'
-import { isStructureTreeSuppliedByStanza, shouldShowPredicateStructureFailureWarning } from '../domain/structureFailurePresentation'
 import type {
   ClauseKind,
   GrammaticalRole,
   ModifierKind,
+  SentenceCoreSet,
   Span,
 } from '../schemas/grammarAnalysis.schema'
 
 interface AnalysisResultPanelProps {
-  result: VerifiedSentenceAnalysisWithSyntaxAuthority
-  /** Prototype 2.6G2.8B item 17: the true selected/typed source sentence (citations, equation
-   * placeholders, and every scientific glyph intact) at the moment this result was produced --
-   * distinct from `result.analysis.originalText`, the internal Stanza-facing projection. The
-   * "英文" panel below displays THIS, never the projection. */
-  sourceText: string
-  /** Prototype 2.6G2.8E: the exact source->analysis character mapping captured at the same
-   * moment as `sourceText`/`result` -- the authority for projecting an active Tree span back
-   * to its true, exact source range (see sourceSentenceHighlight.ts's
-   * projectAnalysisSpanToSourceHighlight). Text search is no longer used for this. */
+  /** Phase 2C: one analysis request (analysisSession.ts), progressively filled by the syntax
+   * track (Basic Skeleton / Structure Tree / source highlight) and the grammar track
+   * (vocabulary / translation / debug fields). App.tsx renders this panel only once the
+   * projections are chosen, and keys it on the source sentence, so progressive updates of the
+   * same request never remount it. */
+  session: AnalysisSession
+  /** The exact source->analysis character mapping captured with the request (Prototype
+   * 2.6G2.8E): the authority for projecting a Tree span back to the source sentence. */
   projection: Projection
-  /** Prototype 2.6G2.8M2.2c -- source-faithful text for ReadingGuide/Ollama ONLY (citation
-   * removal + equation-placeholder renaming + display-equation shielding, deliberately
-   * WITHOUT the final math-run shielding step Stanza needs) -- see
-   * grammarInputNormalization.ts's normalizeSentenceForReadingGuide. MATH_EXPR is a Stanza
-   * syntax-shielding token; it must never leak into the ReadingGuide/Ollama prompt or its
-   * generated output. */
-  readingGuideText: string
-  /** Phase 2A: projection of `readingGuideText` back to `sourceText` (absent only for callers
-   * that predate it) -- lets ReadingGuide expressions, which are grounded against
-   * `readingGuideText`, be filtered/restored by position like the Tree and Basic Skeleton. */
-  readingGuideProjection?: Projection
+  /** Phase 2A: projection of the source-faithful ReadingGuide text (Prototype 2.6G2.8M2.2c --
+   * no MATH_EXPR), the coordinate space of the ReadingGuide expressions. */
+  readingGuideProjection: Projection
   provider: LLMProvider
   model: string | null
+  /** Re-runs only the grammar track (vocabulary / translation) of this request. */
+  onRetryGrammar: () => void
+  onNoteChange: (note: string) => void
 }
 
 const MODIFIER_KIND_LABEL: Record<ModifierKind, string> = {
@@ -88,6 +80,11 @@ const GRAMMATICAL_ROLE_LABEL: Record<GrammaticalRole, string> = {
 
 type AsyncStatus = 'idle' | 'loading' | 'success' | 'error'
 
+/** Shown when the syntax track itself failed (a programming error, not a service outage --
+ * a service outage is a normal 'service-unavailable' syntax result). */
+const FAILED_SYNTAX_AUTHORITY: SyntaxAuthorityMeta = { source: 'unavailable', status: 'service-unavailable', unavailableReason: 'syntax track error', rejectedElements: [] }
+const EMPTY_CORE_SET: SentenceCoreSet = { subject: null, subjectHead: null, predicateCores: [] }
+
 function spanText(span: Span | null, placeholder = '(検出されませんでした)'): string {
   return span ? span.text : placeholder
 }
@@ -113,98 +110,70 @@ function findTreeNode(nodes: readonly StructureTreeNode[], key: string): Structu
   return null
 }
 
-export function AnalysisResultPanel({ result, sourceText, projection, readingGuideText, readingGuideProjection, provider, model }: AnalysisResultPanelProps) {
-  const { meta, analysis, rawCore, effectiveCore, effectiveCoreSet, verification, coreRepair } = result
-  const { syntaxAuthority, stanzaTokens } = result
-  const [userNote, setUserNote] = useState('')
+export function AnalysisResultPanel({ session, projection, readingGuideProjection, provider, model, onRetryGrammar, onNoteChange }: AnalysisResultPanelProps) {
+  const sourceText = session.sourceText
+  const readingGuideText = readingGuideProjection.text
   const [treeInteraction, dispatchTreeInteraction] = useReducer(
     reduceTreeReadingInteraction,
     EMPTY_TREE_READING_INTERACTION,
   )
 
-  // Phase 1: `effectiveCore`/`effectiveCoreSet` come ONLY from the Stanza syntax authority (no
-  // Qwen syntax fallback, no automatic forced-core recovery). `syntaxDisplayState` decides what
-  // the Basic Skeleton / Structure Tree area may show; `coreFailure` now only distinguishes a
-  // Stanza 'ok' core that still lacks S or V (e.g. an imperative) -- unchanged behaviour there.
-  //
-  // Prototype 2.3I item 20: every downstream consumer in this component (basic-core display,
-  // pattern display, PredicateStructure/ReadingGuide cache keys, hybrid merger, structure
-  // tree) uses `core` = effectiveCore, never rawCore/analysis.sentenceCore directly — a
-  // confirmed_supplementary_ing verification already nulled the bogus complement there, and
-  // an 'uncertain' verification leaves it equal to rawCore (never guess) but the UI below
-  // still avoids presenting it with full confidence (see coreUncertain).
-  const core = effectiveCore
+  // ---- syntax track (Stanza -> CSR; no LLM) ------------------------------------------------
+  // Phase 2C: everything in the Basic Skeleton / Structure Tree / source-highlight area comes
+  // from the syntax track alone, and is shown as soon as it settles. Qwen's own core, its
+  // complement verification and its repairs are NOT inputs here (debug display only) -- in
+  // Phase 2B an 'uncertain' Qwen complement verification still turned the Stanza pattern into
+  // 「未確定」; that path is removed (coreUncertain is always false for the CSR display).
+  const syntaxValue = session.syntax.value
+  const syntaxSettled = session.syntax.status !== 'loading'
+  const syntaxFailed = session.syntax.status === 'error'
+  const analysisText = syntaxValue?.analysisText ?? projection.text
+  const syntaxAuthority = syntaxValue?.syntaxAuthority ?? FAILED_SYNTAX_AUTHORITY
+  const stanzaTokens = syntaxValue?.stanzaTokens ?? null
+  const effectiveCoreSet = syntaxValue?.coreSet ?? EMPTY_CORE_SET
+  const core = useMemo(() => syntaxValue?.core ?? projectPrimaryCore(EMPTY_CORE_SET), [syntaxValue])
   const coreFailure = isSentenceCoreFailure(core)
-  const coreUncertain = verification.status === 'uncertain'
-  // Phase 2B: the Basic Skeleton / Structure Tree display is derived from the CSR
-  // (result.syntax): input kind, implied/uncertain subjects, five-pattern applicability and phrase
-  // structure. Reading support is offered for every state. The pre-Phase-2B structure LLM calls
-  // (PredicateStructure / where-clause / relative-link) are kept exactly for the inputs that used
-  // them (an 'ok' core with S and V); every other input gets ReadingGuide alone, with Tree targets.
-  const displayedTree = buildDisplayedStructureTree(analysis.normalizedText, syntaxAuthority, stanzaTokens, projection, result.syntax, effectiveCoreSet)
-  const syntaxView = buildSyntaxView({
+  const displayedTree = useMemo(
+    () => buildDisplayedStructureTree(analysisText, syntaxAuthority, stanzaTokens, projection, syntaxValue?.syntax ?? null, effectiveCoreSet),
+    // the syntax track result is the identity of everything above
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [syntaxValue, projection],
+  )
+  const syntaxView = useMemo(() => buildSyntaxView({
     syntaxAuthority,
-    syntax: result.syntax,
+    syntax: syntaxValue?.syntax ?? null,
     core,
     coreSet: effectiveCoreSet,
-    coreUncertain,
+    coreUncertain: false,
     projection,
     sourceText,
     treeNotices: displayedTree.skeletonMismatches.length > 0 ? ['基本の骨格と文の構造で一致しない要素があります。解析結果の一部が不確実です。'] : [],
-  })
-  const showStructure = syntaxView.state === 'structure'
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [syntaxValue, projection, sourceText, displayedTree])
+  const showStructure = syntaxSettled && syntaxView.state === 'structure'
   const legacyStructureCalls = usesLegacyStructureCalls(syntaxAuthority, !coreFailure)
-  const showReadingSupport = true
+  // Prototype 2.6G2.8M2.2a Track B: every text-bearing field of the Tree is restored once, here,
+  // so the internal "MATH_EXPR" token is never shown; offsets are untouched.
+  const tree = useMemo(() => restoreMathRunsInStructureTree(displayedTree.nodes, projection, sourceText), [displayedTree, projection, sourceText])
 
-  // Prototype 2.6B6: PredicateStructure resolves first; ReadingGuide then receives compact
-  // targets from the final repaired Tree. Status and stale-request guards remain separate
-  // so ReadingGuide failure never removes an already-valid Tree.
+  // ---- grammar track (Qwen: vocabulary, reference translation, debug fields) ----------------
+  const grammarStatus = session.grammar.status
+  const grammar = session.grammar.value
+
+  // ---- ReadingGuide (expressions + reading steps); needs only the settled syntax track -------
   const [readingGuideStatus, setReadingGuideStatus] = useState<AsyncStatus>('idle')
   const [readingGuide, setReadingGuide] = useState<ReadingGuide | null>(null)
   const readingGuideGuardRef = useRef(createRequestGuard())
+  // The legacy structure calls (PredicateStructure / where-clause / relative-link) are still
+  // made where Phase 2B made them, but nothing they return is displayed (the Tree is the Stanza
+  // Tree); removing them is Phase 3. They now run AFTER ReadingGuide, so the serial Ollama
+  // queue never makes a visible result wait for them.
+  const legacyGuardRef = useRef(createRequestGuard())
 
-  const [structureStatus, setStructureStatus] = useState<AsyncStatus>('idle')
-  // The PredicateStructure value itself is no longer read for display (Phase 1: no Qwen-syntax
-  // Tree); only its status remains, for the loading indicator on the Stanza path.
-  const [, setStructure] = useState<PredicateStructure | null>(null)
-  const structureGuardRef = useRef(createRequestGuard())
+  const readingTargetsFor = () => deriveTreeReadingTargets(tree, analysisText, projection, sourceText)
 
-  // Prototype 2.3O item 48: Focused Relative-Link is failure-independent from both of the
-  // above — a technical failure (or the prefilter simply finding no candidate token, item
-  // 16) just means `relations` stays empty; it never blocks/warns on top of the basic core
-  // or the rest of the structure tree, and gets no dedicated status/retry UI (item 48: "警告
-  // を大きく表示する必要なし").
-  const [relations, setRelations] = useState<GroundedRelativeLinkRelation[]>([])
-  const relativeLinkGuardRef = useRef(createRequestGuard())
-
-  // Invalidate any in-flight/stale requests whenever the analysis result itself changes (a
-  // genuinely new analysis, even if App.tsx's key-based remount didn't fire because the
-  // sentence text happened to be identical) or the model changes mid-flight — Prototype
-  // 2.1 item 20, reusing the same request-guard discipline as the OCR flow, now applied
-  // independently to both services (item 27 — stale result discard for each).
-  useEffect(() => {
-    setReadingGuideStatus('idle')
-    setReadingGuide(null)
-    readingGuideGuardRef.current.next()
-    setStructureStatus('idle')
-    setStructure(null)
-    structureGuardRef.current.next()
-    setRelations([])
-    relativeLinkGuardRef.current.next()
-    dispatchTreeInteraction({ type: 'clearPin' })
-  }, [result, model])
-
-  // Phase 1: the Tree is the Stanza hierarchical Tree when the syntax status is 'ok' (and it
-  // passes the grounding invariants), otherwise empty. The former PredicateStructure-driven
-  // hybrid / core-only Tree builders (Qwen syntax) are no longer a display path.
-  const buildFinalTree = (): StructureTreeNode[] => displayedTree.nodes
-
-  // ReadingGuide alone (no PredicateStructure/relative-link call, since nothing would consume
-  // it). Phase 2B: with the Tree's targets whenever a Tree is shown (phrase / imperative /
-  // subordinate-only / non-finite inputs); with no targets otherwise (expressions only).
-  const startIndependentReadingSupport = async () => {
+  const runReadingGuide = async (requestId: number): Promise<void> => {
     if (!model) return
-    const readingGuideRequestId = readingGuideGuardRef.current.next()
     setReadingGuideStatus('loading')
     try {
       const outcome = await getReadingGuide({
@@ -212,15 +181,10 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
         model,
         originalText: readingGuideText,
         sentenceCore: core,
-        targets: deriveTreeReadingTargets(
-          restoreMathRunsInStructureTree(buildFinalTree(), projection, sourceText),
-          analysis.normalizedText,
-          projection,
-          sourceText,
-        ),
+        targets: readingTargetsFor(),
         temperature: DEFAULT_TEMPERATURE,
       })
-      if (!readingGuideGuardRef.current.isCurrent(readingGuideRequestId)) return
+      if (!readingGuideGuardRef.current.isCurrent(requestId)) return
       if (outcome.success) {
         setReadingGuide(outcome.readingGuide)
         setReadingGuideStatus('success')
@@ -228,247 +192,77 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
         setReadingGuideStatus('error')
       }
     } catch {
-      if (!readingGuideGuardRef.current.isCurrent(readingGuideRequestId)) return
+      if (!readingGuideGuardRef.current.isCurrent(requestId)) return
       setReadingGuideStatus('error')
     }
   }
 
-  const handleStart = async () => {
-    if (!model || !showReadingSupport) return
-    if (!legacyStructureCalls) {
-      await startIndependentReadingSupport()
-      return
-    }
-    const readingGuideRequestId = readingGuideGuardRef.current.next()
-    const structureRequestId = structureGuardRef.current.next()
-    const relativeLinkRequestId = relativeLinkGuardRef.current.next()
-    setReadingGuideStatus('loading')
-    setStructureStatus('loading')
-
+  const runLegacyStructureCalls = async (requestId: number): Promise<void> => {
+    if (!model || !legacyStructureCalls) return
     const { structure: structurePromise, relativeLink: relativeLinkPromise } = startReadingSupport({
       provider,
       model,
-      originalText: analysis.normalizedText,
+      originalText: analysisText,
       sentenceCore: core,
       temperature: DEFAULT_TEMPERATURE,
     })
-
-    let nextStructure: PredicateStructure | null = null
     try {
       const outcome = await structurePromise
-      if (!structureGuardRef.current.isCurrent(structureRequestId)) return
+      if (!legacyGuardRef.current.isCurrent(requestId)) return
       if (outcome.success) {
-        const repaired = await applyFocusedWhereClauseRepair({
+        await applyFocusedWhereClauseRepair({
           provider,
           model,
           temperature: DEFAULT_TEMPERATURE,
-          sentence: analysis.normalizedText,
+          sentence: analysisText,
           sentenceCore: core,
           structure: outcome.structure,
         })
-        if (!structureGuardRef.current.isCurrent(structureRequestId)) return
-        nextStructure = repaired.structure
-        setStructure(nextStructure)
-        setStructureStatus('success')
-      } else {
-        setStructureStatus('error')
       }
     } catch {
-      if (!structureGuardRef.current.isCurrent(structureRequestId)) return
-      setStructureStatus('error')
+      // not displayed; a failure has no visible effect
     }
-
-    let nextRelations: GroundedRelativeLinkRelation[] = []
     if (relativeLinkPromise) {
-      try {
-        const outcome = await relativeLinkPromise
-        if (!relativeLinkGuardRef.current.isCurrent(relativeLinkRequestId)) return
-        if (outcome.success) nextRelations = outcome.relations
-      } catch {
-        // A focused-link failure safely leaves the final Tree without focused relations.
-      }
-    }
-    if (!relativeLinkGuardRef.current.isCurrent(relativeLinkRequestId)) return
-    setRelations(nextRelations)
-
-    const targets = deriveTreeReadingTargets(
-      restoreMathRunsInStructureTree(buildFinalTree(), projection, sourceText),
-      analysis.normalizedText,
-      projection,
-      sourceText,
-    )
-    try {
-      const outcome = await getReadingGuide({
-        provider,
-        model,
-        originalText: readingGuideText,
-        sentenceCore: core,
-        targets,
-        temperature: DEFAULT_TEMPERATURE,
-      })
-      if (!readingGuideGuardRef.current.isCurrent(readingGuideRequestId)) return
-      if (outcome.success) {
-        setReadingGuide(outcome.readingGuide)
-        setReadingGuideStatus('success')
-      } else {
-        setReadingGuideStatus('error')
-      }
-    } catch {
-      if (!readingGuideGuardRef.current.isCurrent(readingGuideRequestId)) return
-      setReadingGuideStatus('error')
+      try { await relativeLinkPromise } catch { /* not displayed */ }
     }
   }
 
-  const handleRetryReadingGuide = async () => {
-    if (!model || !showReadingSupport) return
-    const requestId = readingGuideGuardRef.current.next()
-    setReadingGuideStatus('loading')
-    try {
-      const outcome = await getReadingGuide({
-        provider,
-        model,
-        originalText: readingGuideText,
-        sentenceCore: core,
-        targets: deriveTreeReadingTargets(
-          restoreMathRunsInStructureTree(buildFinalTree(), projection, sourceText),
-          analysis.normalizedText,
-          projection,
-          sourceText,
-        ),
-        temperature: DEFAULT_TEMPERATURE,
-      })
-      if (!readingGuideGuardRef.current.isCurrent(requestId)) return
-      if (outcome.success) {
-        setReadingGuide(outcome.readingGuide)
-        setReadingGuideStatus('success')
-      } else {
-        setReadingGuideStatus('error')
-      }
-    } catch {
-      if (!readingGuideGuardRef.current.isCurrent(requestId)) return
-      setReadingGuideStatus('error')
-    }
-  }
-
-  const handleRetryStructure = async () => {
-    // A structure retry only exists where the legacy structure calls are made.
-    if (!model || !legacyStructureCalls) return
-    const requestId = structureGuardRef.current.next()
-    const readingRequestId = readingGuideGuardRef.current.next()
-    setStructureStatus('loading')
-    setReadingGuideStatus('loading')
-    let repairedStructure: PredicateStructure
-    try {
-      const outcome = await getPredicateStructure({
-        provider,
-        model,
-        originalText: analysis.normalizedText,
-        sentenceCore: core,
-        temperature: DEFAULT_TEMPERATURE,
-      })
-      if (!structureGuardRef.current.isCurrent(requestId)) return
-      if (!outcome.success) {
-        setStructureStatus('error')
-        setReadingGuideStatus('error')
-        return
-      }
-      const repaired = await applyFocusedWhereClauseRepair({
-        provider,
-        model,
-        temperature: DEFAULT_TEMPERATURE,
-        sentence: analysis.normalizedText,
-        sentenceCore: core,
-        structure: outcome.structure,
-      })
-      if (!structureGuardRef.current.isCurrent(requestId)) return
-      repairedStructure = repaired.structure
-      setStructure(repairedStructure)
-      setStructureStatus('success')
-    } catch {
-      if (!structureGuardRef.current.isCurrent(requestId)) return
-      setStructureStatus('error')
-      setReadingGuideStatus('error')
-      return
-    }
-
-    const targets = deriveTreeReadingTargets(
-      restoreMathRunsInStructureTree(buildFinalTree(), projection, sourceText),
-      analysis.normalizedText,
-      projection,
-      sourceText,
-    )
-    try {
-      const readingOutcome = await getReadingGuide({
-        provider,
-        model,
-        originalText: readingGuideText,
-        sentenceCore: core,
-        targets,
-        temperature: DEFAULT_TEMPERATURE,
-      })
-      if (!readingGuideGuardRef.current.isCurrent(readingRequestId)) return
-      if (readingOutcome.success) {
-        setReadingGuide(readingOutcome.readingGuide)
-        setReadingGuideStatus('success')
-      } else {
-        setReadingGuideStatus('error')
-      }
-    } catch {
-      if (!readingGuideGuardRef.current.isCurrent(readingRequestId)) return
-      setReadingGuideStatus('error')
-    }
-  }
-
-  // Prototype 2.6B6: Tree authority is resolved first, then the existing ReadingGuide call
-  // writes notes for those targets. Hover, focus, and click perform exact local lookup only.
+  // Starts once the syntax track has settled (ready OR failed: ReadingGuide still runs, with no
+  // Tree targets, when there is no structure), and again only for a new syntax result / model.
+  // Grammar-track progress never restarts it, and never resets the Tree pin.
   useEffect(() => {
-    if (model && showReadingSupport) void handleStart()
-    // result/model are the analysis identity; provider is stable for one mounted App.
+    setReadingGuideStatus('idle')
+    setReadingGuide(null)
+    const readingGuideRequestId = readingGuideGuardRef.current.next()
+    const legacyRequestId = legacyGuardRef.current.next()
+    dispatchTreeInteraction({ type: 'clearPin' })
+    if (!model || !syntaxSettled) return
+    void (async () => {
+      await runReadingGuide(readingGuideRequestId)
+      if (readingGuideGuardRef.current.isCurrent(readingGuideRequestId)) await runLegacyStructureCalls(legacyRequestId)
+    })()
+    // syntaxValue / syntaxSettled / model are the identity of this reading support run.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result, model])
+  }, [syntaxValue, syntaxSettled, model])
 
-  // Prototype 2.6G2-F1: `effectiveCoreSet` always corresponds to `core` (`effectiveCore`), so
-  // `getBasicSkeletonDisplayText` selecting from its `predicateCores[0]` is the same "primary"
-  // predicate `core`'s V/IO/O/C were projected from (see `projectPrimaryCore`). See
-  // basicSkeletonPresentation.ts for the citation-free-presentation-text-over-grounded-.text
-  // fallback policy itself.
+  const handleRetryReadingGuide = () => {
+    void runReadingGuide(readingGuideGuardRef.current.next())
+  }
 
-  // Phase 1: Stanza Tree only (see buildFinalTree); empty for every non-'skeleton' state.
-  const rawTree = buildFinalTree()
-  // Prototype 2.6G2.8M2.2a Track B: restores every text-bearing field of the tree so the
-  // internal "MATH_EXPR" Stanza-shielding token (mathRunProjection.ts) can never be shown to
-  // the user -- applied ONCE, here, before anything downstream (reading targets, vocabulary
-  // matching, node rendering) ever sees the tree. `.start`/`.end` are untouched, so every
-  // offset-based consumer below (activeSpan, source highlighting) is unaffected.
-  const tree = restoreMathRunsInStructureTree(rawTree, projection, sourceText)
-
-  // Prototype 2.6G2-D2: on the Stanza authority path, `tree` above is built directly from
-  // Stanza (buildFinalTree's own early-return, unconditional on `structure`/`structureStatus`)
-  // and every other visible consumer of the legacy PredicateStructure call (ReadingGuide
-  // targets, relative-link relations) is likewise derived from THIS already-Stanza-built
-  // `tree`, never from `structure` itself -- a PredicateStructure failure here has no visible
-  // effect on anything the user is looking at, so it must not be shown as a Tree-level error.
-  const structureTreeSuppliedByStanza = isStructureTreeSuppliedByStanza(syntaxAuthority.source, Boolean(stanzaTokens))
-  const showPredicateStructureFailureWarning = shouldShowPredicateStructureFailureWarning(structureStatus, structureTreeSuppliedByStanza)
-
-  const started = readingGuideStatus !== 'idle' || structureStatus !== 'idle'
   const activeKey = activeTreeNodeKey(treeInteraction)
   const activeNode = activeKey ? findTreeNode(tree, activeKey) : null
   const activeSpan = activeNode ? structureTreeNodeSpan(activeNode) : null
-  const readingTargets = deriveTreeReadingTargets(tree, analysis.normalizedText, projection, sourceText)
+  const readingTargets = useMemo(() => deriveTreeReadingTargets(tree, analysisText, projection, sourceText), [tree, analysisText, projection, sourceText])
   const activeReadingTarget = findTreeReadingTargetForNode(activeNode, readingTargets)
   const readingSteps = readingGuide?.readingSteps ?? []
-  // Prototype 2.6G2.8M2.2c: `readingGuide.expressions` are now grounded against
-  // `readingGuideText` (source-faithful, never MATH_EXPR-shielded -- see the ReadingGuide
-  // call sites above), a DIFFERENT coordinate space than `projection` (which is
-  // Stanza-facing/`analysis.normalizedText`-relative). MATH_EXPR can no longer appear in
-  // ReadingGuide's own input at all, so the synthetic-range exclusion this used to need is
-  // moot; passing `projection` here would compare mismatched coordinate spaces.
-  // Phase 2A: the ReadingGuide text's OWN projection is passed instead (same coordinate space as
-  // the expressions), so an expression containing the display-equation surrogate is shown with
-  // the source equation, and one cutting through it is dropped.
+  // Prototype 2.6G2.8M2.2c / Phase 2A: ReadingGuide expressions are grounded against the
+  // ReadingGuide text, so its own projection is passed (same coordinate space).
   const displayedExpressions = prepareExpressionsForDisplay(readingGuide?.expressions ?? [], undefined, readingGuideProjection, sourceText)
-  const groundedVocabulary = groundVocabularyForDisplay(analysis.vocabulary, analysis.normalizedText, projection, sourceText)
+  // Vocabulary spans are relative to the grammar track's normalized text.
+  const groundedVocabulary = useMemo(
+    () => (grammar ? groundVocabularyForDisplay(grammar.analysis.vocabulary, grammar.analysis.normalizedText, projection, sourceText) : []),
+    [grammar, projection, sourceText],
+  )
   const displayedVocabulary = activeSpan
     ? findVocabularyForTreeNode(activeSpan, groundedVocabulary)
     : groundedVocabulary
@@ -476,25 +270,20 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
 
   return (
     <div className="analysis-result">
-      {!meta.schemaValid && (
-        <div className="analysis-warning" role="alert">
-          解析結果を正しく取得できませんでした。以下は表示できる範囲の情報です。
-        </div>
-      )}
-
       <section>
         <h2>基本の骨格</h2>
-        {!showStructure ? (
+        {!syntaxSettled ? (
+          <p className="empty-note" role="status">構文を解析中…</p>
+        ) : syntaxFailed ? (
+          <p className="analysis-warning" role="alert">
+            構文解析中にエラーが発生したため、文の骨格と構造は表示できません。語彙・表現は引き続き確認できます。
+          </p>
+        ) : !showStructure ? (
           <p className="analysis-warning" role="alert">
             {STATE_NOTICE[syntaxView.state as Exclude<typeof syntaxView.state, 'structure'>]}
           </p>
         ) : (
           <>
-            {coreUncertain && syntaxView.clause && (
-              <p className="analysis-warning" role="alert">
-                文の骨格の一部を確定できませんでした。
-              </p>
-            )}
             <p className="syntax-kind">
               入力の種類：<strong>{syntaxView.kindLabel}</strong>
             </p>
@@ -570,7 +359,7 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
         )}
       </section>
 
-      {showReadingSupport && started && (
+      {syntaxSettled && (
         <section>
           <div className="source-reference">
             <h2>英文</h2>
@@ -599,8 +388,10 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
           <>
           <StructureTreeView
             nodes={tree}
-            sentence={analysis.normalizedText}
-            multipleRelations={relations.length > 1}
+            sentence={analysisText}
+            // Phase 2C: the relative-link LLM output is not applied to the Stanza Tree, so it no
+            // longer reaches the Tree display at all (it only toggled relation markers here).
+            multipleRelations={false}
             structuredSyntax={syntaxAuthority.source === 'stanza'}
             activeNodeKey={activeKey}
             pinnedNodeKey={treeInteraction.pinnedKey}
@@ -609,23 +400,12 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
             onTogglePin={(node) => dispatchTreeInteraction({ type: 'togglePin', key: structureTreeNodeKey(node) })}
             onClearPin={() => dispatchTreeInteraction({ type: 'clearPin' })}
           />
-          {structureStatus === 'loading' && <p className="empty-note">構造を解析中…</p>}
-          {showPredicateStructureFailureWarning && (
-            <>
-              <p className="analysis-warning" role="alert">
-                詳細な文構造を作成できませんでした
-              </p>
-              <button type="button" onClick={() => void handleRetryStructure()}>
-                構造を再試行
-              </button>
-            </>
-          )}
           <TreeContextualReadingPanel
             hasActiveNode={activeNode !== null}
             activeTarget={activeReadingTarget}
             readingGuideStatus={readingGuideStatus}
             readingSteps={readingSteps}
-            onRetry={() => void handleRetryReadingGuide()}
+            onRetry={handleRetryReadingGuide}
           />
           </>
           ) : (
@@ -634,7 +414,14 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
 
           <div className="contextual-vocabulary">
             <h3>{activeSpan ? 'この部分の語彙' : '語彙'}</h3>
-            {displayedVocabulary.length === 0 ? (
+            {grammarStatus === 'loading' ? (
+              <p className="empty-note" role="status">語彙を生成中…</p>
+            ) : grammarStatus === 'error' ? (
+              <>
+                <p className="analysis-warning" role="alert">語彙・参考訳を作成できませんでした。{session.grammar.error ? `（${session.grammar.error}）` : ''}</p>
+                <button type="button" onClick={onRetryGrammar}>再試行</button>
+              </>
+            ) : displayedVocabulary.length === 0 ? (
               <p className="empty-note">
                 {activeSpan ? 'この部分には特に確認する語彙はありません。' : '重要語彙は検出されませんでした。'}
               </p>
@@ -651,6 +438,9 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
                 ))}
               </ul>
             )}
+            {grammar && !grammar.meta.schemaValid && (
+              <p className="analysis-warning" role="alert">語彙・参考訳の生成結果を正しく取得できませんでした。表示できる範囲の情報です。</p>
+            )}
           </div>
         </section>
       )}
@@ -658,12 +448,12 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
       <section className="expression-section">
         <h2>表現・語法</h2>
         {(readingGuideStatus === 'idle' || readingGuideStatus === 'loading') && (
-          <p className="empty-note">表現を解析中…</p>
+          <p className="empty-note" role="status">表現を解析中…</p>
         )}
         {readingGuideStatus === 'error' && (
           <>
             <p className="analysis-warning" role="alert">表現・語法を作成できませんでした。</p>
-            <button type="button" onClick={() => void handleRetryReadingGuide()}>再試行</button>
+            <button type="button" onClick={handleRetryReadingGuide}>再試行</button>
           </>
         )}
         {readingGuideStatus === 'success' && displayedExpressions.length === 0 && (
@@ -687,8 +477,8 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
         <h2>あなた自身の解釈（メモ）</h2>
         <textarea
           rows={3}
-          value={userNote}
-          onChange={(e) => setUserNote(e.target.value)}
+          value={session.note}
+          onChange={(e) => onNoteChange(e.target.value)}
           placeholder="参考訳を見る前に、自分なりの理解をここに書いてみましょう。"
         />
       </section>
@@ -696,19 +486,30 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
       <section>
         <details>
           <summary>参考訳（必要な場合のみ開く）</summary>
-          <p>{analysis.referenceTranslation ?? '生成されていません。'}</p>
+          {grammarStatus === 'loading' ? (
+            <p className="empty-note" role="status">参考訳を生成中…</p>
+          ) : grammarStatus === 'error' ? (
+            <>
+              <p className="analysis-warning" role="alert">参考訳を作成できませんでした。</p>
+              <button type="button" onClick={onRetryGrammar}>再試行</button>
+            </>
+          ) : (
+            <p>{grammar?.analysis.referenceTranslation ?? '生成されていません。'}</p>
+          )}
         </details>
       </section>
 
+      {grammar && (
+      <>
       <details className="meta-details">
         <summary>従来の解析情報（デバッグ用）</summary>
         <section>
           <h2>修飾関係</h2>
-          {analysis.modifiers.length === 0 ? (
+          {grammar.analysis.modifiers.length === 0 ? (
             <p className="empty-note">特筆すべき修飾関係はありません。</p>
           ) : (
             <ul className="card-list">
-              {analysis.modifiers.map((m, i) => (
+              {grammar.analysis.modifiers.map((m, i) => (
                 <li key={i}>
                   <p className="card-title">{m.phrase.text}</p>
                   <p>
@@ -723,11 +524,11 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
 
         <section>
           <h2>節</h2>
-          {analysis.clauses.length === 0 ? (
+          {grammar.analysis.clauses.length === 0 ? (
             <p className="empty-note">従属節は検出されませんでした。</p>
           ) : (
             <ul className="card-list">
-              {analysis.clauses.map((c, i) => (
+              {grammar.analysis.clauses.map((c, i) => (
                 <li key={i}>
                   <p className="card-title">{c.span.text}</p>
                   <p>
@@ -740,11 +541,11 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
           )}
         </section>
 
-        {analysis.phrases.length > 0 && (
+        {grammar.analysis.phrases.length > 0 && (
           <section>
             <h2>熟語・定型表現</h2>
             <ul className="card-list">
-              {analysis.phrases.map((p, i) => (
+              {grammar.analysis.phrases.map((p, i) => (
                 <li key={i}>
                   <p className="card-title">{p.span.text}</p>
                   <p>{p.meaning}</p>
@@ -760,46 +561,48 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
         <summary>解析メタ情報（デバッグ用）</summary>
         <dl>
           <dt>confidence</dt>
-          <dd>{analysis.confidence.toFixed(2)}</dd>
+          <dd>{grammar.analysis.confidence.toFixed(2)}</dd>
           <dt>schemaValid</dt>
-          <dd>{String(meta.schemaValid)}</dd>
+          <dd>{String(grammar.meta.schemaValid)}</dd>
           <dt>regenerated</dt>
-          <dd>{String(meta.regenerated)}</dd>
+          <dd>{String(grammar.meta.regenerated)}</dd>
           <dt>elapsedMs</dt>
-          <dd>{Math.round(meta.elapsedMs)}</dd>
-          {meta.parseError && (
+          <dd>{Math.round(grammar.meta.elapsedMs)}</dd>
+          {grammar.meta.parseError && (
             <>
               <dt>parseError</dt>
-              <dd>{meta.parseError}</dd>
+              <dd>{grammar.meta.parseError}</dd>
             </>
           )}
           <dt>coreRepair</dt>
           <dd>
-            {coreRepair.failureReason} → {coreRepair.strategy} ({coreRepair.status})
+            {grammar.coreRepair.failureReason} → {grammar.coreRepair.strategy} ({grammar.coreRepair.status})
           </dd>
           <dt>complementVerification</dt>
           <dd>
-            {verification.status}
-            {verification.classification && ` (${verification.classification} / ${verification.reasonCode})`}
+            {grammar.verification.status}
+            {grammar.verification.classification && ` (${grammar.verification.classification} / ${grammar.verification.reasonCode})`}
           </dd>
-          {verification.status === 'confirmed_supplementary_ing' && (
+          {grammar.verification.status === 'confirmed_supplementary_ing' && (
             <>
               <dt>rawC（検証前・置換前）</dt>
-              <dd>{rawCore.complement?.text ?? 'null'}</dd>
+              <dd>{grammar.rawCore.complement?.text ?? 'null'}</dd>
             </>
           )}
         </dl>
-        {analysis.needsMoreContext && (
+        {grammar.analysis.needsMoreContext && (
           <p className="empty-note">前後の文脈があるとより正確に解析できる可能性があります。</p>
         )}
-        {analysis.uncertainties.length > 0 && (
+        {grammar.analysis.uncertainties.length > 0 && (
           <ul>
-            {analysis.uncertainties.map((u, i) => (
+            {grammar.analysis.uncertainties.map((u, i) => (
               <li key={i}>{u}</li>
             ))}
           </ul>
         )}
       </details>
+      </>
+      )}
     </div>
   )
 }

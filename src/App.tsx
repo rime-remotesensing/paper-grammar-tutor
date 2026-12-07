@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ConnectionStatus } from './components/ConnectionStatus'
 import { ModelSelector } from './components/ModelSelector'
@@ -12,13 +12,13 @@ import {
 import { AnalysisResultPanel } from './features/grammar/components/AnalysisResultPanel'
 import { SentenceInputPanel, type AnalyzePhase } from './features/grammar/components/SentenceInputPanel'
 import { useFloatingAnalysis } from './features/grammar/hooks/useFloatingAnalysis'
-import type { VerifiedSentenceAnalysisWithSyntaxAuthority } from './features/grammar/domain/analyzeSentenceWithSyntaxAuthority'
-import { analyzeSentenceWithSyntaxAuthority } from './features/grammar/domain/analyzeSentenceWithSyntaxAuthority'
-import { restoreEquationPlaceholdersInFreeText } from './features/grammar/domain/equationPlaceholder'
+import { isSyntaxPending, reduceAnalysisSession } from './features/grammar/domain/analysisSession'
+import { runAnalysisSession, runGrammarAttempt, type AnalysisSessionDeps } from './features/grammar/domain/analysisSessionController'
 import { selectGrammarAnalysisProjections } from './features/grammar/domain/equationRepresentationSelection'
 import { canStartAnalysis, trimSentenceForAnalysis } from './features/grammar/domain/grammarInputNormalization'
+import { analyzeGrammarTrack } from './features/grammar/domain/grammarTrack'
 import { getModelSizeAdvisory } from './features/grammar/domain/modelSizeAdvisory'
-import { projectionFromSource, type Projection } from './features/grammar/domain/textProjection'
+import { analyzeSyntaxTrack } from './features/grammar/domain/syntaxTrack'
 import { OcrFallbackPanel, type OcrStatus, type PaddleStatus, type HighResStatus } from './features/ocr/components/OcrFallbackPanel'
 import { matchWordsToRects, toPixelRect, joinOcrWords } from './features/ocr/domain/ocrGeometry'
 import { extractPaddleCandidate } from './features/ocr/domain/paddleAdapter'
@@ -36,8 +36,15 @@ import { DEFAULT_INPUT_MODE, InputModeSelector, type InputMode } from './feature
 import { useWorkspaceLayout } from './features/layout/domain/useWorkspaceLayout.ts'
 import { OllamaProvider } from './llm/providers/ollama/OllamaProvider'
 import type { HealthStatus, ModelInfo } from './llm/types'
-import { LLMProviderError } from './llm/types'
 import './App.css'
+
+/** Phase 2C: the real services behind the two independent analysis tracks. */
+const ANALYSIS_SESSION_DEPS: AnalysisSessionDeps = {
+  selectProjections: selectGrammarAnalysisProjections,
+  analyzeSyntax: analyzeSyntaxTrack,
+  analyzeGrammar: analyzeGrammarTrack,
+  now: () => performance.now(),
+}
 
 export default function App() {
   const [baseUrlInput, setBaseUrlInput] = useState(DEFAULT_OLLAMA_BASE_URL)
@@ -66,41 +73,19 @@ export default function App() {
   // behavior.
   const [inputMode, setInputMode] = useState<InputMode>(DEFAULT_INPUT_MODE)
   const [selectionPageNumber, setSelectionPageNumber] = useState<number | null>(null)
-  const [analyzePhase, setAnalyzePhase] = useState<AnalyzePhase>('idle')
-  const [result, setResult] = useState<VerifiedSentenceAnalysisWithSyntaxAuthority | null>(null)
-  // Prototype 2.6G2.8B item 17/18: a snapshot of the true source sentence (as selected/typed,
-  // citations and equation placeholders intact) taken at the moment `result` was produced --
-  // distinct from `result.analysis.originalText`, which is the internal Stanza-facing
-  // projection (citation-stripped, equation-shielded). The "英文" panel must show THIS, never
-  // the projection (see sourceSentenceHighlight.ts's own doc comment).
-  //
-  // Text mode: this is derived inside handleAnalyze from `inputSentence` (the
-  // `sentenceOverride` parameter when called from Text mode, i.e. `textDraft` at the moment
-  // "解析する" was pressed) -- never from the `sentence` state directly. This is what keeps
-  // it correct even if the user later switches back to PDF mode and selects a different
-  // sentence: only handleAnalyze's own success branch ever writes a non-null value here;
-  // every other call site (a new PDF selection, "クリア", a new document) only ever clears
-  // it to null, never to a stale/mismatched string, so `result` and this can never drift
-  // apart -- they always change together, exactly once, in handleAnalyze's success branch.
-  const [analyzedSourceText, setAnalyzedSourceText] = useState<string | null>(null)
-  // Prototype 2.6G2.8E: the exact source->analysis character mapping captured at the same
-  // moment as `analyzedSourceText`, so the "英文" panel can project an active Tree span back
-  // to its true source range by index lookup, never by re-searching the text (see
-  // sourceSentenceHighlight.ts's projectAnalysisSpanToSourceHighlight).
-  const [analyzedProjection, setAnalyzedProjection] = useState<Projection | null>(null)
-  // Prototype 2.6G2.8M2.2c: source-faithful text for ReadingGuide/Ollama only -- see
-  // grammarInputNormalization.ts's normalizeSentenceForReadingGuide doc comment for why this
-  // must stay a separate string from `analyzedProjection.text` (the Stanza-facing, MATH_EXPR-
-  // shielded one). Phase 2A: kept as its own Projection, so ReadingGuide expressions grounded
-  // against it can be mapped back to the source by position.
-  const [analyzedReadingGuideProjection, setAnalyzedReadingGuideProjection] = useState<Projection | null>(null)
+  // Phase 2C: one analysis request = one AnalysisSession (analysisSession.ts), progressively
+  // filled by the syntax track (Stanza -> CSR, shown as soon as it is ready) and the grammar
+  // track (Qwen: vocabulary, translation), each with its own status / value / error. The session
+  // keeps the source sentence and its projections captured at analysis time (the "英文" panel
+  // shows that source text, never the Stanza-facing projection), so a later PDF selection or
+  // Text-mode edit can never drift from the displayed result. Stale requests are ignored by the
+  // reducer (request id) and by analyzeRequestGuardRef below.
+  const [session, dispatchSession] = useReducer(reduceAnalysisSession, null)
+  const analyzePhase: AnalyzePhase = isSyntaxPending(session) ? 'parsing' : 'idle'
   const [analyzeError, setAnalyzeError] = useState<string | null>(null)
-  // Guards the "骨格を見る" flow (GrammarAnalysis + automatic forced-core recovery +
-  // focused complement verification, Prototype 2.2/2.3I) against a slow in-flight call
-  // landing after a newer one has started — same pattern as ocrRequestGuardRef below, but
-  // a separate guard since these are two independent async flows. The whole
-  // analyzeSentenceWithComplementVerification() call (including its internal focused
-  // verifier step) is one guarded flow, so no additional guard is needed for that step.
+  // Guards the analysis flow (both tracks, and grammar retries) against a slow in-flight call
+  // landing after a newer request, a clear, a new selection or a new PDF -- same pattern as
+  // ocrRequestGuardRef below, but a separate guard since these are two independent async flows.
   const analyzeRequestGuardRef = useRef(createRequestGuard())
 
   const workspaceLayout = useWorkspaceLayout()
@@ -207,68 +192,49 @@ export default function App() {
     try {
       // Text mode/manual typing can leave incidental leading/trailing whitespace (a stray
       // textarea newline, a pasted trailing space) that a PDF selection rarely does --
-      // trimmed once here, before it becomes analysisInput/sourceTextAtAnalysisTime/the
-      // ReadingGuide input, regardless of which input mode produced the sentence.
-      const trimmedSentence = trimSentenceForAnalysis(inputSentence)
-      // Prototype 2.5G item 9/10/49 + 2.5H item 5: the textarea's source/display text
-      // (equation placeholders as "[式 (N)]", citation markers like "[9]" fully visible)
-      // is converted to analysis form ONLY at this one grammar-input boundary -- citations
-      // removed entirely (metadata, not a grammatical constituent), equation placeholders
-      // normalized to "[EQUATION_N]" -- so the whole analysis pipeline (including span
-      // offset resolution) operates on one consistent representation. The textarea itself
-      // is never touched.
+      // trimmed once here, before it becomes the analysis input / the source text shown /
+      // the ReadingGuide input, regardless of which input mode produced the sentence.
       //
-      // Phase 2A: a sentence with a display equation may be parsed with and without the
-      // equation's analysis surrogate to choose the representation (see
-      // equationRepresentationSelection.ts); the ReadingGuide projection follows the same choice.
-      // Prototype 2.6G2.8M2.2c: the ReadingGuide projection is computed alongside, never derived
-      // FROM analysisInput -- see normalizeSentenceForReadingGuide's own doc comment.
-      const { projection, readingGuideProjection } = await selectGrammarAnalysisProjections(trimmedSentence)
-      if (!analyzeRequestGuardRef.current.isCurrent(requestId)) return
-      const analysisInput = projection.text
-      const sourceTextAtAnalysisTime = trimmedSentence
-      const outcome = await analyzeSentenceWithSyntaxAuthority({
+      // Phase 2C: runAnalysisSession starts the syntax track (Stanza -> CSR; no LLM) and the
+      // grammar track (Qwen) together after the projections are chosen; the Basic Skeleton /
+      // Structure Tree appear as soon as the syntax track settles, and a grammar failure only
+      // affects the vocabulary / translation areas (see analysisSessionController.ts).
+      await runAnalysisSession({
+        requestId,
+        sourceText: trimSentenceForAnalysis(inputSentence),
         provider,
         model: selectedModel,
-        sentence: analysisInput,
-        // Phase 1: lets the grounding invariants tell source-backed text from synthetic
-        // characters (e.g. an appended closing period).
-        projection,
         temperature: DEFAULT_TEMPERATURE,
-        onPhaseChange: (phase) => {
-          if (analyzeRequestGuardRef.current.isCurrent(requestId)) setAnalyzePhase(phase)
-        },
+        dispatch: dispatchSession,
+        isCurrent: (id) => analyzeRequestGuardRef.current.isCurrent(id),
+        deps: ANALYSIS_SESSION_DEPS,
       })
-      if (!analyzeRequestGuardRef.current.isCurrent(requestId)) return
-      if (outcome.success) {
-        // Item 12/13: restore "[式 (N)]" for display, but ONLY within LLM-generated
-        // free-text explanation fields -- never the offset-derived span text (see
-        // equationPlaceholder.ts's own doc comment for why).
-        setResult({ ...outcome.result, analysis: restoreEquationPlaceholdersInFreeText(outcome.result.analysis) })
-        setAnalyzedSourceText(sourceTextAtAnalysisTime)
-        setAnalyzedProjection(projection)
-        setAnalyzedReadingGuideProjection(readingGuideProjection)
-      } else {
-        setResult(null)
-        setAnalyzedSourceText(null)
-        setAnalyzedProjection(null)
-        setAnalyzedReadingGuideProjection(null)
-        setAnalyzeError(outcome.error)
-      }
-    } catch (err) {
-      if (!analyzeRequestGuardRef.current.isCurrent(requestId)) return
-      setResult(null)
-      setAnalyzedSourceText(null)
-      setAnalyzedProjection(null)
-      setAnalyzedReadingGuideProjection(null)
-      setAnalyzeError(
-        err instanceof LLMProviderError
-          ? err.message
-          : '解析中に予期しないエラーが発生しました。Ollamaの接続状態を確認してください。',
-      )
-    } finally {
-      if (analyzeRequestGuardRef.current.isCurrent(requestId)) setAnalyzePhase('idle')
+    } catch {
+      // runAnalysisSession reports every track failure as session state; this only catches a
+      // programming error, and never touches a newer request.
+      if (analyzeRequestGuardRef.current.isCurrent(requestId)) setAnalyzeError('解析中に予期しないエラーが発生しました。')
     }
+  }
+
+  // Re-runs ONLY the grammar track (vocabulary / translation) of the current session; the
+  // syntax result, Tree state and note are untouched, and Stanza is not called again.
+  const handleRetryGrammar = () => {
+    if (!session || !session.projection || !selectedModel) return
+    void runGrammarAttempt({
+      requestId: session.requestId,
+      attempt: session.grammarAttempt + 1,
+      analysisText: session.projection.text,
+      provider,
+      model: selectedModel,
+      temperature: DEFAULT_TEMPERATURE,
+      dispatch: dispatchSession,
+      isCurrent: (id) => analyzeRequestGuardRef.current.isCurrent(id),
+      deps: ANALYSIS_SESSION_DEPS,
+    })
+  }
+
+  const handleNoteChange = (note: string) => {
+    if (session) dispatchSession({ type: 'note', requestId: session.requestId, note })
   }
 
   const clearOcrState = () => {
@@ -295,10 +261,8 @@ export default function App() {
     setSelectionFailedMessage(null)
     setSentence(combineFragments(fragments))
     setSelectionPageNumber(fragments[0].pageNumber)
-    setResult(null)
-    setAnalyzedSourceText(null)
+    dispatchSession({ type: 'clear' })
     setAnalyzeError(null)
-    setAnalyzePhase('idle')
     setSelectionMetadata(fragments[0].selection)
     setCrossPageFragments(fragments)
     clearOcrState()
@@ -319,10 +283,8 @@ export default function App() {
   const handleClear = () => {
     setSentence('')
     setSelectionPageNumber(null)
-    setResult(null)
-    setAnalyzedSourceText(null)
+    dispatchSession({ type: 'clear' })
     setAnalyzeError(null)
-    setAnalyzePhase('idle')
     setSelectionMetadata(null)
     setCrossPageFragments([])
     setSelectionFailedMessage(null)
@@ -336,10 +298,8 @@ export default function App() {
   // irrelevant to a typed draft).
   const handleClearTextDraft = () => {
     setTextDraft('')
-    setResult(null)
-    setAnalyzedSourceText(null)
+    dispatchSession({ type: 'clear' })
     setAnalyzeError(null)
-    setAnalyzePhase('idle')
     analyzeRequestGuardRef.current.next()
   }
 
@@ -348,10 +308,8 @@ export default function App() {
   const handlePdfDocumentChange = () => {
     setSentence('')
     setSelectionPageNumber(null)
-    setResult(null)
-    setAnalyzedSourceText(null)
+    dispatchSession({ type: 'clear' })
     setAnalyzeError(null)
-    setAnalyzePhase('idle')
     setDocumentToken((t) => t + 1)
     setSelectionMetadata(null)
     // Item 64: a new PDF's fragment provenance never carries over.
@@ -503,40 +461,40 @@ export default function App() {
   const handleAcceptPaddleCandidate = () => {
     if (paddleCandidate === null) return
     setSentence(paddleCandidate)
-    setResult(null)
-    setAnalyzedSourceText(null)
+    dispatchSession({ type: 'clear' })
+    analyzeRequestGuardRef.current.next()
     setAnalyzeError(null)
   }
 
   const handleAcceptHighResCandidate = () => {
     if (highResCandidate === null) return
     setSentence(highResCandidate)
-    setResult(null)
-    setAnalyzedSourceText(null)
+    dispatchSession({ type: 'clear' })
+    analyzeRequestGuardRef.current.next()
     setAnalyzeError(null)
   }
 
   const handleAcceptTesseractCandidate = () => {
     if (tesseractCandidate === null) return
     setSentence(tesseractCandidate)
-    setResult(null)
-    setAnalyzedSourceText(null)
+    dispatchSession({ type: 'clear' })
+    analyzeRequestGuardRef.current.next()
     setAnalyzeError(null)
   }
 
   const handleAcceptRuleACandidate = () => {
     if (ruleACandidate === null) return
     setSentence(ruleACandidate)
-    setResult(null)
-    setAnalyzedSourceText(null)
+    dispatchSession({ type: 'clear' })
+    analyzeRequestGuardRef.current.next()
     setAnalyzeError(null)
   }
 
   const handleAcceptRuleBCandidate = () => {
     if (ruleBCandidate === null) return
     setSentence(ruleBCandidate)
-    setResult(null)
-    setAnalyzedSourceText(null)
+    dispatchSession({ type: 'clear' })
+    analyzeRequestGuardRef.current.next()
     setAnalyzeError(null)
   }
 
@@ -605,22 +563,21 @@ export default function App() {
       </div>
 
       <div className="result-pane">
-        {result ? (
+        {session && session.projection && session.readingGuideProjection ? (
+          // keyed on the source sentence: progressive updates of the same request (syntax ->
+          // grammar -> ReadingGuide) never remount the panel, so Tree pin / note / scroll stay.
           <AnalysisResultPanel
-            key={result.analysis.originalText}
-            result={result}
-            sourceText={analyzedSourceText ?? result.analysis.originalText}
-            projection={
-              analyzedProjection ??
-              projectionFromSource(result.analysis.originalText)
-            }
-            readingGuideText={
-              analyzedReadingGuideProjection?.text ?? result.analysis.originalText
-            }
-            readingGuideProjection={analyzedReadingGuideProjection ?? undefined}
+            key={session.sourceText}
+            session={session}
+            projection={session.projection}
+            readingGuideProjection={session.readingGuideProjection}
             provider={provider}
             model={selectedModel}
+            onRetryGrammar={handleRetryGrammar}
+            onNoteChange={handleNoteChange}
           />
+        ) : session ? (
+          <p className="empty-note">構文を解析中…</p>
         ) : (
           <p className="empty-note">
             PDFで英文を選択するか、上のテキスト欄に直接入力して「解析」を押すと、ここに文の骨格や修飾関係などが表示されます。

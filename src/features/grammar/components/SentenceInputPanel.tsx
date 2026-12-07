@@ -1,6 +1,9 @@
 import sampleDataset from '../data/sampleSentences.json'
 
-export type AnalyzePhase = 'idle' | 'analyzing' | 'confirmingCore' | 'repairingSubjectVerb' | 'verifyingComplement'
+// Phase 2C: 'parsing' = the syntax track is pending (the only phase that blocks the button);
+// the LLM phases are kept for older callers but App.tsx no longer reports them here -- LLM
+// progress is shown in each result area instead.
+export type AnalyzePhase = 'idle' | 'parsing' | 'analyzing' | 'confirmingCore' | 'repairingSubjectVerb' | 'verifyingComplement'
 
 interface SentenceInputPanelProps {
   sentence: string
@@ -32,6 +35,7 @@ const SAMPLE_SENTENCES = sampleDataset.sentences as Array<{ id: string; text: st
 
 const PHASE_LABEL: Record<AnalyzePhase, string> = {
   idle: '骨格を見る',
+  parsing: '構文を解析中…',
   analyzing: '解析中…',
   confirmingCore: '文の骨格を確認中…',
   repairingSubjectVerb: '文の骨格を確認中…',
