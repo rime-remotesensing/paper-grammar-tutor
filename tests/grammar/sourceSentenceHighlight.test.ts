@@ -200,13 +200,33 @@ describe('projectAnalysisSpanToSourceHighlight (LEVEL 2)', () => {
     expect(result.activeRuns).toEqual([{ start: trueStart, end: trueStart + 'value'.length }])
   })
 
-  it('produces no highlight run when the span falls entirely on synthetic (source-less) text', () => {
+  it('Phase 2A: the display-equation surrogate highlights the source equation it stands for', () => {
+    // Spec change: the surrogate now records its source range (formerly it had none, and this
+    // test asserted that nothing was highlighted).
     const sourceText = 'The angle approaches 90 as [式 (5)].'
     const projection = projectSentenceForGrammarAnalysis(sourceText)
     const start = projection.text.indexOf('the formula')
     const end = start + 'the formula'.length
     const result = projectAnalysisSpanToSourceHighlight(sourceText, projection, { start, end })
+    const eq = sourceText.indexOf('[式 (5)]')
+    expect(result.activeRuns).toEqual([{ start: eq, end: eq + '[式 (5)]'.length }])
+  })
+
+  it('produces no highlight run when the span falls entirely on pure synthetic (source-less) text', () => {
+    const sourceText = 'Results of the regional survey'
+    const projection = projectSentenceForGrammarAnalysis(sourceText)
+    expect(projection.text).toBe('Results of the regional survey.')
+    const start = projection.text.length - 1
+    const result = projectAnalysisSpanToSourceHighlight(sourceText, projection, { start, end: start + 1 })
     expect(result.activeRuns).toEqual([])
+  })
+
+  it('Phase 2A: a span containing the surrogate highlights one contiguous source run including the equation', () => {
+    const sourceText = 'The weighting term in [式 (7)] controls the contribution of spatial neighbors.'
+    const projection = projectSentenceForGrammarAnalysis(sourceText)
+    const end = projection.text.indexOf(' controls')
+    const result = projectAnalysisSpanToSourceHighlight(sourceText, projection, { start: 0, end })
+    expect(result.activeRuns).toEqual([{ start: 0, end: sourceText.indexOf(' controls') }])
   })
 
   it('splits into multiple runs when a span crosses removed content (a stripped citation)', () => {

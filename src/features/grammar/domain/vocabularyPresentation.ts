@@ -1,6 +1,6 @@
 import type { VocabularyItem, VocabularyPartOfSpeech } from '../schemas/grammarAnalysis.schema.ts'
 import { resolveSpanAfter } from '../../../utils/spanMatch.ts'
-import { isFullySyntheticRange } from './mathRunPresentation.ts'
+import { renderAnalysisRangeAsSource, syntheticRangeRelation } from './textProjection.ts'
 import type { Projection } from './textProjection.ts'
 import type { SourceSpan } from './treeReadingMatching.ts'
 
@@ -72,11 +72,18 @@ function looksLikeNonVocabularyChunk(item: VocabularyItem): boolean {
  * vocabulary word/phrase candidate, so it is DROPPED here, never translated/restored. This is
  * provenance-based (`Projection.syntheticRunSourceRanges`), never a literal
  * `item.word === 'MATH_EXPR'` string check.
+ *
+ * Phase 2A: an item that cuts through a synthetic run (e.g. "formula" inside the display-equation
+ * surrogate "the formula") is dropped as well -- its text is partly internal analysis wording.
+ * An item that CONTAINS a whole synthetic run (e.g. "The weighting term in the formula") is
+ * shown with the source restored by position ("The weighting term in [式 (7)]") when
+ * `sourceText` is given, and dropped otherwise. `start`/`end` stay in analysis coordinates.
  */
 export function groundVocabularyForDisplay(
   items: readonly VocabularyItem[],
   sentence: string,
   projection?: Projection,
+  sourceText?: string,
 ): GroundedVocabularyItem[] {
   const grounded: GroundedVocabularyItem[] = []
   let nextStart = 0
@@ -84,13 +91,21 @@ export function groundVocabularyForDisplay(
   for (const item of prepareVocabularyForDisplay(items)) {
     const resolved = resolveSpanAfter(sentence, item.word, nextStart)
     if (!resolved.resolved) continue
-    if (projection && isFullySyntheticRange(resolved.start, resolved.end, projection)) {
-      nextStart = resolved.end
-      continue
+    let word = resolved.text
+    if (projection) {
+      const relation = syntheticRangeRelation(projection, resolved.start, resolved.end)
+      const restored = relation === 'contains' && sourceText !== undefined && projection.text === sentence
+        ? renderAnalysisRangeAsSource(projection, sourceText, resolved.start, resolved.end)
+        : null
+      if (relation !== 'none' && restored === null) {
+        nextStart = resolved.end
+        continue
+      }
+      if (restored !== null) word = restored
     }
     grounded.push({
       ...item,
-      word: resolved.text,
+      word,
       partOfSpeech: normalizeSingleTokenPartOfSpeech(resolved.text, item.partOfSpeech),
       start: resolved.start,
       end: resolved.end,

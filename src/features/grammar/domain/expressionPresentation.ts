@@ -1,6 +1,5 @@
 import type { Expression } from '../schemas/readingGuide.schema.ts'
-import { isFullySyntheticRange } from './mathRunPresentation.ts'
-import type { Projection } from './textProjection.ts'
+import { renderAnalysisRangeAsSource, syntheticRangeRelation, type Projection } from './textProjection.ts'
 
 export interface GroupedExpression {
   pattern: string
@@ -30,15 +29,33 @@ const DEFAULT_MAX_EXPRESSIONS = 4
  * synthetic run -- a shielded math expression is never a real reusable grammatical pattern,
  * so it is dropped here, never surfaced as a "文法・言い回し" card. Provenance-based
  * (`Projection.syntheticRunSourceRanges`), never a literal text check.
+ *
+ * Phase 2A: `projection` must be the projection of the text the expressions were grounded
+ * against (the ReadingGuide input -- see projectSentenceForReadingGuide). An expression that
+ * CONTAINS a whole synthetic run (e.g. "is given by the formula") is shown with the source text
+ * restored by position ("is given by [式 (4)]") when `sourceText` is given; one that cuts
+ * through a synthetic run is dropped (no faithful source rendering exists).
  */
 export function prepareExpressionsForDisplay(
   expressions: readonly Expression[],
   maxCount: number = DEFAULT_MAX_EXPRESSIONS,
   projection?: Projection,
+  sourceText?: string,
 ): GroupedExpression[] {
-  const multiword = expressions.filter(
-    (e) => isMultiWord(e.text) && !(projection && isFullySyntheticRange(e.start, e.end, projection)),
-  )
+  const multiword: Expression[] = []
+  for (const e of expressions) {
+    if (!isMultiWord(e.text)) continue
+    if (!projection) {
+      multiword.push(e)
+      continue
+    }
+    const relation = syntheticRangeRelation(projection, e.start, e.end)
+    if (relation === 'none') multiword.push(e)
+    else if (relation === 'contains' && sourceText !== undefined && projection.text.slice(e.start, e.end) === e.text) {
+      const restored = renderAnalysisRangeAsSource(projection, sourceText, e.start, e.end)
+      if (restored !== null) multiword.push({ ...e, text: restored })
+    }
+  }
 
   const order: string[] = []
   const groups = new Map<string, GroupedExpression>()

@@ -10,48 +10,42 @@
  *    MATH_EXPR token gets that token replaced with the original MathRun's own source text,
  *    via `Projection.syntheticRunSourceRanges` -- position-based (`start`/`end` narrow down
  *    which global synthetic ranges are relevant to this exact node), never a page-wide text
- *    search. Within that narrowed set, the actual splice is a simple, safe, IN-ORDER literal
- *    "MATH_EXPR" replacement -- defensible specifically because MATH_EXPR is a controlled,
- *    internally-generated token no real source/LLM content could coincidentally produce
- *    (the same reasoning equationPlaceholder.ts's own literal-token restore already relies
- *    on), and the offset-narrowed range COUNT tells us exactly how many occurrences to
- *    expect inside this one node.
+ *    search. Phase 2A: the splice itself is positional too (see restoreTextForRange) -- the
+ *    literal "MATH_EXPR" spelling is no longer searched for.
  *  - EXCLUDE: a vocabulary/ReadingGuide item whose ENTIRE grounded span falls inside one
  *    synthetic run is not a real word/expression at all -- it is dropped, never translated
  *    (item 9's own explicit requirement: exclusion, not restoration, for these two surfaces).
  */
 import type { Span } from '../schemas/grammarAnalysis.schema.ts'
 import type { StructureTreeNode } from './structureTree.ts'
-import type { Projection } from './textProjection.ts'
+import { renderAnalysisRangeAsSource, syntheticRangeRelation, type Projection } from './textProjection.ts'
 
-const MATH_EXPR_TOKEN = 'MATH_EXPR'
-
-/** True when [start, end) is entirely contained within one recorded synthetic math run --
- * i.e. this grounded span IS (or is fully inside) a MATH_EXPR placeholder, never real
- * source-grounded content. */
+/** True when [start, end) is entirely contained within one recorded synthetic run --
+ * i.e. this grounded span IS (or is fully inside) a placeholder (MATH_EXPR, or since Phase 2A
+ * the display-equation surrogate), never real source-grounded content. */
 export function isFullySyntheticRange(start: number, end: number, projection: Projection): boolean {
   return (projection.syntheticRunSourceRanges ?? []).some((r) => start >= r.analysisStart && end <= r.analysisEnd)
 }
 
 /**
- * Restores literal "MATH_EXPR" occurrences within `text` (a slice of the analysis text
- * spanning [start, end)) to their original source text, using whichever
- * `Projection.syntheticRunSourceRanges` entries fall entirely within [start, end). Exported
- * for callers that only have a raw slice (e.g. `TreeReadingTarget.interactionText`, sliced
- * independently of any `StructureTreeNode`) rather than a whole tree to transform.
+ * Restores the recorded synthetic runs inside `text` (a slice of the analysis text spanning
+ * [start, end)) to the source text they stand for.
+ *
+ * Phase 2A: restoration is purely POSITIONAL (renderAnalysisRangeAsSource) -- it no longer
+ * searches `text` for the literal "MATH_EXPR" spelling, and covers every recorded kind (the
+ * display-equation surrogate included). A source sentence that itself contains "MATH_EXPR" or
+ * "the formula" is therefore shown unchanged. When `text` is not the plain analysis slice (a
+ * presentation string, e.g. with an interior citation excised) and no synthetic run is involved,
+ * it is returned as is; if a synthetic run IS involved, the faithful positional rendering of
+ * [start, end) is returned instead. A range that cuts through a synthetic run has no faithful
+ * rendering; `text` is then returned unchanged (the Phase 1/2A grounding invariants reject such
+ * elements before display).
  */
 export function restoreTextForRange(text: string, start: number, end: number, projection: Projection, sourceText: string): string {
-  const overlapping = (projection.syntheticRunSourceRanges ?? [])
-    .filter((r) => r.analysisStart >= start && r.analysisEnd <= end)
-    .sort((a, b) => a.analysisStart - b.analysisStart)
-  if (overlapping.length === 0 || !text.includes(MATH_EXPR_TOKEN)) return text
-  let result = text
-  for (const run of overlapping) {
-    const idx = result.indexOf(MATH_EXPR_TOKEN)
-    if (idx === -1) break // fewer literal occurrences left than expected ranges -- stop, never guess
-    result = result.slice(0, idx) + sourceText.slice(run.sourceStart, run.sourceEnd) + result.slice(idx + MATH_EXPR_TOKEN.length)
-  }
-  return result
+  if (!projection.syntheticRunSourceRanges || projection.syntheticRunSourceRanges.length === 0) return text
+  const relation = syntheticRangeRelation(projection, start, end)
+  if (relation === 'none') return text
+  return renderAnalysisRangeAsSource(projection, sourceText, start, end) ?? text
 }
 
 function restoreSpan<T extends Span>(span: T, projection: Projection, sourceText: string): T {

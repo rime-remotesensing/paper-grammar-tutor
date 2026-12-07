@@ -6,7 +6,7 @@ import { createRequestGuard } from '../../ocr/domain/requestGuard'
 import { getReadingGuide } from '../domain/readingGuideService'
 import { getPredicateStructure } from '../domain/predicateStructureService'
 import { startReadingSupport } from '../domain/readingSupportOrchestrator'
-import { getBasicSkeletonDisplayText, restoreBasicSkeletonMathRuns } from '../domain/basicSkeletonPresentation'
+import { getBasicSkeletonDisplayText, getSubjectHeadDisplayText, getVerbDisplayText, restoreBasicSkeletonMathRuns } from '../domain/basicSkeletonPresentation'
 import { applyFocusedWhereClauseRepair } from '../domain/whereClauseRelocation'
 import {
   buildDisplayedStructureTree,
@@ -56,6 +56,10 @@ interface AnalysisResultPanelProps {
    * syntax-shielding token; it must never leak into the ReadingGuide/Ollama prompt or its
    * generated output. */
   readingGuideText: string
+  /** Phase 2A: projection of `readingGuideText` back to `sourceText` (absent only for callers
+   * that predate it) -- lets ReadingGuide expressions, which are grounded against
+   * `readingGuideText`, be filtered/restored by position like the Tree and Basic Skeleton. */
+  readingGuideProjection?: Projection
   provider: LLMProvider
   model: string | null
 }
@@ -102,7 +106,7 @@ function findTreeNode(nodes: readonly StructureTreeNode[], key: string): Structu
   return null
 }
 
-export function AnalysisResultPanel({ result, sourceText, projection, readingGuideText, provider, model }: AnalysisResultPanelProps) {
+export function AnalysisResultPanel({ result, sourceText, projection, readingGuideText, readingGuideProjection, provider, model }: AnalysisResultPanelProps) {
   const { meta, analysis, rawCore, effectiveCore, effectiveCoreSet, verification, coreRepair } = result
   const { syntaxAuthority, stanzaTokens } = result
   const [userNote, setUserNote] = useState('')
@@ -396,14 +400,17 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result, model])
 
-  const subjectHeadDiffers = core.subjectHead !== null && core.subject !== null && core.subjectHead.text !== core.subject.text
-
   // Prototype 2.6G2-F1: `effectiveCoreSet` always corresponds to `core` (`effectiveCore`), so
   // `getBasicSkeletonDisplayText` selecting from its `predicateCores[0]` is the same "primary"
   // predicate `core`'s V/IO/O/C were projected from (see `projectPrimaryCore`). See
   // basicSkeletonPresentation.ts for the citation-free-presentation-text-over-grounded-.text
   // fallback policy itself.
   const basicSkeletonText = restoreBasicSkeletonMathRuns(getBasicSkeletonDisplayText(effectiveCoreSet, core), core, projection, sourceText)
+  // Phase 2A: the subject head and V are rendered by position too (never the raw analysis
+  // text, which for an equation subject is the surrogate's own noun); the head is omitted when
+  // it would only repeat S (see getSubjectHeadDisplayText).
+  const subjectHeadText = getSubjectHeadDisplayText(core, basicSkeletonText.subject, projection, sourceText)
+  const verbText = getVerbDisplayText(core, projection, sourceText)
 
   // Phase 1: Stanza Tree only (see buildFinalTree); empty for every non-'skeleton' state.
   const rawTree = buildFinalTree()
@@ -436,8 +443,11 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
   // Stanza-facing/`analysis.normalizedText`-relative). MATH_EXPR can no longer appear in
   // ReadingGuide's own input at all, so the synthetic-range exclusion this used to need is
   // moot; passing `projection` here would compare mismatched coordinate spaces.
-  const displayedExpressions = prepareExpressionsForDisplay(readingGuide?.expressions ?? [])
-  const groundedVocabulary = groundVocabularyForDisplay(analysis.vocabulary, analysis.normalizedText, projection)
+  // Phase 2A: the ReadingGuide text's OWN projection is passed instead (same coordinate space as
+  // the expressions), so an expression containing the display-equation surrogate is shown with
+  // the source equation, and one cutting through it is dropped.
+  const displayedExpressions = prepareExpressionsForDisplay(readingGuide?.expressions ?? [], undefined, readingGuideProjection, sourceText)
+  const groundedVocabulary = groundVocabularyForDisplay(analysis.vocabulary, analysis.normalizedText, projection, sourceText)
   const displayedVocabulary = activeSpan
     ? findVocabularyForTreeNode(activeSpan, groundedVocabulary)
     : groundedVocabulary
@@ -470,10 +480,10 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
               <dt>S</dt>
               <dd>
                 {basicSkeletonText.subject ?? spanText(core.subject)}
-                {subjectHeadDiffers && <span className="core-subject-head">（{core.subjectHead!.text}）</span>}
+                {subjectHeadText !== null && <span className="core-subject-head">（{subjectHeadText}）</span>}
               </dd>
               <dt>V</dt>
-              <dd>{spanText(core.verb)}</dd>
+              <dd>{verbText ?? spanText(core.verb)}</dd>
               {core.indirectObject && (
                 <>
                   <dt>IO</dt>

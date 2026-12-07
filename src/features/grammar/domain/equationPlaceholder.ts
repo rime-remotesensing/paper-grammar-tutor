@@ -27,9 +27,13 @@ export function normalizeEquationPlaceholdersForAnalysis(text: string): string {
  * source, which spells it "[式 (N)]") -- this is intentional and correct: nothing downstream
  * should ever highlight this placeholder as if it were literal source text; the display
  * equation itself is handled purely as a segmentation/shielding signal, never shown to the
- * user as this internal spelling. */
+ * user as this internal spelling.
+ *
+ * Phase 2A: each replacement also records an 'equation-placeholder' SyntheticRunSourceRange (the
+ * source range of its own "[式 (N)]"), which display-equation shielding later turns into the
+ * surrogate's range -- so the equation can be restored and highlighted by position. */
 export function normalizeEquationPlaceholdersInProjection(input: Projection): Projection {
-  return replaceMatchesWithComputed(input, DISPLAY_PLACEHOLDER, (match) => (match[1] ? `[EQUATION_${match[1]}]` : '[EQUATION]'))
+  return replaceMatchesWithComputed(input, DISPLAY_PLACEHOLDER, (match) => (match[1] ? `[EQUATION_${match[1]}]` : '[EQUATION]'), 'equation-placeholder')
 }
 
 /** "[EQUATION_5]" -> "[式 (5)]", "[EQUATION]" -> "[式]". Applied ONLY to free-text fields

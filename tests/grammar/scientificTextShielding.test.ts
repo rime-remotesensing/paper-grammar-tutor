@@ -26,14 +26,16 @@ describe('shieldDisplayEquationsForAnalysis', () => {
     )
   })
 
-  it('(Prototype 2.6G2.8B Case A -- same-sentence continuation) preserves BOTH predicate structures across two display equations, with no surrogate where none is needed', () => {
+  it('(Prototype 2.6G2.8B Case A -- same-sentence continuation) preserves BOTH predicate structures across two display equations', () => {
+    // Phase 2A spec change: every display equation now becomes the analysis surrogate (never
+    // dropped), with its source range recorded for positional restoration -- see
+    // scientificTextShielding.ts, Phase 2A item A.
     const text =
       'The factor C is a function of the fitted gain (b) and offset (a) [EQUATION_8] and is added to the linear correction model as a constant term [EQUATION_9]'
     const result = shieldDisplayEquationsForAnalysis(text)
     expect(result).toBe(
-      'The factor C is a function of the fitted gain (b) and offset (a) and is added to the linear correction model as a constant term.',
+      'The factor C is a function of the fitted gain (b) and offset (a) the formula and is added to the linear correction model as a constant term the formula.',
     )
-    expect(result).not.toContain('the formula')
     expect(result).not.toContain('EQUATION')
   })
 
@@ -44,24 +46,31 @@ describe('shieldDisplayEquationsForAnalysis', () => {
     )
   })
 
-  it('drops an equation entirely when it follows a complete noun phrase (no dangling preposition)', () => {
+  it('an equation following a complete noun phrase becomes the surrogate too (apposition)', () => {
+    // Phase 2A spec change: every display equation now becomes the analysis surrogate (never
+    // dropped), with its source range recorded for positional restoration -- see
+    // scientificTextShielding.ts, Phase 2A item A.
+    // Known limitation (measured, see the Phase 2A report): in this appositive position Stanza
+    // keeps the preceding noun's role in only part of the probe templates.
     const text = 'The additive term [EQUATION_9] captures the correction.'
-    expect(shieldDisplayEquationsForAnalysis(text)).toBe('The additive term captures the correction.')
+    expect(shieldDisplayEquationsForAnalysis(text)).toBe('The additive term the formula captures the correction.')
   })
 
-  it('an equation opening the string with no dangling preposition before it is simply dropped, same general rule as any other position', () => {
-    // No text precedes the equation (nothing to be "dangling"), and what follows starts
-    // lowercase, so the general continuation signal applies exactly as it would mid-sentence
-    // -- the equation is dropped and the remaining prose is kept as-is (an inherent,
-    // documented limitation of a purely capitalization-driven signal for this rare
-    // equation-opens-the-selection shape, not a targeted patch for this specific sentence).
+  it('an equation opening the string keeps its place as the subject (H3: formerly dropped, leaving a subjectless clause)', () => {
+    // Phase 2A spec change: every display equation now becomes the analysis surrogate (never
+    // dropped), with its source range recorded for positional restoration -- see
+    // scientificTextShielding.ts, Phase 2A item A.
     const text = '[EQUATION_1] shows the base case, followed by further discussion.'
-    expect(shieldDisplayEquationsForAnalysis(text)).toBe('shows the base case, followed by further discussion.')
+    expect(shieldDisplayEquationsForAnalysis(text)).toBe('the formula shows the base case, followed by further discussion.')
   })
 
-  it('an equation opening the string followed by a capitalized sentence abstains toward an empty result rather than guessing', () => {
+  it('an equation opening the string followed by a capitalized sentence ends there (the next sentence is not merged in)', () => {
+    // Phase 2A spec change: every display equation now becomes the analysis surrogate (never
+    // dropped), with its source range recorded for positional restoration -- see
+    // scientificTextShielding.ts, Phase 2A item A.
+    // The analysis text is now the equation alone (formerly empty); either way no clause exists.
     const text = '[EQUATION_1] Table 3 summarizes the results.'
-    expect(shieldDisplayEquationsForAnalysis(text)).toBe('')
+    expect(shieldDisplayEquationsForAnalysis(text)).toBe('the formula.')
   })
 
   it('the neutral surrogate never appears as literal English content when no equation is present (no false positive)', () => {
@@ -70,14 +79,20 @@ describe('shieldDisplayEquationsForAnalysis', () => {
   })
 
   it('continuation signal never matches a specific word -- any lowercase-starting continuation works, not just "and"', () => {
+    // Phase 2A spec change: every display equation now becomes the analysis surrogate (never
+    // dropped), with its source range recorded for positional restoration -- see
+    // scientificTextShielding.ts, Phase 2A item A.
     const text = 'as derived above [EQUATION_2] therefore reduces to the simplified case.'
     const result = shieldDisplayEquationsForAnalysis(text)
-    expect(result).toBe('as derived above therefore reduces to the simplified case.')
+    expect(result).toBe('as derived above the formula therefore reduces to the simplified case.')
   })
 
   it('a boundary signal never matches a specific phrase -- any capital-starting sentence is treated as separate, not just "In the case"', () => {
+    // Phase 2A spec change: every display equation now becomes the analysis surrogate (never
+    // dropped), with its source range recorded for positional restoration -- see
+    // scientificTextShielding.ts, Phase 2A item A.
     const text = 'as derived above [EQUATION_2] Table 3 summarizes the results.'
     const result = shieldDisplayEquationsForAnalysis(text)
-    expect(result).toBe('as derived above.')
+    expect(result).toBe('as derived above the formula.')
   })
 })

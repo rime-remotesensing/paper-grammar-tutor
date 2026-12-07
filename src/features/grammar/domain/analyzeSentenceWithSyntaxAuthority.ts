@@ -66,7 +66,9 @@ export interface AnalyzeSentenceWithSyntaxAuthorityOptions extends AnalyzeSenten
 
 /** Bumped whenever this pipeline's result semantics change, so no in-memory entry produced by
  * an older policy (e.g. a Qwen-fallback core) can be replayed. */
-const SENTENCE_ANALYSIS_PIPELINE_VERSION = 'phase1-safety-1'
+// Phase 2A: bumped -- the normalization (display-equation surrogate, synthetic-range kinds) and
+// the grounding invariants changed, so results cached under the Phase 1 pipeline are not reused.
+const SENTENCE_ANALYSIS_PIPELINE_VERSION = 'phase2a-projection-2'
 
 const EMPTY_CORE_SET: SentenceCoreSet = { subject: null, subjectHead: null, predicateCores: [] }
 
@@ -88,7 +90,7 @@ function projectionSignature(projection: Projection | null | undefined): string 
   if (!projection) return '-'
   const synthetic: number[] = []
   projection.sourceIndexOf.forEach((index, i) => { if (index === null) synthetic.push(i) })
-  const runs = (projection.syntheticRunSourceRanges ?? []).map((r) => `${r.analysisStart}-${r.analysisEnd}`)
+  const runs = (projection.syntheticRunSourceRanges ?? []).map((r) => `${r.kind ?? 'math-run'}:${r.analysisStart}-${r.analysisEnd}:${r.sourceStart}-${r.sourceEnd}`)
   return `${synthetic.join(',')}/${runs.join(',')}`
 }
 

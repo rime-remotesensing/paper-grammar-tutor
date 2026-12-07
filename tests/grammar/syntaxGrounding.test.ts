@@ -132,10 +132,13 @@ describe('syntaxGrounding -- legitimate structures are NOT rejected', () => {
   })
 
   it('the display-equation surrogate "the formula" (stands for a real source equation)', () => {
+    // Phase 2A: the surrogate is source-backed because its source range is RECORDED (the former
+    // literal search for "the formula" is gone).
     const text = 'It is defined as the formula.'
     const projection: Projection = {
       text,
       sourceIndexOf: [...Array.from('It is defined as ', (_c, i) => i), ...Array.from('the formula.', () => null)],
+      syntheticRunSourceRanges: [{ analysisStart: 17, analysisEnd: 28, sourceStart: 17, sourceEnd: 24, kind: 'equation-surrogate' }],
     }
     expect(checkSpanGrounding({ text, projection, tokens: tokenize(text) }, at(text, 'the formula'))).toEqual([])
   })

@@ -16,43 +16,36 @@
  * scattered regex replacements across components, that decides what Stanza/the grammar
  * pipeline actually sees. The source textarea/PDF display is never touched by this pipeline.
  */
-import { removeCitationMarkersForAnalysis, removeCitationMarkersFromProjection } from './citationNormalization.ts'
-import { normalizeEquationPlaceholdersForAnalysis, normalizeEquationPlaceholdersInProjection } from './equationPlaceholder.ts'
-import { shieldRelationalMathRuns, shieldRelationalMathRunsForAnalysis } from './mathRunProjection.ts'
-import { shieldDisplayEquationsForAnalysis, shieldDisplayEquationsInProjection } from './scientificTextShielding.ts'
+import { removeCitationMarkersFromProjection } from './citationNormalization.ts'
+import { normalizeEquationPlaceholdersInProjection } from './equationPlaceholder.ts'
+import { shieldRelationalMathRuns } from './mathRunProjection.ts'
+import { shieldDisplayEquationsInProjection } from './scientificTextShielding.ts'
 import { projectionFromSource, type Projection } from './textProjection.ts'
 
 /**
  * Prototype 2.6G2.8M2: math-run DETECTION always runs against the raw source text (item 8's
  * own requirement — detection is a SOURCE SEGMENTATION concern, independent of citation/
- * equation handling), but the actual MATH_EXPR substitution is applied LAST, after every
- * other step, so it never needs those steps to thread a math-run-specific side-channel
- * through their own (unrelated) transforms — `replaceRangeWithSynthetic`'s own source-index
- * scan finds the right position regardless of how many prior steps already ran.
+ * equation handling), and the MATH_EXPR substitution is applied last.
+ *
+ * Phase 2A: the string form is now literally the Projection pipeline's text (formerly a
+ * separately maintained chain of string twins that had to be kept byte-identical by tests).
  */
 export function normalizeSentenceForGrammarAnalysis(sourceText: string): string {
-  const citationsRemoved = removeCitationMarkersForAnalysis(sourceText)
-  const equationsNamed = normalizeEquationPlaceholdersForAnalysis(citationsRemoved)
-  const displayShielded = shieldDisplayEquationsForAnalysis(equationsNamed)
-  return shieldRelationalMathRunsForAnalysis(sourceText, displayShielded)
+  return projectSentenceForGrammarAnalysis(sourceText).text
 }
 
 /**
- * Prototype 2.6G2.8E — `Projection`-carrying twin of `normalizeSentenceForGrammarAnalysis`,
- * composing the same four steps in the same order via their Projection-based counterparts.
- * `.text` is byte-identical to `normalizeSentenceForGrammarAnalysis(sourceText)` (see
- * tests/grammar/grammarInputNormalization.test.ts) — this function additionally carries the
- * exact analysis-index -> source-index mapping through every step, so a Tree span can be
- * projected back to its true source range by index lookup, never text search.
+ * Prototype 2.6G2.8E — composes citation removal, equation-placeholder renaming, display-
+ * equation shielding and relational-math shielding while carrying the exact analysis-index ->
+ * source-index mapping through every step, so a Tree span can be projected back to its true
+ * source range by index lookup, never text search.
+ *
+ * Phase 2A: every step also carries the recorded synthetic ranges forward (re-indexing them), so
+ * the order no longer matters for their validity; MATH_EXPR shielding still runs last because
+ * detection works on the raw source and needs the run's characters intact in the analysis text.
  */
 export function projectSentenceForGrammarAnalysis(sourceText: string): Projection {
-  const citationsRemoved = removeCitationMarkersFromProjection(projectionFromSource(sourceText))
-  const equationsNamed = normalizeEquationPlaceholdersInProjection(citationsRemoved)
-  const displayShielded = shieldDisplayEquationsInProjection(equationsNamed)
-  // Prototype 2.6G2.8M2: applied LAST -- see this file's own `normalizeSentenceForGrammarAnalysis`
-  // doc comment for why (analysisStart/analysisEnd in the recorded SyntheticRunSourceRange
-  // stay valid only because nothing runs after this step).
-  return shieldRelationalMathRuns(displayShielded, sourceText)
+  return shieldRelationalMathRuns(projectSentenceForReadingGuide(sourceText), sourceText)
 }
 
 /**
@@ -61,19 +54,23 @@ export function projectSentenceForGrammarAnalysis(sourceText: string): Projectio
  * around a relational/assignment expression (the live-traced "t = 0.5" fake clause). It must
  * never automatically become the input every OTHER analysis consumer receives.
  *
- * `normalizeSentenceForReadingGuide` is the SAME first three steps as
- * `normalizeSentenceForGrammarAnalysis` (citation removal, equation-placeholder renaming,
- * display-equation shielding -- all of which ReadingGuide genuinely needs, same as Stanza)
- * WITHOUT the final math-shielding step -- so ReadingGuide/Ollama sees source-faithful
- * relational math ("t = 200,000 m², a = 5,000 m², c = 0.3, and r = 10") exactly as printed,
- * never the internal placeholder. Deliberately string-only (no Projection twin): ReadingGuide
- * grounding (`resolveSpanAfter`) does its own independent text search against whatever string
- * it is given and has no dependency on E1's source-index machinery.
+ * The ReadingGuide input is the SAME first three steps as the grammar input (citation removal,
+ * equation-placeholder renaming, display-equation shielding) WITHOUT the final math-shielding
+ * step -- so ReadingGuide/Ollama sees source-faithful relational math exactly as printed.
+ *
+ * Phase 2A: now also available as a Projection, so ReadingGuide expressions (grounded against
+ * this text) can be mapped back to the source by position, like the Tree and Basic Skeleton --
+ * e.g. an expression that contains the display-equation surrogate is shown with the source
+ * equation instead of the surrogate wording.
  */
+export function projectSentenceForReadingGuide(sourceText: string): Projection {
+  const citationsRemoved = removeCitationMarkersFromProjection(projectionFromSource(sourceText))
+  const equationsNamed = normalizeEquationPlaceholdersInProjection(citationsRemoved)
+  return shieldDisplayEquationsInProjection(equationsNamed)
+}
+
 export function normalizeSentenceForReadingGuide(sourceText: string): string {
-  const citationsRemoved = removeCitationMarkersForAnalysis(sourceText)
-  const equationsNamed = normalizeEquationPlaceholdersForAnalysis(citationsRemoved)
-  return shieldDisplayEquationsForAnalysis(equationsNamed)
+  return projectSentenceForReadingGuide(sourceText).text
 }
 
 /**

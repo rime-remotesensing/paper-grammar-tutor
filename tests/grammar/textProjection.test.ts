@@ -118,7 +118,8 @@ describe('Prototype 2.6G2.8M2 -- replaceRangeWithSynthetic', () => {
     const end = start + 'k = 0.5'.length
     const result = replaceRangeWithSynthetic(projectionFromSource(source), start, end, 'MATH_EXPR')
     expect(result.syntheticRunSourceRanges).toEqual([
-      { analysisStart: start, analysisEnd: start + 'MATH_EXPR'.length, sourceStart: start, sourceEnd: end },
+      // Phase 2A: ranges carry their kind
+      { analysisStart: start, analysisEnd: start + 'MATH_EXPR'.length, sourceStart: start, sourceEnd: end, kind: 'math-run' },
     ])
   })
 
