@@ -86,6 +86,18 @@ The existing `score.ts` metrics also accept the Phase 2B display states: `phrase
 must be a source span) and count as correct non-main displays for non-clausal gold; `undetermined`
 is a withheld display (not a false rejection).
 
+### Phase 2C additions (timing and failure isolation)
+
+| Metric | Family | Unit | Notes |
+|---|---|---|---|
+| data-ready times (`timeline-run.ts`) | R | ms from the analysis start until: Stanza HTTP done; projections chosen; Basic Skeleton + Tree data built; vocabulary + translation data (grammar track / combined result); ReadingGuide data; all done (incl. legacy structure calls) | no rendering; each variant's own functions; cold = all in-memory caches reset, warm = second run in the same process |
+| CSR build + validation | R | buildCanonicalSyntax + legacy projection + grounding validation on the parse, ms | measured separately on the same parse |
+| rendered times (`browser-timeline.ts`) | R | ms from the click on the analyze button until the first DOM commit showing each area's result (MutationObserver) and until the next frame (two requestAnimationFrame callbacks) | headless Chrome; tree = interactive Tree buttons present; warm = same tab after クリア |
+| LLM calls | R | provider calls (data timeline) / Ollama /api/chat requests seen by the browser | — |
+| median / p95 / paired difference | R | per variant × cache × group (complete / non-complete, provisional AI gold) | p95 over 12–30 cases is indicative only |
+| failure isolation (`browser-faults.ts`) | N | per scenario, pass when every area shows the expected final state | faults injected at the network boundary; no service is stopped |
+| Qwen influence probe (`REBUILD_FORCE_UNCERTAIN=1`) | I | skeleton views that change when Qwen's complement verification returns 'uncertain' for every case | Phase 2B vs Phase 2C code on the same parses |
+
 ## Triage labels
 
 `score.ts` attaches a heuristic `triage` label to gold mismatches (pipeline fallback / parser

@@ -12,6 +12,11 @@
  * is the RECORDED effective core (identical to the projection's primary core unless a Qwen repair
  * changed it -- counted in the output) and `coreUncertain` is the recorded verification status.
  *
+ * Phase 2C: when the source tree has the syntax track (`syntaxTrack.ts`), the product's own
+ * `analyzeSyntaxTrack` is called instead of the mirror (the app's real code path), and
+ * `coreUncertain` is false as in the Phase 2C panel (Qwen's complement verification no longer
+ * reaches the CSR display). Rows record `syntaxPath` ('syntax-track' | 'mirror').
+ *
  * usage: node rebuild-syntax-display.ts <src> <out.json> <run-dir> [<run-dir>...]
  *        (each run dir: all.r0.jsonl, phase2a.r0.jsonl, phase2b.r0.jsonl when present)
  */
@@ -22,7 +27,9 @@ import { pathToFileURL } from 'node:url'
 const [src, out, ...runDirs] = process.argv.slice(2)
 if (!src || !out || runDirs.length === 0) throw new Error('usage: rebuild-syntax-display.ts <src> <out.json> <run-dir>...')
 const imp = (rel: string) => import(pathToFileURL(path.join(src, rel)).href)
+const hasSyntaxTrack = existsSync(path.join(src, 'features/grammar/domain/syntaxTrack.ts'))
 const m = {
+  ...(hasSyntaxTrack ? await imp('features/grammar/domain/syntaxTrack.ts') : {}),
   ...(await imp('features/grammar/domain/analyzeSyntaxAuthority.ts')),
   ...(await imp('features/grammar/domain/syntax/buildCanonicalSyntax.ts')),
   ...(await imp('features/grammar/domain/syntax/legacyProjection.ts')),
@@ -76,10 +83,15 @@ for (const dir of runDirs) {
       const projection = r.input.projection
       served = { text, body: { tokens: r.stanza.tokens } }
       m.resetSyntaxAuthorityCache?.()
+      m.resetSyntaxTrackCache?.()
+      let meta: any, coreSet: any, tokens: any, csr: any
+      if (hasSyntaxTrack) {
+        const track = await m.analyzeSyntaxTrack({ sentence: text, projection })
+        meta = track.syntaxAuthority; coreSet = track.coreSet; tokens = track.stanzaTokens; csr = track.syntax
+      } else {
       const syntax = await m.analyzeSyntaxAuthority(text)
       // ---- mirror of resolveSyntax (analyzeSentenceWithSyntaxAuthority.ts) ----
       const csrOf = (tokens: unknown[]) => m.buildCanonicalSyntax(text, tokens, { projection, authorityVersion: m.SYNTAX_AUTHORITY_VERSION })
-      let meta: any, coreSet: any, tokens: any, csr: any
       if (syntax.status === 'no-main-predicate') {
         meta = { source: 'stanza', status: 'no-main-predicate', unavailableReason: syntax.reason, rejectedElements: [] }
         coreSet = EMPTY; tokens = syntax.tokens; csr = csrOf(syntax.tokens)
@@ -94,17 +106,22 @@ for (const dir of runDirs) {
         else { meta = { source: 'stanza', status: 'ok', unavailableReason: null, rejectedElements: [] }; coreSet = projected; csr = built }
         tokens = syntax.tokens
       }
+      }
       // ---- display, as in AnalysisResultPanel / adapters/phase2b.ts ----
       const recordedCore = r.pipeline?.effectiveCore ?? null
       const primary = m.projectPrimaryCore(coreSet)
       if (recordedCore && JSON.stringify(recordedCore) !== JSON.stringify(primary)) effectiveCoreDiffers++
       const core = recordedCore ?? primary
-      const coreUncertain = r.pipeline?.verification?.status === 'uncertain'
+      // REBUILD_FORCE_UNCERTAIN=1 (probe): as if Qwen's complement verification had returned
+      // 'uncertain' for every case -- shows what that LLM output could change in each variant's display.
+      const verificationUncertain = process.env.REBUILD_FORCE_UNCERTAIN === '1' || r.pipeline?.verification?.status === 'uncertain'
+      const coreUncertain = hasSyntaxTrack ? false : verificationUncertain
       const shown = m.buildDisplayedStructureTree(text, meta, tokens, projection, csr, coreSet)
       const view = m.buildSyntaxView({ syntaxAuthority: meta, syntax: csr, core, coreSet, coreUncertain, projection, sourceText: r.input.trimmed, treeNotices: shown.skeletonMismatches.length > 0 ? [MISMATCH_NOTICE] : [] })
       const treeNodes = view.state === 'structure' && shown.nodes.length > 0 ? m.restoreMathRunsInStructureTree(shown.nodes, projection, r.input.trimmed) : []
       rows.push({
-        id: r.id, set: r.set, status: meta.status,
+        id: r.id, set: r.set, status: meta.status, syntaxPath: hasSyntaxTrack ? 'syntax-track' : 'mirror',
+        recordedVerification: r.pipeline?.verification?.status ?? null,
         csr: csr ? csr.units.map((u: any) => ({
           kind: u.kind, traits: u.traits, reliability: u.reliability, uncertainties: u.uncertainties.map((x: any) => x.kind),
           topFivePattern: m.topPredicateOf(u)?.fivePattern ?? null,

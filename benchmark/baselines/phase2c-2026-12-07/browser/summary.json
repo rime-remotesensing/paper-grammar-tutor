@@ -1,0 +1,884 @@
+{
+ "mode": "browser",
+ "source": "timeline.jsonl",
+ "note": "ms from the analysis start; p95 over few cases is indicative only",
+ "cases": 12,
+ "groups": {
+  "all": {
+   "cold": {
+    "skeletonDom": {
+     "phase2b": {
+      "n": 12,
+      "p50": 6123,
+      "p95": 7359
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 180,
+      "p95": 212
+     },
+     "pairedDiffMedian": -5381
+    },
+    "skeletonPainted": {
+     "phase2b": {
+      "n": 12,
+      "p50": 6140,
+      "p95": 7375
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 197,
+      "p95": 230
+     },
+     "pairedDiffMedian": -5373
+    },
+    "treeInteractiveDom": {
+     "phase2b": {
+      "n": 12,
+      "p50": 6145,
+      "p95": 7380
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 180,
+      "p95": 212
+     },
+     "pairedDiffMedian": -5400
+    },
+    "treeInteractivePainted": {
+     "phase2b": {
+      "n": 12,
+      "p50": 6167,
+      "p95": 7404
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 197,
+      "p95": 230
+     },
+     "pairedDiffMedian": -5403
+    },
+    "vocabularyDom": {
+     "phase2b": {
+      "n": 12,
+      "p50": 6145,
+      "p95": 7380
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 5537,
+      "p95": 7341
+     },
+     "pairedDiffMedian": -35
+    },
+    "vocabularyPainted": {
+     "phase2b": {
+      "n": 12,
+      "p50": 6167,
+      "p95": 7404
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 5544,
+      "p95": 7353
+     },
+     "pairedDiffMedian": -40
+    },
+    "readingGuideDom": {
+     "phase2b": {
+      "n": 12,
+      "p50": 7984,
+      "p95": 10198
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 6822,
+      "p95": 9651
+     },
+     "pairedDiffMedian": -833
+    },
+    "readingGuidePainted": {
+     "phase2b": {
+      "n": 12,
+      "p50": 7995,
+      "p95": 10204
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 6848,
+      "p95": 9662
+     },
+     "pairedDiffMedian": -837
+    },
+    "translationDom": {
+     "phase2b": {
+      "n": 12,
+      "p50": 6123,
+      "p95": 7359
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 5537,
+      "p95": 7341
+     },
+     "pairedDiffMedian": -15
+    },
+    "translationPainted": {
+     "phase2b": {
+      "n": 12,
+      "p50": 6140,
+      "p95": 7375
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 5544,
+      "p95": 7353
+     },
+     "pairedDiffMedian": -16
+    },
+    "ollamaRequests": {
+     "phase2b": {
+      "n": 12,
+      "p50": 3,
+      "p95": 4
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 3,
+      "p95": 4
+     },
+     "pairedDiffMedian": 0
+    }
+   },
+   "warm": {
+    "skeletonDom": {
+     "phase2b": {
+      "n": 12,
+      "p50": 5,
+      "p95": 6
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 9,
+      "p95": 10
+     },
+     "pairedDiffMedian": 4
+    },
+    "skeletonPainted": {
+     "phase2b": {
+      "n": 12,
+      "p50": 29,
+      "p95": 30
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 28,
+      "p95": 29
+     },
+     "pairedDiffMedian": -1
+    },
+    "treeInteractiveDom": {
+     "phase2b": {
+      "n": 12,
+      "p50": 9,
+      "p95": 12
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 9,
+      "p95": 10
+     },
+     "pairedDiffMedian": -1
+    },
+    "treeInteractivePainted": {
+     "phase2b": {
+      "n": 12,
+      "p50": 30,
+      "p95": 33
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 28,
+      "p95": 29
+     },
+     "pairedDiffMedian": -2
+    },
+    "vocabularyDom": {
+     "phase2b": {
+      "n": 12,
+      "p50": 10,
+      "p95": 12
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 9,
+      "p95": 10
+     },
+     "pairedDiffMedian": -1
+    },
+    "vocabularyPainted": {
+     "phase2b": {
+      "n": 12,
+      "p50": 30,
+      "p95": 33
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 28,
+      "p95": 29
+     },
+     "pairedDiffMedian": -2
+    },
+    "readingGuideDom": {
+     "phase2b": {
+      "n": 12,
+      "p50": 10,
+      "p95": 12
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 14,
+      "p95": 15
+     },
+     "pairedDiffMedian": 4
+    },
+    "readingGuidePainted": {
+     "phase2b": {
+      "n": 12,
+      "p50": 30,
+      "p95": 33
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 33,
+      "p95": 42
+     },
+     "pairedDiffMedian": 0
+    },
+    "translationDom": {
+     "phase2b": {
+      "n": 12,
+      "p50": 5,
+      "p95": 6
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 9,
+      "p95": 10
+     },
+     "pairedDiffMedian": 4
+    },
+    "translationPainted": {
+     "phase2b": {
+      "n": 12,
+      "p50": 29,
+      "p95": 30
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 28,
+      "p95": 29
+     },
+     "pairedDiffMedian": -1
+    },
+    "ollamaRequests": {
+     "phase2b": {
+      "n": 12,
+      "p50": 0,
+      "p95": 0
+     },
+     "phase2c": {
+      "n": 12,
+      "p50": 0,
+      "p95": 0
+     },
+     "pairedDiffMedian": 0
+    }
+   }
+  },
+  "complete": {
+   "cold": {
+    "skeletonDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 5583,
+      "p95": 8078
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 166,
+      "p95": 205
+     },
+     "pairedDiffMedian": -4879
+    },
+    "skeletonPainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 5597,
+      "p95": 8095
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 183,
+      "p95": 224
+     },
+     "pairedDiffMedian": -4882
+    },
+    "treeInteractiveDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 5603,
+      "p95": 8101
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 166,
+      "p95": 205
+     },
+     "pairedDiffMedian": -4898
+    },
+    "treeInteractivePainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 5627,
+      "p95": 8127
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 183,
+      "p95": 224
+     },
+     "pairedDiffMedian": -4899
+    },
+    "vocabularyDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 5603,
+      "p95": 8101
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 5246,
+      "p95": 8064
+     },
+     "pairedDiffMedian": -35
+    },
+    "vocabularyPainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 5627,
+      "p95": 8127
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 5257,
+      "p95": 8079
+     },
+     "pairedDiffMedian": -40
+    },
+    "readingGuideDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 8670,
+      "p95": 11140
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 6565,
+      "p95": 9651
+     },
+     "pairedDiffMedian": -1489
+    },
+    "readingGuidePainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 8677,
+      "p95": 11144
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 6568,
+      "p95": 9662
+     },
+     "pairedDiffMedian": -1482
+    },
+    "translationDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 5583,
+      "p95": 8078
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 5246,
+      "p95": 8064
+     },
+     "pairedDiffMedian": -15
+    },
+    "translationPainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 5597,
+      "p95": 8095
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 5257,
+      "p95": 8079
+     },
+     "pairedDiffMedian": -16
+    },
+    "ollamaRequests": {
+     "phase2b": {
+      "n": 6,
+      "p50": 3,
+      "p95": 5
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 3,
+      "p95": 5
+     },
+     "pairedDiffMedian": 0
+    }
+   },
+   "warm": {
+    "skeletonDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 6,
+      "p95": 6
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 9,
+      "p95": 10
+     },
+     "pairedDiffMedian": 4
+    },
+    "skeletonPainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 30,
+      "p95": 30
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 28,
+      "p95": 29
+     },
+     "pairedDiffMedian": -1
+    },
+    "treeInteractiveDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 10,
+      "p95": 12
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 9,
+      "p95": 10
+     },
+     "pairedDiffMedian": -1
+    },
+    "treeInteractivePainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 30,
+      "p95": 32
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 28,
+      "p95": 29
+     },
+     "pairedDiffMedian": -2
+    },
+    "vocabularyDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 10,
+      "p95": 12
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 9,
+      "p95": 10
+     },
+     "pairedDiffMedian": -1
+    },
+    "vocabularyPainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 30,
+      "p95": 32
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 28,
+      "p95": 29
+     },
+     "pairedDiffMedian": -2
+    },
+    "readingGuideDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 10,
+      "p95": 12
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 14,
+      "p95": 17
+     },
+     "pairedDiffMedian": 4
+    },
+    "readingGuidePainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 30,
+      "p95": 32
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 34,
+      "p95": 42
+     },
+     "pairedDiffMedian": 2
+    },
+    "translationDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 6,
+      "p95": 6
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 9,
+      "p95": 10
+     },
+     "pairedDiffMedian": 4
+    },
+    "translationPainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 30,
+      "p95": 30
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 28,
+      "p95": 29
+     },
+     "pairedDiffMedian": -1
+    },
+    "ollamaRequests": {
+     "phase2b": {
+      "n": 6,
+      "p50": 0,
+      "p95": 0
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 0,
+      "p95": 0
+     },
+     "pairedDiffMedian": 0
+    }
+   }
+  },
+  "nonComplete": {
+   "cold": {
+    "skeletonDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 6343,
+      "p95": 7359
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 181,
+      "p95": 298
+     },
+     "pairedDiffMedian": -5911
+    },
+    "skeletonPainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 6363,
+      "p95": 7375
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 199,
+      "p95": 316
+     },
+     "pairedDiffMedian": -5911
+    },
+    "treeInteractiveDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 6367,
+      "p95": 7380
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 181,
+      "p95": 298
+     },
+     "pairedDiffMedian": -5933
+    },
+    "treeInteractivePainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 6421,
+      "p95": 7404
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 199,
+      "p95": 316
+     },
+     "pairedDiffMedian": -5938
+    },
+    "vocabularyDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 6367,
+      "p95": 7380
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 6037,
+      "p95": 7341
+     },
+     "pairedDiffMedian": -20
+    },
+    "vocabularyPainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 6421,
+      "p95": 7404
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 6040,
+      "p95": 7353
+     },
+     "pairedDiffMedian": -27
+    },
+    "readingGuideDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 7984,
+      "p95": 10198
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 7151,
+      "p95": 10060
+     },
+     "pairedDiffMedian": -77
+    },
+    "readingGuidePainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 7995,
+      "p95": 10204
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 7158,
+      "p95": 10069
+     },
+     "pairedDiffMedian": -77
+    },
+    "translationDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 6344,
+      "p95": 7359
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 6037,
+      "p95": 7341
+     },
+     "pairedDiffMedian": 1
+    },
+    "translationPainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 6363,
+      "p95": 7375
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 6040,
+      "p95": 7353
+     },
+     "pairedDiffMedian": -1
+    },
+    "ollamaRequests": {
+     "phase2b": {
+      "n": 6,
+      "p50": 2,
+      "p95": 3
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 2,
+      "p95": 3
+     },
+     "pairedDiffMedian": 0
+    }
+   },
+   "warm": {
+    "skeletonDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 5,
+      "p95": 6
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 9,
+      "p95": 11
+     },
+     "pairedDiffMedian": 4
+    },
+    "skeletonPainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 26,
+      "p95": 29
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 28,
+      "p95": 29
+     },
+     "pairedDiffMedian": 0
+    },
+    "treeInteractiveDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 9,
+      "p95": 12
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 9,
+      "p95": 11
+     },
+     "pairedDiffMedian": 0
+    },
+    "treeInteractivePainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 29,
+      "p95": 38
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 28,
+      "p95": 29
+     },
+     "pairedDiffMedian": -1
+    },
+    "vocabularyDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 9,
+      "p95": 12
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 9,
+      "p95": 11
+     },
+     "pairedDiffMedian": 0
+    },
+    "vocabularyPainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 29,
+      "p95": 38
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 28,
+      "p95": 29
+     },
+     "pairedDiffMedian": -1
+    },
+    "readingGuideDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 9,
+      "p95": 12
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 15,
+      "p95": 15
+     },
+     "pairedDiffMedian": 6
+    },
+    "readingGuidePainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 29,
+      "p95": 38
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 33,
+      "p95": 42
+     },
+     "pairedDiffMedian": 0
+    },
+    "translationDom": {
+     "phase2b": {
+      "n": 6,
+      "p50": 5,
+      "p95": 6
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 9,
+      "p95": 11
+     },
+     "pairedDiffMedian": 4
+    },
+    "translationPainted": {
+     "phase2b": {
+      "n": 6,
+      "p50": 26,
+      "p95": 29
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 28,
+      "p95": 29
+     },
+     "pairedDiffMedian": 0
+    },
+    "ollamaRequests": {
+     "phase2b": {
+      "n": 6,
+      "p50": 0,
+      "p95": 0
+     },
+     "phase2c": {
+      "n": 6,
+      "p50": 0,
+      "p95": 0
+     },
+     "pairedDiffMedian": 0
+    }
+   }
+  }
+ }
+}

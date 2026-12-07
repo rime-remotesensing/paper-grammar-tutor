@@ -62,6 +62,17 @@ parses; passing them says nothing about linguistic correctness.
   comparison of two rebuilds + fidelity against the recorded display), `rerender-phrase-display.ts`
   (re-renders phrase displays of recorded runs, no Stanza/LLM call).
   Report: `PHASE2B-REPORT.md`; records: `../baselines/phase2b-2026-12-07/`.
+- Phase 2C (independent syntax / LLM tracks, progressive display):
+  `timeline-run.ts` (per-stage DATA timeline of the Phase 2B and Phase 2C flows with each variant's
+  own functions; cold + warm; optional fault injection), `timeline-interleave.sh` (alternating
+  A/B runs), `summarize-timeline.ts` (median / p95 per stage, paired differences),
+  `rebuild-syntax-display.ts` now uses the product's syntax track when present
+  (`REBUILD_FORCE_UNCERTAIN=1` probe), and `browser/`: `vite.measure.config.mjs` (measurement-only
+  dev server: same-origin proxies for the Stanza and layout services, no browser security flag),
+  `cdp.ts` (DevTools Protocol client + page helpers), `browser-timeline.ts` (RENDERED timeline in
+  headless Chrome: DOM commit and next frame per area), `browser-faults.ts` (failure / race
+  scenarios with faults injected by the Fetch domain), `make-test-pdf.ts` (constructed test PDFs).
+  Report: `PHASE2C-REPORT.md`; records: `../baselines/phase2c-2026-12-07/`.
 
 ## Asset policy (Phase 1 close-out)
 
@@ -76,6 +87,7 @@ parses; passing them says nothing about linguistic correctness.
 | `../baselines/phase2a-2026-12-06/{before,after}/`, `*.json`, `COMPARISON*.md` | yes (small) | traces, probe output, scores, comparison reports |
 | `../baselines/phase2b-2026-12-07/{phase2a-final,phase2b,phase2b-postfix-reruns,phase2b-final,phase2b-final-csr2,pp-readingguide-rerun,d20-reruns,interleave,rebuild}/` | yes | Phase 2B raw run records; `srcRoot` = `phase2a/src` / `phase2b/src`; `phase2b-final-csr2` = phrase displays re-rendered (no LLM); `rebuild/` = deterministic rebuilds (`prefix-code.json` = final code with the post-evaluation edits reversed, built from a scratch copy) |
 | `../baselines/phase2b-2026-12-07/*.json`, `COMPARISON*.md` | yes (small) | scores, grounding probe, comparison reports |
+| `../baselines/phase2c-2026-12-07/{rebuild,timeline,browser}/` | yes (small) | Phase 2C rebuilds, data / rendered timelines, browser fault results, summaries |
 | `../results/generalization/*` | no (gitignored) | working copies of `stanza-raw/` read by the tests |
 
 Records never store API keys or credentials (none are used: all services are local). Source

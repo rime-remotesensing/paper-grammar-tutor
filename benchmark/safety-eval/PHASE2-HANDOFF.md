@@ -169,3 +169,40 @@ and drives the Basic Skeleton / Structure Tree from it. Open items, by priority:
   `../baselines/phase2b-2026-12-07/pp-readingguide-rerun/`). Options: make the 前置詞 node a target,
   or give the whole prepositional phrase (preposition + 中心の名詞句) a target while keeping the
   separated display. LLM wording errors were also seen ("contrast" called a verb).
+
+## Reading Guide policy for prepositional phrases (decided in Phase 2C; implementation: Phase 3)
+
+Decision: the Structure Tree keeps the preposition and the central nominal expression APART
+(前置詞 node + 中心の名詞句 node, Phase 2B CSR v2), while the Reading Guide explains the WHOLE
+prepositional phrase (preposition + 中心の名詞句 + its modifiers, e.g. "In contrast to previous
+approaches …", "Under clear-sky conditions over …") as one unit of meaning. Fixed prepositional
+expressions ("In contrast to", "In addition to") are explained as expressions, not as their head
+noun alone.
+
+- Display and explanation units are deliberately different: the Tree shows grammatical
+  structure; the Reading Guide explains meaning. A Reading Guide target for the whole phrase must
+  still be a source span grounded in the CSR (the phrase unit's span), never free text.
+- Phase 2C changes nothing here (no target or prompt change). Phase 3 designs the Reading Guide
+  targets (a phrase-level target for prepositional-phrase inputs and for PP dependents) together
+  with the prompt revision, and re-measures the 5 PP cases of
+  `../baselines/phase2b-2026-12-07/pp-readingguide-rerun/`.
+
+## Phase 3 handoff (from Phase 2C)
+
+- **Remove the legacy structure LLM calls** (PredicateStructure, where-clause repair,
+  relative-link). Since Phase 2C they run after ReadingGuide and nothing they return is
+  displayed; they still cost about 1–2 LLM calls per complete sentence and occupy the Ollama queue
+  (about 1.3 s p95 of extra "all done" even when warm, because the where-clause repair is uncached).
+- **Qwen's own syntax** (sentenceCoreSet, S/V repair, copular / passive / complement checks) is
+  debug-only since Phase 2C. The grammar prompt can drop it and keep vocabulary + translation
+  (fewer tokens, so earlier vocabulary / translation).
+- **Ollama is serial** (one request at a time in this setup). Total completion barely changes
+  with parallel dispatch; only the order matters. Consider one combined learning-support call, or
+  streaming.
+- **Cancellation.** Superseded requests are discarded, not aborted: Ollama keeps generating for an
+  abandoned sentence. An AbortSignal on the provider plus reference-counted cache entries would
+  free the queue.
+- **ReadingGuide target design for prepositional phrases**: see the policy section above.
+- **Floating Analysis**: verify manually (BROWSER-VERIFICATION.md C7). The panel remounts on
+  toggle (as before); the note now survives because it lives in the session.
+- **Vocabulary part of speech and the CSR** are still separate (vocabulary comes from Qwen).
