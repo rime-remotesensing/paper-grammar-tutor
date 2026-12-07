@@ -3,6 +3,16 @@ import type { LlmReadingGuide, ReadingGuide } from '../schemas/readingGuide.sche
 import type { TreeReadingTarget } from './treeReadingTargets.ts'
 import { containsSimplifiedChineseCharacters } from './japaneseLanguagePurity.ts'
 
+/** True when `note` contains an equation placeholder ("[EQUATION...]" / "[式 ...]") that is not one
+ * of the sentence's own "[EQUATION_n]" placeholders. */
+function inventsEquationPlaceholder(note: string, sentence: string): boolean {
+  for (const m of note.matchAll(/\[(?:EQUATION[^\]]*|式[^\]]*)\]/g)) if (!sentence.includes(m[0])) return true
+  return false
+}
+
+/** Hiragana, katakana or a CJK ideograph: a note without any of them is not Japanese. */
+const JAPANESE_CHARACTER = /[぀-ヿ一-鿿]/
+
 export interface GroundReadingGuideResult {
   readingGuide: ReadingGuide
   invalidTargetIds: string[]
@@ -19,26 +29,38 @@ export function groundReadingGuide(
 ): GroundReadingGuideResult {
   const allowedIds = new Set(targets.map(({ targetId }) => targetId))
   const invalidTargetIds: string[] = []
-  const targetIdCounts = new Map<string, number>()
-  for (const step of llm.readingSteps) {
-    targetIdCounts.set(step.targetId, (targetIdCounts.get(step.targetId) ?? 0) + 1)
-  }
-  const duplicateTargetIds = [...targetIdCounts]
-    .filter(([, count]) => count > 1)
-    .map(([targetId]) => targetId)
-  const readingSteps: ReadingGuide['readingSteps'] = []
-
+  // Valid notes per target, in first-appearance order. Phase 3C: Qwen often REPEATS a note for one
+  // target; repeats are resolved without choosing arbitrarily between two different readings:
+  //  - identical text is one note;
+  //  - an unfinished note (no sentence terminator, e.g. cut off mid-sentence) gives way to a
+  //    finished one;
+  //  - two different finished notes still conflict: every occurrence is dropped (as before).
+  const order: string[] = []
+  const notes = new Map<string, string[]>()
   for (const step of llm.readingSteps) {
     if (!allowedIds.has(step.targetId)) {
       invalidTargetIds.push(step.targetId)
       continue
     }
-    // Conflicting guidance for one target is ambiguous. Drop every occurrence rather
-    // than silently choosing the first model-owned note.
-    if ((targetIdCounts.get(step.targetId) ?? 0) > 1) continue
     const guidance = step.guidance.trim()
-    if (!guidance || containsSimplifiedChineseCharacters(guidance)) continue
-    readingSteps.push({ targetId: step.targetId, guidance })
+    // Phase 3C: a note with no Japanese at all (the model copied the English sentence) is a
+    // wrong-language note as well
+    if (!guidance || containsSimplifiedChineseCharacters(guidance) || !JAPANESE_CHARACTER.test(guidance)) continue
+    // Phase 3 final: a note citing an equation placeholder the sentence does not contain (the model
+    // invented "[式 (0)]" / "[EQUATION_0_n]") is not grounded in the sentence
+    if (inventsEquationPlaceholder(guidance, sentence)) continue
+    if (!notes.has(step.targetId)) { notes.set(step.targetId, []); order.push(step.targetId) }
+    const list = notes.get(step.targetId)!
+    if (!list.includes(guidance)) list.push(guidance)
+  }
+  const duplicateTargetIds = [...new Set(llm.readingSteps.map((s) => s.targetId).filter((id, i, all) => all.indexOf(id) !== i))]
+  const readingSteps: ReadingGuide['readingSteps'] = []
+  for (const targetId of order) {
+    const list = notes.get(targetId)!
+    const finished = list.filter((g) => /[。．.！？!?」）)]$/.test(g))
+    const candidates = finished.length > 0 ? finished : list
+    if (candidates.length !== 1) continue // conflicting readings: none is shown
+    readingSteps.push({ targetId, guidance: candidates[0]! })
   }
 
   return {

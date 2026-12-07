@@ -9,7 +9,7 @@ import { buildSentenceCoreSetFromStanzaTokens, type StanzaToken } from '../../sr
 import { projectPrimaryCore } from '../../src/features/grammar/domain/sentenceCoreSet.ts'
 import { projectSentenceForGrammarAnalysis } from '../../src/features/grammar/domain/grammarInputNormalization.ts'
 import { projectionFromSource } from '../../src/features/grammar/domain/textProjection.ts'
-import type { SyntaxAuthorityMeta } from '../../src/features/grammar/domain/analyzeSentenceWithSyntaxAuthority.ts'
+import type { SyntaxAuthorityMeta } from '../../src/features/grammar/domain/syntaxTrack.ts'
 
 /** Tokens over `text` from [word, upos, head, deprel, feats?]; offsets by sequential search. */
 function toks(text: string, spec: Array<[string, string, number, string, string?]>): StanzaToken[] {

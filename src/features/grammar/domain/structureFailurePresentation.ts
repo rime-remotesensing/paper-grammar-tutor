@@ -1,4 +1,4 @@
-import type { SyntaxAuthoritySource } from './analyzeSentenceWithSyntaxAuthority.ts'
+import type { SyntaxAuthoritySource } from './syntaxTrack.ts'
 
 /**
  * Prototype 2.6G2-D2 -- Scope PredicateStructure Failure UI Correctly on the Stanza

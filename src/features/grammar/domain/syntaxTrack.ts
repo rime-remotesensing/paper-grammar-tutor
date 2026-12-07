@@ -1,12 +1,11 @@
 import type { SentenceCore, SentenceCoreSet } from '../schemas/grammarAnalysis.schema.ts'
-import type { SyntaxAuthorityMeta, SyntaxAuthorityStatus } from './analyzeSentenceWithSyntaxAuthority.ts'
 import { analyzeSyntaxAuthority, SYNTAX_AUTHORITY_VERSION } from './analyzeSyntaxAuthority.ts'
 import { projectPrimaryCore } from './sentenceCoreSet.ts'
 import type { StanzaToken } from './stanzaSyntaxAuthority.ts'
 import { buildCanonicalSyntax } from './syntax/buildCanonicalSyntax.ts'
 import { CSR_SCHEMA_VERSION, type CanonicalSyntax } from './syntax/canonicalSyntax.ts'
 import { projectCanonicalSyntaxToCoreSet } from './syntax/legacyProjection.ts'
-import { validateCoreSetGrounding } from './syntaxGrounding.ts'
+import { validateCoreSetGrounding, type RejectedSyntaxElement } from './syntaxGrounding.ts'
 import type { Projection } from './textProjection.ts'
 
 /**
@@ -15,8 +14,7 @@ import type { Projection } from './textProjection.ts'
  * No LLM is involved anywhere on this path, so its result can be displayed (Basic Skeleton,
  * Structure Tree, source highlight) as soon as it resolves, and nothing an LLM later returns,
  * throws or times out on can change or discard it. The Qwen grammar chain is the separate
- * grammar track (grammarTrack.ts); `analyzeSentenceWithSyntaxAuthority` only composes the two
- * for callers that still want one combined result.
+ * learning-support track (learningSupportTrack.ts, Phase 3A; the Phase 2C grammar track).
  *
  * Cache: its own in-memory promise map, keyed only on what the syntax result depends on
  * (track version, parser/model version, CSR schema version, analysis text, the projection's
@@ -24,6 +22,23 @@ import type { Projection } from './textProjection.ts'
  * evicted, so it is never replayed as a normal analysis; every other status (ok,
  * no-main-predicate, validation-failed) is a deterministic parse outcome and is reused.
  */
+export type SyntaxAuthoritySource = 'stanza' | 'unavailable'
+export type SyntaxAuthorityStatus = 'ok' | 'no-main-predicate' | 'service-unavailable' | 'validation-failed'
+
+/** Phase 3A: moved here unchanged from analyzeSentenceWithSyntaxAuthority.ts (removed with the
+ * Qwen GrammarAnalysis chain it composed). */
+export interface SyntaxAuthorityMeta {
+  /** 'stanza' whenever Stanza returned a parse (whatever its status); 'unavailable' when the
+   * syntax service itself could not be used. */
+  source: SyntaxAuthoritySource
+  status: SyntaxAuthorityStatus
+  /** Human-readable detail for every non-'ok' status; null when status === 'ok'. */
+  unavailableReason: string | null
+  /** Elements rejected by the grounding invariants (non-empty only for 'validation-failed'
+   * caused by grounding). Kept for debug display and evaluation. */
+  rejectedElements: RejectedSyntaxElement[]
+}
+
 export const SYNTAX_TRACK_VERSION = 'phase2c-syntax-1'
 
 export interface SyntaxTrackOptions {

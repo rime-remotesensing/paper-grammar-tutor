@@ -17,6 +17,32 @@ export interface TreeReadingTarget {
   role: StructureTreeNode['role']
   parentTargetId: string | null
   parentDisplayText: string | null
+  /** Phase 3C: other Tree nodes this target explains (their node keys). A prepositional-phrase
+   * target is shown for its 前置詞 node and its 中心の名詞句 node alike. */
+  componentNodeKeys?: string[]
+  /** Phase 3C: the explanation unit when it differs from the node's own role. */
+  unitKind?: 'prepositionalPhrase'
+  /** Phase 3C: parse facts for the LLM (readingTargetSyntax.ts); absent until enriched. */
+  syntax?: ReadingTargetSyntaxFacts
+}
+
+/** Phase 3C — what the parse says about one Reading Guide target (readingTargetSyntax.ts). */
+export interface ReadingTargetSyntaxFacts {
+  /** Kind of the unit in Japanese grammar terms, e.g. 「前置詞句」「過去分詞の句（受動態）」「定形の動詞」. */
+  unit: string
+  /** Grammatical role in the sentence, e.g. "subject", "modifier of a noun". */
+  role: string
+  head: string | null
+  headPos: string | null
+  /** "finite" | "non-finite: present participle" | ... ; null for a non-verbal unit. */
+  verbForm: string | null
+  /** What the unit attaches to (its parent target's text), when it is a modifier. */
+  attachesTo: string | null
+  coordinated: boolean
+  /** Stanza token ids covered by the target. */
+  tokenIds: number[]
+  uncertain: boolean
+  uncertainty: string | null
 }
 
 /**
@@ -43,13 +69,40 @@ export function deriveTreeReadingTargets(
     node: StructureTreeNode,
     path: readonly number[],
     parentTarget: TreeReadingTarget | null,
+    preposition: StructureTreeNode | null = null,
   ) => {
     const targetId = `tree-${path.join('-')}`
     const presentation = deriveStructureNodePresentation(node)
     const interaction = structureTreeNodeSpan(node)
     let currentTarget: TreeReadingTarget | null = null
 
-    if (isPedagogicalReadingTarget(node, presentation.text)) {
+    if (preposition && node.role === 'phraseHead') {
+      // Phase 3C: a prepositional phrase is ONE explanation unit (preposition + 中心の名詞句 + its
+      // modifiers), while the Tree keeps the two nodes apart. The target takes the head node's
+      // path (stable ids) and is found from either node.
+      const start = Math.min(preposition.start, interaction.start)
+      const end = Math.max(node.end, interaction.end, subtreeEnd(node))
+      const raw = sentence.slice(start, end)
+      const text = projection && sourceText ? restoreTextForRange(raw, start, end, projection, sourceText) : raw
+      const target: TreeReadingTarget = {
+        targetId,
+        nodeKey: structureTreeNodeKey(node),
+        authoritativeStart: start,
+        authoritativeEnd: end,
+        interactionStart: start,
+        interactionEnd: end,
+        displayText: text,
+        authorityText: raw,
+        interactionText: text,
+        role: node.role,
+        parentTargetId: parentTarget?.targetId ?? null,
+        parentDisplayText: parentTarget?.displayText ?? null,
+        componentNodeKeys: [structureTreeNodeKey(preposition), structureTreeNodeKey(node)],
+        unitKind: 'prepositionalPhrase',
+      }
+      targets.push(target)
+      currentTarget = target
+    } else if (isPedagogicalReadingTarget(node, presentation.text)) {
       const rawInteractionText = sentence.slice(interaction.start, interaction.end)
       const target: TreeReadingTarget = {
         targetId,
@@ -72,11 +125,22 @@ export function deriveTreeReadingTargets(
       currentTarget = target
     }
 
-    node.children.forEach((child, index) => visit(child, [...path, index], currentTarget))
+    node.children.forEach((child, index) => visit(child, [...path, index], currentTarget, precedingPreposition(node.children, index)))
   }
 
-  nodes.forEach((node, index) => visit(node, [index], null))
+  nodes.forEach((node, index) => visit(node, [index], null, precedingPreposition(nodes, index)))
   return targets
+}
+
+/** End of a node together with all its descendants (a phrase target covers its modifiers). */
+function subtreeEnd(node: StructureTreeNode): number {
+  return node.children.reduce((end, child) => Math.max(end, subtreeEnd(child)), node.end)
+}
+
+/** The 前置詞 node immediately before sibling `index`, when that sibling is the 中心の名詞句. */
+function precedingPreposition(siblings: readonly StructureTreeNode[], index: number): StructureTreeNode | null {
+  const previous = index > 0 ? siblings[index - 1] : undefined
+  return previous && previous.role === 'phrasePreposition' && siblings[index]?.role === 'phraseHead' ? previous : null
 }
 
 export function treeReadingTargetSignature(targets: readonly TreeReadingTarget[]): string {
@@ -94,6 +158,9 @@ export function treeReadingTargetSignature(targets: readonly TreeReadingTarget[]
       target.role,
       target.parentTargetId ?? '',
       target.parentDisplayText ?? '',
+      (target.componentNodeKeys ?? []).join(','),
+      target.unitKind ?? '',
+      target.syntax ? JSON.stringify(target.syntax) : '',
     ].join(':'))
     .join('|')
 }
@@ -104,7 +171,7 @@ export function findTreeReadingTargetForNode(
 ): TreeReadingTarget | null {
   if (!node) return null
   const nodeKey = structureTreeNodeKey(node)
-  return targets.find((target) => target.nodeKey === nodeKey) ?? null
+  return targets.find((target) => target.nodeKey === nodeKey || (target.componentNodeKeys ?? []).includes(nodeKey)) ?? null
 }
 
 function isPedagogicalReadingTarget(node: StructureTreeNode, displayText: string): boolean {

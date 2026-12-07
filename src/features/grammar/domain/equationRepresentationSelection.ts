@@ -23,7 +23,8 @@
  * A sentence without display equations is returned unchanged without any extra parse.
  */
 import { analyzeSyntaxAuthority } from './analyzeSyntaxAuthority.ts'
-import { projectSentenceForGrammarAnalysis, projectSentenceForReadingGuide } from './grammarInputNormalization.ts'
+import { projectSentenceForGrammarAnalysis } from './grammarInputNormalization.ts'
+import { projectSentenceForLearningSupport } from './llmInputProjection.ts'
 import { withoutEquationSurrogates } from './scientificTextShielding.ts'
 import type { StanzaToken } from './stanzaSyntaxAuthority.ts'
 import type { Projection } from './textProjection.ts'
@@ -33,8 +34,10 @@ export type EquationRepresentation = 'none' | 'surrogate' | 'without-equation'
 export interface GrammarAnalysisProjections {
   /** The analysis text (Stanza/grammar pipeline input) and its source mapping. */
   projection: Projection
-  /** The ReadingGuide input (no MATH_EXPR shielding), using the same equation representation. */
-  readingGuideProjection: Projection
+  /** Phase 3C: the text every learning-support LLM call receives (vocabulary + translation and the
+   * Reading Guide): source-faithful mathematics, display equations as "[EQUATION_n]", whatever
+   * representation the analysis text uses (llmInputProjection.ts). */
+  llmProjection: Projection
   representation: EquationRepresentation
 }
 
@@ -93,13 +96,13 @@ export function chooseEquationRepresentation(
  */
 export async function selectGrammarAnalysisProjections(sourceText: string): Promise<GrammarAnalysisProjections> {
   const projection = projectSentenceForGrammarAnalysis(sourceText)
-  const readingGuideProjection = projectSentenceForReadingGuide(sourceText)
-  if (!hasEquationSurrogate(projection)) return { projection, readingGuideProjection, representation: 'none' }
+  const llmProjection = projectSentenceForLearningSupport(sourceText)
+  if (!hasEquationSurrogate(projection)) return { projection, llmProjection, representation: 'none' }
 
   const dropped = withoutEquationSurrogates(projection)
   const [a, b] = await Promise.all([analyzeSyntaxAuthority(projection.text), analyzeSyntaxAuthority(dropped.text)])
-  if (!a.tokens || !b.tokens) return { projection, readingGuideProjection, representation: 'surrogate' }
+  if (!a.tokens || !b.tokens) return { projection, llmProjection, representation: 'surrogate' }
   const choice = chooseEquationRepresentation({ projection, tokens: a.tokens }, { projection: dropped, tokens: b.tokens })
-  if (choice === 'surrogate') return { projection, readingGuideProjection, representation: 'surrogate' }
-  return { projection: dropped, readingGuideProjection: withoutEquationSurrogates(readingGuideProjection), representation: 'without-equation' }
+  if (choice === 'surrogate') return { projection, llmProjection, representation: 'surrogate' }
+  return { projection: dropped, llmProjection, representation: 'without-equation' }
 }

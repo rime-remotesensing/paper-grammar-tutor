@@ -13,10 +13,10 @@ import { AnalysisResultPanel } from './features/grammar/components/AnalysisResul
 import { SentenceInputPanel, type AnalyzePhase } from './features/grammar/components/SentenceInputPanel'
 import { useFloatingAnalysis } from './features/grammar/hooks/useFloatingAnalysis'
 import { isSyntaxPending, reduceAnalysisSession } from './features/grammar/domain/analysisSession'
-import { runAnalysisSession, runGrammarAttempt, type AnalysisSessionDeps } from './features/grammar/domain/analysisSessionController'
+import { runAnalysisSession, runGrammarAttempt, sessionVocabularyCandidates, type AnalysisSessionDeps } from './features/grammar/domain/analysisSessionController'
 import { selectGrammarAnalysisProjections } from './features/grammar/domain/equationRepresentationSelection'
 import { canStartAnalysis, trimSentenceForAnalysis } from './features/grammar/domain/grammarInputNormalization'
-import { analyzeGrammarTrack } from './features/grammar/domain/grammarTrack'
+import { analyzeLearningSupportTrack } from './features/grammar/domain/learningSupportTrack'
 import { getModelSizeAdvisory } from './features/grammar/domain/modelSizeAdvisory'
 import { analyzeSyntaxTrack } from './features/grammar/domain/syntaxTrack'
 import { OcrFallbackPanel, type OcrStatus, type PaddleStatus, type HighResStatus } from './features/ocr/components/OcrFallbackPanel'
@@ -42,7 +42,7 @@ import './App.css'
 const ANALYSIS_SESSION_DEPS: AnalysisSessionDeps = {
   selectProjections: selectGrammarAnalysisProjections,
   analyzeSyntax: analyzeSyntaxTrack,
-  analyzeGrammar: analyzeGrammarTrack,
+  analyzeGrammar: analyzeLearningSupportTrack,
   now: () => performance.now(),
 }
 
@@ -87,6 +87,15 @@ export default function App() {
   // landing after a newer request, a clear, a new selection or a new PDF -- same pattern as
   // ocrRequestGuardRef below, but a separate guard since these are two independent async flows.
   const analyzeRequestGuardRef = useRef(createRequestGuard())
+  // Phase 3E: the AbortController of the current analysis request (its LLM calls)
+  const analysisAbortRef = useRef<AbortController | null>(null)
+  /** Supersedes the current analysis request: stale results are discarded (request guard) and
+   * its LLM work is cancelled. */
+  const invalidateAnalysis = () => {
+    analyzeRequestGuardRef.current.next()
+    analysisAbortRef.current?.abort()
+    analysisAbortRef.current = null
+  }
 
   const workspaceLayout = useWorkspaceLayout()
 
@@ -188,6 +197,11 @@ export default function App() {
     // the rest of this function.
     if (!selectedModel || !canStartAnalysis(inputSentence, selectedModel)) return
     const requestId = analyzeRequestGuardRef.current.next()
+    // Phase 3E: the previous request's LLM work is cancelled (shared work for the same sentence
+    // survives the grace period in llm/abortableCache.ts)
+    analysisAbortRef.current?.abort()
+    const controller = new AbortController()
+    analysisAbortRef.current = controller
     setAnalyzeError(null)
     try {
       // Text mode/manual typing can leave incidental leading/trailing whitespace (a stray
@@ -208,6 +222,7 @@ export default function App() {
         dispatch: dispatchSession,
         isCurrent: (id) => analyzeRequestGuardRef.current.isCurrent(id),
         deps: ANALYSIS_SESSION_DEPS,
+        signal: controller.signal,
       })
     } catch {
       // runAnalysisSession reports every track failure as session state; this only catches a
@@ -223,13 +238,15 @@ export default function App() {
     void runGrammarAttempt({
       requestId: session.requestId,
       attempt: session.grammarAttempt + 1,
-      analysisText: session.projection.text,
+      analysisText: (session.llmProjection ?? session.projection).text,
+      candidates: sessionVocabularyCandidates(session),
       provider,
       model: selectedModel,
       temperature: DEFAULT_TEMPERATURE,
       dispatch: dispatchSession,
       isCurrent: (id) => analyzeRequestGuardRef.current.isCurrent(id),
       deps: ANALYSIS_SESSION_DEPS,
+      signal: analysisAbortRef.current?.signal,
     })
   }
 
@@ -267,7 +284,7 @@ export default function App() {
     setCrossPageFragments(fragments)
     clearOcrState()
     ocrRequestGuardRef.current.next()
-    analyzeRequestGuardRef.current.next()
+    invalidateAnalysis()
   }
 
   // Prototype 2.4B-R8 item 37: a resolution failure never touches the current
@@ -290,7 +307,7 @@ export default function App() {
     setSelectionFailedMessage(null)
     clearOcrState()
     ocrRequestGuardRef.current.next()
-    analyzeRequestGuardRef.current.next()
+    invalidateAnalysis()
   }
 
   // Text mode's own "クリア" -- only ever touches `textDraft` and the shared
@@ -300,7 +317,7 @@ export default function App() {
     setTextDraft('')
     dispatchSession({ type: 'clear' })
     setAnalyzeError(null)
-    analyzeRequestGuardRef.current.next()
+    invalidateAnalysis()
   }
 
   // A different PDF may describe different content entirely; carrying over a selection,
@@ -317,7 +334,7 @@ export default function App() {
     setSelectionFailedMessage(null)
     clearOcrState()
     ocrRequestGuardRef.current.next()
-    analyzeRequestGuardRef.current.next()
+    invalidateAnalysis()
     resetOcrCache()
     resetPaddleCache()
     resetHighResRenderCache()
@@ -462,7 +479,7 @@ export default function App() {
     if (paddleCandidate === null) return
     setSentence(paddleCandidate)
     dispatchSession({ type: 'clear' })
-    analyzeRequestGuardRef.current.next()
+    invalidateAnalysis()
     setAnalyzeError(null)
   }
 
@@ -470,7 +487,7 @@ export default function App() {
     if (highResCandidate === null) return
     setSentence(highResCandidate)
     dispatchSession({ type: 'clear' })
-    analyzeRequestGuardRef.current.next()
+    invalidateAnalysis()
     setAnalyzeError(null)
   }
 
@@ -478,7 +495,7 @@ export default function App() {
     if (tesseractCandidate === null) return
     setSentence(tesseractCandidate)
     dispatchSession({ type: 'clear' })
-    analyzeRequestGuardRef.current.next()
+    invalidateAnalysis()
     setAnalyzeError(null)
   }
 
@@ -486,7 +503,7 @@ export default function App() {
     if (ruleACandidate === null) return
     setSentence(ruleACandidate)
     dispatchSession({ type: 'clear' })
-    analyzeRequestGuardRef.current.next()
+    invalidateAnalysis()
     setAnalyzeError(null)
   }
 
@@ -494,7 +511,7 @@ export default function App() {
     if (ruleBCandidate === null) return
     setSentence(ruleBCandidate)
     dispatchSession({ type: 'clear' })
-    analyzeRequestGuardRef.current.next()
+    invalidateAnalysis()
     setAnalyzeError(null)
   }
 
@@ -563,14 +580,14 @@ export default function App() {
       </div>
 
       <div className="result-pane">
-        {session && session.projection && session.readingGuideProjection ? (
+        {session && session.projection && session.llmProjection ? (
           // keyed on the source sentence: progressive updates of the same request (syntax ->
           // grammar -> ReadingGuide) never remount the panel, so Tree pin / note / scroll stay.
           <AnalysisResultPanel
             key={session.sourceText}
             session={session}
             projection={session.projection}
-            readingGuideProjection={session.readingGuideProjection}
+            llmProjection={session.llmProjection}
             provider={provider}
             model={selectedModel}
             onRetryGrammar={handleRetryGrammar}

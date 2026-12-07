@@ -1,5 +1,5 @@
-import type { VerifiedSentenceAnalysis } from './analyzeSentenceWithComplementVerification.ts'
-import type { GrammarTrackOutcome } from './grammarTrack.ts'
+import type { LearningSupportResult } from './LearningSupportAnalyzer.ts'
+import type { LearningSupportTrackOutcome } from './learningSupportTrack.ts'
 import type { SyntaxTrackResult } from './syntaxTrack.ts'
 import type { Projection } from './textProjection.ts'
 
@@ -42,9 +42,10 @@ export interface AnalysisSession {
   sourceText: string
   /** Null until the analysis projections are chosen (a Stanza-based step for display equations). */
   projection: Projection | null
-  readingGuideProjection: Projection | null
+  /** Phase 3C: the LLM input text of this request (llmInputProjection.ts). */
+  llmProjection: Projection | null
   syntax: TrackState<SyntaxTrackResult>
-  grammar: TrackState<VerifiedSentenceAnalysis>
+  grammar: TrackState<LearningSupportResult>
   /** Incremented by every grammar (re)start; a grammar result for an older attempt is ignored. */
   grammarAttempt: number
   /** The learner's own note. Kept across re-analysis of the SAME source sentence and across
@@ -55,10 +56,10 @@ export interface AnalysisSession {
 
 export type AnalysisSessionAction =
   | { type: 'start'; requestId: number; sourceText: string; at: number }
-  | { type: 'projected'; requestId: number; projection: Projection; readingGuideProjection: Projection }
+  | { type: 'projected'; requestId: number; projection: Projection; llmProjection: Projection }
   | { type: 'syntaxSettled'; requestId: number; at: number; outcome: { ok: true; value: SyntaxTrackResult } | { ok: false; error: string } }
   | { type: 'grammarStarted'; requestId: number; attempt: number }
-  | { type: 'grammarSettled'; requestId: number; attempt: number; at: number; outcome: GrammarTrackOutcome }
+  | { type: 'grammarSettled'; requestId: number; attempt: number; at: number; outcome: LearningSupportTrackOutcome }
   | { type: 'note'; requestId: number; note: string }
   | { type: 'clear' }
 
@@ -71,7 +72,7 @@ export function reduceAnalysisSession(state: AnalysisSession | null, action: Ana
       requestId: action.requestId,
       sourceText: action.sourceText,
       projection: null,
-      readingGuideProjection: null,
+      llmProjection: null,
       syntax: loading(),
       grammar: loading(),
       grammarAttempt: 0,
@@ -83,7 +84,7 @@ export function reduceAnalysisSession(state: AnalysisSession | null, action: Ana
 
   switch (action.type) {
     case 'projected':
-      return { ...state, projection: action.projection, readingGuideProjection: action.readingGuideProjection }
+      return { ...state, projection: action.projection, llmProjection: action.llmProjection }
     case 'syntaxSettled':
       if (state.syntax.status !== 'loading') return state
       return {

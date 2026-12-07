@@ -41,8 +41,8 @@ describe('analyzeReadingGuide — Tree-authoritative contract', () => {
     if (!result.success) return
     expect(result.readingGuide.readingSteps).toEqual([{ targetId: 'tree-0', guidance: 'まず主語をひとまとまりで受け取る。' }])
     expect(result.readingGuide.expressions.map(({ pattern }) => pattern)).toEqual(['be based on ~'])
-    expect(provider.requests[0]?.userPrompt).toContain('"targetId": "tree-0"')
-    expect(provider.requests[0]?.userPrompt).toContain('"displayText": "The method"')
+    expect(provider.requests[0]?.userPrompt).toContain('"targetId":"tree-0"')
+    expect(provider.requests[0]?.userPrompt).toContain('"displayText":"The method"')
   })
 
   it('drops and reports unknown returned IDs without failing valid output', async () => {
@@ -86,6 +86,21 @@ describe('analyzeReadingGuide — Tree-authoritative contract', () => {
     const result = await analyze(provider)
     expect(result.success).toBe(true)
     expect(provider.callCount).toBe(1)
+  })
+
+  it('Phase 3C: an identical repeated note is one note; an unfinished repeat gives way to a finished one', async () => {
+    const provider = new StubProvider([JSON.stringify({ readingSteps: [
+      { targetId: 'tree-0', guidance: '説明A。' },
+      { targetId: 'tree-0', guidance: '説明A。' },
+    ], expressions: [] })])
+    const result = await analyze(provider)
+    expect(result.success && result.readingGuide.readingSteps).toEqual([{ targetId: 'tree-0', guidance: '説明A。' }])
+    const provider2 = new StubProvider([JSON.stringify({ readingSteps: [
+      { targetId: 'tree-0', guidance: '説明は、' },
+      { targetId: 'tree-0', guidance: '説明B。' },
+    ], expressions: [] })])
+    const result2 = await analyze(provider2)
+    expect(result2.success && result2.readingGuide.readingSteps).toEqual([{ targetId: 'tree-0', guidance: '説明B。' }])
   })
 
   it('reports duplicate returned IDs and exposes no arbitrarily chosen note', async () => {

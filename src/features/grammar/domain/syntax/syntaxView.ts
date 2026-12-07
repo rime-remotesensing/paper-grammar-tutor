@@ -12,7 +12,7 @@
  * subject is shown as an explicit note, never with a source position.
  */
 import type { SentenceCore, SentenceCoreSet } from '../../schemas/grammarAnalysis.schema.ts'
-import type { SyntaxAuthorityMeta } from '../analyzeSentenceWithSyntaxAuthority.ts'
+import type { SyntaxAuthorityMeta } from '../syntaxTrack.ts'
 import { getBasicSkeletonDisplayText, getSubjectHeadDisplayText, getVerbDisplayText, restoreBasicSkeletonMathRuns } from '../basicSkeletonPresentation.ts'
 import { restoreTextForRange } from '../mathRunPresentation.ts'
 import type { Projection } from '../textProjection.ts'

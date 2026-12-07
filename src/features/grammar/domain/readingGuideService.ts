@@ -1,3 +1,5 @@
+import { READING_GUIDE_PROMPT_VERSION } from '../../../llm/prompts/readingGuidePrompt.ts'
+import { AbortableCache, isCancellation } from '../../../llm/abortableCache.ts'
 import { recordStageTiming } from '../../../llm/timing.ts'
 import type { LLMProvider } from '../../../llm/types.ts'
 import type { SentenceCore, Span } from '../schemas/grammarAnalysis.schema.ts'
@@ -18,11 +20,15 @@ export interface ReadingGuideCacheKey {
    * Tree-target signature. */
   sentenceCore: SentenceCore
   targets: readonly TreeReadingTarget[]
+  /** Phase 3C: the parsed-words line (word/UPOS) given to the LLM; part of the cache key. */
+  parsedWords?: string | null
 }
 
 export interface GetReadingGuideParams extends ReadingGuideCacheKey {
   provider: LLMProvider
   temperature: number
+  /** Phase 3E: the caller's cancellation; the LLM request is aborted when no caller needs it. */
+  signal?: AbortSignal
 }
 
 /**
@@ -32,10 +38,15 @@ export interface GetReadingGuideParams extends ReadingGuideCacheKey {
  * different module-level Map. Values are promises so concurrent requests for the same key
  * share one LLM call instead of firing it twice.
  */
-let cache = new Map<string, Promise<ReadingGuideOutcome>>()
+const cache = new AbortableCache<ReadingGuideOutcome>()
 
 export function resetReadingGuideCache(): void {
-  cache = new Map()
+  cache.clear()
+}
+
+/** Phase 3E: started / shared / cancelled counts (evaluation). */
+export function readingGuideCacheStats() {
+  return cache.stats
 }
 
 function spanKey(span: Span | null): string {
@@ -45,8 +56,9 @@ function spanKey(span: Span | null): string {
 /** Field-by-field, not JSON.stringify — deterministic regardless of object key order,
  * and changes whenever any constituent of the core (including its resolved offsets)
  * changes, which is exactly what should invalidate a cached Reading Guide. */
-function cacheKeyOf({ originalText, model, sentenceCore, targets }: ReadingGuideCacheKey): string {
+function cacheKeyOf({ originalText, model, sentenceCore, targets, parsedWords }: ReadingGuideCacheKey): string {
   return [
+    `rg-v${READING_GUIDE_PROMPT_VERSION}`,
     originalText,
     model,
     sentenceCore.pattern,
@@ -57,6 +69,7 @@ function cacheKeyOf({ originalText, model, sentenceCore, targets }: ReadingGuide
     spanKey(sentenceCore.object),
     spanKey(sentenceCore.complement),
     treeReadingTargetSignature(targets),
+    parsedWords ?? '',
   ].join('|')
 }
 
@@ -65,24 +78,23 @@ function cacheKeyOf({ originalText, model, sentenceCore, targets }: ReadingGuide
  */
 export async function getReadingGuide(params: GetReadingGuideParams): Promise<ReadingGuideOutcome> {
   const key = cacheKeyOf(params)
-  const cached = cache.get(key)
-  if (cached) return cached
-
   const startedAt = performance.now()
-  const promise = analyzeReadingGuide({
-    provider: params.provider,
-    model: params.model,
-    sentence: params.originalText,
-    targets: params.targets,
-    temperature: params.temperature,
-  })
-  promise.then(() => recordStageTiming('reading guide + expressions LLM', performance.now() - startedAt))
-
-  cache.set(key, promise)
-  // A failed generation shouldn't be remembered as "the" result for this key — the next
-  // "再試行" click should get a clean retry, not the same rejected outcome forever.
-  promise.then((outcome) => {
-    if (!outcome.success && cache.get(key) === promise) cache.delete(key)
-  })
-  return promise
+  try {
+    // A failed generation is not remembered -- the next 再試行 gets a clean retry.
+    return await cache.run(key, async (signal) => {
+      const outcome = await analyzeReadingGuide({
+        provider: params.provider,
+        model: params.model,
+        sentence: params.originalText,
+        targets: params.targets,
+        temperature: params.temperature,
+        parsedWords: params.parsedWords ?? null,
+        signal,
+      })
+      recordStageTiming('reading guide + expressions LLM', performance.now() - startedAt)
+      return outcome
+    }, params.signal, (outcome) => outcome.success)
+  } catch (error) {
+    return { success: false, error: isCancellation(error) ? 'cancelled' : 'ReadingGuide failed' }
+  }
 }

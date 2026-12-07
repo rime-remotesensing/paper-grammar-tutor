@@ -1,4 +1,15 @@
-import type { VocabularyItem, VocabularyPartOfSpeech } from '../schemas/grammarAnalysis.schema.ts'
+import type { VocabularyPartOfSpeech } from '../schemas/grammarAnalysis.schema.ts'
+import type { VocabularyKind } from '../schemas/learningSupport.schema.ts'
+
+/** A vocabulary item as the LLM returns it. Phase 3B: `partOfSpeech` is no longer requested
+ * (the app derives it from the parse, vocabularyGrammar.ts); it is optional here so the
+ * POS-specific safety filters below still apply to an item that carries one. */
+export interface VocabularyItem {
+  word: string
+  contextualMeaning: string
+  partOfSpeech?: VocabularyPartOfSpeech
+  kind?: VocabularyKind
+}
 import { resolveSpanAfter } from '../../../utils/spanMatch.ts'
 import { renderAnalysisRangeAsSource, syntheticRangeRelation } from './textProjection.ts'
 import type { Projection } from './textProjection.ts'
@@ -33,7 +44,7 @@ export function vocabularyPartOfSpeechLabel(partOfSpeech: VocabularyPartOfSpeech
 
 /** Keeps source order while deterministically removing standalone function words that a
  * small model occasionally puts in the vocabulary array despite the prompt. */
-export function prepareVocabularyForDisplay(items: readonly VocabularyItem[]): VocabularyItem[] {
+export function prepareVocabularyForDisplay<T extends VocabularyItem>(items: readonly T[]): T[] {
   return items.filter((item) => !BASIC_FUNCTION_WORDS.has(item.word.trim().toLowerCase()) && !looksLikeNonVocabularyChunk(item))
 }
 
@@ -79,13 +90,13 @@ function looksLikeNonVocabularyChunk(item: VocabularyItem): boolean {
  * shown with the source restored by position ("The weighting term in [式 (7)]") when
  * `sourceText` is given, and dropped otherwise. `start`/`end` stay in analysis coordinates.
  */
-export function groundVocabularyForDisplay(
-  items: readonly VocabularyItem[],
+export function groundVocabularyForDisplay<T extends VocabularyItem>(
+  items: readonly T[],
   sentence: string,
   projection?: Projection,
   sourceText?: string,
-): GroundedVocabularyItem[] {
-  const grounded: GroundedVocabularyItem[] = []
+): Array<T & GroundedVocabularyItem> {
+  const grounded: Array<T & GroundedVocabularyItem> = []
   let nextStart = 0
 
   for (const item of prepareVocabularyForDisplay(items)) {
@@ -106,14 +117,14 @@ export function groundVocabularyForDisplay(
     grounded.push({
       ...item,
       word,
-      partOfSpeech: normalizeSingleTokenPartOfSpeech(resolved.text, item.partOfSpeech),
+      ...(item.partOfSpeech !== undefined ? { partOfSpeech: normalizeSingleTokenPartOfSpeech(resolved.text, item.partOfSpeech) } : {}),
       start: resolved.start,
       end: resolved.end,
     })
     nextStart = resolved.end
   }
 
-  return ensureRequiredRespectivelyVocabulary(grounded, sentence)
+  return ensureRequiredRespectivelyVocabulary(grounded, sentence) as Array<T & GroundedVocabularyItem>
 }
 
 /** Product-required narrow recovery for an interpretation-changing academic relation word.
@@ -134,6 +145,7 @@ function ensureRequiredRespectivelyVocabulary(
       word: sentence.slice(start, end),
       contextualMeaning: 'それぞれ、各々その順に',
       partOfSpeech: 'adverb',
+      kind: 'general',
       start,
       end,
     })
@@ -157,10 +169,10 @@ function normalizeSingleTokenPartOfSpeech(
 
 /** Includes vocabulary contained by the Tree node, plus boundary-crossing phrases when
  * at least half of the vocabulary span overlaps. Text equality is never consulted. */
-export function findVocabularyForTreeNode(
+export function findVocabularyForTreeNode<T extends SourceSpan>(
   treeSpan: SourceSpan,
-  vocabulary: readonly GroundedVocabularyItem[],
-): GroundedVocabularyItem[] {
+  vocabulary: readonly T[],
+): T[] {
   if (!validSpan(treeSpan)) return []
   return vocabulary.filter((item) => {
     if (!validSpan(item)) return false

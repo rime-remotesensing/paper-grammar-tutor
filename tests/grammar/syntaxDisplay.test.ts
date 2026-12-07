@@ -5,7 +5,7 @@ import {
   deriveSyntaxDisplayState,
   SYNTAX_DISPLAY_NOTICE,
 } from '../../src/features/grammar/domain/syntaxDisplay.ts'
-import type { SyntaxAuthorityMeta } from '../../src/features/grammar/domain/analyzeSentenceWithSyntaxAuthority.ts'
+import type { SyntaxAuthorityMeta } from '../../src/features/grammar/domain/syntaxTrack.ts'
 
 /**
  * Phase 1 display decisions extracted from AnalysisResultPanel.tsx (no jsdom in this codebase,
