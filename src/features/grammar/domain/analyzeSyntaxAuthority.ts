@@ -33,7 +33,7 @@ export type SyntaxAuthorityResult =
 /** Bump this if the pinned Stanza version/model package identity ever changes (see
  * services/stanza_syntax/main.py STANZA_VERSION/STANZA_PACKAGE) -- part of the cache key so a
  * stale entry from a previous parser/model can never masquerade as the current authority. */
-const SYNTAX_AUTHORITY_VERSION = 'stanza-1.14.0-default'
+export const SYNTAX_AUTHORITY_VERSION = 'stanza-1.14.0-default'
 
 /** In-memory cache, entirely separate from every Qwen/GrammarAnalysis cache (predicateStructureService.ts,
  * readingGuideService.ts) -- a Qwen cache entry can never be read as Stanza authority, and vice versa.

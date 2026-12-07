@@ -6,14 +6,9 @@ import { createRequestGuard } from '../../ocr/domain/requestGuard'
 import { getReadingGuide } from '../domain/readingGuideService'
 import { getPredicateStructure } from '../domain/predicateStructureService'
 import { startReadingSupport } from '../domain/readingSupportOrchestrator'
-import { getBasicSkeletonDisplayText, getSubjectHeadDisplayText, getVerbDisplayText, restoreBasicSkeletonMathRuns } from '../domain/basicSkeletonPresentation'
 import { applyFocusedWhereClauseRepair } from '../domain/whereClauseRelocation'
-import {
-  buildDisplayedStructureTree,
-  canShowIndependentReadingSupport,
-  deriveSyntaxDisplayState,
-  SYNTAX_DISPLAY_NOTICE,
-} from '../domain/syntaxDisplay'
+import { buildDisplayedStructureTree } from '../domain/syntaxDisplay'
+import { buildSyntaxView, STATE_NOTICE, usesLegacyStructureCalls } from '../domain/syntax/syntaxView'
 import { StructureTreeView } from './StructureTreeView'
 import { TreeContextualReadingPanel } from './TreeContextualReadingPanel'
 import type { ReadingGuide } from '../schemas/readingGuide.schema'
@@ -97,6 +92,18 @@ function spanText(span: Span | null, placeholder = '(検出されませんでし
   return span ? span.text : placeholder
 }
 
+function PhraseDependentRow({ label, text, connector }: { label: string; text: string; connector: string | null }) {
+  return (
+    <>
+      <dt>{label}</dt>
+      <dd>
+        {connector && <span className="core-subject-head">{connector} </span>}
+        {text}
+      </dd>
+    </>
+  )
+}
+
 function findTreeNode(nodes: readonly StructureTreeNode[], key: string): StructureTreeNode | null {
   for (const node of nodes) {
     if (structureTreeNodeKey(node) === key) return node
@@ -129,9 +136,25 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
   const core = effectiveCore
   const coreFailure = isSentenceCoreFailure(core)
   const coreUncertain = verification.status === 'uncertain'
-  const syntaxDisplayState = deriveSyntaxDisplayState(syntaxAuthority, coreFailure)
-  const showSkeleton = syntaxDisplayState === 'skeleton'
-  const showReadingSupport = canShowIndependentReadingSupport(syntaxDisplayState)
+  // Phase 2B: the Basic Skeleton / Structure Tree display is derived from the CSR
+  // (result.syntax): input kind, implied/uncertain subjects, five-pattern applicability and phrase
+  // structure. Reading support is offered for every state. The pre-Phase-2B structure LLM calls
+  // (PredicateStructure / where-clause / relative-link) are kept exactly for the inputs that used
+  // them (an 'ok' core with S and V); every other input gets ReadingGuide alone, with Tree targets.
+  const displayedTree = buildDisplayedStructureTree(analysis.normalizedText, syntaxAuthority, stanzaTokens, projection, result.syntax, effectiveCoreSet)
+  const syntaxView = buildSyntaxView({
+    syntaxAuthority,
+    syntax: result.syntax,
+    core,
+    coreSet: effectiveCoreSet,
+    coreUncertain,
+    projection,
+    sourceText,
+    treeNotices: displayedTree.skeletonMismatches.length > 0 ? ['基本の骨格と文の構造で一致しない要素があります。解析結果の一部が不確実です。'] : [],
+  })
+  const showStructure = syntaxView.state === 'structure'
+  const legacyStructureCalls = usesLegacyStructureCalls(syntaxAuthority, !coreFailure)
+  const showReadingSupport = true
 
   // Prototype 2.6B6: PredicateStructure resolves first; ReadingGuide then receives compact
   // targets from the final repaired Tree. Status and stale-request guards remain separate
@@ -174,12 +197,11 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
   // Phase 1: the Tree is the Stanza hierarchical Tree when the syntax status is 'ok' (and it
   // passes the grounding invariants), otherwise empty. The former PredicateStructure-driven
   // hybrid / core-only Tree builders (Qwen syntax) are no longer a display path.
-  const buildFinalTree = (): StructureTreeNode[] =>
-    buildDisplayedStructureTree(analysis.normalizedText, syntaxAuthority, stanzaTokens, projection).nodes
+  const buildFinalTree = (): StructureTreeNode[] => displayedTree.nodes
 
-  // Without a displayable syntax structure, only syntax-independent reading support runs:
-  // ReadingGuide with no Tree targets (expressions only). No PredicateStructure/relative-link
-  // call is made, since nothing would consume it.
+  // ReadingGuide alone (no PredicateStructure/relative-link call, since nothing would consume
+  // it). Phase 2B: with the Tree's targets whenever a Tree is shown (phrase / imperative /
+  // subordinate-only / non-finite inputs); with no targets otherwise (expressions only).
   const startIndependentReadingSupport = async () => {
     if (!model) return
     const readingGuideRequestId = readingGuideGuardRef.current.next()
@@ -190,7 +212,12 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
         model,
         originalText: readingGuideText,
         sentenceCore: core,
-        targets: [],
+        targets: deriveTreeReadingTargets(
+          restoreMathRunsInStructureTree(buildFinalTree(), projection, sourceText),
+          analysis.normalizedText,
+          projection,
+          sourceText,
+        ),
         temperature: DEFAULT_TEMPERATURE,
       })
       if (!readingGuideGuardRef.current.isCurrent(readingGuideRequestId)) return
@@ -208,7 +235,7 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
 
   const handleStart = async () => {
     if (!model || !showReadingSupport) return
-    if (!showSkeleton) {
+    if (!legacyStructureCalls) {
       await startIndependentReadingSupport()
       return
     }
@@ -324,8 +351,8 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
   }
 
   const handleRetryStructure = async () => {
-    // A structure retry only exists alongside a displayed syntax structure.
-    if (!model || !showSkeleton) return
+    // A structure retry only exists where the legacy structure calls are made.
+    if (!model || !legacyStructureCalls) return
     const requestId = structureGuardRef.current.next()
     const readingRequestId = readingGuideGuardRef.current.next()
     setStructureStatus('loading')
@@ -405,12 +432,6 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
   // predicate `core`'s V/IO/O/C were projected from (see `projectPrimaryCore`). See
   // basicSkeletonPresentation.ts for the citation-free-presentation-text-over-grounded-.text
   // fallback policy itself.
-  const basicSkeletonText = restoreBasicSkeletonMathRuns(getBasicSkeletonDisplayText(effectiveCoreSet, core), core, projection, sourceText)
-  // Phase 2A: the subject head and V are rendered by position too (never the raw analysis
-  // text, which for an equation subject is the surrogate's own noun); the head is omitted when
-  // it would only repeat S (see getSubjectHeadDisplayText).
-  const subjectHeadText = getSubjectHeadDisplayText(core, basicSkeletonText.subject, projection, sourceText)
-  const verbText = getVerbDisplayText(core, projection, sourceText)
 
   // Phase 1: Stanza Tree only (see buildFinalTree); empty for every non-'skeleton' state.
   const rawTree = buildFinalTree()
@@ -463,49 +484,88 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
 
       <section>
         <h2>基本の骨格</h2>
-        {syntaxDisplayState === 'no-main-predicate' ? (
-          <p className="empty-note">{SYNTAX_DISPLAY_NOTICE['no-main-predicate']}</p>
-        ) : syntaxDisplayState !== 'skeleton' ? (
+        {!showStructure ? (
           <p className="analysis-warning" role="alert">
-            {SYNTAX_DISPLAY_NOTICE[syntaxDisplayState]}
+            {STATE_NOTICE[syntaxView.state as Exclude<typeof syntaxView.state, 'structure'>]}
           </p>
         ) : (
           <>
-            {coreUncertain && (
+            {coreUncertain && syntaxView.clause && (
               <p className="analysis-warning" role="alert">
                 文の骨格の一部を確定できませんでした。
               </p>
             )}
-            <dl className="core-compact">
-              <dt>S</dt>
-              <dd>
-                {basicSkeletonText.subject ?? spanText(core.subject)}
-                {subjectHeadText !== null && <span className="core-subject-head">（{subjectHeadText}）</span>}
-              </dd>
-              <dt>V</dt>
-              <dd>{verbText ?? spanText(core.verb)}</dd>
-              {core.indirectObject && (
-                <>
-                  <dt>IO</dt>
-                  <dd>{basicSkeletonText.indirectObject}</dd>
-                </>
-              )}
-              {core.object && (
-                <>
-                  <dt>O</dt>
-                  <dd>{basicSkeletonText.object}</dd>
-                </>
-              )}
-              {core.complement && !coreUncertain && (
-                <>
-                  <dt>C</dt>
-                  <dd>{basicSkeletonText.complement}</dd>
-                </>
-              )}
-              <dt>型</dt>
-              <dd>{coreUncertain ? '未確定' : core.pattern}</dd>
-            </dl>
-
+            <p className="syntax-kind">
+              入力の種類：<strong>{syntaxView.kindLabel}</strong>
+            </p>
+            {syntaxView.notices.map((notice) => (
+              <p key={notice} className="empty-note">{notice}</p>
+            ))}
+            {syntaxView.clause && (
+              <>
+                {syntaxView.clause.heading && <p className="syntax-clause-heading">{syntaxView.clause.heading}</p>}
+                <dl className="core-compact">
+                  {syntaxView.clause.subject.mode !== 'notApplicable' && (
+                    <>
+                      <dt>S</dt>
+                      <dd>
+                        {syntaxView.clause.subject.mode === 'overt' ? (
+                          <>
+                            {syntaxView.clause.subject.text}
+                            {syntaxView.clause.subject.head !== null && <span className="core-subject-head">（{syntaxView.clause.subject.head}）</span>}
+                          </>
+                        ) : (
+                          <span className="core-implied-element">{syntaxView.clause.subject.text}</span>
+                        )}
+                      </dd>
+                    </>
+                  )}
+                  <dt>V</dt>
+                  <dd>{syntaxView.clause.verb ?? spanText(core.verb)}</dd>
+                  {syntaxView.clause.indirectObject && (
+                    <>
+                      <dt>IO</dt>
+                      <dd>{syntaxView.clause.indirectObject}</dd>
+                    </>
+                  )}
+                  {syntaxView.clause.object && (
+                    <>
+                      <dt>O</dt>
+                      <dd>{syntaxView.clause.object}</dd>
+                    </>
+                  )}
+                  {syntaxView.clause.complement && (
+                    <>
+                      <dt>C</dt>
+                      <dd>{syntaxView.clause.complement}</dd>
+                    </>
+                  )}
+                  <dt>型</dt>
+                  <dd>{syntaxView.clause.patternText}</dd>
+                </dl>
+              </>
+            )}
+            {syntaxView.phrase && (
+              <dl className="core-compact">
+                {syntaxView.phrase.preposition && (
+                  <>
+                    <dt>前置詞</dt>
+                    <dd>{syntaxView.phrase.preposition}</dd>
+                  </>
+                )}
+                {syntaxView.phrase.headPhrase !== syntaxView.phrase.headWord && (
+                  <>
+                    <dt>中心の名詞句</dt>
+                    <dd>{syntaxView.phrase.headPhrase}</dd>
+                  </>
+                )}
+                <dt>中心語</dt>
+                <dd>{syntaxView.phrase.headWord}</dd>
+                {syntaxView.phrase.dependents.map((d) => (
+                  <PhraseDependentRow key={`${d.label}:${d.text}`} label={d.label} text={d.text} connector={d.connector} />
+                ))}
+              </dl>
+            )}
           </>
         )}
       </section>
@@ -535,7 +595,7 @@ export function AnalysisResultPanel({ result, sourceText, projection, readingGui
             <p className="source-reference-note">選択した原文です。文構造の要素によっては、この原文中でハイライトされない場合があります。</p>
           </div>
           <h2>文の構造</h2>
-          {showSkeleton ? (
+          {showStructure && tree.length > 0 ? (
           <>
           <StructureTreeView
             nodes={tree}

@@ -613,7 +613,7 @@ export interface GroundedConstituent {
  * when the fine-grained pruning above actually removed something, is exposed separately as
  * `presentationText` -- authority answers "where is this in the source", presentation answers
  * "what should Basic Skeleton display". */
-function groundConstituentSpan(
+export function groundConstituentSpan(
   head: StanzaToken,
   byHead: Map<number, StanzaToken[]>,
   allTokens: StanzaToken[],
@@ -659,7 +659,7 @@ function groundConstituentSpan(
   return { span, presentationText: presentationText === span.text ? null : presentationText }
 }
 
-function verbSpanFor(frame: PredicateFrame, text: string): Span {
+export function verbSpanFor(frame: PredicateFrame, text: string): Span {
   const parts = new Map<number, StanzaToken>()
   // For a copular predicate the lexical head (e.g. "nonlinear") is the complement, not the
   // verb; the verb is the copula (+ aux) alone. For every other predicate the lexical head is

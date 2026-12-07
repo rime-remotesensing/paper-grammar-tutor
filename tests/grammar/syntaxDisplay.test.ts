@@ -54,10 +54,12 @@ describe('buildDisplayedStructureTree', () => {
     expect(buildDisplayedStructureTree('It works.', meta('ok'), TOKENS, null).nodes.length).toBeGreaterThan(0)
   })
 
+  // Phase 2B: the result gained `skeletonMismatches` (Basic Skeleton / Tree consistency); without
+  // a CSR the Tree policy itself is unchanged.
   it('shows no Tree at all for every non-ok status, even when tokens are present (no Qwen-syntax Tree)', () => {
     for (const status of ['no-main-predicate', 'service-unavailable', 'validation-failed'] as const) {
-      expect(buildDisplayedStructureTree('It works.', meta(status), TOKENS, null)).toEqual({ nodes: [], rejected: [] })
+      expect(buildDisplayedStructureTree('It works.', meta(status), TOKENS, null)).toEqual({ nodes: [], rejected: [], skeletonMismatches: [] })
     }
-    expect(buildDisplayedStructureTree('It works.', meta('ok'), null, null)).toEqual({ nodes: [], rejected: [] })
+    expect(buildDisplayedStructureTree('It works.', meta('ok'), null, null)).toEqual({ nodes: [], rejected: [], skeletonMismatches: [] })
   })
 })

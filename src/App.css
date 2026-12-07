@@ -274,6 +274,22 @@
   font-weight: normal;
 }
 
+/* Phase 2B: input kind line, clause heading, and grammatically implied elements (no source text). */
+.syntax-kind {
+  margin: 0 0 0.4rem;
+}
+
+.syntax-clause-heading {
+  margin: 0.2rem 0;
+  font-size: var(--fs-control);
+  color: var(--text-muted);
+}
+
+.core-implied-element {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
 /* 2D sentence structure tree (Prototype 2.2) — plain nested lists + indentation/border,
    not canvas or a graph library, so the hierarchy stays selectable/readable text (item
    8/9). Each nested <ul> draws one vertical guide line down its own level of nesting. */
