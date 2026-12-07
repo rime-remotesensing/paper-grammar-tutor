@@ -4,6 +4,10 @@ import { buildStanzaHierarchicalTree } from './stanzaStructureTree.ts'
 import type { StructureTreeNode } from './structureTree.ts'
 import { validateTreeGrounding, type RejectedSyntaxElement } from './syntaxGrounding.ts'
 import type { Projection } from './textProjection.ts'
+import type { SentenceCoreSet } from '../schemas/grammarAnalysis.schema.ts'
+import type { CanonicalSyntax } from './syntax/canonicalSyntax.ts'
+import { buildPhraseTreeForSyntax } from './syntax/phraseStructureTree.ts'
+import { checkSkeletonTreeConsistency, relabelUncertainSubjects, type SkeletonTreeMismatch } from './syntax/skeletonTreeConsistency.ts'
 
 /**
  * Phase 1 -- what the Basic Skeleton / Structure Tree area may show, decided from the syntax
@@ -18,6 +22,11 @@ import type { Projection } from './textProjection.ts'
  * - 'syntax-unavailable': the syntax service could not be used.
  * - 'validation-failed': the parse-derived syntax failed structural/grounding checks and is
  *   shown as undetermined rather than partially.
+ *
+ * Phase 2B: AnalysisResultPanel no longer uses this state (or SYNTAX_DISPLAY_NOTICE /
+ * canShowIndependentReadingSupport); the Basic Skeleton area is derived from the CSR by
+ * syntax/syntaxView.ts. These remain for the pre-Phase-2B evaluation adapters and their tests,
+ * and can be removed with the other legacy code in Phase 3.
  */
 export type SyntaxDisplayState = 'skeleton' | 'core-incomplete' | 'no-main-predicate' | 'syntax-unavailable' | 'validation-failed'
 
@@ -48,21 +57,42 @@ export interface DisplayedStructureTree {
   nodes: StructureTreeNode[]
   /** Non-empty when the built Tree failed the grounding invariants and was withheld. */
   rejected: RejectedSyntaxElement[]
+  /** Phase 2B: Basic Skeleton elements with no same-span, same-role Tree node (reported). */
+  skeletonMismatches: SkeletonTreeMismatch[]
 }
 
 /**
- * The Structure Tree shown to the user: the Stanza hierarchical Tree when the syntax status is
- * 'ok', otherwise nothing. A Tree containing any element that fails the grounding invariants
- * is withheld as a whole (an undetermined structure is never shown partially).
+ * The Structure Tree shown to the user. A Tree containing any element that fails the grounding
+ * invariants is withheld as a whole (an undetermined structure is never shown partially).
+ *
+ * Phase 2B (when the CSR is passed):
+ *  - a phrase input (title, heading, noun / prepositional phrase) gets the phrase Tree projected
+ *    from the CSR (head + direct dependents, syntax/phraseStructureTree.ts);
+ *  - a clause-like input (complete sentence, imperative, subordinate-only, non-finite phrase,
+ *    fragment) keeps the existing Stanza hierarchical Tree, checked against the Basic Skeleton
+ *    (skeletonTreeConsistency.ts);
+ *  - an input whose CSR kind is 'undetermined' (self-contradictory parse) shows no Tree.
+ * Without the CSR the pre-Phase-2B behaviour is unchanged (Tree only for status 'ok').
  */
 export function buildDisplayedStructureTree(
   analysisText: string,
   syntaxAuthority: SyntaxAuthorityMeta,
   stanzaTokens: StanzaToken[] | null,
   projection: Projection | null,
+  syntax?: CanonicalSyntax | null,
+  coreSet?: SentenceCoreSet | null,
 ): DisplayedStructureTree {
-  if (syntaxAuthority.status !== 'ok' || !stanzaTokens) return { nodes: [], rejected: [] }
-  const nodes = buildStanzaHierarchicalTree(analysisText, stanzaTokens)
+  const none: DisplayedStructureTree = { nodes: [], rejected: [], skeletonMismatches: [] }
+  if (!stanzaTokens) return none
+  if (syntaxAuthority.status === 'service-unavailable' || syntaxAuthority.status === 'validation-failed') return none
+  if (syntax && syntax.units[0]?.kind === 'undetermined') return none
+  const phraseNodes = buildPhraseTreeForSyntax(syntax ?? null)
+  const uncertainSubjects = (syntax?.units ?? []).flatMap((u) => u.clauses.flatMap((c) => c.predicates.map((p) => p.subject)))
+    .flatMap((a) => (a?.realization === 'uncertain' ? [{ start: a.element.start, end: a.element.end }] : []))
+  const nodes = phraseNodes.length > 0
+    ? phraseNodes
+    : syntaxAuthority.status === 'ok' ? relabelUncertainSubjects(buildStanzaHierarchicalTree(analysisText, stanzaTokens), uncertainSubjects) : []
   const rejected = validateTreeGrounding({ text: analysisText, tokens: stanzaTokens, projection }, nodes)
-  return rejected.length > 0 ? { nodes: [], rejected } : { nodes, rejected }
+  if (rejected.length > 0) return { nodes: [], rejected, skeletonMismatches: [] }
+  return { nodes, rejected, skeletonMismatches: phraseNodes.length > 0 ? [] : checkSkeletonTreeConsistency(coreSet, nodes) }
 }

@@ -31,6 +31,9 @@ const STRUCTURE_NODE_ROLE_LABEL: Record<StructureDisplayRole, string> = {
   // Prototype 2.6G2.6C4.2B: a member of an explicit colon/semicolon-introduced enumeration
   // list (see 'enumerationMember' in structureTree.ts).
   enumerationMember: '列挙項目',
+  // Phase 2B: head of a non-clausal unit (title / heading / noun or prepositional phrase).
+  phraseHead: '中心の名詞句',
+  phrasePreposition: '前置詞',
 }
 
 /** Prototype 2.3O item 23/57: no relative-word FUNCTION label (SUBJECT/OBJECT/POSSESSIVE)

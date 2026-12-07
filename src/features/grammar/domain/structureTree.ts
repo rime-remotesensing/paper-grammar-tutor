@@ -59,6 +59,14 @@ export type StructureDisplayRole =
    * `cc` connector (see each member's own `connector` field below) instead of silently
    * dropping it. */
   | 'enumerationMember'
+  /** Phase 2B -- the central nominal expression of a non-clausal unit (noun / prepositional
+   * phrase: a title, heading, caption...): the head word with its own premodifiers, never the
+   * preposition (shown as 中心の名詞句; the head WORD itself is CSR PhraseNode.headWord). Its
+   * children are the head's direct dependents (see syntax/phraseStructureTree.ts). Never a
+   * clause-level S/V/O/C role. */
+  | 'phraseHead'
+  /** Phase 2B -- the preposition of a prepositional-phrase input (phrase Tree only). */
+  | 'phrasePreposition'
   | HybridDependentRole
 
 export interface StructureTreeNode {

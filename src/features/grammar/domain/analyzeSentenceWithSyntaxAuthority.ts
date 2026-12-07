@@ -7,7 +7,10 @@ import {
   type AnalyzeWithComplementVerificationOutcome,
   type VerifiedSentenceAnalysis,
 } from './analyzeSentenceWithComplementVerification.ts'
-import { analyzeSyntaxAuthority } from './analyzeSyntaxAuthority.ts'
+import { analyzeSyntaxAuthority, SYNTAX_AUTHORITY_VERSION } from './analyzeSyntaxAuthority.ts'
+import { buildCanonicalSyntax } from './syntax/buildCanonicalSyntax.ts'
+import type { CanonicalSyntax } from './syntax/canonicalSyntax.ts'
+import { projectCanonicalSyntaxToCoreSet } from './syntax/legacyProjection.ts'
 import { projectPrimaryCore } from './sentenceCoreSet.ts'
 import type { StanzaToken } from './stanzaSyntaxAuthority.ts'
 import { validateCoreSetGrounding, type RejectedSyntaxElement } from './syntaxGrounding.ts'
@@ -29,6 +32,13 @@ import type { Projection } from './textProjection.ts'
  * - Every displayable core element must pass the grounding invariants (syntaxGrounding.ts).
  *   Any rejection makes the whole core 'validation-failed' (undetermined) instead of dropping
  *   one slot and re-deriving a five-pattern label that would assert a different structure.
+ *
+ * Phase 2B: whenever Stanza returned a parse, the Canonical Syntax Representation (CSR,
+ * syntax/canonicalSyntax.ts) is built from it, and effectiveCoreSet is the CSR's legacy
+ * projection (syntax/legacyProjection.ts) -- identical to the former converter output for an
+ * ordinary complete sentence; an implied or uncertain subject is projected as null. The CSR is
+ * returned as `syntax` and drives the Basic Skeleton / Structure Tree display (input kind,
+ * five-pattern applicability, phrase structure, uncertainty notices).
  */
 
 export type SyntaxAuthoritySource = 'stanza' | 'unavailable'
@@ -52,6 +62,9 @@ export interface VerifiedSentenceAnalysisWithSyntaxAuthority extends VerifiedSen
    * 'service-unavailable'); null otherwise. The Structure Tree is built from these only when
    * status === 'ok'. */
   stanzaTokens: StanzaToken[] | null
+  /** Phase 2B: the CSR, built whenever Stanza returned a parse (null when the service failed
+   * or the parse was rejected structurally). */
+  syntax: CanonicalSyntax | null
 }
 
 export type AnalyzeWithSyntaxAuthorityOutcome =
@@ -68,7 +81,9 @@ export interface AnalyzeSentenceWithSyntaxAuthorityOptions extends AnalyzeSenten
  * an older policy (e.g. a Qwen-fallback core) can be replayed. */
 // Phase 2A: bumped -- the normalization (display-equation surrogate, synthetic-range kinds) and
 // the grounding invariants changed, so results cached under the Phase 1 pipeline are not reused.
-const SENTENCE_ANALYSIS_PIPELINE_VERSION = 'phase2a-projection-2'
+// Phase 2B: bumped -- the displayed core is now the CSR's legacy projection (implied/uncertain
+// subjects projected as null) and results carry the CSR.
+const SENTENCE_ANALYSIS_PIPELINE_VERSION = 'phase2b-csr-2'
 
 const EMPTY_CORE_SET: SentenceCoreSet = { subject: null, subjectHead: null, predicateCores: [] }
 
@@ -117,15 +132,18 @@ interface ResolvedSyntax {
   meta: SyntaxAuthorityMeta
   coreSet: SentenceCoreSet
   tokens: StanzaToken[] | null
+  syntax: CanonicalSyntax | null
 }
 
 async function resolveSyntax(options: AnalyzeSentenceWithSyntaxAuthorityOptions): Promise<ResolvedSyntax> {
   const syntax = await analyzeSyntaxAuthority(options.sentence)
+  const csrOf = (tokens: StanzaToken[]) => buildCanonicalSyntax(options.sentence, tokens, { projection: options.projection, authorityVersion: SYNTAX_AUTHORITY_VERSION })
   if (syntax.status === 'no-main-predicate') {
     return {
       meta: { source: 'stanza', status: 'no-main-predicate', unavailableReason: syntax.reason, rejectedElements: [] },
       coreSet: EMPTY_CORE_SET,
       tokens: syntax.tokens,
+      syntax: csrOf(syntax.tokens),
     }
   }
   if (syntax.status === 'unavailable') {
@@ -134,9 +152,12 @@ async function resolveSyntax(options: AnalyzeSentenceWithSyntaxAuthorityOptions)
       meta: { source: status === 'service-unavailable' ? 'unavailable' : 'stanza', status, unavailableReason: syntax.reason, rejectedElements: [] },
       coreSet: EMPTY_CORE_SET,
       tokens: syntax.tokens,
+      syntax: null,
     }
   }
-  const rejected = validateCoreSetGrounding({ text: options.sentence, tokens: syntax.tokens, projection: options.projection }, syntax.coreSet)
+  const csr = csrOf(syntax.tokens)
+  const coreSet = projectCanonicalSyntaxToCoreSet(csr)
+  const rejected = validateCoreSetGrounding({ text: options.sentence, tokens: syntax.tokens, projection: options.projection }, coreSet)
   if (rejected.length > 0) {
     return {
       meta: {
@@ -147,9 +168,10 @@ async function resolveSyntax(options: AnalyzeSentenceWithSyntaxAuthorityOptions)
       },
       coreSet: EMPTY_CORE_SET,
       tokens: syntax.tokens,
+      syntax: null,
     }
   }
-  return { meta: { source: 'stanza', status: 'ok', unavailableReason: null, rejectedElements: [] }, coreSet: syntax.coreSet, tokens: syntax.tokens }
+  return { meta: { source: 'stanza', status: 'ok', unavailableReason: null, rejectedElements: [] }, coreSet, tokens: syntax.tokens, syntax: csr }
 }
 
 async function runAnalyzeSentenceWithSyntaxAuthority(
@@ -179,6 +201,7 @@ async function runAnalyzeSentenceWithSyntaxAuthority(
       effectiveCore: projectPrimaryCore(syntax.coreSet),
       syntaxAuthority: syntax.meta,
       stanzaTokens: syntax.tokens,
+      syntax: syntax.syntax,
     },
   }
 }
