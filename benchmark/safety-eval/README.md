@@ -88,6 +88,35 @@ parses; passing them says nothing about linguistic correctness.
   work runs: discard vs cancel), `ollama-cancel-probe.ts` (does an aborted HTTP request stop the
   inference in Ollama?). Report: `PHASE3-REPORT.md`; records: `../baselines/phase3-2026-12-07/`.
 
+## Current vs legacy evaluation (after Phase 3 integration)
+
+Since Phase 3 was integrated, develop's `src` is the Phase 3 product code. Evaluation code is in one of
+two groups. The removed product code is NOT restored for the legacy group: run it from an old commit.
+
+| Group | Scripts / tests | Runs on |
+|---|---|---|
+| current | `learning-run.ts`, `consecutive-run.ts`, `rg-coverage.ts`, `xpos-check.ts`, `score-phase3.ts`, `ollama-cancel-probe.ts`, `rebuild-syntax-display.ts` (src as the first argument), `browser/*`; `tests/benchmark/generalizationDataset.test.ts` | develop as is (`--src` = this checkout's `src` or a Phase 3 worktree) |
+| legacy (`--src`) | `run.ts` + `adapters/{baseline,phase1,phase2a,phase2b}.ts`, `timeline-run.ts` | any checkout; `--src` = the worktree of that variant (see the table below) |
+| legacy (static `../src` import) | `../run.ts`, `../academic-relational-vocab-2.5zf.ts`, `../reading-guide-2.5zb.ts`, `../vocabulary-pos-2.5ze.ts`, `../vocabulary-pos-case-b-2.5ze.ts`, `../generalization/run.ts`; `tests/benchmark/{parseArgs,scoring}.test.ts` | only a checkout of develop at `acccaec` (its `src` is the Phase 2C code of `6e22ef9`). On current develop the two tests are skipped (they detect that `GrammarAnalyzer.ts` is absent) and the scripts do not resolve |
+
+Reproducing a legacy benchmark (from the repository root; `<dir>` is any scratch location):
+
+```sh
+git worktree add --detach <dir> acccaec
+# link or install node_modules in <dir>, then e.g.
+cd <dir> && npx vitest run tests/benchmark
+node --no-warnings benchmark/run.ts qwen2.5:7b-instruct --dataset development
+git worktree remove <dir>
+```
+
+Checked at integration: at `acccaec` all six legacy scripts bundle with every import resolved and
+`tests/benchmark` passes (3 files / 24 tests); on Phase 3 develop the same bundles fail on the removed
+modules, and `vitest run` passes with the two legacy test files skipped.
+
+`tsc -b` on develop also type-checks `benchmark/`: it reported 14 errors in evaluation scripts before
+Phase 3 was integrated, and now also reports the missing modules of the legacy group above. The
+product checks (`tsc -b`, `vitest`, `oxlint`, `vite build` on main) are clean.
+
 ## Old-pipeline dependencies (after Phase 3)
 
 Phase 3 removed the Qwen syntax chain from the product (`GrammarAnalyzer.ts`, the focused repair /

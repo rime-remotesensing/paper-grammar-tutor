@@ -1,8 +1,15 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { parseArgs } from '../../benchmark/run.ts'
+
+// Legacy (Phase 2C and earlier) benchmark: benchmark/run.ts imports GrammarAnalyzer.ts, which Phase 3
+// removed from the product. These tests run only on a checkout whose src still has it (develop
+// 6e22ef9 / acccaec); see benchmark/safety-eval/README.md "Current vs legacy evaluation".
+const LEGACY_SRC = existsSync(new URL('../../src/features/grammar/domain/GrammarAnalyzer.ts', import.meta.url))
+const legacy = LEGACY_SRC ? await import('../../benchmark/run.ts') : undefined
+const { parseArgs } = legacy ?? ({} as NonNullable<typeof legacy>)
 import { DEFAULT_OLLAMA_BASE_URL } from '../../src/config/settings.ts'
 
-describe('benchmark parseArgs', () => {
+describe.skipIf(!LEGACY_SRC)('benchmark parseArgs', () => {
   it('parses a single model with no flags, defaulting dataset to development', () => {
     expect(parseArgs(['qwen2.5:3b-instruct'])).toEqual({
       models: ['qwen2.5:3b-instruct'],
