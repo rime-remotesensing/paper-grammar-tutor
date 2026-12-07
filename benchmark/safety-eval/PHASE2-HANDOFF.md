@@ -1,5 +1,10 @@
 # Phase 2 handoff — issues found while closing Phase 1
 
+> **Phase 2A status (2026-12-06, branch `phase2a/projection-math`, not merged):** H1 and H2 are
+> resolved and the H3 item "display equation as the subject" is resolved; see
+> `PHASE2A-REPORT.md`. The sections below are the original Phase 1 analysis, kept unchanged.
+> Open items handed to Phase 2B are listed at the end of this file.
+
 ## H1. Display-equation surrogate shown as text (h16) — cause B + D, not LLM
 
 Trace (`h16-equation`, final Phase 1 code):
@@ -60,3 +65,32 @@ Needs its own regression set (display equations mid-sentence, at clause end, sen
 - Qwen complement verification `uncertain` can still hide a Stanza complement.
 - On the Stanza path PredicateStructure / RelativeLink / WhereClause calls still run, unused;
   forced-core code remains (unused).
+
+## Phase 2B handoff (from Phase 2A)
+
+- **Prepositional attachment inside the surrogate NP.** "We minimize [式 (4)] with respect to the
+  network weights" → O = "[式 (4)] with respect to the network weights"; "becomes [式 (9)] after
+  normalization" → C includes "after normalization". Stanza attaches the following PP to the
+  surrogate noun. Extent error (role correct); Phase 1 showed no object/complement at all.
+- **Equation after a noun (apposition).** Handled by the parse-based representation selection
+  (`equationRepresentationSelection.ts`): the equation is left out when the surrogate changes a
+  source word's part of speech and the rest is a complete clause (1 case in the evaluated scope:
+  `p2a-eq-appositive-2`). The appositive equation then is not part of the subject (gold, which
+  includes it, still counts the subject as wrong). `p2a-eq-appositive-1` keeps the surrogate
+  (Stanza parses it as `appos`; display = "The loss function", equation not shown in S).
+- **MATH_EXPR reaches Qwen.** Inline relational math is shown to Qwen as `MATH_EXPR` in the
+  grammar-analysis prompt (pre-existing, unchanged by Phase 2A); the reference translation
+  occasionally copies it (`p2a-inline-complement`, `math-relational-appositive`; LLM-dependent).
+  Candidate: give Qwen the source-faithful text and map back by projection.
+- **LLM free text.** ReadingGuide steps / translation are not span-grounded; Phase 2A measured 0
+  surrogate mentions in steps but this is not guaranteed.
+- **Stanza offsets.** Converted from code points to UTF-16 in `stanzaSyntaxClient.ts`; any other
+  Python service that returns offsets must do the same (none found).
+- **Selection cost.** A sentence with a display equation is parsed twice by Stanza (≈ +0.2 s);
+  sentences without display equations are unaffected.
+- Remaining H3 items above (subordinate-only, imperative/infinitive, Qwen error fails the whole
+  analysis, complement verification, unused LLM calls on the Stanza path) are unchanged.
+- **Vocabulary / translation quality** (browser verification): "approaches unity" — "unity"
+  translated as 「年一」. Not a grounding issue; for the later vocabulary/translation phase.
+- **Tree node from a hyphenated compound**: bh24 shows a coordination member "to-reverse" (part of
+  "hard-to-reverse"); pre-existing in Phase 1, unrelated to equations.

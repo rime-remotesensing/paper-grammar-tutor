@@ -29,7 +29,7 @@ export interface DisplayedSkeleton {
 }
 
 export interface PipelineRecord {
-  input: { trimmed: string; analysisText: string; readingGuideText: string; projection: any }
+  input: { trimmed: string; analysisText: string; readingGuideText: string; projection: any; equationRepresentation?: string }
   analysisMs: number
   readingSupportMs: number
   pipeline: Record<string, unknown> | null

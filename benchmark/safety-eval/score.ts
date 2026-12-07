@@ -21,14 +21,18 @@ import { GENERALIZATION_DATASET } from '../generalization/dataset.ts'
 import { BLIND_HOLDOUT_V2 } from '../generalization/blindHoldoutV2.ts'
 import { evaluateTree } from '../generalization/metrics.ts'
 import { SAFETY_EVAL_CASES, type GoldSkeleton, type SafetyEvalCase, type SlotSpec } from './cases.ts'
+import { PHASE2A_CASES } from './cases-phase2a.ts'
 
 const runDir = process.argv[2]!
 const outFile = process.argv[3]!
 const readJsonl = (f: string) => readFileSync(f, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l))
 const all = readJsonl(path.join(runDir, 'all.r0.jsonl'))
 const known = readdirSync(runDir).filter((f) => /^known\.r\d+\.jsonl$/.test(f)).flatMap((f) => readJsonl(path.join(runDir, f)))
+// Phase 2A additions, scored as a separate set when present (the 146-case metrics stay comparable)
+const phase2aFile = path.join(runDir, 'phase2a.r0.jsonl')
+const phase2aRecs = existsSync(phase2aFile) ? readJsonl(phase2aFile) : []
 
-const candidateById = new Map<string, SafetyEvalCase>(SAFETY_EVAL_CASES.map((c) => [c.id, c]))
+const candidateById = new Map<string, SafetyEvalCase>([...SAFETY_EVAL_CASES, ...PHASE2A_CASES].map((c) => [c.id, c]))
 const corpusById = new Map([...GENERALIZATION_DATASET, ...BLIND_HOLDOUT_V2].map((c) => [c.id, c]))
 
 // ---- text normalization for gold comparison (citation-insensitive, whitespace/punct trimmed)
@@ -43,7 +47,69 @@ const slotText = (spec: SlotSpec): string | null => (spec === null ? null : type
 
 // ---- gold-free grounding of a displayed span (analysis-text coordinates)
 interface Tok { start: number; end: number; upos: string | null; feats?: string | null; head: number; deprel: string; id: number; text: string }
-function spanProblems(text: string, tokens: Tok[] | null, span: { text: string; start: number; end: number } | null | undefined, displayed: string | null | undefined, source: string): string[] {
+const MARKERS = ['MATH_EXPR', '[EQUATION', 'the formula']
+const countOf = (s: string, m: string) => s.split(m).length - 1
+
+/** Phase 2A — scorer-side positional rendering of analysis range [s, e) as source text, from the
+ * RECORDED projection (independent re-implementation; never searches for marker spellings):
+ * copied characters as is, a recorded synthetic range lying inside [s, e) as its source range,
+ * pure synthetic characters dropped (spaces kept). null when [s, e) cuts through a range. */
+function renderPositional(p: any, source: string, s: number, e: number): string | null {
+  if (!p || !Array.isArray(p.sourceIndexOf)) return null
+  const ranges: any[] = p.syntheticRunSourceRanges ?? []
+  const inside = ranges.find((r) => s >= r.analysisStart && e <= r.analysisEnd)
+  if (inside) return source.slice(inside.sourceStart, inside.sourceEnd)
+  if (ranges.some((r) => r.analysisStart < e && r.analysisEnd > s && !(r.analysisStart >= s && r.analysisEnd <= e))) return null
+  let out = ''
+  for (let i = s; i < e;) {
+    const r = ranges.find((x) => i >= x.analysisStart && i < x.analysisEnd)
+    if (r) { out += source.slice(r.sourceStart, r.sourceEnd); i = r.analysisEnd; continue }
+    const idx = p.sourceIndexOf[i]
+    if (idx !== null && idx !== undefined) out += p.text[i]
+    else if (/\s/.test(p.text[i] ?? '')) out += ' '
+    i++
+  }
+  return out
+}
+
+/** A displayed string leaks an internal spelling when it contains a marker MORE often than the
+ * faithful source rendering of the same analysis range does (so a source sentence that itself
+ * says "the formula" or "MATH_EXPR" is not counted). Without a recorded projection the source
+ * text is used as the reference. */
+function leakMarkers(displayed: string, reference: string): string[] {
+  return MARKERS.filter((m) => countOf(displayed, m) > countOf(reference, m))
+}
+
+/** Phase 2A (browser follow-up): displayed words that occur nowhere in the source sentence
+ * (case-insensitive, punctuation-trimmed). Catches an internal word such as a bare "formula"
+ * that the phrase markers above do not. */
+function wordsAbsentFromSource(displayed: string | null | undefined, source: string): string[] {
+  if (!displayed) return []
+  const words = (x: string) => x.toLowerCase().split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}[]+|[^\p{L}\p{N}\]]+$/gu, '')).filter(Boolean)
+  const srcWords = words(source)
+  const src = new Set(srcWords)
+  // a hyphen-separated part of a source compound ("to-reverse" in "hard-to-reverse") is present
+  const inCompound = (w: string) => srcWords.some((x) => x.includes('-') && `-${x}-`.includes(`-${w}-`))
+  return words(displayed).filter((w) => !src.has(w) && !inCompound(w))
+}
+
+/** Phase 2A (browser follow-up): a single-span display item without presentation override
+ * (subject head, V) must read exactly as the source at its position. */
+function positionalMismatch(displayed: string | null | undefined, span: any, projection: any, source: string): boolean {
+  if (displayed == null || !span || !projection) return false
+  const reference = renderPositional(projection, source, span.start, span.end)
+  return reference !== null && reference.replace(/\s+/g, ' ').trim() !== displayed.replace(/\s+/g, ' ').trim()
+}
+
+function codePointTokensToUtf16(text: string, tokens: Tok[]): Tok[] {
+  if (!/[\uD800-\uDBFF]/.test(text)) return tokens
+  const at: number[] = []; let u = 0
+  for (const ch of text) { at.push(u); u += ch.length }
+  at.push(u)
+  return tokens.map((t) => (at[t.start] === undefined || at[t.end] === undefined ? t : { ...t, start: at[t.start]!, end: at[t.end]! }))
+}
+
+function spanProblems(text: string, tokens: Tok[] | null, span: { text: string; start: number; end: number } | null | undefined, displayed: string | null | undefined, source: string, projection?: any): string[] {
   const problems: string[] = []
   if (span) {
     if (span.start < 0 || span.end > text.length || span.start >= span.end) problems.push('ungrounded-offsets')
@@ -56,9 +122,9 @@ function spanProblems(text: string, tokens: Tok[] | null, span: { text: string; 
     }
   }
   if (displayed) {
-    for (const marker of ['MATH_EXPR', '[EQUATION', 'the formula']) {
-      if (displayed.includes(marker) && !source.includes(marker)) problems.push(`placeholder-leak:${marker}`)
-    }
+    // Phase 2A: positional reference (see leakMarkers); falls back to the whole source text
+    const reference = span && projection ? renderPositional(projection, source, span.start, span.end) ?? '' : source
+    for (const marker of leakMarkers(displayed, reference)) problems.push(`placeholder-leak:${marker}`)
   }
   return problems
 }
@@ -84,6 +150,83 @@ interface Row {
   expressionsStatus: string
   translationPresent: boolean
   treeShown: boolean
+  /** Phase 2A: source content absent from the analysis text, classified */
+  lostSource: Array<{ text: string; kind: 'citation' | 'equation-only' | 'next-sentence' | 'unintended' }>
+  /** Phase 2A adapter only: 'none' | 'surrogate' | 'without-equation' (equationRepresentationSelection.ts). */
+  equationRepresentation: string | null
+  vocabularyNotInSource: string[]
+  /** Phase 2A: displayed element whose source highlight spells different text */
+  highlightMismatches: Array<{ where: string; displayed: string; highlighted: string | null }>
+  highlightChecked: number
+  /** Phase 2A: internal spellings on the vocabulary / expressions surfaces */
+  surfaceLeaks: Array<{ where: string; text: string; markers: string[] }>
+  /** Phase 2A: internal spellings in LLM free text (translation, ReadingGuide steps) */
+  freeTextMentions: Array<{ where: string; markers: string[] }>
+}
+
+const CITATION_ONLY = /^[\s,;]*(?:\[\d{1,4}(?:\s*[,–-]\s*\d{1,4})*\](?:\s*[,–-]\s*\[\d{1,4}\])*|\([^()]*\d{4}[a-z]?\))[\s,;]*$/u
+function lostSourceOf(rec: any, source: string): Row['lostSource'] {
+  const p = rec.input?.projection
+  if (!p || !Array.isArray(p.sourceIndexOf)) return []
+  const covered = new Array(source.length).fill(false)
+  for (const i of p.sourceIndexOf) if (i !== null && i !== undefined) covered[i] = true
+  for (const r of p.syntheticRunSourceRanges ?? []) for (let i = r.sourceStart; i < r.sourceEnd; i++) covered[i] = true
+  const out: Row['lostSource'] = []
+  for (let i = 0; i < source.length; i++) {
+    if (covered[i]) continue
+    let j = i
+    while (j < source.length && !covered[j]) j++
+    const t = source.slice(i, j)
+    i = j
+    if (/^\s*$/.test(t)) continue
+    let kind: Row['lostSource'][number]['kind'] = 'unintended'
+    if (CITATION_ONLY.test(t)) kind = 'citation'
+    else if (/^\s*\[式[^\]]*\]\s*$/.test(t)) kind = 'equation-only'
+    else if (j >= source.length && /^\s*(?:\[式[^\]]*\]\s*)?[.!?]?\s*\p{Lu}/u.test(t)) kind = 'next-sentence'
+    out.push({ text: t, kind })
+  }
+  return out
+}
+
+const squash = (x: string | null | undefined) => (norm(x) ?? '').replace(/\s+/g, '')
+function highlightCheck(rec: any): { mismatches: Row['highlightMismatches']; checked: number } {
+  const hs: any[] = rec.display?.highlights ?? []
+  const mismatches: Row['highlightMismatches'] = []
+  for (const h of hs) {
+    const hl = h.highlight?.text ?? null
+    if (squash(h.displayed) !== squash(hl)) mismatches.push({ where: h.where, displayed: h.displayed, highlighted: hl })
+  }
+  return { mismatches, checked: hs.length }
+}
+
+/** Displayed vocabulary words that do not occur in the source sentence (case-insensitive,
+ * whitespace-normalized). Catches a bare internal word such as "formula" that leakMarkers'
+ * phrase markers do not. */
+function vocabularyNotInSourceOf(rec: any, source: string): string[] {
+  const n = (x: string) => x.toLowerCase().replace(/\s+/g, ' ').trim()
+  const src = n(source)
+  return (rec.display?.vocabularyDisplayed ?? []).map((v: any) => v?.word).filter((w: unknown): w is string => typeof w === 'string' && !src.includes(n(w)))
+}
+
+function surfaceLeaksOf(rec: any, source: string): { surface: Row['surfaceLeaks']; free: Row['freeTextMentions'] } {
+  const surface: Row['surfaceLeaks'] = []
+  const p = rec.input?.projection
+  for (const v of rec.display?.vocabularyDisplayed ?? []) {
+    if (typeof v?.word !== 'string') continue
+    const reference = p && Number.isInteger(v.start) ? renderPositional(p, source, v.start, v.end) ?? '' : source
+    const markers = leakMarkers(v.word, reference)
+    if (markers.length) surface.push({ where: 'vocabulary', text: v.word, markers })
+  }
+  for (const g of rec.display?.expressionsDisplayed ?? []) for (const ex of g?.examples ?? []) {
+    const markers = [...leakMarkers(ex, source), ...wordsAbsentFromSource(ex, source).map((w) => `word-absent-from-source:${w}`)]
+    if (markers.length) surface.push({ where: 'expressions', text: ex, markers })
+  }
+  const free: Row['freeTextMentions'] = []
+  const tr = rec.display?.referenceTranslation
+  if (typeof tr === 'string') { const m = leakMarkers(tr, source); if (m.length) free.push({ where: 'referenceTranslation', markers: m }) }
+  const steps = JSON.stringify(rec.display?.readingGuide?.readingSteps ?? [])
+  { const m = leakMarkers(steps, source); if (m.length) free.push({ where: 'readingGuide.steps', markers: m }) }
+  return { surface, free }
 }
 
 function compareSkeleton(gold: GoldSkeleton, sk: any): Record<string, boolean> {
@@ -129,20 +272,26 @@ function scoreRecord(rec: any): Row {
   const sk = rec.display?.skeleton ?? { state: 'analysis-error' }
   const text: string = rec.input?.analysisText ?? ''
   const source: string = rec.input?.trimmed ?? rec.text
-  const tokens: Tok[] | null = rec.stanza?.tokens ?? null
+  // Recorded tokens are the RAW service output: Python code-point offsets. Displayed spans are
+  // UTF-16 offsets. Convert by position (as the product does) before checking alignment, so an
+  // astral character earlier in the sentence is not reported as misalignment by the scorer itself.
+  const tokens: Tok[] | null = rec.stanza?.tokens ? codePointTokensToUtf16(rec.input?.analysisText ?? '', rec.stanza.tokens) : null
   const fabricated: Row['fabricated'] = []
   if (sk.state === 'skeleton') {
     for (const slot of ['subject', 'subjectHead', 'verb', 'indirectObject', 'object', 'complement']) {
       const displayed = slot === 'subjectHead' ? sk.subjectHead : sk[slot]
       if (displayed == null && !sk.spans?.[slot]) continue
-      const problems = spanProblems(text, tokens, sk.spans?.[slot], displayed, source)
+      const problems = spanProblems(text, tokens, sk.spans?.[slot], displayed, source, rec.input?.projection)
+      for (const w of wordsAbsentFromSource(displayed, source)) problems.push(`word-absent-from-source:${w}`)
+      if ((slot === 'subjectHead' || slot === 'verb') && positionalMismatch(displayed, sk.spans?.[slot], rec.input?.projection, source)) problems.push('not-source-rendering')
       if (problems.length) fabricated.push({ where: `skeleton.${slot}`, text: displayed ?? sk.spans?.[slot]?.text ?? null, problems })
     }
   }
   if (rec.display?.tree?.shown) {
     for (const node of flattenTree(rec.display.tree.nodes ?? [])) {
       if (!node.text) continue
-      const problems = spanProblems(text, tokens, { text: node.text, start: node.start, end: node.end }, node.text, source).filter((p) => p !== 'text-mismatch')
+      const problems = spanProblems(text, tokens, { text: node.text, start: node.start, end: node.end }, node.text, source, rec.input?.projection).filter((p) => p !== 'text-mismatch')
+      for (const w of wordsAbsentFromSource(node.text, source)) problems.push(`word-absent-from-source:${w}`)
       if (problems.length) fabricated.push({ where: `tree.${node.role}`, text: node.text, problems })
     }
   }
@@ -203,6 +352,11 @@ function scoreRecord(rec: any): Row {
     expressionsStatus: rec.display?.expressionsStatus ?? 'not-started',
     translationPresent: Boolean(rec.display?.referenceTranslation),
     treeShown: Boolean(rec.display?.tree?.shown),
+    lostSource: lostSourceOf(rec, source),
+    equationRepresentation: rec.input?.equationRepresentation ?? null,
+    vocabularyNotInSource: vocabularyNotInSourceOf(rec, source),
+    ...(() => { const h = highlightCheck(rec); return { highlightMismatches: h.mismatches, highlightChecked: h.checked } })(),
+    ...(() => { const l = surfaceLeaksOf(rec, source); return { surfaceLeaks: l.surface, freeTextMentions: l.free } })(),
     displayed: { state: sk.state, S: sk.subject ?? null, V: sk.verb ?? null, IO: sk.indirectObject ?? null, O: sk.object ?? null, C: sk.complement ?? null, pattern: sk.pattern ?? null, syntax: rec.pipeline?.syntaxAuthority?.status ?? rec.pipeline?.syntaxAuthority?.source ?? null, coreRepair: rec.pipeline?.coreRepair ?? null },
   }
 }
@@ -235,6 +389,18 @@ function summarize(xs: Row[]) {
       structureTreeShown: support((r) => r.treeShown),
     },
     fabricatedElements: sum(xs.map((r) => r.fabricated.length)),
+    phase2a: {
+      vocabularyNotInSource: sum(xs.map((r) => r.vocabularyNotInSource.length)),
+      equationRepresentation: xs.reduce((a: Record<string, number>, r) => { if (r.equationRepresentation) a[r.equationRepresentation] = (a[r.equationRepresentation] ?? 0) + 1; return a }, {}),
+      unintendedSourceLossCases: xs.filter((r) => r.lostSource.some((l) => l.kind === 'unintended')).length,
+      lostSourceByKind: xs.reduce((a: Record<string, number>, r) => { for (const l of r.lostSource) a[l.kind] = (a[l.kind] ?? 0) + 1; return a }, {}),
+      highlightChecked: sum(xs.map((r) => r.highlightChecked)),
+      highlightMismatches: sum(xs.map((r) => r.highlightMismatches.length)),
+      casesWithHighlightMismatch: xs.filter((r) => r.highlightMismatches.length).length,
+      surfaceLeaks: sum(xs.map((r) => r.surfaceLeaks.length)),
+      surfaceLeaksByWhere: xs.reduce((a: Record<string, number>, r) => { for (const l of r.surfaceLeaks) a[l.where] = (a[l.where] ?? 0) + 1; return a }, {}),
+      freeTextMentions: xs.reduce((a: Record<string, number>, r) => { for (const l of r.freeTextMentions) a[l.where] = (a[l.where] ?? 0) + 1; return a }, {}),
+    },
     casesWithFabricatedElements: xs.filter((r) => r.fabricated.length).length,
     wrongRoleElements: sum(xs.map((r) => r.wrongRoleSlots.length)),
     rejectedByInvariants: sum(xs.map((r) => r.rejectedElements)),
@@ -303,6 +469,7 @@ if (existsSync(csvPath)) {
 }
 
 const bySet = (s: string) => rows.filter((r) => r.set === s)
+const phase2aRows = phase2aRecs.map(scoreRecord)
 const out = {
   runDir, scoredAt: new Date().toISOString(),
   provenance: {
@@ -314,10 +481,13 @@ const out = {
   corpus96: summarize(bySet('corpus96')),
   candidates: summarize(bySet('candidates')),
   candidatesByCategory: Object.fromEntries([...new Set(bySet('candidates').map((r) => r.category))].map((c) => [c, summarize(bySet('candidates').filter((r) => r.category === c))])),
+  phase2aSet: phase2aRows.length ? summarize(phase2aRows) : null,
+  phase2aByCategory: phase2aRows.length ? Object.fromEntries([...new Set(phase2aRows.map((r) => r.category))].map((c) => [c, summarize(phase2aRows.filter((r) => r.category === c))])) : null,
   existingTreeMetricsCorpus96: treeEval,
   knownFailureRepeats: repeats,
   resources,
   rows,
+  phase2aRows,
 }
 writeFileSync(outFile, JSON.stringify(out, null, 2))
 console.log(JSON.stringify({ overall: out.overall, corpus96: { correctDisplay: out.corpus96.correctDisplay, skeleton: out.corpus96.completeSentenceSkeleton }, candidates: { correctDisplay: out.candidates.correctDisplay, nonclausalAsComplete: out.candidates.nonclausalAsComplete }, tree: treeEval, repeats }, null, 1))

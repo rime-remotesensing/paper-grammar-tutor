@@ -28,6 +28,22 @@ combine them, and never present a family as something it is not.
 | parity (96 sentences) | I | converter output == frozen adapter output on regenerated parses | 96 | change detection only |
 | LLM calls, timings, resources | R | — | — | runs are sequential; GPU numbers are whole-GPU |
 
+### Phase 2A additions
+
+| Metric | Family | Unit / numerator | Denominator | Exclusions / caveats |
+|---|---|---|---|---|
+| placeholder leak (revised) | N | a displayed slot / Tree node contains `MATH_EXPR`, `[EQUATION` or `the formula` MORE often than the faithful source rendering of the same analysis range (re-derived in the scorer from the RECORDED projection, by position) | count | replaces the Phase 1 rule "marker present and absent from the whole source", which could not judge a source that itself says "the formula"; on all Phase 1 records both rules give the same count |
+| unintended source loss | N | a run of source characters with no counterpart in the analysis text (neither copied nor covered by a recorded synthetic range), classified as citation / equation-only / next-sentence (after a display equation, starting with a capital) / **unintended** | cases with ≥1 unintended run | classification is pattern-based; whitespace runs ignored |
+| highlight consistency | N | a displayed Basic Skeleton slot or Tree node whose source highlight (`projectAnalysisSpanToSourceHighlight` of the variant, recorded by the adapter) spells a different text (citations and whitespace ignored) | displayed elements checked | records before Phase 2A have no highlight data (0 checked) |
+| surface leaks | N | vocabulary items (positional reference) and expression examples (source reference) as DISPLAYED (variant's own `groundVocabularyForDisplay` / `prepareExpressionsForDisplay`) containing an internal spelling | count | — |
+| LLM free-text mentions | — | reference translation / ReadingGuide step text containing an internal spelling more often than the source | cases per surface | LLM wording, not a span; reported, not counted as a displayed-element leak |
+| normalization changes / raw Stanza changes | I | cases whose analysis text differs between variants; cases with identical analysis text but different raw Stanza output (must be 0) | all cases | change detection |
+| equation representation | I | per case, the representation the Phase 2A pipeline chose (`none` = no display equation, `surrogate`, `without-equation`), recorded by `adapters/phase2a.ts` | cases | descriptive |
+| alignment check vs recorded tokens | N | the subword/misalignment check converts the RECORDED (raw, Python code-point) Stanza offsets to UTF-16 by position before comparing with displayed spans | — | scorer fix found in Phase 2A: without it an astral character before a span was reported as misalignment of a correct span; Phase 1/0 counts are unchanged except the astral case `p2a-astral-symbol`, which Phase 1 really mis-sliced |
+| word absent from source | N | a displayed word (skeleton slot incl. subject head and V, Tree node, expression example) that occurs nowhere in the source sentence (case-insensitive; punctuation-trimmed; a hyphen part of a source compound counts as present) — reported as `word-absent-from-source:<word>` | count (within fabricated / surface leaks) | added after the browser-reported head leak "（formula）", which the phrase markers did not catch |
+| head / V positional rendering | N | displayed subject head or V differs from the positional source rendering of its span (`not-source-rendering`); an omitted head is not checked | count | — |
+| surrogate representation probe (`math-representation-probe.ts`) | I | role of the slot head vs a control noun phrase; surrounding tokens' (upos, deprel, head) agreement with the control parse | templates × representations | control-based: where the control itself is an unnatural reading (appositive template) the "match" is not a correctness judgement |
+
 ## Triage labels
 
 `score.ts` attaches a heuristic `triage` label to gold mismatches (pipeline fallback / parser

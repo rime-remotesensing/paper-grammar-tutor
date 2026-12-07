@@ -6,6 +6,7 @@
  * themselves are imported from the Phase 1 domain modules, not re-implemented.
  */
 import type { AdapterContext, DisplayedSkeleton, PipelineRecord } from '../types.ts'
+import { recordSurfaces, SURFACE_MODULES } from './surfaces.ts'
 
 export async function runPhase1(ctx: AdapterContext): Promise<PipelineRecord> {
   const m = await ctx.load([
@@ -20,6 +21,7 @@ export async function runPhase1(ctx: AdapterContext): Promise<PipelineRecord> {
     'features/grammar/domain/readingGuideService.ts',
     'features/grammar/domain/equationPlaceholder.ts',
     'features/grammar/domain/syntaxDisplay.ts',
+    ...SURFACE_MODULES,
   ])
   const { provider, model, temperature } = ctx
   const trimmed = m.trimSentenceForAnalysis(ctx.text)
@@ -95,7 +97,9 @@ export async function runPhase1(ctx: AdapterContext): Promise<PipelineRecord> {
     } catch { expressionsStatus = 'error' }
     record.readingSupportMs = performance.now() - t1
   }
+  const surfaces = recordSurfaces(m, { sourceText: trimmed, projection, readingGuideProjection: null, normalizedText: analysis.normalizedText, skeleton, treeNodes: treeNodes as any[], vocabulary: analysis.vocabulary, readingGuide, phase2a: false })
   record.display = {
+    ...surfaces,
     skeleton,
     tree: { shown: showSkeleton && showReadingSupport, nodes: treeNodes, rejected: displayedTree.rejected } as any,
     vocabularyShown: showReadingSupport,

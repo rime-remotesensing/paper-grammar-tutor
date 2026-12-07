@@ -5,6 +5,7 @@
  * Stanza ClauseFrame/CoreSet internals recomputed from the SAME tokens with the SAME source
  * tree (for parser-vs-converter triage).
  *
+ * Variants: baseline | phase1 | phase2a. Sets: all (146) | corpus96 | candidates | known | phase2a | all+phase2a.
  * node --no-warnings benchmark/safety-eval/run.ts --variant baseline --src <baseline-worktree>/src [--src-id baseline/src] \
  *   --set all --out <file.jsonl> [--ids a,b] [--repeat 0]
  */
@@ -14,6 +15,7 @@ import { pathToFileURL } from 'node:url'
 import { GENERALIZATION_DATASET } from '../generalization/dataset.ts'
 import { BLIND_HOLDOUT_V2 } from '../generalization/blindHoldoutV2.ts'
 import { SAFETY_EVAL_CASES, KNOWN_FAILURE_IDS } from './cases.ts'
+import { PHASE2A_CASES } from './cases-phase2a.ts'
 import { runBaseline } from './adapters/baseline.ts'
 import type { AdapterContext } from './types.ts'
 
@@ -31,10 +33,12 @@ const repeat = Number(arg('repeat') ?? '0')
 const model = arg('model') ?? 'qwen2.5:7b-instruct'
 const temperature = Number(arg('temperature') ?? '0.1')
 
-type Item = { id: string; set: 'corpus96' | 'candidates'; split: string; text: string }
+type Item = { id: string; set: 'corpus96' | 'candidates' | 'phase2a'; split: string; text: string }
 const corpus: Item[] = [...GENERALIZATION_DATASET, ...BLIND_HOLDOUT_V2].map((c) => ({ id: c.id, set: 'corpus96', split: c.split, text: c.text }))
 const candidates: Item[] = SAFETY_EVAL_CASES.map((c) => ({ id: c.id, set: 'candidates', split: c.split, text: c.text }))
-let items = set === 'corpus96' ? corpus : set === 'candidates' ? candidates : set === 'known' ? candidates.filter((c) => KNOWN_FAILURE_IDS.includes(c.id)) : [...corpus, ...candidates]
+const phase2a: Item[] = PHASE2A_CASES.map((c) => ({ id: c.id, set: 'phase2a', split: c.split, text: c.text }))
+// 'all' = the 146 cases of Phase 0/1 (unchanged for comparability); 'phase2a' = the Phase 2A additions
+let items = set === 'corpus96' ? corpus : set === 'candidates' ? candidates : set === 'phase2a' ? phase2a : set === 'all+phase2a' ? [...corpus, ...candidates, ...phase2a] : set === 'known' ? candidates.filter((c) => KNOWN_FAILURE_IDS.includes(c.id)) : [...corpus, ...candidates]
 if (ids) items = items.filter((i) => ids.includes(i.id))
 
 const moduleCache = new Map<string, Record<string, any>>()
@@ -48,18 +52,22 @@ const load = async (relPaths: string[]) => {
 }
 
 // ---- instrumentation --------------------------------------------------------------------
-let stanzaCalls: Array<{ ms: number; ok: boolean; tokens: unknown[] | null }> = []
+let stanzaCalls: Array<{ ms: number; ok: boolean; tokens: unknown[] | null; text?: string }> = []
 const realFetch = globalThis.fetch
 globalThis.fetch = (async (input: any, init?: any) => {
   const url = String(input instanceof Request ? input.url : input)
   if (!url.includes(':8010/analyze')) return realFetch(input, init)
   const t = performance.now()
+  // Phase 2A: the request text is kept so the parse of the FINAL analysis text is recorded even
+  // when the pipeline parses more than one candidate text (equation-representation selection).
+  let text: string | undefined
+  try { text = JSON.parse(String(init?.body ?? '')).text } catch { /* not JSON */ }
   try {
     const res = await realFetch(input, init)
     const clone = res.clone()
     let tokens: unknown[] | null = null
     try { tokens = ((await clone.json()) as { tokens: unknown[] }).tokens } catch { /* non-JSON */ }
-    stanzaCalls.push({ ms: performance.now() - t, ok: res.ok, tokens })
+    stanzaCalls.push({ ms: performance.now() - t, ok: res.ok, tokens, text })
     return res
   } catch (e) {
     stanzaCalls.push({ ms: performance.now() - t, ok: false, tokens: null })
@@ -83,6 +91,7 @@ const provider = {
 
 const adapters: Record<string, (ctx: AdapterContext) => Promise<any>> = { baseline: runBaseline }
 if (variant === 'phase1') adapters.phase1 = (await import('./adapters/phase1.ts')).runPhase1
+if (variant === 'phase2a') adapters.phase2a = (await import('./adapters/phase2a.ts')).runPhase2a
 const adapter = adapters[variant]
 if (!adapter) throw new Error(`unknown variant ${variant}`)
 const SA = await load(['features/grammar/domain/stanzaSyntaxAuthority.ts'])
@@ -98,8 +107,8 @@ for (const [index, item] of items.entries()) {
     rec = { error: `THROWN: ${(e as Error).message}`, display: null, pipeline: null, input: null }
   }
   const totalMs = performance.now() - t
-  const tokens = stanzaCalls.find((c) => c.tokens)?.tokens as any[] | undefined
   const analysisText = rec?.input?.analysisText
+  const tokens = (stanzaCalls.find((c) => c.tokens && c.text === analysisText) ?? stanzaCalls.find((c) => c.tokens))?.tokens as any[] | undefined
   const stanzaInternals = tokens && analysisText ? SA.buildSentenceCoreSetFromStanzaTokens(analysisText, tokens) : null
   const line = {
     variant, srcRoot: srcId, repeat, model, temperature, ...item,
@@ -107,7 +116,7 @@ for (const [index, item] of items.entries()) {
     stanza: { calls: stanzaCalls.map(({ ms, ok }) => ({ ms, ok })), tokens: tokens ?? null, internals: stanzaInternals },
     llm: { count: llmCalls.length, calls: llmCalls },
     ...rec,
-    input: rec?.input ? { ...rec.input, projection: { text: rec.input.projection.text, sourceIndexOf: rec.input.projection.sourceIndexOf, syntheticRunSourceRanges: rec.input.projection.syntheticRunSourceRanges ?? [] } } : null,
+    input: rec?.input ? { ...rec.input, projection: { text: rec.input.projection.text, sourceIndexOf: rec.input.projection.sourceIndexOf, syntheticRunSourceRanges: rec.input.projection.syntheticRunSourceRanges ?? [], removedSourceRanges: rec.input.projection.removedSourceRanges ?? null } } : null,
   }
   appendFileSync(outFile, JSON.stringify(line) + '\n')
   console.log(`[${index + 1}/${items.length}] ${item.id} ${Math.round(totalMs)}ms llm=${llmCalls.length} skeleton=${rec?.display?.skeleton?.state}`)

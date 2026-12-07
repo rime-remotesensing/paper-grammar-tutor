@@ -11,6 +11,7 @@ import { writeFileSync } from 'node:fs'
 import { GENERALIZATION_DATASET } from '../generalization/dataset.ts'
 import { BLIND_HOLDOUT_V2 } from '../generalization/blindHoldoutV2.ts'
 import { SAFETY_EVAL_CASES } from './cases.ts'
+import { PHASE2A_CASES } from './cases-phase2a.ts'
 
 const src = process.argv[2]!
 const out = process.argv[3]!
@@ -24,6 +25,8 @@ const { validateCoreSetGrounding, validateTreeGrounding } = await imp('features/
 const items = [
   ...[...GENERALIZATION_DATASET, ...BLIND_HOLDOUT_V2].map((c) => ({ id: c.id, set: 'corpus96', text: c.text })),
   ...SAFETY_EVAL_CASES.map((c) => ({ id: c.id, set: 'candidates', text: c.text })),
+  // Phase 2A additions (included only with --with-phase2a, so Phase 1 probe counts stay comparable)
+  ...(process.argv.includes('--with-phase2a') ? PHASE2A_CASES.map((c) => ({ id: c.id, set: 'phase2a', text: c.text })) : []),
 ]
 const rows = []
 let coreSets = 0, coreRejectedCases = 0, treeNodes = 0, treeRejectedCases = 0

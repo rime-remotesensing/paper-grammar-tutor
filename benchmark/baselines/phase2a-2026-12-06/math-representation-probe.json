@@ -1,0 +1,2866 @@
+{
+ "stanza": "http://127.0.0.1:8010",
+ "templates": [
+  {
+   "id": "subj-1",
+   "role": "subject",
+   "text": "X gives the posterior distribution of the regression coefficients."
+  },
+  {
+   "id": "subj-2",
+   "role": "subject",
+   "text": "X defines the loss function used for training."
+  },
+  {
+   "id": "subj-pass",
+   "role": "subject",
+   "text": "X is minimized with respect to the network weights."
+  },
+  {
+   "id": "obj-1",
+   "role": "object",
+   "text": "We minimize X with respect to the weights."
+  },
+  {
+   "id": "obj-2",
+   "role": "object",
+   "text": "The model optimizes X under the stated constraints."
+  },
+  {
+   "id": "comp-final",
+   "role": "complement",
+   "text": "The resulting estimator is X."
+  },
+  {
+   "id": "comp-mid",
+   "role": "complement",
+   "text": "The objective becomes X after normalization."
+  },
+  {
+   "id": "pobj-subj",
+   "role": "pobj",
+   "text": "The weighting term in X controls the contribution of spatial neighbors."
+  },
+  {
+   "id": "pobj-final",
+   "role": "pobj",
+   "text": "The posterior probability is given by X."
+  },
+  {
+   "id": "pobj-comma",
+   "role": "pobj",
+   "text": "The normalized score, defined by X, approaches unity under ideal conditions."
+  },
+  {
+   "id": "pobj-where",
+   "role": "pobj",
+   "text": "The loss is computed as X, where n is the number of samples."
+  },
+  {
+   "id": "colon-final",
+   "role": "appositive-after-colon",
+   "text": "The loss is defined as follows: X."
+  },
+  {
+   "id": "after-np",
+   "role": "non-argument",
+   "text": "The model includes a random intercept X and is fitted by maximum likelihood."
+  },
+  {
+   "id": "coord-obj",
+   "role": "object-coordinated",
+   "text": "We combine X and the prior to obtain the posterior."
+  },
+  {
+   "id": "coord-subj",
+   "role": "subject-coordinated",
+   "text": "X and the prior together define the posterior."
+  },
+  {
+   "id": "subj-which",
+   "role": "subject",
+   "text": "X, which follows from Bayes rule, gives the posterior."
+  },
+  {
+   "id": "gerund-obj",
+   "role": "object",
+   "text": "Substituting X into the update rule yields a closed form."
+  },
+  {
+   "id": "appos-noun",
+   "role": "appositive-after-noun",
+   "text": "The following expression X is used throughout this section."
+  },
+  {
+   "id": "pobj-of-unicode",
+   "role": "pobj",
+   "text": "The derivative of X with respect to θ vanishes at the optimum."
+  },
+  {
+   "id": "obj-where",
+   "role": "object",
+   "text": "We obtain X where α denotes the learning rate."
+  }
+ ],
+ "summary": [
+  {
+   "representation": "control:the-function",
+   "roleMatches": 19,
+   "roleTotal": 19,
+   "oneConstituent": 20,
+   "rootOk": 20,
+   "n": 20,
+   "surroundingAgreeTokens": 188,
+   "surroundingTotalTokens": 188,
+   "perfectSurrounding": 20
+  },
+  {
+   "representation": "raw:[式 (7)]",
+   "roleMatches": 5,
+   "roleTotal": 19,
+   "oneConstituent": 17,
+   "rootOk": 19,
+   "n": 20,
+   "surroundingAgreeTokens": 175,
+   "surroundingTotalTokens": 188,
+   "perfectSurrounding": 11
+  },
+  {
+   "representation": "placeholder:[EQUATION_7]",
+   "roleMatches": 14,
+   "roleTotal": 19,
+   "oneConstituent": 20,
+   "rootOk": 20,
+   "n": 20,
+   "surroundingAgreeTokens": 182,
+   "surroundingTotalTokens": 188,
+   "perfectSurrounding": 14
+  },
+  {
+   "representation": "surrogate:the formula",
+   "roleMatches": 19,
+   "roleTotal": 19,
+   "oneConstituent": 20,
+   "rootOk": 20,
+   "n": 20,
+   "surroundingAgreeTokens": 185,
+   "surroundingTotalTokens": 188,
+   "perfectSurrounding": 17
+  },
+  {
+   "representation": "surrogate:Equation 7",
+   "roleMatches": 18,
+   "roleTotal": 19,
+   "oneConstituent": 20,
+   "rootOk": 20,
+   "n": 20,
+   "surroundingAgreeTokens": 180,
+   "surroundingTotalTokens": 188,
+   "perfectSurrounding": 14
+  },
+  {
+   "representation": "token:MATH_EXPR",
+   "roleMatches": 18,
+   "roleTotal": 19,
+   "oneConstituent": 20,
+   "rootOk": 20,
+   "n": 20,
+   "surroundingAgreeTokens": 184,
+   "surroundingTotalTokens": 188,
+   "perfectSurrounding": 16
+  },
+  {
+   "representation": "drop",
+   "roleMatches": 0,
+   "roleTotal": null,
+   "oneConstituent": 0,
+   "rootOk": 19,
+   "n": 20,
+   "surroundingAgreeTokens": 163,
+   "surroundingTotalTokens": 188,
+   "perfectSurrounding": 6
+  }
+ ],
+ "rows": [
+  {
+   "template": "subj-1",
+   "role": "subject",
+   "representation": "control:the-function",
+   "text": "the function gives the posterior distribution of the regression coefficients.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/nsubj"
+   ]
+  },
+  {
+   "template": "subj-1",
+   "role": "subject",
+   "representation": "raw:[式 (7)]",
+   "text": "[式 (7)] gives the posterior distribution of the regression coefficients.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "multi:discourse+discourse",
+   "slotHeadUpos": null,
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": false,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NUM/discourse",
+    "(/PUNCT/punct",
+    "7/NUM/discourse",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "subj-1",
+   "role": "subject",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "[EQUATION_7] gives the posterior distribution of the regression coefficients.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/nsubj",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "subj-1",
+   "role": "subject",
+   "representation": "surrogate:the formula",
+   "text": "the formula gives the posterior distribution of the regression coefficients.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/nsubj"
+   ]
+  },
+  {
+   "template": "subj-1",
+   "role": "subject",
+   "representation": "surrogate:Equation 7",
+   "text": "Equation 7 gives the posterior distribution of the regression coefficients.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/NOUN/nsubj",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "subj-1",
+   "role": "subject",
+   "representation": "token:MATH_EXPR",
+   "text": "MATH_EXPR gives the posterior distribution of the regression coefficients.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/nsubj"
+   ]
+  },
+  {
+   "template": "subj-1",
+   "role": "subject",
+   "representation": "drop",
+   "text": "gives the posterior distribution of the regression coefficients.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "subj-2",
+   "role": "subject",
+   "representation": "control:the-function",
+   "text": "the function defines the loss function used for training.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/nsubj"
+   ]
+  },
+  {
+   "template": "subj-2",
+   "role": "subject",
+   "representation": "raw:[式 (7)]",
+   "text": "[式 (7)] defines the loss function used for training.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "multi:discourse+discourse",
+   "slotHeadUpos": null,
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": false,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NUM/discourse",
+    "(/PUNCT/punct",
+    "7/NUM/discourse",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "subj-2",
+   "role": "subject",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "[EQUATION_7] defines the loss function used for training.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/nsubj",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "subj-2",
+   "role": "subject",
+   "representation": "surrogate:the formula",
+   "text": "the formula defines the loss function used for training.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/nsubj"
+   ]
+  },
+  {
+   "template": "subj-2",
+   "role": "subject",
+   "representation": "surrogate:Equation 7",
+   "text": "Equation 7 defines the loss function used for training.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/NOUN/nsubj",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "subj-2",
+   "role": "subject",
+   "representation": "token:MATH_EXPR",
+   "text": "MATH_EXPR defines the loss function used for training.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/nsubj"
+   ]
+  },
+  {
+   "template": "subj-2",
+   "role": "subject",
+   "representation": "drop",
+   "text": "defines the loss function used for training.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "subj-pass",
+   "role": "subject",
+   "representation": "control:the-function",
+   "text": "the function is minimized with respect to the network weights.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "nsubj:pass",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/nsubj:pass"
+   ]
+  },
+  {
+   "template": "subj-pass",
+   "role": "subject",
+   "representation": "raw:[式 (7)]",
+   "text": "[式 (7)] is minimized with respect to the network weights.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "multi:discourse+discourse",
+   "slotHeadUpos": null,
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": false,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NUM/discourse",
+    "(/PUNCT/punct",
+    "7/NUM/discourse",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "subj-pass",
+   "role": "subject",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "[EQUATION_7] is minimized with respect to the network weights.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "nsubj:pass",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/nsubj:pass",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "subj-pass",
+   "role": "subject",
+   "representation": "surrogate:the formula",
+   "text": "the formula is minimized with respect to the network weights.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "nsubj:pass",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/nsubj:pass"
+   ]
+  },
+  {
+   "template": "subj-pass",
+   "role": "subject",
+   "representation": "surrogate:Equation 7",
+   "text": "Equation 7 is minimized with respect to the network weights.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "nsubj:pass",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/NOUN/nsubj:pass",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "subj-pass",
+   "role": "subject",
+   "representation": "token:MATH_EXPR",
+   "text": "MATH_EXPR is minimized with respect to the network weights.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "nsubj:pass",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/nsubj:pass"
+   ]
+  },
+  {
+   "template": "subj-pass",
+   "role": "subject",
+   "representation": "drop",
+   "text": "is minimized with respect to the network weights.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "obj-1",
+   "role": "object",
+   "representation": "control:the-function",
+   "text": "We minimize the function with respect to the weights.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/obj"
+   ]
+  },
+  {
+   "template": "obj-1",
+   "role": "object",
+   "representation": "raw:[式 (7)]",
+   "text": "We minimize [式 (7)] with respect to the weights.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.875,
+   "surroundingAgree": 7,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NOUN/obj",
+    "(/PUNCT/punct",
+    "7/NUM/flat",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "obj-1",
+   "role": "object",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "We minimize [EQUATION_7] with respect to the weights.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.875,
+   "surroundingAgree": 7,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/obj",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "obj-1",
+   "role": "object",
+   "representation": "surrogate:the formula",
+   "text": "We minimize the formula with respect to the weights.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.875,
+   "surroundingAgree": 7,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/obj"
+   ]
+  },
+  {
+   "template": "obj-1",
+   "role": "object",
+   "representation": "surrogate:Equation 7",
+   "text": "We minimize Equation 7 with respect to the weights.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.875,
+   "surroundingAgree": 7,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/NOUN/obj",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "obj-1",
+   "role": "object",
+   "representation": "token:MATH_EXPR",
+   "text": "We minimize MATH_EXPR with respect to the weights.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.875,
+   "surroundingAgree": 7,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/obj"
+   ]
+  },
+  {
+   "template": "obj-1",
+   "role": "object",
+   "representation": "drop",
+   "text": "We minimize with respect to the weights.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.875,
+   "surroundingAgree": 7,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "obj-2",
+   "role": "object",
+   "representation": "control:the-function",
+   "text": "The model optimizes the function under the stated constraints.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/obj"
+   ]
+  },
+  {
+   "template": "obj-2",
+   "role": "object",
+   "representation": "raw:[式 (7)]",
+   "text": "The model optimizes [式 (7)] under the stated constraints.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "discourse",
+   "slotHeadUpos": "NUM",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NUM/discourse",
+    "(/PUNCT/punct",
+    "7/NUM/flat",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "obj-2",
+   "role": "object",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "The model optimizes [EQUATION_7] under the stated constraints.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/obj",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "obj-2",
+   "role": "object",
+   "representation": "surrogate:the formula",
+   "text": "The model optimizes the formula under the stated constraints.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/obj"
+   ]
+  },
+  {
+   "template": "obj-2",
+   "role": "object",
+   "representation": "surrogate:Equation 7",
+   "text": "The model optimizes Equation 7 under the stated constraints.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/NOUN/obj",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "obj-2",
+   "role": "object",
+   "representation": "token:MATH_EXPR",
+   "text": "The model optimizes MATH_EXPR under the stated constraints.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/obj"
+   ]
+  },
+  {
+   "template": "obj-2",
+   "role": "object",
+   "representation": "drop",
+   "text": "The model optimizes under the stated constraints.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "comp-final",
+   "role": "complement",
+   "representation": "control:the-function",
+   "text": "The resulting estimator is the function.",
+   "controlSlotDeprel": "root",
+   "slotHeadDeprel": "root",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 5,
+   "surroundingTotal": 5,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/root"
+   ]
+  },
+  {
+   "template": "comp-final",
+   "role": "complement",
+   "representation": "raw:[式 (7)]",
+   "text": "The resulting estimator is [式 (7)].",
+   "controlSlotDeprel": "root",
+   "slotHeadDeprel": "dep",
+   "slotHeadUpos": "NUM",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.4,
+   "surroundingAgree": 2,
+   "surroundingTotal": 5,
+   "rootOk": false,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NUM/discourse",
+    "(/PUNCT/punct",
+    "7/NUM/dep",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "comp-final",
+   "role": "complement",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "The resulting estimator is [EQUATION_7].",
+   "controlSlotDeprel": "root",
+   "slotHeadDeprel": "root",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 5,
+   "surroundingTotal": 5,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/root",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "comp-final",
+   "role": "complement",
+   "representation": "surrogate:the formula",
+   "text": "The resulting estimator is the formula.",
+   "controlSlotDeprel": "root",
+   "slotHeadDeprel": "root",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 5,
+   "surroundingTotal": 5,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/root"
+   ]
+  },
+  {
+   "template": "comp-final",
+   "role": "complement",
+   "representation": "surrogate:Equation 7",
+   "text": "The resulting estimator is Equation 7.",
+   "controlSlotDeprel": "root",
+   "slotHeadDeprel": "root",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 5,
+   "surroundingTotal": 5,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/PROPN/root",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "comp-final",
+   "role": "complement",
+   "representation": "token:MATH_EXPR",
+   "text": "The resulting estimator is MATH_EXPR.",
+   "controlSlotDeprel": "root",
+   "slotHeadDeprel": "root",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 5,
+   "surroundingTotal": 5,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/root"
+   ]
+  },
+  {
+   "template": "comp-final",
+   "role": "complement",
+   "representation": "drop",
+   "text": "The resulting estimator is.",
+   "controlSlotDeprel": "root",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.4,
+   "surroundingAgree": 2,
+   "surroundingTotal": 5,
+   "rootOk": false,
+   "slotTokens": []
+  },
+  {
+   "template": "comp-mid",
+   "role": "complement",
+   "representation": "control:the-function",
+   "text": "The objective becomes the function after normalization.",
+   "controlSlotDeprel": "xcomp",
+   "slotHeadDeprel": "xcomp",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 6,
+   "surroundingTotal": 6,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/xcomp"
+   ]
+  },
+  {
+   "template": "comp-mid",
+   "role": "complement",
+   "representation": "raw:[式 (7)]",
+   "text": "The objective becomes [式 (7)] after normalization.",
+   "controlSlotDeprel": "xcomp",
+   "slotHeadDeprel": "xcomp",
+   "slotHeadUpos": "NUM",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.8333333333333334,
+   "surroundingAgree": 5,
+   "surroundingTotal": 6,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NUM/discourse",
+    "(/PUNCT/punct",
+    "7/NUM/xcomp",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "comp-mid",
+   "role": "complement",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "The objective becomes [EQUATION_7] after normalization.",
+   "controlSlotDeprel": "xcomp",
+   "slotHeadDeprel": "xcomp",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.8333333333333334,
+   "surroundingAgree": 5,
+   "surroundingTotal": 6,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/xcomp",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "comp-mid",
+   "role": "complement",
+   "representation": "surrogate:the formula",
+   "text": "The objective becomes the formula after normalization.",
+   "controlSlotDeprel": "xcomp",
+   "slotHeadDeprel": "xcomp",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.8333333333333334,
+   "surroundingAgree": 5,
+   "surroundingTotal": 6,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/xcomp"
+   ]
+  },
+  {
+   "template": "comp-mid",
+   "role": "complement",
+   "representation": "surrogate:Equation 7",
+   "text": "The objective becomes Equation 7 after normalization.",
+   "controlSlotDeprel": "xcomp",
+   "slotHeadDeprel": "xcomp",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.8333333333333334,
+   "surroundingAgree": 5,
+   "surroundingTotal": 6,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/NOUN/xcomp",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "comp-mid",
+   "role": "complement",
+   "representation": "token:MATH_EXPR",
+   "text": "The objective becomes MATH_EXPR after normalization.",
+   "controlSlotDeprel": "xcomp",
+   "slotHeadDeprel": "xcomp",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.8333333333333334,
+   "surroundingAgree": 5,
+   "surroundingTotal": 6,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/xcomp"
+   ]
+  },
+  {
+   "template": "comp-mid",
+   "role": "complement",
+   "representation": "drop",
+   "text": "The objective becomes after normalization.",
+   "controlSlotDeprel": "xcomp",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.8333333333333334,
+   "surroundingAgree": 5,
+   "surroundingTotal": 6,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "pobj-subj",
+   "role": "pobj",
+   "representation": "control:the-function",
+   "text": "The weighting term in the function controls the contribution of spatial neighbors.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "nmod",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 11,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/nmod"
+   ]
+  },
+  {
+   "template": "pobj-subj",
+   "role": "pobj",
+   "representation": "raw:[式 (7)]",
+   "text": "The weighting term in [式 (7)] controls the contribution of spatial neighbors.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "appos",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 11,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NOUN/appos",
+    "(/PUNCT/punct",
+    "7/NUM/flat",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "pobj-subj",
+   "role": "pobj",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "The weighting term in [EQUATION_7] controls the contribution of spatial neighbors.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "appos",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 11,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/appos",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "pobj-subj",
+   "role": "pobj",
+   "representation": "surrogate:the formula",
+   "text": "The weighting term in the formula controls the contribution of spatial neighbors.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "nmod",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 11,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/nmod"
+   ]
+  },
+  {
+   "template": "pobj-subj",
+   "role": "pobj",
+   "representation": "surrogate:Equation 7",
+   "text": "The weighting term in Equation 7 controls the contribution of spatial neighbors.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "nmod",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 11,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/PROPN/nmod",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "pobj-subj",
+   "role": "pobj",
+   "representation": "token:MATH_EXPR",
+   "text": "The weighting term in MATH_EXPR controls the contribution of spatial neighbors.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "nmod",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 11,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/nmod"
+   ]
+  },
+  {
+   "template": "pobj-subj",
+   "role": "pobj",
+   "representation": "drop",
+   "text": "The weighting term in controls the contribution of spatial neighbors.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.9090909090909091,
+   "surroundingAgree": 10,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "pobj-final",
+   "role": "pobj",
+   "representation": "control:the-function",
+   "text": "The posterior probability is given by the function.",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "obl:agent",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 7,
+   "surroundingTotal": 7,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/obl:agent"
+   ]
+  },
+  {
+   "template": "pobj-final",
+   "role": "pobj",
+   "representation": "raw:[式 (7)]",
+   "text": "The posterior probability is given by [式 (7)].",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "obl",
+   "slotHeadUpos": "NUM",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 7,
+   "surroundingTotal": 7,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NUM/obl",
+    "(/PUNCT/punct",
+    "7/NUM/conj",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "pobj-final",
+   "role": "pobj",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "The posterior probability is given by [EQUATION_7].",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "obl",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 7,
+   "surroundingTotal": 7,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/obl",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "pobj-final",
+   "role": "pobj",
+   "representation": "surrogate:the formula",
+   "text": "The posterior probability is given by the formula.",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "obl:agent",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 7,
+   "surroundingTotal": 7,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/obl:agent"
+   ]
+  },
+  {
+   "template": "pobj-final",
+   "role": "pobj",
+   "representation": "surrogate:Equation 7",
+   "text": "The posterior probability is given by Equation 7.",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "obl:agent",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 7,
+   "surroundingTotal": 7,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/PROPN/obl:agent",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "pobj-final",
+   "role": "pobj",
+   "representation": "token:MATH_EXPR",
+   "text": "The posterior probability is given by MATH_EXPR.",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "obl:agent",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 7,
+   "surroundingTotal": 7,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/obl:agent"
+   ]
+  },
+  {
+   "template": "pobj-final",
+   "role": "pobj",
+   "representation": "drop",
+   "text": "The posterior probability is given by.",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.8571428571428571,
+   "surroundingAgree": 6,
+   "surroundingTotal": 7,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "pobj-comma",
+   "role": "pobj",
+   "representation": "control:the-function",
+   "text": "The normalized score, defined by the function, approaches unity under ideal conditions.",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "obl:agent",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 13,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/obl:agent"
+   ]
+  },
+  {
+   "template": "pobj-comma",
+   "role": "pobj",
+   "representation": "raw:[式 (7)]",
+   "text": "The normalized score, defined by [式 (7)], approaches unity under ideal conditions.",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "obl",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 13,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/PROPN/obl",
+    "(/PUNCT/punct",
+    "7/NUM/dep",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "pobj-comma",
+   "role": "pobj",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "The normalized score, defined by [EQUATION_7], approaches unity under ideal conditions.",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "obl",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 13,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/obl",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "pobj-comma",
+   "role": "pobj",
+   "representation": "surrogate:the formula",
+   "text": "The normalized score, defined by the formula, approaches unity under ideal conditions.",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "obl:agent",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 13,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/obl:agent"
+   ]
+  },
+  {
+   "template": "pobj-comma",
+   "role": "pobj",
+   "representation": "surrogate:Equation 7",
+   "text": "The normalized score, defined by Equation 7, approaches unity under ideal conditions.",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "obl:agent",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 13,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/PROPN/obl:agent",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "pobj-comma",
+   "role": "pobj",
+   "representation": "token:MATH_EXPR",
+   "text": "The normalized score, defined by MATH_EXPR, approaches unity under ideal conditions.",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "obl:agent",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 13,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/obl:agent"
+   ]
+  },
+  {
+   "template": "pobj-comma",
+   "role": "pobj",
+   "representation": "drop",
+   "text": "The normalized score, defined by, approaches unity under ideal conditions.",
+   "controlSlotDeprel": "obl:agent",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.8461538461538461,
+   "surroundingAgree": 11,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "pobj-where",
+   "role": "pobj",
+   "representation": "control:the-function",
+   "text": "The loss is computed as the function, where n is the number of samples.",
+   "controlSlotDeprel": "obl",
+   "slotHeadDeprel": "obl",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 14,
+   "surroundingTotal": 14,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/obl"
+   ]
+  },
+  {
+   "template": "pobj-where",
+   "role": "pobj",
+   "representation": "raw:[式 (7)]",
+   "text": "The loss is computed as [式 (7)], where n is the number of samples.",
+   "controlSlotDeprel": "obl",
+   "slotHeadDeprel": "obl",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 14,
+   "surroundingTotal": 14,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/PROPN/obl",
+    "(/PUNCT/punct",
+    "7/NUM/flat",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "pobj-where",
+   "role": "pobj",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "The loss is computed as [EQUATION_7], where n is the number of samples.",
+   "controlSlotDeprel": "obl",
+   "slotHeadDeprel": "obl",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 14,
+   "surroundingTotal": 14,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/obl",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "pobj-where",
+   "role": "pobj",
+   "representation": "surrogate:the formula",
+   "text": "The loss is computed as the formula, where n is the number of samples.",
+   "controlSlotDeprel": "obl",
+   "slotHeadDeprel": "obl",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 14,
+   "surroundingTotal": 14,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/obl"
+   ]
+  },
+  {
+   "template": "pobj-where",
+   "role": "pobj",
+   "representation": "surrogate:Equation 7",
+   "text": "The loss is computed as Equation 7, where n is the number of samples.",
+   "controlSlotDeprel": "obl",
+   "slotHeadDeprel": "obl",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 14,
+   "surroundingTotal": 14,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/PROPN/obl",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "pobj-where",
+   "role": "pobj",
+   "representation": "token:MATH_EXPR",
+   "text": "The loss is computed as MATH_EXPR, where n is the number of samples.",
+   "controlSlotDeprel": "obl",
+   "slotHeadDeprel": "obl",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 14,
+   "surroundingTotal": 14,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/obl"
+   ]
+  },
+  {
+   "template": "pobj-where",
+   "role": "pobj",
+   "representation": "drop",
+   "text": "The loss is computed as, where n is the number of samples.",
+   "controlSlotDeprel": "obl",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.7857142857142857,
+   "surroundingAgree": 11,
+   "surroundingTotal": 14,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "colon-final",
+   "role": "appositive-after-colon",
+   "representation": "control:the-function",
+   "text": "The loss is defined as follows: the function.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/obj"
+   ]
+  },
+  {
+   "template": "colon-final",
+   "role": "appositive-after-colon",
+   "representation": "raw:[式 (7)]",
+   "text": "The loss is defined as follows: [式 (7)].",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "dep",
+   "slotHeadUpos": "NUM",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NUM/discourse",
+    "(/PUNCT/punct",
+    "7/NUM/dep",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "colon-final",
+   "role": "appositive-after-colon",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "The loss is defined as follows: [EQUATION_7].",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "dep",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/dep",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "colon-final",
+   "role": "appositive-after-colon",
+   "representation": "surrogate:the formula",
+   "text": "The loss is defined as follows: the formula.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/obj"
+   ]
+  },
+  {
+   "template": "colon-final",
+   "role": "appositive-after-colon",
+   "representation": "surrogate:Equation 7",
+   "text": "The loss is defined as follows: Equation 7.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/NOUN/obj",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "colon-final",
+   "role": "appositive-after-colon",
+   "representation": "token:MATH_EXPR",
+   "text": "The loss is defined as follows: MATH_EXPR.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/obj"
+   ]
+  },
+  {
+   "template": "colon-final",
+   "role": "appositive-after-colon",
+   "representation": "drop",
+   "text": "The loss is defined as follows:.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.75,
+   "surroundingAgree": 6,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "after-np",
+   "role": "non-argument",
+   "representation": "control:the-function",
+   "text": "The model includes a random intercept the function and is fitted by maximum likelihood.",
+   "controlSlotDeprel": "conj",
+   "slotHeadDeprel": "conj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 13,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/conj"
+   ]
+  },
+  {
+   "template": "after-np",
+   "role": "non-argument",
+   "representation": "raw:[式 (7)]",
+   "text": "The model includes a random intercept [式 (7)] and is fitted by maximum likelihood.",
+   "controlSlotDeprel": "conj",
+   "slotHeadDeprel": "dep",
+   "slotHeadUpos": "NUM",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 13,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NUM/dep",
+    "(/PUNCT/punct",
+    "7/NUM/flat",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "after-np",
+   "role": "non-argument",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "The model includes a random intercept [EQUATION_7] and is fitted by maximum likelihood.",
+   "controlSlotDeprel": "conj",
+   "slotHeadDeprel": "appos",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 13,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/appos",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "after-np",
+   "role": "non-argument",
+   "representation": "surrogate:the formula",
+   "text": "The model includes a random intercept the formula and is fitted by maximum likelihood.",
+   "controlSlotDeprel": "conj",
+   "slotHeadDeprel": "appos",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 13,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/appos"
+   ]
+  },
+  {
+   "template": "after-np",
+   "role": "non-argument",
+   "representation": "surrogate:Equation 7",
+   "text": "The model includes a random intercept Equation 7 and is fitted by maximum likelihood.",
+   "controlSlotDeprel": "conj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.7692307692307693,
+   "surroundingAgree": 10,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/NOUN/obj",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "after-np",
+   "role": "non-argument",
+   "representation": "token:MATH_EXPR",
+   "text": "The model includes a random intercept MATH_EXPR and is fitted by maximum likelihood.",
+   "controlSlotDeprel": "conj",
+   "slotHeadDeprel": "appos",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 13,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/appos"
+   ]
+  },
+  {
+   "template": "after-np",
+   "role": "non-argument",
+   "representation": "drop",
+   "text": "The model includes a random intercept and is fitted by maximum likelihood.",
+   "controlSlotDeprel": "conj",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 13,
+   "surroundingTotal": 13,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "coord-obj",
+   "role": "object-coordinated",
+   "representation": "control:the-function",
+   "text": "We combine the function and the prior to obtain the posterior.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 10,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/obj"
+   ]
+  },
+  {
+   "template": "coord-obj",
+   "role": "object-coordinated",
+   "representation": "raw:[式 (7)]",
+   "text": "We combine [式 (7)] and the prior to obtain the posterior.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "discourse",
+   "slotHeadUpos": "NUM",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.8,
+   "surroundingAgree": 8,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NUM/discourse",
+    "(/PUNCT/punct",
+    "7/NUM/flat",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "coord-obj",
+   "role": "object-coordinated",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "We combine [EQUATION_7] and the prior to obtain the posterior.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.9,
+   "surroundingAgree": 9,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/obj",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "coord-obj",
+   "role": "object-coordinated",
+   "representation": "surrogate:the formula",
+   "text": "We combine the formula and the prior to obtain the posterior.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 10,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/obj"
+   ]
+  },
+  {
+   "template": "coord-obj",
+   "role": "object-coordinated",
+   "representation": "surrogate:Equation 7",
+   "text": "We combine Equation 7 and the prior to obtain the posterior.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 10,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/PROPN/obj",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "coord-obj",
+   "role": "object-coordinated",
+   "representation": "token:MATH_EXPR",
+   "text": "We combine MATH_EXPR and the prior to obtain the posterior.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 10,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/obj"
+   ]
+  },
+  {
+   "template": "coord-obj",
+   "role": "object-coordinated",
+   "representation": "drop",
+   "text": "We combine and the prior to obtain the posterior.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.9,
+   "surroundingAgree": 9,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "coord-subj",
+   "role": "subject-coordinated",
+   "representation": "control:the-function",
+   "text": "the function and the prior together define the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/nsubj"
+   ]
+  },
+  {
+   "template": "coord-subj",
+   "role": "subject-coordinated",
+   "representation": "raw:[式 (7)]",
+   "text": "[式 (7)] and the prior together define the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "discourse",
+   "slotHeadUpos": "NUM",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.875,
+   "surroundingAgree": 7,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NUM/discourse",
+    "(/PUNCT/punct",
+    "7/NUM/dep",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "coord-subj",
+   "role": "subject-coordinated",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "[EQUATION_7] and the prior together define the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/nsubj",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "coord-subj",
+   "role": "subject-coordinated",
+   "representation": "surrogate:the formula",
+   "text": "the formula and the prior together define the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/nsubj"
+   ]
+  },
+  {
+   "template": "coord-subj",
+   "role": "subject-coordinated",
+   "representation": "surrogate:Equation 7",
+   "text": "Equation 7 and the prior together define the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/NOUN/nsubj",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "coord-subj",
+   "role": "subject-coordinated",
+   "representation": "token:MATH_EXPR",
+   "text": "MATH_EXPR and the prior together define the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 8,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/nsubj"
+   ]
+  },
+  {
+   "template": "coord-subj",
+   "role": "subject-coordinated",
+   "representation": "drop",
+   "text": "and the prior together define the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.625,
+   "surroundingAgree": 5,
+   "surroundingTotal": 8,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "subj-which",
+   "role": "subject",
+   "representation": "control:the-function",
+   "text": "the function, which follows from Bayes rule, gives the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 11,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/nsubj"
+   ]
+  },
+  {
+   "template": "subj-which",
+   "role": "subject",
+   "representation": "raw:[式 (7)]",
+   "text": "[式 (7)], which follows from Bayes rule, gives the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "discourse",
+   "slotHeadUpos": "NUM",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.9090909090909091,
+   "surroundingAgree": 10,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NUM/discourse",
+    "(/PUNCT/punct",
+    "7/NUM/dep",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "subj-which",
+   "role": "subject",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "[EQUATION_7], which follows from Bayes rule, gives the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 11,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/nsubj",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "subj-which",
+   "role": "subject",
+   "representation": "surrogate:the formula",
+   "text": "the formula, which follows from Bayes rule, gives the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 11,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/nsubj"
+   ]
+  },
+  {
+   "template": "subj-which",
+   "role": "subject",
+   "representation": "surrogate:Equation 7",
+   "text": "Equation 7, which follows from Bayes rule, gives the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 11,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/NOUN/nsubj",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "subj-which",
+   "role": "subject",
+   "representation": "token:MATH_EXPR",
+   "text": "MATH_EXPR, which follows from Bayes rule, gives the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "nsubj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 11,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/nsubj"
+   ]
+  },
+  {
+   "template": "subj-which",
+   "role": "subject",
+   "representation": "drop",
+   "text": ", which follows from Bayes rule, gives the posterior.",
+   "controlSlotDeprel": "nsubj",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.8181818181818182,
+   "surroundingAgree": 9,
+   "surroundingTotal": 11,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "gerund-obj",
+   "role": "object",
+   "representation": "control:the-function",
+   "text": "Substituting the function into the update rule yields a closed form.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 10,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/obj"
+   ]
+  },
+  {
+   "template": "gerund-obj",
+   "role": "object",
+   "representation": "raw:[式 (7)]",
+   "text": "Substituting [式 (7)] into the update rule yields a closed form.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 10,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NOUN/obj",
+    "(/PUNCT/punct",
+    "7/NUM/flat",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "gerund-obj",
+   "role": "object",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "Substituting [EQUATION_7] into the update rule yields a closed form.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 10,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/obj",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "gerund-obj",
+   "role": "object",
+   "representation": "surrogate:the formula",
+   "text": "Substituting the formula into the update rule yields a closed form.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 10,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/obj"
+   ]
+  },
+  {
+   "template": "gerund-obj",
+   "role": "object",
+   "representation": "surrogate:Equation 7",
+   "text": "Substituting Equation 7 into the update rule yields a closed form.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 10,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/NOUN/obj",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "gerund-obj",
+   "role": "object",
+   "representation": "token:MATH_EXPR",
+   "text": "Substituting MATH_EXPR into the update rule yields a closed form.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 10,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/obj"
+   ]
+  },
+  {
+   "template": "gerund-obj",
+   "role": "object",
+   "representation": "drop",
+   "text": "Substituting into the update rule yields a closed form.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 10,
+   "surroundingTotal": 10,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "appos-noun",
+   "role": "appositive-after-noun",
+   "representation": "control:the-function",
+   "text": "The following expression the function is used throughout this section.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "nsubj:pass",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/nsubj:pass"
+   ]
+  },
+  {
+   "template": "appos-noun",
+   "role": "appositive-after-noun",
+   "representation": "raw:[式 (7)]",
+   "text": "The following expression [式 (7)] is used throughout this section.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "appos",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.8888888888888888,
+   "surroundingAgree": 8,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NOUN/appos",
+    "(/PUNCT/punct",
+    "7/NUM/flat",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "appos-noun",
+   "role": "appositive-after-noun",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "The following expression [EQUATION_7] is used throughout this section.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "appos",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.8888888888888888,
+   "surroundingAgree": 8,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/appos",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "appos-noun",
+   "role": "appositive-after-noun",
+   "representation": "surrogate:the formula",
+   "text": "The following expression the formula is used throughout this section.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "nsubj:pass",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/nsubj:pass"
+   ]
+  },
+  {
+   "template": "appos-noun",
+   "role": "appositive-after-noun",
+   "representation": "surrogate:Equation 7",
+   "text": "The following expression Equation 7 is used throughout this section.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "appos",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.8888888888888888,
+   "surroundingAgree": 8,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/PROPN/appos",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "appos-noun",
+   "role": "appositive-after-noun",
+   "representation": "token:MATH_EXPR",
+   "text": "The following expression MATH_EXPR is used throughout this section.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "appos",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.8888888888888888,
+   "surroundingAgree": 8,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/appos"
+   ]
+  },
+  {
+   "template": "appos-noun",
+   "role": "appositive-after-noun",
+   "representation": "drop",
+   "text": "The following expression is used throughout this section.",
+   "controlSlotDeprel": "nsubj:pass",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.8888888888888888,
+   "surroundingAgree": 8,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "pobj-of-unicode",
+   "role": "pobj",
+   "representation": "control:the-function",
+   "text": "The derivative of the function with respect to θ vanishes at the optimum.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "nmod",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 12,
+   "surroundingTotal": 12,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/nmod"
+   ]
+  },
+  {
+   "template": "pobj-of-unicode",
+   "role": "pobj",
+   "representation": "raw:[式 (7)]",
+   "text": "The derivative of [式 (7)] with respect to θ vanishes at the optimum.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "nmod",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.9166666666666666,
+   "surroundingAgree": 11,
+   "surroundingTotal": 12,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NOUN/nmod",
+    "(/PUNCT/punct",
+    "7/NUM/flat",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "pobj-of-unicode",
+   "role": "pobj",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "The derivative of [EQUATION_7] with respect to θ vanishes at the optimum.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "nmod",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.9166666666666666,
+   "surroundingAgree": 11,
+   "surroundingTotal": 12,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/nmod",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "pobj-of-unicode",
+   "role": "pobj",
+   "representation": "surrogate:the formula",
+   "text": "The derivative of the formula with respect to θ vanishes at the optimum.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "nmod",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.9166666666666666,
+   "surroundingAgree": 11,
+   "surroundingTotal": 12,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/nmod"
+   ]
+  },
+  {
+   "template": "pobj-of-unicode",
+   "role": "pobj",
+   "representation": "surrogate:Equation 7",
+   "text": "The derivative of Equation 7 with respect to θ vanishes at the optimum.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "nmod",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.9166666666666666,
+   "surroundingAgree": 11,
+   "surroundingTotal": 12,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/NOUN/nmod",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "pobj-of-unicode",
+   "role": "pobj",
+   "representation": "token:MATH_EXPR",
+   "text": "The derivative of MATH_EXPR with respect to θ vanishes at the optimum.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "nmod",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.9166666666666666,
+   "surroundingAgree": 11,
+   "surroundingTotal": 12,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/nmod"
+   ]
+  },
+  {
+   "template": "pobj-of-unicode",
+   "role": "pobj",
+   "representation": "drop",
+   "text": "The derivative of with respect to θ vanishes at the optimum.",
+   "controlSlotDeprel": "nmod",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.8333333333333334,
+   "surroundingAgree": 10,
+   "surroundingTotal": 12,
+   "rootOk": true,
+   "slotTokens": []
+  },
+  {
+   "template": "obj-where",
+   "role": "object",
+   "representation": "control:the-function",
+   "text": "We obtain the function where α denotes the learning rate.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "function/NOUN/obj"
+   ]
+  },
+  {
+   "template": "obj-where",
+   "role": "object",
+   "representation": "raw:[式 (7)]",
+   "text": "We obtain [式 (7)] where α denotes the learning rate.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "ccomp",
+   "slotHeadUpos": "NUM",
+   "roleMatchesControl": false,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.7777777777777778,
+   "surroundingAgree": 7,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "式/NUM/ccomp",
+    "(/PUNCT/punct",
+    "7/NUM/flat",
+    ")/PUNCT/punct",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "obj-where",
+   "role": "object",
+   "representation": "placeholder:[EQUATION_7]",
+   "text": "We obtain [EQUATION_7] where α denotes the learning rate.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.8888888888888888,
+   "surroundingAgree": 8,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "[/PUNCT/punct",
+    "EQUATION_7/PROPN/obj",
+    "]/PUNCT/punct"
+   ]
+  },
+  {
+   "template": "obj-where",
+   "role": "object",
+   "representation": "surrogate:the formula",
+   "text": "We obtain the formula where α denotes the learning rate.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "the/DET/det",
+    "formula/NOUN/obj"
+   ]
+  },
+  {
+   "template": "obj-where",
+   "role": "object",
+   "representation": "surrogate:Equation 7",
+   "text": "We obtain Equation 7 where α denotes the learning rate.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "NOUN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 0.8888888888888888,
+   "surroundingAgree": 8,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "Equation/NOUN/obj",
+    "7/NUM/flat"
+   ]
+  },
+  {
+   "template": "obj-where",
+   "role": "object",
+   "representation": "token:MATH_EXPR",
+   "text": "We obtain MATH_EXPR where α denotes the learning rate.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "obj",
+   "slotHeadUpos": "PROPN",
+   "roleMatchesControl": true,
+   "slotIsOneConstituent": true,
+   "surroundingAgreement": 1,
+   "surroundingAgree": 9,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": [
+    "MATH_EXPR/PROPN/obj"
+   ]
+  },
+  {
+   "template": "obj-where",
+   "role": "object",
+   "representation": "drop",
+   "text": "We obtain where α denotes the learning rate.",
+   "controlSlotDeprel": "obj",
+   "slotHeadDeprel": "n/a",
+   "slotHeadUpos": null,
+   "roleMatchesControl": null,
+   "slotIsOneConstituent": null,
+   "surroundingAgreement": 0.7777777777777778,
+   "surroundingAgree": 7,
+   "surroundingTotal": 9,
+   "rootOk": true,
+   "slotTokens": []
+  }
+ ]
+}

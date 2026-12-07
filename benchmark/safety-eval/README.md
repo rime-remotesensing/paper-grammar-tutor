@@ -45,6 +45,12 @@ parses; passing them says nothing about linguistic correctness.
 - `score.ts` — metrics per run; `compare.ts` — baseline vs phase1 Markdown report.
 - `grounding-false-rejection-check.ts` — deterministic probe of the grounding invariants.
 - `../baselines/phase0-safety-2026-12-05/` — recorded outputs.
+- Phase 2A: `cases-phase2a.ts` (30 added cases, `--set phase2a` / `all+phase2a`),
+  `adapters/phase2a.ts`, `adapters/surfaces.ts` (highlight / vocabulary / expression surfaces),
+  `compare-phase2a.ts` (Phase 1 vs Phase 2A report), `projection-trace.ts` (per-stage normalization
+  trace + Stanza parse), `math-representation-probe.ts` (equation representation probe).
+  `rerender-skeleton-display.ts` (re-renders subject head / V of recorded runs, no LLM call).
+  Report: `PHASE2A-REPORT.md`; records: `../baselines/phase2a-2026-12-06/`.
 
 ## Asset policy (Phase 1 close-out)
 
@@ -55,6 +61,8 @@ parses; passing them says nothing about linguistic correctness.
 | `../baselines/phase0-safety-2026-12-05/final/`, `rescored/`, `*-score.json`, `comparison*.md` | yes (small) | derived; reproducible with `score.ts` / `compare.ts` |
 | `../baselines/phase0-safety-2026-12-05/stanza-raw/` | yes | regenerated 96-sentence parses with identity header (needed for parity/gates; reproducible only with the same Stanza model) |
 | `../baselines/phase0-safety-2026-12-05/smoke/` | optional | 2-case harness smoke test; can be deleted |
+| `../baselines/phase2a-2026-12-06/{phase1-latest,phase2a,phase2a-head-fix,phase2a-surrogate-only,interleave}/` | yes | Phase 2A raw run records; `srcRoot` = `phase1/src` / `phase2a/src` |
+| `../baselines/phase2a-2026-12-06/{before,after}/`, `*.json`, `COMPARISON*.md` | yes (small) | traces, probe output, scores, comparison reports |
 | `../results/generalization/*` | no (gitignored) | working copies of `stanza-raw/` read by the tests |
 
 Records never store API keys or credentials (none are used: all services are local). Source
