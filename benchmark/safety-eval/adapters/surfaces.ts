@@ -28,13 +28,25 @@ export function recordSurfaces(m: Record<string, any>, args: {
     return { runs: r.activeRuns, text: r.activeRuns.map((x: any) => sourceText.slice(x.start, x.end)).join(' ') }
   }
   const highlights: any[] = []
-  if (args.skeleton?.state === 'skeleton') {
+  // Phase 2B: clause-like states that are not main clauses show the same slots; a phrase shows
+  // its head and dependents.
+  if (['skeleton', 'subordinate-only', 'non-finite'].includes(args.skeleton?.state)) {
     for (const slot of ['subject', 'verb', 'indirectObject', 'object', 'complement']) {
       const span = args.skeleton.spans?.[slot]
       const displayed = args.skeleton[slot]
       if (!span || displayed == null) continue
       highlights.push({ where: `skeleton.${slot}`, displayed, start: span.start, end: span.end, highlight: highlightOf(span) })
     }
+  }
+  if (args.skeleton?.state === 'phrase' && args.skeleton.phrase && args.skeleton.spans) {
+    const { dependents } = args.skeleton.spans
+    for (const [where, displayed, e] of phraseHeadItems(args.skeleton.phrase, args.skeleton.spans)) {
+      if (e) highlights.push({ where, displayed, start: e.start, end: e.end, highlight: highlightOf(e) })
+    }
+    args.skeleton.phrase.dependents.forEach((d: any, i: number) => {
+      const e = dependents[i]
+      if (e) highlights.push({ where: `phrase.${d.label}`, displayed: d.text, start: e.start, end: e.end, highlight: highlightOf(e) })
+    })
   }
   for (const node of flatten(args.treeNodes)) {
     if (!node.text) continue
@@ -63,3 +75,16 @@ export const SURFACE_MODULES = [
   'features/grammar/domain/vocabularyPresentation.ts',
   'features/grammar/domain/expressionPresentation.ts',
 ]
+
+/** Displayed phrase elements with their spans: CSR v2 (preposition / headPhrase / headWord) or
+ * the CSR v1 records' single `head` (head word + premodifiers, including the preposition). */
+export function phraseHeadItems(phrase: any, spans: any): Array<[string, string, any]> {
+  if (phrase?.headPhrase !== undefined) {
+    return [
+      ...(phrase.preposition ? [['phrase.preposition', phrase.preposition, spans?.preposition] as [string, string, any]] : []),
+      ['phrase.headPhrase', phrase.headPhrase, spans?.headPhrase],
+      ['phrase.headWord', phrase.headWord, spans?.headWord],
+    ]
+  }
+  return [['phrase.head', phrase?.head, spans?.head]]
+}

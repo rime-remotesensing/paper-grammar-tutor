@@ -1,0 +1,173 @@
+{
+ "note": "interleaved A/B per case (Phase 2A-final vs Phase 2B), order alternated; fresh process per run; Ollama model resident; 15 complete + 15 non-complete inputs. The Phase 2B wh-clause / trailing-sentence fix was applied while this run was in progress; it changes no CSR kind for these 30 ids (checked offline)",
+ "n": 30,
+ "errors": {
+  "phase2a": [],
+  "phase2b": []
+ },
+ "all": {
+  "total": {
+   "phase2a": {
+    "p50": 7992,
+    "p95": 11032,
+    "n": 30
+   },
+   "phase2b": {
+    "p50": 8470,
+    "p95": 11274,
+    "n": 30
+   },
+   "pairedDiffMedian": 655
+  },
+  "analysis": {
+   "phase2a": {
+    "p50": 5956,
+    "p95": 7822,
+    "n": 30
+   },
+   "phase2b": {
+    "p50": 6254,
+    "p95": 8013,
+    "n": 30
+   }
+  },
+  "readingSupport": {
+   "phase2a": {
+    "p50": 1963,
+    "p95": 3312,
+    "n": 30
+   },
+   "phase2b": {
+    "p50": 2146,
+    "p95": 3431,
+    "n": 30
+   }
+  },
+  "stanzaHttp": {
+   "phase2a": {
+    "p50": 199,
+    "p95": 262,
+    "n": 35
+   },
+   "phase2b": {
+    "p50": 193,
+    "p95": 245,
+    "n": 35
+   }
+  },
+  "llmCallsMean": {
+   "phase2a": 2.67,
+   "phase2b": 2.9
+  }
+ },
+ "complete": {
+  "total": {
+   "phase2a": {
+    "p50": 8220,
+    "p95": 11032,
+    "n": 15
+   },
+   "phase2b": {
+    "p50": 8578,
+    "p95": 11274,
+    "n": 15
+   },
+   "pairedDiffMedian": 157
+  },
+  "analysis": {
+   "phase2a": {
+    "p50": 5453,
+    "p95": 7649,
+    "n": 15
+   },
+   "phase2b": {
+    "p50": 5471,
+    "p95": 8013,
+    "n": 15
+   }
+  },
+  "readingSupport": {
+   "phase2a": {
+    "p50": 2418,
+    "p95": 3312,
+    "n": 15
+   },
+   "phase2b": {
+    "p50": 2353,
+    "p95": 3431,
+    "n": 15
+   }
+  },
+  "stanzaHttp": {
+   "phase2a": {
+    "p50": 205,
+    "p95": 267,
+    "n": 20
+   },
+   "phase2b": {
+    "p50": 205,
+    "p95": 245,
+    "n": 20
+   }
+  },
+  "llmCallsMean": {
+   "phase2a": 3.13,
+   "phase2b": 3.27
+  }
+ },
+ "nonComplete": {
+  "total": {
+   "phase2a": {
+    "p50": 7459,
+    "p95": 8857,
+    "n": 15
+   },
+   "phase2b": {
+    "p50": 7953,
+    "p95": 9716,
+    "n": 15
+   },
+   "pairedDiffMedian": 859
+  },
+  "analysis": {
+   "phase2a": {
+    "p50": 6158,
+    "p95": 7598,
+    "n": 15
+   },
+   "phase2b": {
+    "p50": 6370,
+    "p95": 6708,
+    "n": 15
+   }
+  },
+  "readingSupport": {
+   "phase2a": {
+    "p50": 712,
+    "p95": 2894,
+    "n": 15
+   },
+   "phase2b": {
+    "p50": 1835,
+    "p95": 2959,
+    "n": 15
+   }
+  },
+  "stanzaHttp": {
+   "phase2a": {
+    "p50": 178,
+    "p95": 229,
+    "n": 15
+   },
+   "phase2b": {
+    "p50": 186,
+    "p95": 229,
+    "n": 15
+   }
+  },
+  "llmCallsMean": {
+   "phase2a": 2.2,
+   "phase2b": 2.53
+  }
+ }
+}

@@ -51,6 +51,17 @@ parses; passing them says nothing about linguistic correctness.
   trace + Stanza parse), `math-representation-probe.ts` (equation representation probe).
   `rerender-skeleton-display.ts` (re-renders subject head / V of recorded runs, no LLM call).
   Report: `PHASE2A-REPORT.md`; records: `../baselines/phase2a-2026-12-06/`.
+- Phase 2B: `cases-phase2b.ts` (32 added non-complete / control cases, `--set phase2b` /
+  `all+phase2a+phase2b`, plus input-kind gold for 30 existing candidates), `adapters/phase2b.ts`
+  (mirrors the CSR-driven panel), `score-phase2b.ts` (input-kind / phrase / non-finite /
+  imperative / multi-sentence metrics), `compare-phase2b.ts` (Phase 2A-final vs Phase 2B report);
+  `grounding-false-rejection-check.ts --with-phase2b` additionally checks the CSR projection, the
+  displayed Tree, Skeleton–Tree consistency and every CSR element position.
+  `rebuild-syntax-display.ts` (no-LLM rebuild of CSR / skeleton view / Tree of recorded runs from
+  the recorded Stanza output, with head-structure checks), `compare-syntax-rebuild.ts` (per-case
+  comparison of two rebuilds + fidelity against the recorded display), `rerender-phrase-display.ts`
+  (re-renders phrase displays of recorded runs, no Stanza/LLM call).
+  Report: `PHASE2B-REPORT.md`; records: `../baselines/phase2b-2026-12-07/`.
 
 ## Asset policy (Phase 1 close-out)
 
@@ -63,6 +74,8 @@ parses; passing them says nothing about linguistic correctness.
 | `../baselines/phase0-safety-2026-12-05/smoke/` | optional | 2-case harness smoke test; can be deleted |
 | `../baselines/phase2a-2026-12-06/{phase1-latest,phase2a,phase2a-head-fix,phase2a-surrogate-only,interleave}/` | yes | Phase 2A raw run records; `srcRoot` = `phase1/src` / `phase2a/src` |
 | `../baselines/phase2a-2026-12-06/{before,after}/`, `*.json`, `COMPARISON*.md` | yes (small) | traces, probe output, scores, comparison reports |
+| `../baselines/phase2b-2026-12-07/{phase2a-final,phase2b,phase2b-postfix-reruns,phase2b-final,phase2b-final-csr2,pp-readingguide-rerun,d20-reruns,interleave,rebuild}/` | yes | Phase 2B raw run records; `srcRoot` = `phase2a/src` / `phase2b/src`; `phase2b-final-csr2` = phrase displays re-rendered (no LLM); `rebuild/` = deterministic rebuilds (`prefix-code.json` = final code with the post-evaluation edits reversed, built from a scratch copy) |
+| `../baselines/phase2b-2026-12-07/*.json`, `COMPARISON*.md` | yes (small) | scores, grounding probe, comparison reports |
 | `../results/generalization/*` | no (gitignored) | working copies of `stanza-raw/` read by the tests |
 
 Records never store API keys or credentials (none are used: all services are local). Source

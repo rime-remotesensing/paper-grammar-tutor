@@ -44,6 +44,48 @@ combine them, and never present a family as something it is not.
 | head / V positional rendering | N | displayed subject head or V differs from the positional source rendering of its span (`not-source-rendering`); an omitted head is not checked | count | — |
 | surrogate representation probe (`math-representation-probe.ts`) | I | role of the slot head vs a control noun phrase; surrounding tokens' (upos, deprel, head) agreement with the control parse | templates × representations | control-based: where the control itself is an unnatural reading (appositive template) the "match" is not a correctness judgement |
 
+### Phase 2B additions (`score-phase2b.ts`, `compare-phase2b.ts`)
+
+Gold: `cases-phase2b.ts` (`PHASE2B_CASES`, 32 added cases; `PHASE2B_EXTRA_GOLD`, input-kind /
+head / internal-element gold for 30 existing candidates). Every Phase 2B gold label is a
+provisional AI annotation (`provisional-ai-single`, `humanVerified: false`); complete sentences of
+the 96-sentence corpus keep the existing repository gold (kind = clause). Each row records its
+gold provenance.
+
+| Metric | Family | Unit / numerator | Denominator | Exclusions / caveats |
+|---|---|---|---|---|
+| input kind (exact) | N | displayed CSR kind (`display.csr.units[0].kind`) == gold kind; an imperative is gold kind `clause` + imperative flag | cases with a CSR | Phase 2A has no kind: n/a |
+| input kind (coarse) | N | main clause vs not: a main-clause display for gold clause/fragment, any non-main display (phrase / subordinate-only / non-finite / no-main-predicate) for the other kinds | all cases | Phase 2A display states mapped coarsely (skeleton → main clause, no-main-predicate → non-clausal, core-failure → undetermined) |
+| non-clause shown as a main clause | N | gold kind phrase / subordinate-only / non-finite and the display is a main-clause skeleton | those cases | the Phase 2B acceptance metric for "従属節を主節として表示しない" |
+| undetermined | N | display state undetermined / core-failure / validation-failed / analysis-error | all cases | — |
+| structure shown / Tree shown | N | a Basic Skeleton structure (clause or phrase) / a non-empty Structure Tree is displayed | all cases | — |
+| phrase head word | N | displayed phrase head word == gold head word (case-insensitive) | gold phrase cases with a head word | — |
+| internal elements | N | per slot (subject, verb, object, complement), displayed == gold or gold alternative; subject gold `implied`/`none` matched by an implied / absent display | cases with internal gold | for non-finite / subordinate inputs "internal" = the inner clause |
+| five-pattern applicability | N | the displayed pattern is applicable exactly when gold says so (`patternApplicable`); an imperative reference pattern counts as NOT applicable | cases with that gold | — |
+| imperative implied subject | N | subject shown as implied (`（主語 you の省略）`), with no source span | gold imperatives | — |
+| multiple sentences detected | N | CSR trait `multipleSentences` | gold multi-sentence inputs | — |
+| ideal display | N | kind + head word + internal elements + pattern applicability all correct (each where gold exists) | all cases | strict conjunction |
+| Reading Guide targets available | N | ReadingGuide received ≥1 Tree target | all cases | Phase 2A gave targets only through the legacy path: n/a for non-clausal displays |
+| Basic Skeleton / Tree mismatch | N | cases where `checkSkeletonTreeConsistency` reported a skeleton element without a same-span, same-role Tree node | all cases | must be 0 |
+| reliability low | I | CSR unit reliability `low` (partial selection, multiple sentences, uncertain subject, ...) | all cases | descriptive: a correct low-reliability display is intended |
+| LLM calls / timing | R | per-case means / p50 / p95 | all cases | sequential runs; see the interleaved comparison for speed |
+
+Deterministic checks (`rebuild-syntax-display.ts`, no gold, no LLM):
+
+| Check | Family | Unit | Notes |
+|---|---|---|---|
+| head structure | N | per phrase unit: `headWord` is ONE token inside `headPhrase`; `headPhrase` contains neither the `preposition` nor a `case` marker of the head; each element reproduces the analysis text at its offsets | added after the post-adoption audit found the preposition inside the span labelled 中心語 |
+| rebuild change set | I | cases whose CSR / core set / skeleton view / Tree / Tree rejections / Skeleton–Tree mismatches differ between two code versions on the same recorded parses | change detection only |
+| rebuild fidelity | I | rebuilt view and Tree == the display recorded by the run | 208/208 with the code that produced the records |
+
+The phrase head word metric (`score-phase2b.ts`) compares the head WORD only; the central
+nominal expression (`headPhrase`) has no gold and is covered by the head-structure check.
+
+The existing `score.ts` metrics also accept the Phase 2B display states: `phrase`,
+`subordinate-only` and `non-finite` are checked for fabricated elements (every displayed element
+must be a source span) and count as correct non-main displays for non-clausal gold; `undetermined`
+is a withheld display (not a false rejection).
+
 ## Triage labels
 
 `score.ts` attaches a heuristic `triage` label to gold mismatches (pipeline fallback / parser

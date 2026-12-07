@@ -94,3 +94,78 @@ Needs its own regression set (display equations mid-sentence, at clause end, sen
   translated as 「年一」. Not a grounding issue; for the later vocabulary/translation phase.
 - **Tree node from a hyphenated compound**: bh24 shows a coordination member "to-reverse" (part of
   "hard-to-reverse"); pre-existing in Phase 1, unrelated to equations.
+
+## Phase 2C handoff (from Phase 2B)
+
+Phase 2B added the Canonical Syntax Representation (CSR, `src/features/grammar/domain/syntax/`)
+and drives the Basic Skeleton / Structure Tree from it. Open items, by priority:
+
+- **Legacy structure LLM calls are still made** when the CSR's legacy projection has S and V
+  (`usesLegacyStructureCalls`: complete sentences, subordinate-only clauses, multi-sentence
+  inputs). Their output is not used for the Basic Skeleton or the Tree. Phrase / non-finite /
+  imperative / fragment inputs already run ReadingGuide alone with the Tree targets. Phase 2C:
+  drop the remaining legacy calls once ReadingGuide alone is verified for complete sentences.
+- **A Qwen failure still fails the whole analysis.** `d20-internal-np-coordination` timed out
+  three times in a row in Phase 2B (Ollama did not answer the first grammar-analysis call within
+  120 s; the request body was byte-identical to Phase 2A's, which answered in ~8 s; 13 later runs
+  of both variants and 13 direct curl replays all answered in 6–10 s). The Stanza parse and the
+  CSR were available but nothing was shown. Phase 2C (LLM independence): show the CSR structure
+  when the LLM call fails or times out.
+- **Multiple sentences — detection vs complete analysis.** Detection is done (5/5 gold inputs;
+  unit count correct after the post-adoption `conj` fix). Complete per-sentence analysis and
+  display is NOT: the Stanza service parses the whole selection as one sentence
+  (`tokenize_no_ssplit=True`). The CSR splits units afterwards: only at `.!?` followed by a
+  capitalised token where every crossing dependency is `parataxis`/`punct` or a `conj` (with
+  or without a conjunction; commas/semicolons are never boundaries), re-rooting each unit (units 2+ are fragments of one parse: reliability low).
+  The UI shows unit 1 with a notice; the Tree still covers the whole input. Text cut by the
+  projection after a display equation (`after-sentence-boundary`) is recorded as
+  `multipleSentences` too. Staged plan:
+  1. the service returns per-sentence parses (ssplit on) with offsets (needs a container rebuild);
+  2. CSR units come from the service sentences instead of post-hoc splitting;
+  3. UI: per-unit selector for the Basic Skeleton and a per-unit Tree;
+  4. vocabulary / ReadingGuide per unit (or per selection, with unit-aware targets).
+  Partial selections: only edge evidence is used (first/last source token); a selection that ends
+  at a grammatically complete point inside a longer sentence cannot be detected.
+- **Parser limits seen in Phase 2B (dependency parse only; constituency is Phase 4/5):**
+  - `title-gerund` ("Mapping …"): Stanza tags the gerund as a noun compound → shown as a noun
+    phrase (head "severity"), not as a gerund phrase;
+  - captions "Table 2. …" / "Figure 4. …": the label is the root and the description an `appos`
+    → 中心語 = the label, the description shown as 同格・補足 (the earlier "Fig. 3. Comparison …"
+    parse attaches the label as a dependent and is displayed as intended). A candidate rule
+    (label root with a numeral + appos after punctuation → the appos is the head) was not added
+    in Phase 2B to avoid a parser-shape special case; needs more caption data;
+  - coordination scope ("Uncertainty and sensitivity analysis of …"): shown as the parser
+    attached it; not forced;
+  - `imp-let` ("Let x denote …"): V=Let / O=x; the `xcomp` "denote the input vector" is not shown
+    as C (the reference pattern says SVO, gold SVOC);
+  - `d23-whereas`: the parse attaches a subject to a non-clausal token → undetermined (Phase 2A
+    showed a wrong O). Shown honestly as undetermined; a better parse is needed.
+- **Questions.** Interrogatives are not a separate kind; an inverted question is a clause (the
+  title-question case fails Phase 1 grounding validation as before). An interrogative-led clause
+  without inversion and without "?" is an embedded wh-clause (subordinate-only), added in Phase 2B.
+- **Phase 2A leftovers (all still open; the CSR does not change them):** PP attachment to the
+  equation surrogate (O/C extent), appositive equations (`p2a-eq-appositive-1/2`, subject without
+  the equation), "Equation (4)"-type subject extent (`p2a-eqref-subject`), `MATH_EXPR` reaching
+  Qwen and occasionally its translation, and the double Stanza parse for display-equation
+  sentences (≈ +0.2 s; Stanza p50 426 ms vs ≈ 200 ms for the other sets). Each needs a change of
+  the projection / representation selection or of the LLM input, not of the syntax model.
+- **Vocabulary variance.** The vocabulary list comes from the Qwen grammar-analysis call; between
+  runs Qwen sometimes returns phrase-like entries that the source-grounding filter drops
+  (e.g. `bh03-copula-svc`, `d47-citation-passive`: 2–9 items in Phase 2A, 0 shown in Phase 2B
+  with a different raw model output for the same prompt). Not caused by the CSR.
+- **Phrase head (post-adoption).** CSR v2 keeps `headWord` (中心語, one token), `headPhrase`
+  (中心の名詞句: head word + premodifiers, never the preposition) and `preposition` apart. Open:
+  a section number parsed as `nummod` stays inside the head phrase ("2.2 Related Work" →
+  中心の名詞句 = "2.2 Related Work"; "2.3 …" parsed as a separate label is shown as 番号・ラベル);
+  fixed prepositional expressions ("In contrast", "In addition") now give the Tree target
+  "contrast" / "addition" rather than the whole expression — ReadingGuide for these 5 PP cases was
+  not re-run after the change.
+- **Gold.** All Phase 2B input-kind / head / internal-element gold is a single provisional AI
+  annotation (humanVerified false). Human adjudication is needed before any number is read as
+  accuracy; disputed readings (e.g. `p2b-sub-when` SVC vs passive) are not code errors by default.
+- **ReadingGuide for prepositional phrases.** After separating 前置詞 from 中心の名詞句, the
+  preposition is not a ReadingGuide target (one-word node without children), so "In contrast to" /
+  "In addition to" / "Under …" are no longer explained as expressions (re-run of the 5 PP cases,
+  `../baselines/phase2b-2026-12-07/pp-readingguide-rerun/`). Options: make the 前置詞 node a target,
+  or give the whole prepositional phrase (preposition + 中心の名詞句) a target while keeping the
+  separated display. LLM wording errors were also seen ("contrast" called a verb).

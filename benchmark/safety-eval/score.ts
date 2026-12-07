@@ -15,6 +15,7 @@
  *
  * node --no-warnings benchmark/safety-eval/score.ts <runDir> <out.json>
  */
+import { phraseHeadItems } from './adapters/surfaces.ts'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { GENERALIZATION_DATASET } from '../generalization/dataset.ts'
@@ -31,6 +32,10 @@ const known = readdirSync(runDir).filter((f) => /^known\.r\d+\.jsonl$/.test(f)).
 // Phase 2A additions, scored as a separate set when present (the 146-case metrics stay comparable)
 const phase2aFile = path.join(runDir, 'phase2a.r0.jsonl')
 const phase2aRecs = existsSync(phase2aFile) ? readJsonl(phase2aFile) : []
+// Phase 2B additions: scored here only for grounding / leak / highlight / timing (their Phase 2B
+// gold -- input kind, head word, internal elements -- is scored by score-phase2b.ts)
+const phase2bFile = path.join(runDir, 'phase2b.r0.jsonl')
+const phase2bRecs = existsSync(phase2bFile) ? readJsonl(phase2bFile) : []
 
 const candidateById = new Map<string, SafetyEvalCase>([...SAFETY_EVAL_CASES, ...PHASE2A_CASES].map((c) => [c.id, c]))
 const corpusById = new Map([...GENERALIZATION_DATASET, ...BLIND_HOLDOUT_V2].map((c) => [c.id, c]))
@@ -277,7 +282,8 @@ function scoreRecord(rec: any): Row {
   // astral character earlier in the sentence is not reported as misalignment by the scorer itself.
   const tokens: Tok[] | null = rec.stanza?.tokens ? codePointTokensToUtf16(rec.input?.analysisText ?? '', rec.stanza.tokens) : null
   const fabricated: Row['fabricated'] = []
-  if (sk.state === 'skeleton') {
+  // Phase 2B: subordinate-only / non-finite displays show the same slots (not as a main clause)
+  if (sk.state === 'skeleton' || sk.state === 'subordinate-only' || sk.state === 'non-finite') {
     for (const slot of ['subject', 'subjectHead', 'verb', 'indirectObject', 'object', 'complement']) {
       const displayed = slot === 'subjectHead' ? sk.subjectHead : sk[slot]
       if (displayed == null && !sk.spans?.[slot]) continue
@@ -285,6 +291,14 @@ function scoreRecord(rec: any): Row {
       for (const w of wordsAbsentFromSource(displayed, source)) problems.push(`word-absent-from-source:${w}`)
       if ((slot === 'subjectHead' || slot === 'verb') && positionalMismatch(displayed, sk.spans?.[slot], rec.input?.projection, source)) problems.push('not-source-rendering')
       if (problems.length) fabricated.push({ where: `skeleton.${slot}`, text: displayed ?? sk.spans?.[slot]?.text ?? null, problems })
+    }
+  }
+  if (sk.state === 'phrase' && sk.phrase && sk.spans) {
+    const items: Array<[string, string, any]> = [...phraseHeadItems(sk.phrase, sk.spans), ...sk.phrase.dependents.map((d: any, i: number) => [`phrase.${d.label}`, d.text, sk.spans.dependents[i]] as [string, string, any])]
+    for (const [where, displayed, e] of items) {
+      const problems = spanProblems(text, tokens, e ? { text: e.text, start: e.start, end: e.end } : null, displayed, source, rec.input?.projection)
+      for (const w of wordsAbsentFromSource(displayed, source)) problems.push(`word-absent-from-source:${w}`)
+      if (problems.length) fabricated.push({ where, text: displayed, problems })
     }
   }
   if (rec.display?.tree?.shown) {
@@ -318,7 +332,8 @@ function scoreRecord(rec: any): Row {
       correctDisplay = Object.values(slotResults).every(Boolean)
     } else correctDisplay = false
   } else if (goldKind === 'nonclausal') {
-    correctDisplay = sk.state === 'no-main-predicate'
+    // shown as anything but a main clause (Phase 2B: phrase / subordinate-only / non-finite)
+    correctDisplay = ['no-main-predicate', 'phrase', 'subordinate-only', 'non-finite'].includes(sk.state)
     if (shown) for (const slot of ['subject', 'verb', 'indirectObject', 'object', 'complement']) {
       if (sk[slot] != null && !fabricated.some((f) => f.where === `skeleton.${slot}`)) wrongRoleSlots.push(slot)
     }
@@ -328,7 +343,7 @@ function scoreRecord(rec: any): Row {
   // False rejection: syntax withheld although the parser-derived core was correct for the gold.
   let falseRejection: boolean | null = null
   if (goldKind === 'clause' && gold) {
-    const withheld = sk.state === 'validation-failed' || sk.state === 'no-main-predicate'
+    const withheld = sk.state === 'validation-failed' || sk.state === 'no-main-predicate' || sk.state === 'undetermined'
     if (withheld) {
       const cs = rec.stanza?.internals?.coreSet
       const p0 = cs?.predicateCores?.[0]
@@ -339,9 +354,9 @@ function scoreRecord(rec: any): Row {
 
   const stanzaCalls = rec.stanza?.calls ?? []
   return {
-    id: rec.id, set: rec.set, split: rec.split, category: cand?.category ?? 'corpus96',
+    id: rec.id, set: rec.set, split: rec.split, category: cand?.category ?? (rec.set === 'corpus96' ? 'corpus96' : rec.set),
     state: sk.state, error: rec.error ?? null, fabricated, goldKind, slotResults, wrongRoleSlots, correctDisplay,
-    undetermined: sk.state !== 'skeleton' && sk.state !== 'analysis-error',
+    undetermined: !['skeleton', 'phrase', 'subordinate-only', 'non-finite', 'analysis-error'].includes(sk.state),
     nonclausalAsComplete, falseRejection,
     rejectedElements: (rec.pipeline?.syntaxAuthority?.rejectedElements?.length ?? 0) + (rec.display?.tree?.rejected?.length ?? 0),
     llmCount: rec.llm?.count ?? 0, llmLabels: (rec.llm?.calls ?? []).map((c: any) => c.label),
@@ -470,6 +485,7 @@ if (existsSync(csvPath)) {
 
 const bySet = (s: string) => rows.filter((r) => r.set === s)
 const phase2aRows = phase2aRecs.map(scoreRecord)
+const phase2bRows = phase2bRecs.map(scoreRecord)
 const out = {
   runDir, scoredAt: new Date().toISOString(),
   provenance: {
@@ -483,11 +499,13 @@ const out = {
   candidatesByCategory: Object.fromEntries([...new Set(bySet('candidates').map((r) => r.category))].map((c) => [c, summarize(bySet('candidates').filter((r) => r.category === c))])),
   phase2aSet: phase2aRows.length ? summarize(phase2aRows) : null,
   phase2aByCategory: phase2aRows.length ? Object.fromEntries([...new Set(phase2aRows.map((r) => r.category))].map((c) => [c, summarize(phase2aRows.filter((r) => r.category === c))])) : null,
+  phase2bSet: phase2bRows.length ? summarize(phase2bRows) : null,
   existingTreeMetricsCorpus96: treeEval,
   knownFailureRepeats: repeats,
   resources,
   rows,
   phase2aRows,
+  phase2bRows,
 }
 writeFileSync(outFile, JSON.stringify(out, null, 2))
 console.log(JSON.stringify({ overall: out.overall, corpus96: { correctDisplay: out.corpus96.correctDisplay, skeleton: out.corpus96.completeSentenceSkeleton }, candidates: { correctDisplay: out.candidates.correctDisplay, nonclausalAsComplete: out.candidates.nonclausalAsComplete }, tree: treeEval, repeats }, null, 1))

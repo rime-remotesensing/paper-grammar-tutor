@@ -16,6 +16,7 @@ import { GENERALIZATION_DATASET } from '../generalization/dataset.ts'
 import { BLIND_HOLDOUT_V2 } from '../generalization/blindHoldoutV2.ts'
 import { SAFETY_EVAL_CASES, KNOWN_FAILURE_IDS } from './cases.ts'
 import { PHASE2A_CASES } from './cases-phase2a.ts'
+import { PHASE2B_CASES } from './cases-phase2b.ts'
 import { runBaseline } from './adapters/baseline.ts'
 import type { AdapterContext } from './types.ts'
 
@@ -33,12 +34,13 @@ const repeat = Number(arg('repeat') ?? '0')
 const model = arg('model') ?? 'qwen2.5:7b-instruct'
 const temperature = Number(arg('temperature') ?? '0.1')
 
-type Item = { id: string; set: 'corpus96' | 'candidates' | 'phase2a'; split: string; text: string }
+type Item = { id: string; set: 'corpus96' | 'candidates' | 'phase2a' | 'phase2b'; split: string; text: string }
 const corpus: Item[] = [...GENERALIZATION_DATASET, ...BLIND_HOLDOUT_V2].map((c) => ({ id: c.id, set: 'corpus96', split: c.split, text: c.text }))
 const candidates: Item[] = SAFETY_EVAL_CASES.map((c) => ({ id: c.id, set: 'candidates', split: c.split, text: c.text }))
 const phase2a: Item[] = PHASE2A_CASES.map((c) => ({ id: c.id, set: 'phase2a', split: c.split, text: c.text }))
+const phase2b: Item[] = PHASE2B_CASES.map((c) => ({ id: c.id, set: 'phase2b', split: c.split, text: c.text }))
 // 'all' = the 146 cases of Phase 0/1 (unchanged for comparability); 'phase2a' = the Phase 2A additions
-let items = set === 'corpus96' ? corpus : set === 'candidates' ? candidates : set === 'phase2a' ? phase2a : set === 'all+phase2a' ? [...corpus, ...candidates, ...phase2a] : set === 'known' ? candidates.filter((c) => KNOWN_FAILURE_IDS.includes(c.id)) : [...corpus, ...candidates]
+let items = set === 'corpus96' ? corpus : set === 'candidates' ? candidates : set === 'phase2a' ? phase2a : set === 'phase2b' ? phase2b : set === 'all+phase2a' ? [...corpus, ...candidates, ...phase2a] : set === 'all+phase2a+phase2b' ? [...corpus, ...candidates, ...phase2a, ...phase2b] : set === 'known' ? candidates.filter((c) => KNOWN_FAILURE_IDS.includes(c.id)) : [...corpus, ...candidates]
 if (ids) items = items.filter((i) => ids.includes(i.id))
 
 const moduleCache = new Map<string, Record<string, any>>()
@@ -92,6 +94,7 @@ const provider = {
 const adapters: Record<string, (ctx: AdapterContext) => Promise<any>> = { baseline: runBaseline }
 if (variant === 'phase1') adapters.phase1 = (await import('./adapters/phase1.ts')).runPhase1
 if (variant === 'phase2a') adapters.phase2a = (await import('./adapters/phase2a.ts')).runPhase2a
+if (variant === 'phase2b') adapters.phase2b = (await import('./adapters/phase2b.ts')).runPhase2b
 const adapter = adapters[variant]
 if (!adapter) throw new Error(`unknown variant ${variant}`)
 const SA = await load(['features/grammar/domain/stanzaSyntaxAuthority.ts'])
