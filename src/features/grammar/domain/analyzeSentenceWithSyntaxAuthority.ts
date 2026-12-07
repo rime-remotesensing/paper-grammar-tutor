@@ -1,19 +1,14 @@
 import { GRAMMAR_ANALYSIS_PROMPT_VERSION } from '../../../llm/prompts/grammarAnalysisPrompt.ts'
 import { recordStageTiming } from '../../../llm/timing.ts'
-import type { SentenceCoreSet } from '../schemas/grammarAnalysis.schema.ts'
-import {
-  analyzeSentenceWithComplementVerification,
-  type AnalyzeSentenceWithComplementVerificationOptions,
-  type AnalyzeWithComplementVerificationOutcome,
-  type VerifiedSentenceAnalysis,
+import type {
+  AnalyzeSentenceWithComplementVerificationOptions,
+  VerifiedSentenceAnalysis,
 } from './analyzeSentenceWithComplementVerification.ts'
-import { analyzeSyntaxAuthority, SYNTAX_AUTHORITY_VERSION } from './analyzeSyntaxAuthority.ts'
-import { buildCanonicalSyntax } from './syntax/buildCanonicalSyntax.ts'
+import { analyzeGrammarTrack, resetGrammarTrackCache } from './grammarTrack.ts'
 import type { CanonicalSyntax } from './syntax/canonicalSyntax.ts'
-import { projectCanonicalSyntaxToCoreSet } from './syntax/legacyProjection.ts'
-import { projectPrimaryCore } from './sentenceCoreSet.ts'
 import type { StanzaToken } from './stanzaSyntaxAuthority.ts'
-import { validateCoreSetGrounding, type RejectedSyntaxElement } from './syntaxGrounding.ts'
+import type { RejectedSyntaxElement } from './syntaxGrounding.ts'
+import { analyzeSyntaxTrack, projectionSignature, resetSyntaxTrackCache } from './syntaxTrack.ts'
 import type { Projection } from './textProjection.ts'
 
 /**
@@ -39,6 +34,12 @@ import type { Projection } from './textProjection.ts'
  * ordinary complete sentence; an implied or uncertain subject is projected as null. The CSR is
  * returned as `syntax` and drives the Basic Skeleton / Structure Tree display (input kind,
  * five-pattern applicability, phrase structure, uncertainty notices).
+ *
+ * Phase 2C: this is now only a COMPOSITION of two independent tracks -- the syntax track
+ * (syntaxTrack.ts: Stanza -> CSR -> grounding, no LLM) and the grammar track (grammarTrack.ts:
+ * the Qwen chain) -- for callers that want one combined result (evaluation adapters, tests).
+ * The app itself (App.tsx) runs the two tracks separately and shows the syntax result as soon
+ * as it resolves; a grammar-track failure never discards it there. Results are unchanged.
  */
 
 export type SyntaxAuthoritySource = 'stanza' | 'unavailable'
@@ -83,9 +84,8 @@ export interface AnalyzeSentenceWithSyntaxAuthorityOptions extends AnalyzeSenten
 // the grounding invariants changed, so results cached under the Phase 1 pipeline are not reused.
 // Phase 2B: bumped -- the displayed core is now the CSR's legacy projection (implied/uncertain
 // subjects projected as null) and results carry the CSR.
-const SENTENCE_ANALYSIS_PIPELINE_VERSION = 'phase2b-csr-2'
-
-const EMPTY_CORE_SET: SentenceCoreSet = { subject: null, subjectHead: null, predicateCores: [] }
+// Phase 2C: bumped -- composed from the separately cached syntax / grammar tracks.
+const SENTENCE_ANALYSIS_PIPELINE_VERSION = 'phase2c-tracks-1'
 
 /**
  * In-memory cache for the whole pipeline (Qwen chain + Stanza authority), keyed on pipeline
@@ -97,16 +97,11 @@ const EMPTY_CORE_SET: SentenceCoreSet = { subject: null, subjectHead: null, pred
  */
 let cache = new Map<string, Promise<AnalyzeWithSyntaxAuthorityOutcome>>()
 
+/** Resets this combined cache AND both track caches (tests / evaluation). */
 export function resetSentenceAnalysisCache(): void {
   cache = new Map()
-}
-
-function projectionSignature(projection: Projection | null | undefined): string {
-  if (!projection) return '-'
-  const synthetic: number[] = []
-  projection.sourceIndexOf.forEach((index, i) => { if (index === null) synthetic.push(i) })
-  const runs = (projection.syntheticRunSourceRanges ?? []).map((r) => `${r.kind ?? 'math-run'}:${r.analysisStart}-${r.analysisEnd}:${r.sourceStart}-${r.sourceEnd}`)
-  return `${synthetic.join(',')}/${runs.join(',')}`
+  resetSyntaxTrackCache()
+  resetGrammarTrackCache()
 }
 
 function cacheKey(options: AnalyzeSentenceWithSyntaxAuthorityOptions): string {
@@ -128,79 +123,23 @@ export async function analyzeSentenceWithSyntaxAuthority(
   return result
 }
 
-interface ResolvedSyntax {
-  meta: SyntaxAuthorityMeta
-  coreSet: SentenceCoreSet
-  tokens: StanzaToken[] | null
-  syntax: CanonicalSyntax | null
-}
-
-async function resolveSyntax(options: AnalyzeSentenceWithSyntaxAuthorityOptions): Promise<ResolvedSyntax> {
-  const syntax = await analyzeSyntaxAuthority(options.sentence)
-  const csrOf = (tokens: StanzaToken[]) => buildCanonicalSyntax(options.sentence, tokens, { projection: options.projection, authorityVersion: SYNTAX_AUTHORITY_VERSION })
-  if (syntax.status === 'no-main-predicate') {
-    return {
-      meta: { source: 'stanza', status: 'no-main-predicate', unavailableReason: syntax.reason, rejectedElements: [] },
-      coreSet: EMPTY_CORE_SET,
-      tokens: syntax.tokens,
-      syntax: csrOf(syntax.tokens),
-    }
-  }
-  if (syntax.status === 'unavailable') {
-    const status: SyntaxAuthorityStatus = syntax.reasonCode === 'service-unavailable' ? 'service-unavailable' : 'validation-failed'
-    return {
-      meta: { source: status === 'service-unavailable' ? 'unavailable' : 'stanza', status, unavailableReason: syntax.reason, rejectedElements: [] },
-      coreSet: EMPTY_CORE_SET,
-      tokens: syntax.tokens,
-      syntax: null,
-    }
-  }
-  const csr = csrOf(syntax.tokens)
-  const coreSet = projectCanonicalSyntaxToCoreSet(csr)
-  const rejected = validateCoreSetGrounding({ text: options.sentence, tokens: syntax.tokens, projection: options.projection }, coreSet)
-  if (rejected.length > 0) {
-    return {
-      meta: {
-        source: 'stanza',
-        status: 'validation-failed',
-        unavailableReason: `grounding invariants rejected ${rejected.length} element(s): ${rejected.map((r) => `${r.slot} [${r.violations.join(',')}]`).join('; ')}`,
-        rejectedElements: rejected,
-      },
-      coreSet: EMPTY_CORE_SET,
-      tokens: syntax.tokens,
-      syntax: null,
-    }
-  }
-  return { meta: { source: 'stanza', status: 'ok', unavailableReason: null, rejectedElements: [] }, coreSet, tokens: syntax.tokens, syntax: csr }
-}
-
 async function runAnalyzeSentenceWithSyntaxAuthority(
   options: AnalyzeSentenceWithSyntaxAuthorityOptions,
 ): Promise<AnalyzeWithSyntaxAuthorityOutcome> {
   const startedAt = performance.now()
-  // The Stanza lookup depends only on the sentence text (never on Qwen output), so it runs
-  // concurrently with the whole Qwen chain.
-  const [outcome, syntax]: [AnalyzeWithComplementVerificationOutcome, ResolvedSyntax] = await Promise.all([
-    analyzeSentenceWithComplementVerification(options),
-    resolveSyntax(options),
-  ])
+  // The two tracks are independent; they run concurrently.
+  const [outcome, syntax] = await Promise.all([analyzeGrammarTrack(options), analyzeSyntaxTrack(options)])
   recordStageTiming('analyzeSentenceWithSyntaxAuthority (grammar+stanza, parallel)', performance.now() - startedAt)
   if (!outcome.success) return outcome
-
-  if (syntax.meta.status !== 'ok') {
-    // eslint-disable-next-line no-console -- intentionally non-silent: the UI shows the status,
-    // and the reason stays inspectable here.
-    console.warn(`[stanzaSyntaxAuthority] ${syntax.meta.status}: ${syntax.meta.unavailableReason}`)
-  }
   return {
     success: true,
     recoveryUsed: outcome.recoveryUsed,
     result: {
       ...outcome.result,
       effectiveCoreSet: syntax.coreSet,
-      effectiveCore: projectPrimaryCore(syntax.coreSet),
-      syntaxAuthority: syntax.meta,
-      stanzaTokens: syntax.tokens,
+      effectiveCore: syntax.core,
+      syntaxAuthority: syntax.syntaxAuthority,
+      stanzaTokens: syntax.stanzaTokens,
       syntax: syntax.syntax,
     },
   }
