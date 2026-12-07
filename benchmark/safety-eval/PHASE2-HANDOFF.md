@@ -172,6 +172,10 @@ and drives the Basic Skeleton / Structure Tree from it. Open items, by priority:
 
 ## Reading Guide policy for prepositional phrases (decided in Phase 2C; implementation: Phase 3)
 
+Status (Phase 3): implemented -- `treeReadingTargets.ts` gives a 前置詞 + 中心の名詞句 sibling pair one
+Reading Guide target covering the whole phrase (and the head's modifiers), found from either Tree
+node; measured on 4/4 prepositional-phrase inputs (`../baselines/phase3-2026-12-07/learning/`).
+
 Decision: the Structure Tree keeps the preposition and the central nominal expression APART
 (前置詞 node + 中心の名詞句 node, Phase 2B CSR v2), while the Reading Guide explains the WHOLE
 prepositional phrase (preposition + 中心の名詞句 + its modifiers, e.g. "In contrast to previous
@@ -206,3 +210,37 @@ noun alone.
 - **Floating Analysis**: verify manually (BROWSER-VERIFICATION.md C7). The panel remounts on
   toggle (as before); the note now survives because it lives in the session.
 - **Vocabulary part of speech and the CSR** are still separate (vocabulary comes from Qwen).
+
+## Phase 4 handoff (from Phase 3)
+
+- **Context length (4096 tokens).** Ollama silently truncates a longer prompt (its beginning, i.e.
+  the rules). Phase 2C already exceeded it for the three 80-word cases (Reading Guide ~4150
+  tokens; 74 truncations in the Ollama log over earlier evaluation runs). Phase 3 bounds the Reading
+  Guide prompt (`READING_GUIDE_PROMPT_CHAR_BUDGET`: compact targets, then fewer details, then the
+  first targets only) -- for the longest sentences notes for later targets are now missing. Options:
+  a larger `num_ctx` (VRAM / time cost; a model reload), a shorter system prompt, or splitting
+  the Reading Guide per clause. The one-call option (3D B) is not viable at 4096 (its prompt was
+  truncated in 46/48 cases).
+- **Streaming (3D option C)**: not implemented. Option A already shows the vocabulary /
+  translation after one short call (~2 s) and the Reading Guide after the second; streaming could
+  show the first vocabulary items earlier (estimate in PHASE3-REPORT.md) but needs incremental JSON
+  parsing and changes the failure model of a half-received result.
+- **Reading Guide language quality** is the main remaining LLM issue: label-only notes (「…は主語と
+  して読みます」), occasional Chinese words (整体, 被動態, 和) and English-only notes (now dropped),
+  meanings of fixed prepositional frames. A validation + one repair for Chinese words, or a
+  different model, belongs to the next phase (no word list was added in Phase 3).
+- **Vocabulary candidates** come from the parse (noun chunks, verbs + particle, content words). A
+  verb + preposition unit (relies on, depends on) is not offered as one candidate (left to the
+  expressions); fixed multiword prepositions are not vocabulary candidates either.
+- **XPOS**: the service code forwards the Penn tag (serviceVersion phase3b-xpos-1); verified in a
+  throw-away container (tests 12/12, XPOS returned, parses identical, vocabulary classes unchanged).
+  Activate with `docker compose build stanza-syntax && docker compose up -d stanza-syntax`.
+- **Reading Guide after the final check**: useful coverage equals 2C, but notes still misuse grammar
+  terms (preposition called 接続詞 / 形容詞句) and long sentences lose later targets to the prompt
+  budget; a larger context did not help (the model skips targets). Next: a shorter system prompt,
+  per-clause Reading Guide for long sentences, or a stronger model.
+- **Floating Analysis**: verify manually (BROWSER-VERIFICATION.md D12); cancellation keeps a shared
+  call alive for 0.5 s so a remount takes it over.
+- Residual LLM-era schema types (`predicateStructure.schema.ts`, `focusedRelativeLink.schema.ts`,
+  the span / core types in `grammarAnalysis.schema.ts`) are still used by the Stanza Tree code as
+  plain types; their zod LLM-output schemas are unused and can be removed with that code.

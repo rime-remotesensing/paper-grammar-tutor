@@ -98,6 +98,29 @@ is a withheld display (not a false rejection).
 | failure isolation (`browser-faults.ts`) | N | per scenario, pass when every area shows the expected final state | faults injected at the network boundary; no service is stopped |
 | Qwen influence probe (`REBUILD_FORCE_UNCERTAIN=1`) | I | skeleton views that change when Qwen's complement verification returns 'uncertain' for every case | Phase 2B vs Phase 2C code on the same parses |
 
+### Phase 3 additions (`score-phase3.ts`, `llm-inventory.ts`, `summarize-learning-timing.ts`)
+
+- **Learning-support success**: the learning-support area is ready (not an error); schema-invalid
+  results; reference translation present; Reading Guide ready; repair calls.
+- **Internal-notation leaks**: "MATH_EXPR", "[EQUATION_n]" or the surrogate "the formula" (when the
+  source does not say it) in any LLM free-text field shown to the reader.
+- **Mathematics kept**: every relational / assignment math run of the source (its symbol and number
+  tokens) and every display-equation placeholder ("[式 (n)]") appears in the reference translation.
+- **Language**: a shown field containing simplified-Chinese-only characters or Chinese words
+  (短語, 整体, 被動態, 植被, 和 between Latin words); a shown field (> 20 chars) with no Japanese.
+- **Part of speech vs the provisional annotation** (`cases-phase3.ts` `pos`; AI, NOT human gold), per
+  shown vocabulary item whose word equals an annotated span: *specific* (the exact category, e.g.
+  presentParticiple, verbPreposition), *compatible* (coarser, not contradicting: nounPhrase for a
+  compound noun, verb for a participle), *contradiction* (incompatible), *abstained* (the variant
+  reported it as undetermined / uncertain). Phase 2C / 3A labels are the LLM's own coarse labels.
+- **Multiword compound kept whole**: annotated multiword compound nouns shown as one vocabulary item.
+- **Whole-prepositional-phrase target**: for a prepositional-phrase input, a Reading Guide target
+  whose text is the whole phrase, and a note for it.
+- **LLM cost**: calls, prompt / output tokens (Ollama prompt_eval_count / eval_count), wall time per
+  call (includes queueing behind earlier calls; Ollama runs one request at a time here).
+- **Timings**: ms from the analysis start to the syntax display data, the vocabulary / translation
+  data, the Reading Guide, all done; cold (caches reset) and warm; median, p95, paired difference.
+
 ## Triage labels
 
 `score.ts` attaches a heuristic `triage` label to gold mismatches (pipeline fallback / parser

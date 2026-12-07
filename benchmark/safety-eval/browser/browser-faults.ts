@@ -35,7 +35,8 @@ function kindOf(req: { url: string; postData?: string }): Kind {
   if (req.url.includes('/stanza-proxy/')) return 'stanza'
   const body = req.postData ?? ''
   if (body.includes('readingSteps')) return 'readingGuide'
-  if (body.includes('sentenceCoreSet')) return 'grammar'
+  // Phase 2C: the GrammarAnalysis call; Phase 3: the learning-support call (vocabulary + translation)
+  if (body.includes('sentenceCoreSet') || body.includes('referenceTranslation')) return 'grammar'
   return 'otherLlm'
 }
 
@@ -63,7 +64,8 @@ async function intercept(cdp: Cdp, rules: Rule[]) {
         case 'timeout': return void (await cdp.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'TimedOut' }))
         case 'connfail': return void (await cdp.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'ConnectionRefused' }))
         case 'http500': return void (await cdp.send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 500, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: Buffer.from('{"error":"injected"}').toString('base64') }))
-        case 'hold': held.push({ match: rule.match ?? '', release: async () => { await go() } }); return
+        // Phase 3E: the app may abort a held request itself (a newer analysis); releasing it then fails harmlessly
+        case 'hold': held.push({ match: rule.match ?? '', release: async () => { try { await go() } catch { /* already aborted by the page */ } } }); return
         case 'nullTranslation': {
           const body = await cdp.send('Fetch.getResponseBody', { requestId: p.requestId })
           const text = body.base64Encoded ? Buffer.from(body.body, 'base64').toString('utf8') : body.body
@@ -90,6 +92,22 @@ const waitState = (cdp: Cdp, cond: string, ms = 150000) => evaluate(cdp, `__pgt.
 const settled = `['shown','error','empty'].includes(s.translation) && ['shown','error'].includes(s.expressions) && ['shown','error'].includes(s.vocabulary)`
 
 type Result = { pass: boolean; checks: Record<string, unknown>; notes?: string }
+
+/** Phase 3E: every Ollama /api/chat request of the page -- which sentence it was for, and whether it
+ * finished or was CANCELED by the page (Network.loadingFailed canceled = the browser aborted it). */
+function trackLlm(cdp: Cdp) {
+  const reqs = new Map<string, { sentence: string; kind: Kind; outcome: 'pending' | 'finished' | 'canceled' | 'failed'; t: number }>()
+  const t0 = Date.now()
+  cdp.on('Network.requestWillBeSent', (p) => {
+    if (!String(p.request.url).includes(':11434/api/chat')) return
+    const body = String(p.request.postData ?? '')
+    const sentence = [A, B, C].find((x) => body.includes(x.slice(0, 40))) ?? '?'
+    reqs.set(p.requestId, { sentence: sentence === A ? 'A' : sentence === B ? 'B' : sentence === C ? 'C' : '?', kind: kindOf({ url: p.request.url, postData: body }), outcome: 'pending', t: Date.now() - t0 })
+  })
+  cdp.on('Network.loadingFinished', (p) => { const r = reqs.get(p.requestId); if (r) r.outcome = 'finished' })
+  cdp.on('Network.loadingFailed', (p) => { const r = reqs.get(p.requestId); if (r) r.outcome = p.canceled ? 'canceled' : 'failed' })
+  return { all: () => [...reqs.values()] }
+}
 
 /** PDF mode: load a file into the viewer's file input. */
 async function openPdf(cdp: Cdp, file: string) {
@@ -180,6 +198,30 @@ const scenarios: Record<string, (cdp: Cdp) => Promise<Result>> = {
     await new Promise((r) => setTimeout(r, 15000)) // let the superseded LLM calls finish
     const after = await evaluate(cdp, `__pgt.state()`)
     return { pass: after.english === C && after.skeletonText === final.skeletonText && after.translationText === final.translationText, checks: { final, after } }
+  },
+  // 8b. Phase 3E: a new analysis while the old sentence's LLM call runs: the old request is CANCELED by the page
+  async cancelOnNewAnalysis(cdp) {
+    const net = trackLlm(cdp)
+    await analyze(cdp, A)
+    await waitState(cdp, `s.skeleton === 'structure' && s.english === ${js(A)}`)
+    await new Promise((r) => setTimeout(r, 150)) // A's learning-support call is in flight
+    await analyze(cdp, B)
+    const final = await waitState(cdp, `${settled} && s.english === ${js(B)}`)
+    await new Promise((r) => setTimeout(r, 2500)) // the cancellation grace period has passed
+    const a = net.all().filter((x) => x.sentence === 'A')
+    return { pass: final.english === B && final.skeleton === 'structure', checks: { final, aRequests: a, aCanceled: a.filter((x) => x.outcome === 'canceled').length, aFinished: a.filter((x) => x.outcome === 'finished').length } }
+  },
+  // 8c. Phase 3E: クリア while the LLM runs: the request is CANCELED (after the grace period)
+  async cancelOnClear(cdp) {
+    const net = trackLlm(cdp)
+    await analyze(cdp, A)
+    await waitState(cdp, `s.skeleton === 'structure'`)
+    await new Promise((r) => setTimeout(r, 300))
+    await evaluate(cdp, `__pgt.button('クリア').click()`)
+    await new Promise((r) => setTimeout(r, 3000))
+    const after = await evaluate(cdp, `__pgt.state()`)
+    const a = net.all().filter((x) => x.sentence === 'A')
+    return { pass: after.skeleton === 'absent' && after.vocabulary === 'absent', checks: { after, aRequests: a, aCanceled: a.filter((x) => x.outcome === 'canceled').length, aFinished: a.filter((x) => x.outcome === 'finished').length } }
   },
   // 9. the same sentence twice in a row: the note and the result survive
   async sameSentenceTwice(cdp) {

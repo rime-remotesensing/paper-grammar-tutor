@@ -1,0 +1,30 @@
+{
+ "source": "p3c3.jsonl",
+ "cases": 48,
+ "table": [
+  {
+   "kind": "learning-support",
+   "calls": 48,
+   "cases": 48,
+   "of": 48,
+   "promptTokensMedian": 1284,
+   "outputTokensMedian": 134,
+   "msMedian": 1745,
+   "promptTokensTotal": 61593,
+   "outputTokensTotal": 6726,
+   "msTotal": 100840
+  },
+  {
+   "kind": "reading-guide",
+   "calls": 48,
+   "cases": 48,
+   "of": 48,
+   "promptTokensMedian": 3025,
+   "outputTokensMedian": 137,
+   "msMedian": 2858,
+   "promptTokensTotal": 146957,
+   "outputTokensTotal": 6810,
+   "msTotal": 130248
+  }
+ ]
+}

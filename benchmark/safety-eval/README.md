@@ -73,6 +73,35 @@ parses; passing them says nothing about linguistic correctness.
   headless Chrome: DOM commit and next frame per area), `browser-faults.ts` (failure / race
   scenarios with faults injected by the Fetch domain), `make-test-pdf.ts` (constructed test PDFs).
   Report: `PHASE2C-REPORT.md`; records: `../baselines/phase2c-2026-12-07/`.
+- Phase 3 (learning support on the parse): `cases-phase3.ts` (24 constructed sentences + the
+  48-case learning-support quality set; part-of-speech / prepositional-phrase annotations are
+  provisional AI, not human gold), `learning-run-cases.ts` (every case by id), `learning-run.ts`
+  (headless run of a variant's own flow: every LLM call with tokens and Ollama timings, what the
+  vocabulary / translation / Reading Guide areas show, internal-notation leaks, mathematics kept
+  in the translation; variants phase2c / phase3 / phase3-combined), `adapters/phase3-combined.ts`
+  (Phase 3D option B: one call for vocabulary + translation + Reading Guide, evaluation-only),
+  `score-phase3.ts` (stage comparison: success, leaks, mathematics, language, part of speech vs
+  the provisional annotation, whole-prepositional-phrase targets, tokens, timings),
+  `llm-inventory.ts` (per-call-kind statistics), `learning-interleave.sh` +
+  `summarize-learning-timing.ts` (Phase 2C vs Phase 3 alternating timings, cold / warm, with
+  container / GPU resources), `consecutive-run.ts` (a second analysis while the first one's LLM
+  work runs: discard vs cancel), `ollama-cancel-probe.ts` (does an aborted HTTP request stop the
+  inference in Ollama?). Report: `PHASE3-REPORT.md`; records: `../baselines/phase3-2026-12-07/`.
+
+## Old-pipeline dependencies (after Phase 3)
+
+Phase 3 removed the Qwen syntax chain from the product (`GrammarAnalyzer.ts`, the focused repair /
+verification services, `predicateStructureService.ts`, `readingSupportOrchestrator.ts`,
+`whereClauseRelocation.ts`, `analyzeSentenceWithSyntaxAuthority.ts`, `grammarTrack.ts`, ...).
+Evaluation code that needs them keeps working as follows:
+
+| Script | How it reaches the product code | Needs | How to run |
+|---|---|---|---|
+| `../run.ts`, `../academic-relational-vocab-2.5zf.ts`, `../reading-guide-2.5zb.ts`, `../vocabulary-pos-2.5ze.ts`, `../vocabulary-pos-case-b-2.5ze.ts` | static import of `../src` | `GrammarAnalyzer.ts` | from a develop checkout whose `src` is the Phase 2C code (develop at `6e22ef9`); they break if develop's `src` is replaced by Phase 3 |
+| `../generalization/run.ts` | static import of `../../src` | the Qwen chain + legacy structure services | as above |
+| `run.ts` + `adapters/{baseline,phase1,phase2a,phase2b}.ts` | dynamic import from `--src` | the variant's own modules | `--src` = the worktree / checkout of that variant (e.g. `pgt-wt-phase2b/src`) |
+| `timeline-run.ts` (phase2b / phase2c) | dynamic, `--src` | `analyzeSentenceWithSyntaxAuthority.ts`, legacy services (required modules) | `--src` = Phase 2B / 2C source; for Phase 3 use `learning-run.ts` |
+| `learning-run.ts`, `consecutive-run.ts`, `rg-coverage.ts` | dynamic, `--src` | legacy modules optional | work with Phase 2C and Phase 3 sources |
 
 ## Asset policy (Phase 1 close-out)
 
@@ -88,6 +117,7 @@ parses; passing them says nothing about linguistic correctness.
 | `../baselines/phase2b-2026-12-07/{phase2a-final,phase2b,phase2b-postfix-reruns,phase2b-final,phase2b-final-csr2,pp-readingguide-rerun,d20-reruns,interleave,rebuild}/` | yes | Phase 2B raw run records; `srcRoot` = `phase2a/src` / `phase2b/src`; `phase2b-final-csr2` = phrase displays re-rendered (no LLM); `rebuild/` = deterministic rebuilds (`prefix-code.json` = final code with the post-evaluation edits reversed, built from a scratch copy) |
 | `../baselines/phase2b-2026-12-07/*.json`, `COMPARISON*.md` | yes (small) | scores, grounding probe, comparison reports |
 | `../baselines/phase2c-2026-12-07/{rebuild,timeline,browser}/` | yes (small) | Phase 2C rebuilds, data / rendered timelines, browser fault results, summaries |
+| `../baselines/phase3-2026-12-07/{learning,rebuild,timing,cancel,browser}/` | yes | Phase 3 stage runs (quality set), syntax rebuild, alternating timings + resources, cancellation probes, browser results; `srcId` = `phase2c/src`, or a stage snapshot id (`p3a/src` … `p3final/src`: copies of the Phase 3 worktree `src` taken after each stage, kept outside the repository) |
 | `../results/generalization/*` | no (gitignored) | working copies of `stanza-raw/` read by the tests |
 
 Records never store API keys or credentials (none are used: all services are local). Source

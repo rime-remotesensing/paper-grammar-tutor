@@ -1,0 +1,90 @@
+{
+ "source": "phase2b-2026-12-07/phase2b-final-csr2 (all.r0 + phase2a.r0 + phase2b.r0); same Qwen chain as Phase 2C",
+ "cases": 208,
+ "table": [
+  {
+   "kind": "grammar-analysis",
+   "calls": 208,
+   "cases": 208,
+   "of": 208,
+   "msMedian": 6417
+  },
+  {
+   "kind": "reading-guide",
+   "calls": 208,
+   "cases": 208,
+   "of": 208,
+   "msMedian": 1487
+  },
+  {
+   "kind": "predicate-structure",
+   "calls": 166,
+   "cases": 166,
+   "of": 208,
+   "msMedian": 1179
+  },
+  {
+   "kind": "focused-relative-link",
+   "calls": 14,
+   "cases": 14,
+   "of": 208,
+   "msMedian": 502
+  },
+  {
+   "kind": "predicate-structure.repair",
+   "calls": 11,
+   "cases": 11,
+   "of": 208,
+   "msMedian": 782
+  },
+  {
+   "kind": "focused-subject-verb-repair",
+   "calls": 5,
+   "cases": 5,
+   "of": 208,
+   "msMedian": 408
+  },
+  {
+   "kind": "focused-passive-core-repair",
+   "calls": 1,
+   "cases": 1,
+   "of": 208,
+   "msMedian": 343
+  },
+  {
+   "kind": "focused-subject-verb-repair.repair",
+   "calls": 1,
+   "cases": 1,
+   "of": 208,
+   "msMedian": 347
+  },
+  {
+   "kind": "focused-where-clause-repair",
+   "calls": 1,
+   "cases": 1,
+   "of": 208,
+   "msMedian": 362
+  },
+  {
+   "kind": "focused-where-clause-repair.repair",
+   "calls": 1,
+   "cases": 1,
+   "of": 208,
+   "msMedian": 324
+  },
+  {
+   "kind": "focused-copular-core-repair",
+   "calls": 1,
+   "cases": 1,
+   "of": 208,
+   "msMedian": 430
+  },
+  {
+   "kind": "focused-copular-core-repair.repair",
+   "calls": 1,
+   "cases": 1,
+   "of": 208,
+   "msMedian": 335
+  }
+ ]
+}

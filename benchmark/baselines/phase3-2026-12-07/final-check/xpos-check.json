@@ -1,0 +1,20 @@
+{
+ "note": "gold = provisional AI annotation (cases-phase3.ts), exact category match",
+ "parity": {
+  "cases": 232,
+  "identicalExceptXpos": 232,
+  "differing": [],
+  "xposPresentWith": 232,
+  "xposPresentWithout": 0
+ },
+ "classification": {
+  "items": 190,
+  "sameCategory": 190,
+  "changed": [],
+  "goldJudged": 73,
+  "goldMatchWithout": 69,
+  "goldMatchWith": 69,
+  "uncertainWithout": 4,
+  "uncertainWith": 4
+ }
+}

@@ -1,0 +1,296 @@
+{
+ "note": "ms from the analysis start; alternating runs, fresh process per (case, variant); p95 over 30 cases is indicative only",
+ "cases": 30,
+ "cache": {
+  "cold": {
+   "syntaxDisplay": {
+    "phase2c": {
+     "n": 30,
+     "p50": 217,
+     "p95": 291
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 203,
+     "p95": 269
+    },
+    "pairedDiffMedian": -19
+   },
+   "learningData": {
+    "phase2c": {
+     "n": 30,
+     "p50": 6072,
+     "p95": 8306
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 1699,
+     "p95": 2884
+    },
+    "pairedDiffMedian": -4324
+   },
+   "readingGuide": {
+    "phase2c": {
+     "n": 30,
+     "p50": 7479,
+     "p95": 9942
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 3078,
+     "p95": 4437
+    },
+    "pairedDiffMedian": -4196
+   },
+   "allDone": {
+    "phase2c": {
+     "n": 30,
+     "p50": 8467,
+     "p95": 11406
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 3079,
+     "p95": 4664
+    },
+    "pairedDiffMedian": -4526
+   },
+   "llmCalls": {
+    "phase2c": {
+     "n": 30,
+     "p50": 3,
+     "p95": 5
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 2,
+     "p95": 2
+    },
+    "pairedDiffMedian": -1
+   },
+   "promptTokens": {
+    "phase2c": {
+     "n": 30,
+     "p50": 5618,
+     "p95": 7185
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 4298,
+     "p95": 4519
+    },
+    "pairedDiffMedian": -1370
+   },
+   "outputTokens": {
+    "phase2c": {
+     "n": 30,
+     "p50": 763,
+     "p95": 1007
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 248,
+     "p95": 404
+    },
+    "pairedDiffMedian": -440
+   },
+   "llmWallMs": {
+    "phase2c": {
+     "n": 30,
+     "p50": 14557,
+     "p95": 19457
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 4357,
+     "p95": 7253
+    },
+    "pairedDiffMedian": -9328
+   }
+  },
+  "warm": {
+   "syntaxDisplay": {
+    "phase2c": {
+     "n": 30,
+     "p50": 1,
+     "p95": 4
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 0,
+     "p95": 1
+    },
+    "pairedDiffMedian": 0
+   },
+   "learningData": {
+    "phase2c": {
+     "n": 30,
+     "p50": 0,
+     "p95": 3
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 1,
+     "p95": 1
+    },
+    "pairedDiffMedian": 0
+   },
+   "readingGuide": {
+    "phase2c": {
+     "n": 30,
+     "p50": 1,
+     "p95": 5
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 1,
+     "p95": 1
+    },
+    "pairedDiffMedian": 0
+   },
+   "allDone": {
+    "phase2c": {
+     "n": 30,
+     "p50": 1,
+     "p95": 1280
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 1,
+     "p95": 1
+    },
+    "pairedDiffMedian": 0
+   },
+   "llmCalls": {
+    "phase2c": {
+     "n": 30,
+     "p50": 0,
+     "p95": 2
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 0,
+     "p95": 0
+    },
+    "pairedDiffMedian": 0
+   },
+   "promptTokens": {
+    "phase2c": {
+     "n": 30,
+     "p50": 0,
+     "p95": 2227
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 0,
+     "p95": 0
+    },
+    "pairedDiffMedian": 0
+   },
+   "outputTokens": {
+    "phase2c": {
+     "n": 30,
+     "p50": 0,
+     "p95": 106
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 0,
+     "p95": 0
+    },
+    "pairedDiffMedian": 0
+   },
+   "llmWallMs": {
+    "phase2c": {
+     "n": 30,
+     "p50": 0,
+     "p95": 1276
+    },
+    "phase3": {
+     "n": 30,
+     "p50": 0,
+     "p95": 0
+    },
+    "pairedDiffMedian": 0
+   }
+  }
+ },
+ "resources": {
+  "phase2c": {
+   "stanzaCpu%": {
+    "n": 48,
+    "p50": 0,
+    "p95": 49,
+    "max": 64
+   },
+   "stanzaMemMiB": {
+    "n": 48,
+    "p50": 2723,
+    "p95": 2753,
+    "max": 2765
+   },
+   "ollamaCpu%": {
+    "n": 48,
+    "p50": 109,
+    "p95": 122,
+    "max": 124
+   },
+   "ollamaMemMiB": {
+    "n": 48,
+    "p50": 11745,
+    "p95": 11837,
+    "max": 11837
+   },
+   "gpuMemMiB": {
+    "n": 48,
+    "p50": 10200,
+    "p95": 10230,
+    "max": 10331
+   },
+   "gpuUtil%": {
+    "n": 48,
+    "p50": 83,
+    "p95": 88,
+    "max": 89
+   }
+  },
+  "phase3": {
+   "stanzaCpu%": {
+    "n": 30,
+    "p50": 0,
+    "p95": 46,
+    "max": 46
+   },
+   "stanzaMemMiB": {
+    "n": 30,
+    "p50": 2723,
+    "p95": 2753,
+    "max": 2753
+   },
+   "ollamaCpu%": {
+    "n": 30,
+    "p50": 101,
+    "p95": 113,
+    "max": 118
+   },
+   "ollamaMemMiB": {
+    "n": 30,
+    "p50": 11735,
+    "p95": 11827,
+    "max": 11909
+   },
+   "gpuMemMiB": {
+    "n": 30,
+    "p50": 10182,
+    "p95": 10267,
+    "max": 10363
+   },
+   "gpuUtil%": {
+    "n": 30,
+    "p50": 66,
+    "p95": 87,
+    "max": 88
+   }
+  }
+ }
+}
