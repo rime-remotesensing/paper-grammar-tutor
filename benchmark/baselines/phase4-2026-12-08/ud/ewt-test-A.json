@@ -1,0 +1,53 @@
+{
+ "label": "A",
+ "treebank": "UD_English-EWT_master_en_ewt-ud-test.conllu",
+ "gold": "human (UD)",
+ "words": "gold (pretokenized)",
+ "relation": "base label",
+ "parseMs": 67095,
+ "scores": {
+  "all": {
+   "sents": 2077,
+   "words": 25094,
+   "UAS": 92.2,
+   "LAS": 90.04,
+   "UPOS": 96.77
+  },
+  "weblog": {
+   "sents": 214,
+   "words": 4495,
+   "UAS": 93.44,
+   "LAS": 91.43,
+   "UPOS": 97.84
+  },
+  "email": {
+   "sents": 606,
+   "words": 6107,
+   "UAS": 91.55,
+   "LAS": 89.55,
+   "UPOS": 97
+  },
+  "newsgroup": {
+   "sents": 284,
+   "words": 3780,
+   "UAS": 91.75,
+   "LAS": 89.6,
+   "UPOS": 96.48
+  },
+  "answers": {
+   "sents": 438,
+   "words": 5331,
+   "UAS": 91.6,
+   "LAS": 89.08,
+   "UPOS": 95.76
+  },
+  "reviews": {
+   "sents": 535,
+   "words": 5381,
+   "UAS": 92.83,
+   "LAS": 90.67,
+   "UPOS": 96.8
+  }
+ },
+ "tokenizer": null
+}

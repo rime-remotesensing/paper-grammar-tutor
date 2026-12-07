@@ -1,0 +1,3988 @@
+{
+ "conditions": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "Bt"
+ ],
+ "note": "provisional AI gold (cases-phase4.ts); spans compared ignoring edge punctuation",
+ "perCondition": {
+  "A": {
+   "root": "62/62",
+   "rootPct": 100,
+   "depsPct": 97.2,
+   "depsHeadPct": 98.1,
+   "deps": "205/211",
+   "depMissingToken": 1,
+   "spans": 119,
+   "spanUnmappable": 1,
+   "constituencyLabelledPct": null,
+   "constituencyAnyLabelPct": null,
+   "depSubtreeSpanPct": 82.4,
+   "depTrimmedSpanPct_postHoc": 97.5,
+   "agreement": null,
+   "agreementTrimmed": null,
+   "leavesMapped": null,
+   "sentenceSplit": "3/3",
+   "perCategory": {
+    "pattern-SV": {
+     "deps": "2/2",
+     "spansCon": "0/2",
+     "spansDep": "1/2",
+     "spansDepTrimmed": "2/2"
+    },
+    "pattern-SVC": {
+     "deps": "7/7",
+     "spansCon": "0/6",
+     "spansDep": "4/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "pattern-SVO": {
+     "deps": "5/5",
+     "spansCon": "0/3",
+     "spansDep": "3/3",
+     "spansDepTrimmed": "3/3"
+    },
+    "pattern-SVOO": {
+     "deps": "3/3",
+     "spansCon": "0/2",
+     "spansDep": "2/2",
+     "spansDepTrimmed": "2/2"
+    },
+    "pattern-SVOC": {
+     "deps": "3/4",
+     "spansCon": "0/2",
+     "spansDep": "1/2",
+     "spansDepTrimmed": "1/2"
+    },
+    "passive": {
+     "deps": "11/11",
+     "spansCon": "0/7",
+     "spansDep": "5/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "participle": {
+     "deps": "14/14",
+     "spansCon": "0/7",
+     "spansDep": "7/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "gerund": {
+     "deps": "12/12",
+     "spansCon": "0/7",
+     "spansDep": "6/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "infinitive": {
+     "deps": "9/9",
+     "spansCon": "0/6",
+     "spansDep": "5/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "relative": {
+     "deps": "16/16",
+     "spansCon": "0/9",
+     "spansDep": "9/9",
+     "spansDepTrimmed": "9/9"
+    },
+    "subordinate": {
+     "deps": "15/15",
+     "spansCon": "0/9",
+     "spansDep": "9/9",
+     "spansDepTrimmed": "9/9"
+    },
+    "coordination": {
+     "deps": "15/15",
+     "spansCon": "0/8",
+     "spansDep": "4/8",
+     "spansDepTrimmed": "8/8"
+    },
+    "compound": {
+     "deps": "8/8",
+     "spansCon": "0/8",
+     "spansDep": "6/8",
+     "spansDepTrimmed": "8/8"
+    },
+    "pp": {
+     "deps": "10/10",
+     "spansCon": "0/6",
+     "spansDep": "6/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "ambiguous": {
+     "deps": "8/8",
+     "spansCon": "0/3",
+     "spansDep": "3/3",
+     "spansDepTrimmed": "3/3"
+    },
+    "title": {
+     "deps": "6/6",
+     "spansCon": "0/5",
+     "spansDep": "4/5",
+     "spansDepTrimmed": "4/5"
+    },
+    "caption": {
+     "deps": "7/7",
+     "spansCon": "0/4",
+     "spansDep": "2/4",
+     "spansDepTrimmed": "4/4"
+    },
+    "math": {
+     "deps": "7/8",
+     "spansCon": "0/4",
+     "spansDep": "3/4",
+     "spansDepTrimmed": "3/4"
+    },
+    "fragment": {
+     "deps": "4/4",
+     "spansCon": "0/1",
+     "spansDep": "1/1",
+     "spansDepTrimmed": "1/1"
+    },
+    "long": {
+     "deps": "16/19",
+     "spansCon": "0/7",
+     "spansDep": "7/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "multi": {
+     "deps": "8/8",
+     "spansCon": "0/0",
+     "spansDep": "0/0",
+     "spansDepTrimmed": "0/0"
+    },
+    "known": {
+     "deps": "19/20",
+     "spansCon": "0/13",
+     "spansDep": "10/13",
+     "spansDepTrimmed": "13/13"
+    }
+   }
+  },
+  "B": {
+   "root": "62/62",
+   "rootPct": 100,
+   "depsPct": 99.1,
+   "depsHeadPct": 99.1,
+   "deps": "209/211",
+   "depMissingToken": 1,
+   "spans": 119,
+   "spanUnmappable": 1,
+   "constituencyLabelledPct": null,
+   "constituencyAnyLabelPct": null,
+   "depSubtreeSpanPct": 82.4,
+   "depTrimmedSpanPct_postHoc": 96.6,
+   "agreement": null,
+   "agreementTrimmed": null,
+   "leavesMapped": null,
+   "sentenceSplit": "2/3",
+   "perCategory": {
+    "pattern-SV": {
+     "deps": "2/2",
+     "spansCon": "0/2",
+     "spansDep": "1/2",
+     "spansDepTrimmed": "2/2"
+    },
+    "pattern-SVC": {
+     "deps": "7/7",
+     "spansCon": "0/6",
+     "spansDep": "4/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "pattern-SVO": {
+     "deps": "5/5",
+     "spansCon": "0/3",
+     "spansDep": "3/3",
+     "spansDepTrimmed": "3/3"
+    },
+    "pattern-SVOO": {
+     "deps": "3/3",
+     "spansCon": "0/2",
+     "spansDep": "2/2",
+     "spansDepTrimmed": "2/2"
+    },
+    "pattern-SVOC": {
+     "deps": "4/4",
+     "spansCon": "0/2",
+     "spansDep": "2/2",
+     "spansDepTrimmed": "2/2"
+    },
+    "passive": {
+     "deps": "11/11",
+     "spansCon": "0/7",
+     "spansDep": "4/7",
+     "spansDepTrimmed": "5/7"
+    },
+    "participle": {
+     "deps": "14/14",
+     "spansCon": "0/7",
+     "spansDep": "7/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "gerund": {
+     "deps": "12/12",
+     "spansCon": "0/7",
+     "spansDep": "6/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "infinitive": {
+     "deps": "9/9",
+     "spansCon": "0/6",
+     "spansDep": "5/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "relative": {
+     "deps": "16/16",
+     "spansCon": "0/9",
+     "spansDep": "9/9",
+     "spansDepTrimmed": "9/9"
+    },
+    "subordinate": {
+     "deps": "15/15",
+     "spansCon": "0/9",
+     "spansDep": "9/9",
+     "spansDepTrimmed": "9/9"
+    },
+    "coordination": {
+     "deps": "15/15",
+     "spansCon": "0/8",
+     "spansDep": "4/8",
+     "spansDepTrimmed": "8/8"
+    },
+    "compound": {
+     "deps": "8/8",
+     "spansCon": "0/8",
+     "spansDep": "6/8",
+     "spansDepTrimmed": "8/8"
+    },
+    "pp": {
+     "deps": "10/10",
+     "spansCon": "0/6",
+     "spansDep": "6/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "ambiguous": {
+     "deps": "8/8",
+     "spansCon": "0/3",
+     "spansDep": "3/3",
+     "spansDepTrimmed": "3/3"
+    },
+    "title": {
+     "deps": "6/6",
+     "spansCon": "0/5",
+     "spansDep": "4/5",
+     "spansDepTrimmed": "4/5"
+    },
+    "caption": {
+     "deps": "7/7",
+     "spansCon": "0/4",
+     "spansDep": "2/4",
+     "spansDepTrimmed": "4/4"
+    },
+    "math": {
+     "deps": "7/8",
+     "spansCon": "0/4",
+     "spansDep": "3/4",
+     "spansDepTrimmed": "3/4"
+    },
+    "fragment": {
+     "deps": "4/4",
+     "spansCon": "0/1",
+     "spansDep": "1/1",
+     "spansDepTrimmed": "1/1"
+    },
+    "long": {
+     "deps": "18/19",
+     "spansCon": "0/7",
+     "spansDep": "7/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "multi": {
+     "deps": "8/8",
+     "spansCon": "0/0",
+     "spansDep": "0/0",
+     "spansDepTrimmed": "0/0"
+    },
+    "known": {
+     "deps": "20/20",
+     "spansCon": "0/13",
+     "spansDep": "10/13",
+     "spansDepTrimmed": "13/13"
+    }
+   }
+  },
+  "C": {
+   "root": "62/62",
+   "rootPct": 100,
+   "depsPct": 97.2,
+   "depsHeadPct": 98.1,
+   "deps": "205/211",
+   "depMissingToken": 1,
+   "spans": 119,
+   "spanUnmappable": 1,
+   "constituencyLabelledPct": 98.3,
+   "constituencyAnyLabelPct": 99.2,
+   "depSubtreeSpanPct": 82.4,
+   "depTrimmedSpanPct_postHoc": 97.5,
+   "agreement": {
+    "both": 98,
+    "conOnly": 20,
+    "depOnly": 0,
+    "neither": 0
+   },
+   "agreementTrimmed": {
+    "both": 116,
+    "conOnly": 2,
+    "depOnly": 0,
+    "neither": 0
+   },
+   "leavesMapped": "62/62",
+   "sentenceSplit": "3/3",
+   "perCategory": {
+    "pattern-SV": {
+     "deps": "2/2",
+     "spansCon": "2/2",
+     "spansDep": "1/2",
+     "spansDepTrimmed": "2/2"
+    },
+    "pattern-SVC": {
+     "deps": "7/7",
+     "spansCon": "6/6",
+     "spansDep": "4/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "pattern-SVO": {
+     "deps": "5/5",
+     "spansCon": "3/3",
+     "spansDep": "3/3",
+     "spansDepTrimmed": "3/3"
+    },
+    "pattern-SVOO": {
+     "deps": "3/3",
+     "spansCon": "2/2",
+     "spansDep": "2/2",
+     "spansDepTrimmed": "2/2"
+    },
+    "pattern-SVOC": {
+     "deps": "3/4",
+     "spansCon": "2/2",
+     "spansDep": "1/2",
+     "spansDepTrimmed": "1/2"
+    },
+    "passive": {
+     "deps": "11/11",
+     "spansCon": "7/7",
+     "spansDep": "5/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "participle": {
+     "deps": "14/14",
+     "spansCon": "7/7",
+     "spansDep": "7/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "gerund": {
+     "deps": "12/12",
+     "spansCon": "7/7",
+     "spansDep": "6/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "infinitive": {
+     "deps": "9/9",
+     "spansCon": "6/6",
+     "spansDep": "5/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "relative": {
+     "deps": "16/16",
+     "spansCon": "9/9",
+     "spansDep": "9/9",
+     "spansDepTrimmed": "9/9"
+    },
+    "subordinate": {
+     "deps": "15/15",
+     "spansCon": "9/9",
+     "spansDep": "9/9",
+     "spansDepTrimmed": "9/9"
+    },
+    "coordination": {
+     "deps": "15/15",
+     "spansCon": "7/8",
+     "spansDep": "4/8",
+     "spansDepTrimmed": "8/8"
+    },
+    "compound": {
+     "deps": "8/8",
+     "spansCon": "8/8",
+     "spansDep": "6/8",
+     "spansDepTrimmed": "8/8"
+    },
+    "pp": {
+     "deps": "10/10",
+     "spansCon": "6/6",
+     "spansDep": "6/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "ambiguous": {
+     "deps": "8/8",
+     "spansCon": "3/3",
+     "spansDep": "3/3",
+     "spansDepTrimmed": "3/3"
+    },
+    "title": {
+     "deps": "6/6",
+     "spansCon": "5/5",
+     "spansDep": "4/5",
+     "spansDepTrimmed": "4/5"
+    },
+    "caption": {
+     "deps": "7/7",
+     "spansCon": "4/4",
+     "spansDep": "2/4",
+     "spansDepTrimmed": "4/4"
+    },
+    "math": {
+     "deps": "7/8",
+     "spansCon": "3/4",
+     "spansDep": "3/4",
+     "spansDepTrimmed": "3/4"
+    },
+    "fragment": {
+     "deps": "4/4",
+     "spansCon": "1/1",
+     "spansDep": "1/1",
+     "spansDepTrimmed": "1/1"
+    },
+    "long": {
+     "deps": "16/19",
+     "spansCon": "7/7",
+     "spansDep": "7/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "multi": {
+     "deps": "8/8",
+     "spansCon": "0/0",
+     "spansDep": "0/0",
+     "spansDepTrimmed": "0/0"
+    },
+    "known": {
+     "deps": "19/20",
+     "spansCon": "13/13",
+     "spansDep": "10/13",
+     "spansDepTrimmed": "13/13"
+    }
+   }
+  },
+  "D": {
+   "root": "62/62",
+   "rootPct": 100,
+   "depsPct": 99.1,
+   "depsHeadPct": 99.1,
+   "deps": "209/211",
+   "depMissingToken": 1,
+   "spans": 119,
+   "spanUnmappable": 1,
+   "constituencyLabelledPct": 99.2,
+   "constituencyAnyLabelPct": 99.2,
+   "depSubtreeSpanPct": 82.4,
+   "depTrimmedSpanPct_postHoc": 96.6,
+   "agreement": {
+    "both": 98,
+    "conOnly": 20,
+    "depOnly": 0,
+    "neither": 0
+   },
+   "agreementTrimmed": {
+    "both": 115,
+    "conOnly": 3,
+    "depOnly": 0,
+    "neither": 0
+   },
+   "leavesMapped": "62/62",
+   "sentenceSplit": "2/3",
+   "perCategory": {
+    "pattern-SV": {
+     "deps": "2/2",
+     "spansCon": "2/2",
+     "spansDep": "1/2",
+     "spansDepTrimmed": "2/2"
+    },
+    "pattern-SVC": {
+     "deps": "7/7",
+     "spansCon": "6/6",
+     "spansDep": "4/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "pattern-SVO": {
+     "deps": "5/5",
+     "spansCon": "3/3",
+     "spansDep": "3/3",
+     "spansDepTrimmed": "3/3"
+    },
+    "pattern-SVOO": {
+     "deps": "3/3",
+     "spansCon": "2/2",
+     "spansDep": "2/2",
+     "spansDepTrimmed": "2/2"
+    },
+    "pattern-SVOC": {
+     "deps": "4/4",
+     "spansCon": "2/2",
+     "spansDep": "2/2",
+     "spansDepTrimmed": "2/2"
+    },
+    "passive": {
+     "deps": "11/11",
+     "spansCon": "7/7",
+     "spansDep": "4/7",
+     "spansDepTrimmed": "5/7"
+    },
+    "participle": {
+     "deps": "14/14",
+     "spansCon": "7/7",
+     "spansDep": "7/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "gerund": {
+     "deps": "12/12",
+     "spansCon": "7/7",
+     "spansDep": "6/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "infinitive": {
+     "deps": "9/9",
+     "spansCon": "6/6",
+     "spansDep": "5/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "relative": {
+     "deps": "16/16",
+     "spansCon": "9/9",
+     "spansDep": "9/9",
+     "spansDepTrimmed": "9/9"
+    },
+    "subordinate": {
+     "deps": "15/15",
+     "spansCon": "9/9",
+     "spansDep": "9/9",
+     "spansDepTrimmed": "9/9"
+    },
+    "coordination": {
+     "deps": "15/15",
+     "spansCon": "8/8",
+     "spansDep": "4/8",
+     "spansDepTrimmed": "8/8"
+    },
+    "compound": {
+     "deps": "8/8",
+     "spansCon": "8/8",
+     "spansDep": "6/8",
+     "spansDepTrimmed": "8/8"
+    },
+    "pp": {
+     "deps": "10/10",
+     "spansCon": "6/6",
+     "spansDep": "6/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "ambiguous": {
+     "deps": "8/8",
+     "spansCon": "3/3",
+     "spansDep": "3/3",
+     "spansDepTrimmed": "3/3"
+    },
+    "title": {
+     "deps": "6/6",
+     "spansCon": "5/5",
+     "spansDep": "4/5",
+     "spansDepTrimmed": "4/5"
+    },
+    "caption": {
+     "deps": "7/7",
+     "spansCon": "4/4",
+     "spansDep": "2/4",
+     "spansDepTrimmed": "4/4"
+    },
+    "math": {
+     "deps": "7/8",
+     "spansCon": "3/4",
+     "spansDep": "3/4",
+     "spansDepTrimmed": "3/4"
+    },
+    "fragment": {
+     "deps": "4/4",
+     "spansCon": "1/1",
+     "spansDep": "1/1",
+     "spansDepTrimmed": "1/1"
+    },
+    "long": {
+     "deps": "18/19",
+     "spansCon": "7/7",
+     "spansDep": "7/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "multi": {
+     "deps": "8/8",
+     "spansCon": "0/0",
+     "spansDep": "0/0",
+     "spansDepTrimmed": "0/0"
+    },
+    "known": {
+     "deps": "20/20",
+     "spansCon": "13/13",
+     "spansDep": "10/13",
+     "spansDepTrimmed": "13/13"
+    }
+   }
+  },
+  "Bt": {
+   "root": "62/62",
+   "rootPct": 100,
+   "depsPct": 99.1,
+   "depsHeadPct": 99.1,
+   "deps": "209/211",
+   "depMissingToken": 1,
+   "spans": 119,
+   "spanUnmappable": 1,
+   "constituencyLabelledPct": null,
+   "constituencyAnyLabelPct": null,
+   "depSubtreeSpanPct": 82.4,
+   "depTrimmedSpanPct_postHoc": 96.6,
+   "agreement": null,
+   "agreementTrimmed": null,
+   "leavesMapped": null,
+   "sentenceSplit": "3/3",
+   "perCategory": {
+    "pattern-SV": {
+     "deps": "2/2",
+     "spansCon": "0/2",
+     "spansDep": "1/2",
+     "spansDepTrimmed": "2/2"
+    },
+    "pattern-SVC": {
+     "deps": "7/7",
+     "spansCon": "0/6",
+     "spansDep": "4/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "pattern-SVO": {
+     "deps": "5/5",
+     "spansCon": "0/3",
+     "spansDep": "3/3",
+     "spansDepTrimmed": "3/3"
+    },
+    "pattern-SVOO": {
+     "deps": "3/3",
+     "spansCon": "0/2",
+     "spansDep": "2/2",
+     "spansDepTrimmed": "2/2"
+    },
+    "pattern-SVOC": {
+     "deps": "4/4",
+     "spansCon": "0/2",
+     "spansDep": "2/2",
+     "spansDepTrimmed": "2/2"
+    },
+    "passive": {
+     "deps": "11/11",
+     "spansCon": "0/7",
+     "spansDep": "4/7",
+     "spansDepTrimmed": "5/7"
+    },
+    "participle": {
+     "deps": "14/14",
+     "spansCon": "0/7",
+     "spansDep": "7/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "gerund": {
+     "deps": "12/12",
+     "spansCon": "0/7",
+     "spansDep": "6/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "infinitive": {
+     "deps": "9/9",
+     "spansCon": "0/6",
+     "spansDep": "5/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "relative": {
+     "deps": "16/16",
+     "spansCon": "0/9",
+     "spansDep": "9/9",
+     "spansDepTrimmed": "9/9"
+    },
+    "subordinate": {
+     "deps": "15/15",
+     "spansCon": "0/9",
+     "spansDep": "9/9",
+     "spansDepTrimmed": "9/9"
+    },
+    "coordination": {
+     "deps": "15/15",
+     "spansCon": "0/8",
+     "spansDep": "4/8",
+     "spansDepTrimmed": "8/8"
+    },
+    "compound": {
+     "deps": "8/8",
+     "spansCon": "0/8",
+     "spansDep": "6/8",
+     "spansDepTrimmed": "8/8"
+    },
+    "pp": {
+     "deps": "10/10",
+     "spansCon": "0/6",
+     "spansDep": "6/6",
+     "spansDepTrimmed": "6/6"
+    },
+    "ambiguous": {
+     "deps": "8/8",
+     "spansCon": "0/3",
+     "spansDep": "3/3",
+     "spansDepTrimmed": "3/3"
+    },
+    "title": {
+     "deps": "6/6",
+     "spansCon": "0/5",
+     "spansDep": "4/5",
+     "spansDepTrimmed": "4/5"
+    },
+    "caption": {
+     "deps": "7/7",
+     "spansCon": "0/4",
+     "spansDep": "2/4",
+     "spansDepTrimmed": "4/4"
+    },
+    "math": {
+     "deps": "7/8",
+     "spansCon": "0/4",
+     "spansDep": "3/4",
+     "spansDepTrimmed": "3/4"
+    },
+    "fragment": {
+     "deps": "4/4",
+     "spansCon": "0/1",
+     "spansDep": "1/1",
+     "spansDepTrimmed": "1/1"
+    },
+    "long": {
+     "deps": "18/19",
+     "spansCon": "0/7",
+     "spansDep": "7/7",
+     "spansDepTrimmed": "7/7"
+    },
+    "multi": {
+     "deps": "8/8",
+     "spansCon": "0/0",
+     "spansDep": "0/0",
+     "spansDepTrimmed": "0/0"
+    },
+    "known": {
+     "deps": "20/20",
+     "spansCon": "0/13",
+     "spansDep": "10/13",
+     "spansDepTrimmed": "13/13"
+    }
+   }
+  }
+ },
+ "perCase": [
+  {
+   "id": "n01",
+   "cond": "A",
+   "cat": "pattern-SV",
+   "root": "converges",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The proposed algorithm\": con=- dep=ok depTrim=ok",
+    "VP \"converges rapidly\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n02",
+   "cond": "A",
+   "cat": "pattern-SVC",
+   "root": "remains",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The resulting error\": con=- dep=ok depTrim=ok",
+    "PP \"across all test sites\": con=- dep=ok depTrim=ok",
+    "NP \"all test sites\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n03",
+   "cond": "A",
+   "cat": "pattern-SVO",
+   "root": "reduces",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the computational cost of inference\": con=- dep=ok depTrim=ok",
+    "PP \"of inference\": con=- dep=ok depTrim=ok",
+    "PP \"by a factor of two\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n04",
+   "cond": "A",
+   "cat": "pattern-SVOO",
+   "root": "gave",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the authors\": con=- dep=ok depTrim=ok",
+    "NP \"several useful suggestions\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n05",
+   "cond": "A",
+   "cat": "pattern-SVOC",
+   "root": "make",
+   "depFails": [
+    "attractive -> approach amod (gold make xcomp)"
+   ],
+   "spanFails": [
+    "NP \"the proposed approach\": con=- dep=no depTrim=no",
+    "PP \"for operational use\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n06",
+   "cond": "A",
+   "cat": "pattern-SVC",
+   "root": "size",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The main limitation of this study\": con=- dep=ok depTrim=ok",
+    "NP \"the small sample size\": con=- dep=no depTrim=ok",
+    "PP \"of this study\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n07",
+   "cond": "A",
+   "cat": "passive",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [
+    "PP \"from three monitoring stations\": con=- dep=ok depTrim=ok",
+    "NP \"three monitoring stations\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n08",
+   "cond": "A",
+   "cat": "passive",
+   "root": "optimized",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The parameters of the network\": con=- dep=ok depTrim=ok",
+    "PP \"by stochastic gradient descent\": con=- dep=ok depTrim=ok",
+    "NP \"stochastic gradient descent\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n09",
+   "cond": "A",
+   "cat": "passive",
+   "root": "shown",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"that the estimator is unbiased under mild assumptions\": con=- dep=ok depTrim=ok",
+    "PP \"under mild assumptions\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n10",
+   "cond": "A",
+   "cat": "participle",
+   "root": "captures",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"Using a multi-scale encoder\": con=- dep=ok depTrim=ok",
+    "NP \"both local and global features\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n11",
+   "cond": "A",
+   "cat": "participle",
+   "root": "generalizes",
+   "depFails": [],
+   "spanFails": [
+    "VP \"trained on synthetic data\": con=- dep=ok depTrim=ok",
+    "PP \"to real images\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n12",
+   "cond": "A",
+   "cat": "participle",
+   "root": "achieves",
+   "depFails": [],
+   "spanFails": [
+    "S|VP|PP \"Compared with the baseline\": con=- dep=ok depTrim=ok",
+    "NP \"higher accuracy\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n13",
+   "cond": "A",
+   "cat": "participle",
+   "root": "increased",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"reaching a maximum at noon\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n14",
+   "cond": "A",
+   "cat": "gerund",
+   "root": "improves",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"Removing outliers\": con=- dep=ok depTrim=ok",
+    "NP \"the stability of the estimates\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n15",
+   "cond": "A",
+   "cat": "gerund",
+   "root": "focuses",
+   "depFails": [],
+   "spanFails": [
+    "PP \"on improving the efficiency of data collection\": con=- dep=ok depTrim=ok",
+    "NP \"the efficiency of data collection\": con=- dep=ok depTrim=ok",
+    "NP|NML \"data collection\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n16",
+   "cond": "A",
+   "cat": "gerund",
+   "root": "remains",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The cost of labeling large datasets\": con=- dep=ok depTrim=ok",
+    "PP \"of labeling large datasets\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n17",
+   "cond": "A",
+   "cat": "infinitive",
+   "root": "used",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"to select the regularization parameter\": con=- dep=ok depTrim=ok",
+    "NP \"the regularization parameter\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n18",
+   "cond": "A",
+   "cat": "infinitive",
+   "root": "estimate",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"to estimate soil moisture from radar data\": con=- dep=no depTrim=ok",
+    "NP|NML \"soil moisture\": con=- dep=ok depTrim=ok",
+    "NP \"The goal of this work\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n19",
+   "cond": "A",
+   "cat": "infinitive",
+   "root": "needed",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"to confirm this hypothesis\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n20",
+   "cond": "A",
+   "cat": "relative",
+   "root": "replaced",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"that failed during the campaign\": con=- dep=ok depTrim=ok",
+    "NP \"The sensors that failed during the campaign\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n21",
+   "cond": "A",
+   "cat": "relative",
+   "root": "propose",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"in which uncertainty is propagated explicitly\": con=- dep=ok depTrim=ok",
+    "NP \"a framework in which uncertainty is propagated explicitly\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n22",
+   "cond": "A",
+   "cat": "relative",
+   "root": "dominated",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"where the fires occurred\": con=- dep=ok depTrim=ok",
+    "NP \"The region where the fires occurred\": con=- dep=ok depTrim=ok",
+    "PP \"by shrubland\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n23",
+   "cond": "A",
+   "cat": "relative",
+   "root": "labeled",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"whose values exceed the threshold\": con=- dep=ok depTrim=ok",
+    "NP \"Pixels whose values exceed the threshold\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n24",
+   "cond": "A",
+   "cat": "subordinate",
+   "root": "consistent",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"Although the dataset is small\": con=- dep=ok depTrim=ok",
+    "PP \"with previous studies\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n25",
+   "cond": "A",
+   "cat": "subordinate",
+   "root": "fail",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"If the noise level is high\": con=- dep=ok depTrim=ok",
+    "S|VP \"to converge\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n26",
+   "cond": "A",
+   "cat": "subordinate",
+   "root": "found",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"that the error decreases as the sample size increases\": con=- dep=ok depTrim=ok",
+    "SBAR \"as the sample size increases\": con=- dep=ok depTrim=ok",
+    "NP \"the sample size\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n27",
+   "cond": "A",
+   "cat": "subordinate",
+   "root": "difficult",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"Because the images were acquired at night\": con=- dep=ok depTrim=ok",
+    "NP \"cloud detection\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n28",
+   "cond": "A",
+   "cat": "coordination",
+   "root": "simple",
+   "depFails": [],
+   "spanFails": [
+    "ADJP|UCP \"simple, fast, and robust to noise\": con=- dep=no depTrim=ok",
+    "PP \"to noise\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n29",
+   "cond": "A",
+   "cat": "coordination",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [
+    "VP \"collected the data in 2020 and analyzed them in 2021\": con=- dep=no depTrim=ok",
+    "VP \"analyzed them in 2021\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n30",
+   "cond": "A",
+   "cat": "coordination",
+   "root": "computed",
+   "depFails": [],
+   "spanFails": [
+    "NP \"Precision, recall, and F1 score\": con=- dep=ok depTrim=ok",
+    "PP \"for each class\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n31",
+   "cond": "A",
+   "cat": "coordination",
+   "root": "performs",
+   "depFails": [],
+   "spanFails": [
+    "VP \"degrades on noisy inputs\": con=- dep=no depTrim=ok",
+    "PP \"on clean data\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n32",
+   "cond": "A",
+   "cat": "compound",
+   "root": "validated",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The land surface temperature retrieval algorithm\": con=- dep=ok depTrim=ok",
+    "PP \"against in situ measurements\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n33",
+   "cond": "A",
+   "cat": "compound",
+   "root": "achieve",
+   "depFails": [],
+   "spanFails": [
+    "NP \"Deep convolutional neural networks\": con=- dep=ok depTrim=ok",
+    "PP \"in image segmentation\": con=- dep=ok depTrim=ok",
+    "NP|NML \"image segmentation\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n34",
+   "cond": "A",
+   "cat": "compound",
+   "root": "derived",
+   "depFails": [],
+   "spanFails": [
+    "NP \"Burn severity maps\": con=- dep=ok depTrim=ok",
+    "NP \"the differenced normalized burn ratio\": con=- dep=no depTrim=ok",
+    "PP \"from the differenced normalized burn ratio\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n35",
+   "cond": "A",
+   "cat": "pp",
+   "root": "measured",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The distribution of particle sizes in the sample\": con=- dep=ok depTrim=ok",
+    "PP \"with a laser analyzer\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n36",
+   "cond": "A",
+   "cat": "pp",
+   "root": "proceeds",
+   "depFails": [],
+   "spanFails": [
+    "PP \"Under these conditions\": con=- dep=ok depTrim=ok",
+    "PP \"without a catalyst\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n37",
+   "cond": "A",
+   "cat": "pp",
+   "root": "require",
+   "depFails": [],
+   "spanFails": [
+    "PP \"In contrast to previous approaches\": con=- dep=ok depTrim=ok",
+    "NP \"labeled data\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n38",
+   "cond": "A",
+   "cat": "ambiguous",
+   "root": "observed",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the patterns || the patterns with a high-resolution microscope\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n39",
+   "cond": "A",
+   "cat": "ambiguous",
+   "root": "examined",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the effect of temperature on growth rates || the effect of temperature\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n40",
+   "cond": "A",
+   "cat": "ambiguous",
+   "root": "analyzed",
+   "depFails": [],
+   "spanFails": [
+    "VP \"taken after the fire\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n41",
+   "cond": "A",
+   "cat": "title",
+   "root": "Learning",
+   "depFails": [],
+   "spanFails": [
+    "PP \"for Burned Area Mapping from Multispectral Satellite Imagery || for Burned Area Mapping\": con=- dep=ok depTrim=ok",
+    "NP|NML \"Burned Area Mapping\": con=- dep=no depTrim=no"
+   ]
+  },
+  {
+   "id": "n42",
+   "cond": "A",
+   "cat": "title",
+   "root": "Study",
+   "depFails": [],
+   "spanFails": [
+    "PP \"of Interpolation Methods for Precipitation Data || of Interpolation Methods\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n43",
+   "cond": "A",
+   "cat": "title",
+   "root": "Models",
+   "depFails": [],
+   "spanFails": [
+    "ADJP \"Robust and Interpretable\": con=- dep=ok depTrim=ok",
+    "NP \"A Survey\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n44",
+   "cond": "A",
+   "cat": "caption",
+   "root": "Figure",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the predicted and observed values || the predicted and observed values for the test set\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n45",
+   "cond": "A",
+   "cat": "caption",
+   "root": "Table",
+   "depFails": [],
+   "spanFails": [
+    "NP \"Accuracy of each classifier on the validation set\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n46",
+   "cond": "A",
+   "cat": "caption",
+   "root": "distribution",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the estimated burned area || the estimated burned area in 2023\": con=- dep=no depTrim=ok",
+    "PP \"in 2023\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n47",
+   "cond": "A",
+   "cat": "math",
+   "root": "minimized",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"when MATH_EXPR and β is small\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n48",
+   "cond": "A",
+   "cat": "math",
+   "root": "define",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"where ŷ denotes the predicted value\": con=- dep=ok depTrim=ok",
+    "NP \"the predicted value\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n49",
+   "cond": "A",
+   "cat": "math",
+   "root": "shows",
+   "depFails": [
+    "n: token missing"
+   ],
+   "spanFails": [
+    "unmappable: that the variance decreases with n"
+   ]
+  },
+  {
+   "id": "n50",
+   "cond": "A",
+   "cat": "fragment",
+   "root": "effect",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n51",
+   "cond": "A",
+   "cat": "fragment",
+   "root": "observed",
+   "depFails": [],
+   "spanFails": [
+    "PP \"in the previous experiments\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n52",
+   "cond": "A",
+   "cat": "fragment",
+   "root": "applied",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n53",
+   "cond": "A",
+   "cat": "long",
+   "root": "quantified",
+   "depFails": [
+    "depends -> reported advcl (gold reported ccomp)",
+    "influences -> how advcl:relcl (gold quantified ccomp)"
+   ],
+   "spanFails": [
+    "SBAR \"Although several studies have reported that vegetation recovery after wildfires depends strongly on pre-fire conditions\": con=- dep=ok depTrim=ok",
+    "SBAR \"which varies considerably between years\": con=- dep=ok depTrim=ok",
+    "NP \"the rate at which canopy cover returns to its original level\": con=- dep=ok depTrim=ok",
+    "SBAR \"how the timing of the first post-fire rainfall, which varies considerably between years, influences the rate at which canopy cover returns to its original level\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n54",
+   "cond": "A",
+   "cat": "long",
+   "root": "reduces",
+   "depFails": [
+    "correction -> model nmod (gold combines obl)"
+   ],
+   "spanFails": [
+    "SBAR \"which combines a physically based radiative transfer model with a data-driven correction trained on field observations collected over three growing seasons\": con=- dep=ok depTrim=ok",
+    "VP \"trained on field observations collected over three growing seasons\": con=- dep=ok depTrim=ok",
+    "NP \"the retrieval error\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n55",
+   "cond": "A",
+   "cat": "multi",
+   "root": "summarized",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 2
+  },
+  {
+   "id": "n56",
+   "cond": "A",
+   "cat": "multi",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 2
+  },
+  {
+   "id": "n57",
+   "cond": "A",
+   "cat": "multi",
+   "root": "reported",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 2
+  },
+  {
+   "id": "k1",
+   "cond": "A",
+   "cat": "known",
+   "root": "set",
+   "depFails": [
+    "overfitting -> prevent xcomp (gold prevent obj)"
+   ],
+   "spanFails": [
+    "S|VP \"to prevent overfitting during model training\": con=- dep=ok depTrim=ok",
+    "PP \"during model training\": con=- dep=ok depTrim=ok",
+    "NP|NML \"model training\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "k2",
+   "cond": "A",
+   "cat": "known",
+   "root": "limited",
+   "depFails": [],
+   "spanFails": [
+    "VP|S \"offering improved spatial accuracy\": con=- dep=ok depTrim=ok",
+    "PP \"by the availability of training data\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "k3",
+   "cond": "A",
+   "cat": "known",
+   "root": "approaches",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"As the number of observations increases\": con=- dep=ok depTrim=ok",
+    "NP \"the number of observations\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "k4",
+   "cond": "A",
+   "cat": "known",
+   "root": "improves",
+   "depFails": [],
+   "spanFails": [
+    "NP|NML \"burned area mapping\": con=- dep=no depTrim=ok",
+    "PP \"by combining multiple prediction models\": con=- dep=ok depTrim=ok",
+    "NP \"multiple prediction models\": con=- dep=ok depTrim=ok",
+    "NP \"the robustness of burned area mapping\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "k5",
+   "cond": "A",
+   "cat": "known",
+   "root": "conditions",
+   "depFails": [],
+   "spanFails": [
+    "PP \"Under different environmental conditions\": con=- dep=ok depTrim=ok",
+    "NP \"different environmental conditions\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n01",
+   "cond": "B",
+   "cat": "pattern-SV",
+   "root": "converges",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The proposed algorithm\": con=- dep=ok depTrim=ok",
+    "VP \"converges rapidly\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n02",
+   "cond": "B",
+   "cat": "pattern-SVC",
+   "root": "remains",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The resulting error\": con=- dep=ok depTrim=ok",
+    "PP \"across all test sites\": con=- dep=ok depTrim=ok",
+    "NP \"all test sites\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n03",
+   "cond": "B",
+   "cat": "pattern-SVO",
+   "root": "reduces",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the computational cost of inference\": con=- dep=ok depTrim=ok",
+    "PP \"of inference\": con=- dep=ok depTrim=ok",
+    "PP \"by a factor of two\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n04",
+   "cond": "B",
+   "cat": "pattern-SVOO",
+   "root": "gave",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the authors\": con=- dep=ok depTrim=ok",
+    "NP \"several useful suggestions\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n05",
+   "cond": "B",
+   "cat": "pattern-SVOC",
+   "root": "make",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the proposed approach\": con=- dep=ok depTrim=ok",
+    "PP \"for operational use\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n06",
+   "cond": "B",
+   "cat": "pattern-SVC",
+   "root": "size",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The main limitation of this study\": con=- dep=ok depTrim=ok",
+    "NP \"the small sample size\": con=- dep=no depTrim=ok",
+    "PP \"of this study\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n07",
+   "cond": "B",
+   "cat": "passive",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [
+    "PP \"from three monitoring stations\": con=- dep=no depTrim=no",
+    "NP \"three monitoring stations\": con=- dep=no depTrim=no"
+   ]
+  },
+  {
+   "id": "n08",
+   "cond": "B",
+   "cat": "passive",
+   "root": "optimized",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The parameters of the network\": con=- dep=ok depTrim=ok",
+    "PP \"by stochastic gradient descent\": con=- dep=ok depTrim=ok",
+    "NP \"stochastic gradient descent\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n09",
+   "cond": "B",
+   "cat": "passive",
+   "root": "shown",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"that the estimator is unbiased under mild assumptions\": con=- dep=ok depTrim=ok",
+    "PP \"under mild assumptions\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n10",
+   "cond": "B",
+   "cat": "participle",
+   "root": "captures",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"Using a multi-scale encoder\": con=- dep=ok depTrim=ok",
+    "NP \"both local and global features\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n11",
+   "cond": "B",
+   "cat": "participle",
+   "root": "generalizes",
+   "depFails": [],
+   "spanFails": [
+    "VP \"trained on synthetic data\": con=- dep=ok depTrim=ok",
+    "PP \"to real images\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n12",
+   "cond": "B",
+   "cat": "participle",
+   "root": "achieves",
+   "depFails": [],
+   "spanFails": [
+    "S|VP|PP \"Compared with the baseline\": con=- dep=ok depTrim=ok",
+    "NP \"higher accuracy\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n13",
+   "cond": "B",
+   "cat": "participle",
+   "root": "increased",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"reaching a maximum at noon\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n14",
+   "cond": "B",
+   "cat": "gerund",
+   "root": "improves",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"Removing outliers\": con=- dep=ok depTrim=ok",
+    "NP \"the stability of the estimates\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n15",
+   "cond": "B",
+   "cat": "gerund",
+   "root": "focuses",
+   "depFails": [],
+   "spanFails": [
+    "PP \"on improving the efficiency of data collection\": con=- dep=ok depTrim=ok",
+    "NP \"the efficiency of data collection\": con=- dep=ok depTrim=ok",
+    "NP|NML \"data collection\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n16",
+   "cond": "B",
+   "cat": "gerund",
+   "root": "remains",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The cost of labeling large datasets\": con=- dep=ok depTrim=ok",
+    "PP \"of labeling large datasets\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n17",
+   "cond": "B",
+   "cat": "infinitive",
+   "root": "used",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"to select the regularization parameter\": con=- dep=ok depTrim=ok",
+    "NP \"the regularization parameter\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n18",
+   "cond": "B",
+   "cat": "infinitive",
+   "root": "estimate",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"to estimate soil moisture from radar data\": con=- dep=no depTrim=ok",
+    "NP|NML \"soil moisture\": con=- dep=ok depTrim=ok",
+    "NP \"The goal of this work\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n19",
+   "cond": "B",
+   "cat": "infinitive",
+   "root": "needed",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"to confirm this hypothesis\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n20",
+   "cond": "B",
+   "cat": "relative",
+   "root": "replaced",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"that failed during the campaign\": con=- dep=ok depTrim=ok",
+    "NP \"The sensors that failed during the campaign\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n21",
+   "cond": "B",
+   "cat": "relative",
+   "root": "propose",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"in which uncertainty is propagated explicitly\": con=- dep=ok depTrim=ok",
+    "NP \"a framework in which uncertainty is propagated explicitly\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n22",
+   "cond": "B",
+   "cat": "relative",
+   "root": "dominated",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"where the fires occurred\": con=- dep=ok depTrim=ok",
+    "NP \"The region where the fires occurred\": con=- dep=ok depTrim=ok",
+    "PP \"by shrubland\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n23",
+   "cond": "B",
+   "cat": "relative",
+   "root": "labeled",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"whose values exceed the threshold\": con=- dep=ok depTrim=ok",
+    "NP \"Pixels whose values exceed the threshold\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n24",
+   "cond": "B",
+   "cat": "subordinate",
+   "root": "consistent",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"Although the dataset is small\": con=- dep=ok depTrim=ok",
+    "PP \"with previous studies\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n25",
+   "cond": "B",
+   "cat": "subordinate",
+   "root": "fail",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"If the noise level is high\": con=- dep=ok depTrim=ok",
+    "S|VP \"to converge\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n26",
+   "cond": "B",
+   "cat": "subordinate",
+   "root": "found",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"that the error decreases as the sample size increases\": con=- dep=ok depTrim=ok",
+    "SBAR \"as the sample size increases\": con=- dep=ok depTrim=ok",
+    "NP \"the sample size\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n27",
+   "cond": "B",
+   "cat": "subordinate",
+   "root": "difficult",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"Because the images were acquired at night\": con=- dep=ok depTrim=ok",
+    "NP \"cloud detection\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n28",
+   "cond": "B",
+   "cat": "coordination",
+   "root": "simple",
+   "depFails": [],
+   "spanFails": [
+    "ADJP|UCP \"simple, fast, and robust to noise\": con=- dep=no depTrim=ok",
+    "PP \"to noise\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n29",
+   "cond": "B",
+   "cat": "coordination",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [
+    "VP \"collected the data in 2020 and analyzed them in 2021\": con=- dep=no depTrim=ok",
+    "VP \"analyzed them in 2021\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n30",
+   "cond": "B",
+   "cat": "coordination",
+   "root": "computed",
+   "depFails": [],
+   "spanFails": [
+    "NP \"Precision, recall, and F1 score\": con=- dep=ok depTrim=ok",
+    "PP \"for each class\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n31",
+   "cond": "B",
+   "cat": "coordination",
+   "root": "performs",
+   "depFails": [],
+   "spanFails": [
+    "VP \"degrades on noisy inputs\": con=- dep=no depTrim=ok",
+    "PP \"on clean data\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n32",
+   "cond": "B",
+   "cat": "compound",
+   "root": "validated",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The land surface temperature retrieval algorithm\": con=- dep=ok depTrim=ok",
+    "PP \"against in situ measurements\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n33",
+   "cond": "B",
+   "cat": "compound",
+   "root": "achieve",
+   "depFails": [],
+   "spanFails": [
+    "NP \"Deep convolutional neural networks\": con=- dep=ok depTrim=ok",
+    "PP \"in image segmentation\": con=- dep=ok depTrim=ok",
+    "NP|NML \"image segmentation\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n34",
+   "cond": "B",
+   "cat": "compound",
+   "root": "derived",
+   "depFails": [],
+   "spanFails": [
+    "NP \"Burn severity maps\": con=- dep=ok depTrim=ok",
+    "NP \"the differenced normalized burn ratio\": con=- dep=no depTrim=ok",
+    "PP \"from the differenced normalized burn ratio\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n35",
+   "cond": "B",
+   "cat": "pp",
+   "root": "measured",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The distribution of particle sizes in the sample\": con=- dep=ok depTrim=ok",
+    "PP \"with a laser analyzer\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n36",
+   "cond": "B",
+   "cat": "pp",
+   "root": "proceeds",
+   "depFails": [],
+   "spanFails": [
+    "PP \"Under these conditions\": con=- dep=ok depTrim=ok",
+    "PP \"without a catalyst\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n37",
+   "cond": "B",
+   "cat": "pp",
+   "root": "require",
+   "depFails": [],
+   "spanFails": [
+    "PP \"In contrast to previous approaches\": con=- dep=ok depTrim=ok",
+    "NP \"labeled data\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n38",
+   "cond": "B",
+   "cat": "ambiguous",
+   "root": "observed",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the patterns || the patterns with a high-resolution microscope\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n39",
+   "cond": "B",
+   "cat": "ambiguous",
+   "root": "examined",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the effect of temperature on growth rates || the effect of temperature\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n40",
+   "cond": "B",
+   "cat": "ambiguous",
+   "root": "analyzed",
+   "depFails": [],
+   "spanFails": [
+    "VP \"taken after the fire\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n41",
+   "cond": "B",
+   "cat": "title",
+   "root": "Learning",
+   "depFails": [],
+   "spanFails": [
+    "PP \"for Burned Area Mapping from Multispectral Satellite Imagery || for Burned Area Mapping\": con=- dep=ok depTrim=ok",
+    "NP|NML \"Burned Area Mapping\": con=- dep=no depTrim=no"
+   ]
+  },
+  {
+   "id": "n42",
+   "cond": "B",
+   "cat": "title",
+   "root": "Study",
+   "depFails": [],
+   "spanFails": [
+    "PP \"of Interpolation Methods for Precipitation Data || of Interpolation Methods\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n43",
+   "cond": "B",
+   "cat": "title",
+   "root": "Models",
+   "depFails": [],
+   "spanFails": [
+    "ADJP \"Robust and Interpretable\": con=- dep=ok depTrim=ok",
+    "NP \"A Survey\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n44",
+   "cond": "B",
+   "cat": "caption",
+   "root": "Figure",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the predicted and observed values || the predicted and observed values for the test set\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n45",
+   "cond": "B",
+   "cat": "caption",
+   "root": "Table",
+   "depFails": [],
+   "spanFails": [
+    "NP \"Accuracy of each classifier on the validation set\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n46",
+   "cond": "B",
+   "cat": "caption",
+   "root": "Fig.",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the estimated burned area || the estimated burned area in 2023\": con=- dep=no depTrim=ok",
+    "PP \"in 2023\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n47",
+   "cond": "B",
+   "cat": "math",
+   "root": "minimized",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"when MATH_EXPR and β is small\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n48",
+   "cond": "B",
+   "cat": "math",
+   "root": "define",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"where ŷ denotes the predicted value\": con=- dep=ok depTrim=ok",
+    "NP \"the predicted value\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n49",
+   "cond": "B",
+   "cat": "math",
+   "root": "shows",
+   "depFails": [
+    "n: token missing"
+   ],
+   "spanFails": [
+    "unmappable: that the variance decreases with n"
+   ]
+  },
+  {
+   "id": "n50",
+   "cond": "B",
+   "cat": "fragment",
+   "root": "effect",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n51",
+   "cond": "B",
+   "cat": "fragment",
+   "root": "observed",
+   "depFails": [],
+   "spanFails": [
+    "PP \"in the previous experiments\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n52",
+   "cond": "B",
+   "cat": "fragment",
+   "root": "applied",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n53",
+   "cond": "B",
+   "cat": "long",
+   "root": "quantified",
+   "depFails": [
+    "influences -> how advcl:relcl (gold quantified ccomp)"
+   ],
+   "spanFails": [
+    "SBAR \"Although several studies have reported that vegetation recovery after wildfires depends strongly on pre-fire conditions\": con=- dep=ok depTrim=ok",
+    "SBAR \"which varies considerably between years\": con=- dep=ok depTrim=ok",
+    "NP \"the rate at which canopy cover returns to its original level\": con=- dep=ok depTrim=ok",
+    "SBAR \"how the timing of the first post-fire rainfall, which varies considerably between years, influences the rate at which canopy cover returns to its original level\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n54",
+   "cond": "B",
+   "cat": "long",
+   "root": "reduces",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"which combines a physically based radiative transfer model with a data-driven correction trained on field observations collected over three growing seasons\": con=- dep=ok depTrim=ok",
+    "VP \"trained on field observations collected over three growing seasons\": con=- dep=ok depTrim=ok",
+    "NP \"the retrieval error\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n55",
+   "cond": "B",
+   "cat": "multi",
+   "root": "summarized",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 2
+  },
+  {
+   "id": "n56",
+   "cond": "B",
+   "cat": "multi",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 2
+  },
+  {
+   "id": "n57",
+   "cond": "B",
+   "cat": "multi",
+   "root": "reported",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 3
+  },
+  {
+   "id": "k1",
+   "cond": "B",
+   "cat": "known",
+   "root": "set",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"to prevent overfitting during model training\": con=- dep=ok depTrim=ok",
+    "PP \"during model training\": con=- dep=ok depTrim=ok",
+    "NP|NML \"model training\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "k2",
+   "cond": "B",
+   "cat": "known",
+   "root": "limited",
+   "depFails": [],
+   "spanFails": [
+    "VP|S \"offering improved spatial accuracy\": con=- dep=ok depTrim=ok",
+    "PP \"by the availability of training data\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "k3",
+   "cond": "B",
+   "cat": "known",
+   "root": "approaches",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"As the number of observations increases\": con=- dep=ok depTrim=ok",
+    "NP \"the number of observations\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "k4",
+   "cond": "B",
+   "cat": "known",
+   "root": "improves",
+   "depFails": [],
+   "spanFails": [
+    "NP|NML \"burned area mapping\": con=- dep=no depTrim=ok",
+    "PP \"by combining multiple prediction models\": con=- dep=ok depTrim=ok",
+    "NP \"multiple prediction models\": con=- dep=ok depTrim=ok",
+    "NP \"the robustness of burned area mapping\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "k5",
+   "cond": "B",
+   "cat": "known",
+   "root": "conditions",
+   "depFails": [],
+   "spanFails": [
+    "PP \"Under different environmental conditions\": con=- dep=ok depTrim=ok",
+    "NP \"different environmental conditions\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n01",
+   "cond": "C",
+   "cat": "pattern-SV",
+   "root": "converges",
+   "depFails": [],
+   "spanFails": [
+    "VP \"converges rapidly\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n02",
+   "cond": "C",
+   "cat": "pattern-SVC",
+   "root": "remains",
+   "depFails": [],
+   "spanFails": [
+    "NP \"all test sites\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n03",
+   "cond": "C",
+   "cat": "pattern-SVO",
+   "root": "reduces",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n04",
+   "cond": "C",
+   "cat": "pattern-SVOO",
+   "root": "gave",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n05",
+   "cond": "C",
+   "cat": "pattern-SVOC",
+   "root": "make",
+   "depFails": [
+    "attractive -> approach amod (gold make xcomp)"
+   ],
+   "spanFails": [
+    "NP \"the proposed approach\": con=ok dep=no depTrim=no"
+   ]
+  },
+  {
+   "id": "n06",
+   "cond": "C",
+   "cat": "pattern-SVC",
+   "root": "size",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the small sample size\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n07",
+   "cond": "C",
+   "cat": "passive",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [
+    "NP \"three monitoring stations\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n08",
+   "cond": "C",
+   "cat": "passive",
+   "root": "optimized",
+   "depFails": [],
+   "spanFails": [
+    "NP \"stochastic gradient descent\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n09",
+   "cond": "C",
+   "cat": "passive",
+   "root": "shown",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n10",
+   "cond": "C",
+   "cat": "participle",
+   "root": "captures",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n11",
+   "cond": "C",
+   "cat": "participle",
+   "root": "generalizes",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n12",
+   "cond": "C",
+   "cat": "participle",
+   "root": "achieves",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n13",
+   "cond": "C",
+   "cat": "participle",
+   "root": "increased",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n14",
+   "cond": "C",
+   "cat": "gerund",
+   "root": "improves",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n15",
+   "cond": "C",
+   "cat": "gerund",
+   "root": "focuses",
+   "depFails": [],
+   "spanFails": [
+    "NP|NML \"data collection\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n16",
+   "cond": "C",
+   "cat": "gerund",
+   "root": "remains",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n17",
+   "cond": "C",
+   "cat": "infinitive",
+   "root": "used",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n18",
+   "cond": "C",
+   "cat": "infinitive",
+   "root": "estimate",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"to estimate soil moisture from radar data\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n19",
+   "cond": "C",
+   "cat": "infinitive",
+   "root": "needed",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n20",
+   "cond": "C",
+   "cat": "relative",
+   "root": "replaced",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n21",
+   "cond": "C",
+   "cat": "relative",
+   "root": "propose",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n22",
+   "cond": "C",
+   "cat": "relative",
+   "root": "dominated",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n23",
+   "cond": "C",
+   "cat": "relative",
+   "root": "labeled",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n24",
+   "cond": "C",
+   "cat": "subordinate",
+   "root": "consistent",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n25",
+   "cond": "C",
+   "cat": "subordinate",
+   "root": "fail",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n26",
+   "cond": "C",
+   "cat": "subordinate",
+   "root": "found",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n27",
+   "cond": "C",
+   "cat": "subordinate",
+   "root": "difficult",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n28",
+   "cond": "C",
+   "cat": "coordination",
+   "root": "simple",
+   "depFails": [],
+   "spanFails": [
+    "ADJP|UCP \"simple, fast, and robust to noise\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n29",
+   "cond": "C",
+   "cat": "coordination",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [
+    "VP \"collected the data in 2020 and analyzed them in 2021\": con=ok dep=no depTrim=ok",
+    "VP \"analyzed them in 2021\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n30",
+   "cond": "C",
+   "cat": "coordination",
+   "root": "computed",
+   "depFails": [],
+   "spanFails": [
+    "NP \"Precision, recall, and F1 score\": con=label dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n31",
+   "cond": "C",
+   "cat": "coordination",
+   "root": "performs",
+   "depFails": [],
+   "spanFails": [
+    "VP \"degrades on noisy inputs\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n32",
+   "cond": "C",
+   "cat": "compound",
+   "root": "validated",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n33",
+   "cond": "C",
+   "cat": "compound",
+   "root": "achieve",
+   "depFails": [],
+   "spanFails": [
+    "NP|NML \"image segmentation\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n34",
+   "cond": "C",
+   "cat": "compound",
+   "root": "derived",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the differenced normalized burn ratio\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n35",
+   "cond": "C",
+   "cat": "pp",
+   "root": "measured",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n36",
+   "cond": "C",
+   "cat": "pp",
+   "root": "proceeds",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n37",
+   "cond": "C",
+   "cat": "pp",
+   "root": "require",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n38",
+   "cond": "C",
+   "cat": "ambiguous",
+   "root": "observed",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n39",
+   "cond": "C",
+   "cat": "ambiguous",
+   "root": "examined",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n40",
+   "cond": "C",
+   "cat": "ambiguous",
+   "root": "analyzed",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n41",
+   "cond": "C",
+   "cat": "title",
+   "root": "Learning",
+   "depFails": [],
+   "spanFails": [
+    "NP|NML \"Burned Area Mapping\": con=ok dep=no depTrim=no"
+   ]
+  },
+  {
+   "id": "n42",
+   "cond": "C",
+   "cat": "title",
+   "root": "Study",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n43",
+   "cond": "C",
+   "cat": "title",
+   "root": "Models",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n44",
+   "cond": "C",
+   "cat": "caption",
+   "root": "Figure",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the predicted and observed values || the predicted and observed values for the test set\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n45",
+   "cond": "C",
+   "cat": "caption",
+   "root": "Table",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n46",
+   "cond": "C",
+   "cat": "caption",
+   "root": "distribution",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the estimated burned area || the estimated burned area in 2023\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n47",
+   "cond": "C",
+   "cat": "math",
+   "root": "minimized",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n48",
+   "cond": "C",
+   "cat": "math",
+   "root": "define",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n49",
+   "cond": "C",
+   "cat": "math",
+   "root": "shows",
+   "depFails": [
+    "n: token missing"
+   ],
+   "spanFails": [
+    "unmappable: that the variance decreases with n"
+   ]
+  },
+  {
+   "id": "n50",
+   "cond": "C",
+   "cat": "fragment",
+   "root": "effect",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n51",
+   "cond": "C",
+   "cat": "fragment",
+   "root": "observed",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n52",
+   "cond": "C",
+   "cat": "fragment",
+   "root": "applied",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n53",
+   "cond": "C",
+   "cat": "long",
+   "root": "quantified",
+   "depFails": [
+    "depends -> reported advcl (gold reported ccomp)",
+    "influences -> how advcl:relcl (gold quantified ccomp)"
+   ],
+   "spanFails": []
+  },
+  {
+   "id": "n54",
+   "cond": "C",
+   "cat": "long",
+   "root": "reduces",
+   "depFails": [
+    "correction -> model nmod (gold combines obl)"
+   ],
+   "spanFails": []
+  },
+  {
+   "id": "n55",
+   "cond": "C",
+   "cat": "multi",
+   "root": "summarized",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 2
+  },
+  {
+   "id": "n56",
+   "cond": "C",
+   "cat": "multi",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 2
+  },
+  {
+   "id": "n57",
+   "cond": "C",
+   "cat": "multi",
+   "root": "reported",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 2
+  },
+  {
+   "id": "k1",
+   "cond": "C",
+   "cat": "known",
+   "root": "set",
+   "depFails": [
+    "overfitting -> prevent xcomp (gold prevent obj)"
+   ],
+   "spanFails": [
+    "NP|NML \"model training\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "k2",
+   "cond": "C",
+   "cat": "known",
+   "root": "limited",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "k3",
+   "cond": "C",
+   "cat": "known",
+   "root": "approaches",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "k4",
+   "cond": "C",
+   "cat": "known",
+   "root": "improves",
+   "depFails": [],
+   "spanFails": [
+    "NP|NML \"burned area mapping\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "k5",
+   "cond": "C",
+   "cat": "known",
+   "root": "conditions",
+   "depFails": [],
+   "spanFails": [
+    "NP \"different environmental conditions\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n01",
+   "cond": "D",
+   "cat": "pattern-SV",
+   "root": "converges",
+   "depFails": [],
+   "spanFails": [
+    "VP \"converges rapidly\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n02",
+   "cond": "D",
+   "cat": "pattern-SVC",
+   "root": "remains",
+   "depFails": [],
+   "spanFails": [
+    "NP \"all test sites\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n03",
+   "cond": "D",
+   "cat": "pattern-SVO",
+   "root": "reduces",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n04",
+   "cond": "D",
+   "cat": "pattern-SVOO",
+   "root": "gave",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n05",
+   "cond": "D",
+   "cat": "pattern-SVOC",
+   "root": "make",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n06",
+   "cond": "D",
+   "cat": "pattern-SVC",
+   "root": "size",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the small sample size\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n07",
+   "cond": "D",
+   "cat": "passive",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [
+    "PP \"from three monitoring stations\": con=ok dep=no depTrim=no",
+    "NP \"three monitoring stations\": con=ok dep=no depTrim=no"
+   ]
+  },
+  {
+   "id": "n08",
+   "cond": "D",
+   "cat": "passive",
+   "root": "optimized",
+   "depFails": [],
+   "spanFails": [
+    "NP \"stochastic gradient descent\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n09",
+   "cond": "D",
+   "cat": "passive",
+   "root": "shown",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n10",
+   "cond": "D",
+   "cat": "participle",
+   "root": "captures",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n11",
+   "cond": "D",
+   "cat": "participle",
+   "root": "generalizes",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n12",
+   "cond": "D",
+   "cat": "participle",
+   "root": "achieves",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n13",
+   "cond": "D",
+   "cat": "participle",
+   "root": "increased",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n14",
+   "cond": "D",
+   "cat": "gerund",
+   "root": "improves",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n15",
+   "cond": "D",
+   "cat": "gerund",
+   "root": "focuses",
+   "depFails": [],
+   "spanFails": [
+    "NP|NML \"data collection\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n16",
+   "cond": "D",
+   "cat": "gerund",
+   "root": "remains",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n17",
+   "cond": "D",
+   "cat": "infinitive",
+   "root": "used",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n18",
+   "cond": "D",
+   "cat": "infinitive",
+   "root": "estimate",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"to estimate soil moisture from radar data\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n19",
+   "cond": "D",
+   "cat": "infinitive",
+   "root": "needed",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n20",
+   "cond": "D",
+   "cat": "relative",
+   "root": "replaced",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n21",
+   "cond": "D",
+   "cat": "relative",
+   "root": "propose",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n22",
+   "cond": "D",
+   "cat": "relative",
+   "root": "dominated",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n23",
+   "cond": "D",
+   "cat": "relative",
+   "root": "labeled",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n24",
+   "cond": "D",
+   "cat": "subordinate",
+   "root": "consistent",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n25",
+   "cond": "D",
+   "cat": "subordinate",
+   "root": "fail",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n26",
+   "cond": "D",
+   "cat": "subordinate",
+   "root": "found",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n27",
+   "cond": "D",
+   "cat": "subordinate",
+   "root": "difficult",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n28",
+   "cond": "D",
+   "cat": "coordination",
+   "root": "simple",
+   "depFails": [],
+   "spanFails": [
+    "ADJP|UCP \"simple, fast, and robust to noise\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n29",
+   "cond": "D",
+   "cat": "coordination",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [
+    "VP \"collected the data in 2020 and analyzed them in 2021\": con=ok dep=no depTrim=ok",
+    "VP \"analyzed them in 2021\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n30",
+   "cond": "D",
+   "cat": "coordination",
+   "root": "computed",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n31",
+   "cond": "D",
+   "cat": "coordination",
+   "root": "performs",
+   "depFails": [],
+   "spanFails": [
+    "VP \"degrades on noisy inputs\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n32",
+   "cond": "D",
+   "cat": "compound",
+   "root": "validated",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n33",
+   "cond": "D",
+   "cat": "compound",
+   "root": "achieve",
+   "depFails": [],
+   "spanFails": [
+    "NP|NML \"image segmentation\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n34",
+   "cond": "D",
+   "cat": "compound",
+   "root": "derived",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the differenced normalized burn ratio\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n35",
+   "cond": "D",
+   "cat": "pp",
+   "root": "measured",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n36",
+   "cond": "D",
+   "cat": "pp",
+   "root": "proceeds",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n37",
+   "cond": "D",
+   "cat": "pp",
+   "root": "require",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n38",
+   "cond": "D",
+   "cat": "ambiguous",
+   "root": "observed",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n39",
+   "cond": "D",
+   "cat": "ambiguous",
+   "root": "examined",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n40",
+   "cond": "D",
+   "cat": "ambiguous",
+   "root": "analyzed",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n41",
+   "cond": "D",
+   "cat": "title",
+   "root": "Learning",
+   "depFails": [],
+   "spanFails": [
+    "NP|NML \"Burned Area Mapping\": con=ok dep=no depTrim=no"
+   ]
+  },
+  {
+   "id": "n42",
+   "cond": "D",
+   "cat": "title",
+   "root": "Study",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n43",
+   "cond": "D",
+   "cat": "title",
+   "root": "Models",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n44",
+   "cond": "D",
+   "cat": "caption",
+   "root": "Figure",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the predicted and observed values || the predicted and observed values for the test set\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n45",
+   "cond": "D",
+   "cat": "caption",
+   "root": "Table",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n46",
+   "cond": "D",
+   "cat": "caption",
+   "root": "Fig.",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the estimated burned area || the estimated burned area in 2023\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n47",
+   "cond": "D",
+   "cat": "math",
+   "root": "minimized",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n48",
+   "cond": "D",
+   "cat": "math",
+   "root": "define",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n49",
+   "cond": "D",
+   "cat": "math",
+   "root": "shows",
+   "depFails": [
+    "n: token missing"
+   ],
+   "spanFails": [
+    "unmappable: that the variance decreases with n"
+   ]
+  },
+  {
+   "id": "n50",
+   "cond": "D",
+   "cat": "fragment",
+   "root": "effect",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n51",
+   "cond": "D",
+   "cat": "fragment",
+   "root": "observed",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n52",
+   "cond": "D",
+   "cat": "fragment",
+   "root": "applied",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n53",
+   "cond": "D",
+   "cat": "long",
+   "root": "quantified",
+   "depFails": [
+    "influences -> how advcl:relcl (gold quantified ccomp)"
+   ],
+   "spanFails": []
+  },
+  {
+   "id": "n54",
+   "cond": "D",
+   "cat": "long",
+   "root": "reduces",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n55",
+   "cond": "D",
+   "cat": "multi",
+   "root": "summarized",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 2
+  },
+  {
+   "id": "n56",
+   "cond": "D",
+   "cat": "multi",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 2
+  },
+  {
+   "id": "n57",
+   "cond": "D",
+   "cat": "multi",
+   "root": "reported",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 3
+  },
+  {
+   "id": "k1",
+   "cond": "D",
+   "cat": "known",
+   "root": "set",
+   "depFails": [],
+   "spanFails": [
+    "NP|NML \"model training\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "k2",
+   "cond": "D",
+   "cat": "known",
+   "root": "limited",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "k3",
+   "cond": "D",
+   "cat": "known",
+   "root": "approaches",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "k4",
+   "cond": "D",
+   "cat": "known",
+   "root": "improves",
+   "depFails": [],
+   "spanFails": [
+    "NP|NML \"burned area mapping\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "k5",
+   "cond": "D",
+   "cat": "known",
+   "root": "conditions",
+   "depFails": [],
+   "spanFails": [
+    "NP \"different environmental conditions\": con=ok dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n01",
+   "cond": "Bt",
+   "cat": "pattern-SV",
+   "root": "converges",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The proposed algorithm\": con=- dep=ok depTrim=ok",
+    "VP \"converges rapidly\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n02",
+   "cond": "Bt",
+   "cat": "pattern-SVC",
+   "root": "remains",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The resulting error\": con=- dep=ok depTrim=ok",
+    "PP \"across all test sites\": con=- dep=ok depTrim=ok",
+    "NP \"all test sites\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n03",
+   "cond": "Bt",
+   "cat": "pattern-SVO",
+   "root": "reduces",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the computational cost of inference\": con=- dep=ok depTrim=ok",
+    "PP \"of inference\": con=- dep=ok depTrim=ok",
+    "PP \"by a factor of two\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n04",
+   "cond": "Bt",
+   "cat": "pattern-SVOO",
+   "root": "gave",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the authors\": con=- dep=ok depTrim=ok",
+    "NP \"several useful suggestions\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n05",
+   "cond": "Bt",
+   "cat": "pattern-SVOC",
+   "root": "make",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the proposed approach\": con=- dep=ok depTrim=ok",
+    "PP \"for operational use\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n06",
+   "cond": "Bt",
+   "cat": "pattern-SVC",
+   "root": "size",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The main limitation of this study\": con=- dep=ok depTrim=ok",
+    "NP \"the small sample size\": con=- dep=no depTrim=ok",
+    "PP \"of this study\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n07",
+   "cond": "Bt",
+   "cat": "passive",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [
+    "PP \"from three monitoring stations\": con=- dep=no depTrim=no",
+    "NP \"three monitoring stations\": con=- dep=no depTrim=no"
+   ]
+  },
+  {
+   "id": "n08",
+   "cond": "Bt",
+   "cat": "passive",
+   "root": "optimized",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The parameters of the network\": con=- dep=ok depTrim=ok",
+    "PP \"by stochastic gradient descent\": con=- dep=ok depTrim=ok",
+    "NP \"stochastic gradient descent\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n09",
+   "cond": "Bt",
+   "cat": "passive",
+   "root": "shown",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"that the estimator is unbiased under mild assumptions\": con=- dep=ok depTrim=ok",
+    "PP \"under mild assumptions\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n10",
+   "cond": "Bt",
+   "cat": "participle",
+   "root": "captures",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"Using a multi-scale encoder\": con=- dep=ok depTrim=ok",
+    "NP \"both local and global features\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n11",
+   "cond": "Bt",
+   "cat": "participle",
+   "root": "generalizes",
+   "depFails": [],
+   "spanFails": [
+    "VP \"trained on synthetic data\": con=- dep=ok depTrim=ok",
+    "PP \"to real images\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n12",
+   "cond": "Bt",
+   "cat": "participle",
+   "root": "achieves",
+   "depFails": [],
+   "spanFails": [
+    "S|VP|PP \"Compared with the baseline\": con=- dep=ok depTrim=ok",
+    "NP \"higher accuracy\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n13",
+   "cond": "Bt",
+   "cat": "participle",
+   "root": "increased",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"reaching a maximum at noon\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n14",
+   "cond": "Bt",
+   "cat": "gerund",
+   "root": "improves",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"Removing outliers\": con=- dep=ok depTrim=ok",
+    "NP \"the stability of the estimates\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n15",
+   "cond": "Bt",
+   "cat": "gerund",
+   "root": "focuses",
+   "depFails": [],
+   "spanFails": [
+    "PP \"on improving the efficiency of data collection\": con=- dep=ok depTrim=ok",
+    "NP \"the efficiency of data collection\": con=- dep=ok depTrim=ok",
+    "NP|NML \"data collection\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n16",
+   "cond": "Bt",
+   "cat": "gerund",
+   "root": "remains",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The cost of labeling large datasets\": con=- dep=ok depTrim=ok",
+    "PP \"of labeling large datasets\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n17",
+   "cond": "Bt",
+   "cat": "infinitive",
+   "root": "used",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"to select the regularization parameter\": con=- dep=ok depTrim=ok",
+    "NP \"the regularization parameter\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n18",
+   "cond": "Bt",
+   "cat": "infinitive",
+   "root": "estimate",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"to estimate soil moisture from radar data\": con=- dep=no depTrim=ok",
+    "NP|NML \"soil moisture\": con=- dep=ok depTrim=ok",
+    "NP \"The goal of this work\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n19",
+   "cond": "Bt",
+   "cat": "infinitive",
+   "root": "needed",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"to confirm this hypothesis\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n20",
+   "cond": "Bt",
+   "cat": "relative",
+   "root": "replaced",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"that failed during the campaign\": con=- dep=ok depTrim=ok",
+    "NP \"The sensors that failed during the campaign\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n21",
+   "cond": "Bt",
+   "cat": "relative",
+   "root": "propose",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"in which uncertainty is propagated explicitly\": con=- dep=ok depTrim=ok",
+    "NP \"a framework in which uncertainty is propagated explicitly\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n22",
+   "cond": "Bt",
+   "cat": "relative",
+   "root": "dominated",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"where the fires occurred\": con=- dep=ok depTrim=ok",
+    "NP \"The region where the fires occurred\": con=- dep=ok depTrim=ok",
+    "PP \"by shrubland\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n23",
+   "cond": "Bt",
+   "cat": "relative",
+   "root": "labeled",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"whose values exceed the threshold\": con=- dep=ok depTrim=ok",
+    "NP \"Pixels whose values exceed the threshold\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n24",
+   "cond": "Bt",
+   "cat": "subordinate",
+   "root": "consistent",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"Although the dataset is small\": con=- dep=ok depTrim=ok",
+    "PP \"with previous studies\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n25",
+   "cond": "Bt",
+   "cat": "subordinate",
+   "root": "fail",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"If the noise level is high\": con=- dep=ok depTrim=ok",
+    "S|VP \"to converge\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n26",
+   "cond": "Bt",
+   "cat": "subordinate",
+   "root": "found",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"that the error decreases as the sample size increases\": con=- dep=ok depTrim=ok",
+    "SBAR \"as the sample size increases\": con=- dep=ok depTrim=ok",
+    "NP \"the sample size\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n27",
+   "cond": "Bt",
+   "cat": "subordinate",
+   "root": "difficult",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"Because the images were acquired at night\": con=- dep=ok depTrim=ok",
+    "NP \"cloud detection\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n28",
+   "cond": "Bt",
+   "cat": "coordination",
+   "root": "simple",
+   "depFails": [],
+   "spanFails": [
+    "ADJP|UCP \"simple, fast, and robust to noise\": con=- dep=no depTrim=ok",
+    "PP \"to noise\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n29",
+   "cond": "Bt",
+   "cat": "coordination",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [
+    "VP \"collected the data in 2020 and analyzed them in 2021\": con=- dep=no depTrim=ok",
+    "VP \"analyzed them in 2021\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n30",
+   "cond": "Bt",
+   "cat": "coordination",
+   "root": "computed",
+   "depFails": [],
+   "spanFails": [
+    "NP \"Precision, recall, and F1 score\": con=- dep=ok depTrim=ok",
+    "PP \"for each class\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n31",
+   "cond": "Bt",
+   "cat": "coordination",
+   "root": "performs",
+   "depFails": [],
+   "spanFails": [
+    "VP \"degrades on noisy inputs\": con=- dep=no depTrim=ok",
+    "PP \"on clean data\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n32",
+   "cond": "Bt",
+   "cat": "compound",
+   "root": "validated",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The land surface temperature retrieval algorithm\": con=- dep=ok depTrim=ok",
+    "PP \"against in situ measurements\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n33",
+   "cond": "Bt",
+   "cat": "compound",
+   "root": "achieve",
+   "depFails": [],
+   "spanFails": [
+    "NP \"Deep convolutional neural networks\": con=- dep=ok depTrim=ok",
+    "PP \"in image segmentation\": con=- dep=ok depTrim=ok",
+    "NP|NML \"image segmentation\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n34",
+   "cond": "Bt",
+   "cat": "compound",
+   "root": "derived",
+   "depFails": [],
+   "spanFails": [
+    "NP \"Burn severity maps\": con=- dep=ok depTrim=ok",
+    "NP \"the differenced normalized burn ratio\": con=- dep=no depTrim=ok",
+    "PP \"from the differenced normalized burn ratio\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n35",
+   "cond": "Bt",
+   "cat": "pp",
+   "root": "measured",
+   "depFails": [],
+   "spanFails": [
+    "NP \"The distribution of particle sizes in the sample\": con=- dep=ok depTrim=ok",
+    "PP \"with a laser analyzer\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n36",
+   "cond": "Bt",
+   "cat": "pp",
+   "root": "proceeds",
+   "depFails": [],
+   "spanFails": [
+    "PP \"Under these conditions\": con=- dep=ok depTrim=ok",
+    "PP \"without a catalyst\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n37",
+   "cond": "Bt",
+   "cat": "pp",
+   "root": "require",
+   "depFails": [],
+   "spanFails": [
+    "PP \"In contrast to previous approaches\": con=- dep=ok depTrim=ok",
+    "NP \"labeled data\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n38",
+   "cond": "Bt",
+   "cat": "ambiguous",
+   "root": "observed",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the patterns || the patterns with a high-resolution microscope\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n39",
+   "cond": "Bt",
+   "cat": "ambiguous",
+   "root": "examined",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the effect of temperature on growth rates || the effect of temperature\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n40",
+   "cond": "Bt",
+   "cat": "ambiguous",
+   "root": "analyzed",
+   "depFails": [],
+   "spanFails": [
+    "VP \"taken after the fire\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n41",
+   "cond": "Bt",
+   "cat": "title",
+   "root": "Learning",
+   "depFails": [],
+   "spanFails": [
+    "PP \"for Burned Area Mapping from Multispectral Satellite Imagery || for Burned Area Mapping\": con=- dep=ok depTrim=ok",
+    "NP|NML \"Burned Area Mapping\": con=- dep=no depTrim=no"
+   ]
+  },
+  {
+   "id": "n42",
+   "cond": "Bt",
+   "cat": "title",
+   "root": "Study",
+   "depFails": [],
+   "spanFails": [
+    "PP \"of Interpolation Methods for Precipitation Data || of Interpolation Methods\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n43",
+   "cond": "Bt",
+   "cat": "title",
+   "root": "Models",
+   "depFails": [],
+   "spanFails": [
+    "ADJP \"Robust and Interpretable\": con=- dep=ok depTrim=ok",
+    "NP \"A Survey\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n44",
+   "cond": "Bt",
+   "cat": "caption",
+   "root": "Figure",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the predicted and observed values || the predicted and observed values for the test set\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "n45",
+   "cond": "Bt",
+   "cat": "caption",
+   "root": "Table",
+   "depFails": [],
+   "spanFails": [
+    "NP \"Accuracy of each classifier on the validation set\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n46",
+   "cond": "Bt",
+   "cat": "caption",
+   "root": "Fig.",
+   "depFails": [],
+   "spanFails": [
+    "NP \"the estimated burned area || the estimated burned area in 2023\": con=- dep=no depTrim=ok",
+    "PP \"in 2023\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n47",
+   "cond": "Bt",
+   "cat": "math",
+   "root": "minimized",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"when MATH_EXPR and β is small\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n48",
+   "cond": "Bt",
+   "cat": "math",
+   "root": "define",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"where ŷ denotes the predicted value\": con=- dep=ok depTrim=ok",
+    "NP \"the predicted value\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n49",
+   "cond": "Bt",
+   "cat": "math",
+   "root": "shows",
+   "depFails": [
+    "n: token missing"
+   ],
+   "spanFails": [
+    "unmappable: that the variance decreases with n"
+   ]
+  },
+  {
+   "id": "n50",
+   "cond": "Bt",
+   "cat": "fragment",
+   "root": "effect",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n51",
+   "cond": "Bt",
+   "cat": "fragment",
+   "root": "observed",
+   "depFails": [],
+   "spanFails": [
+    "PP \"in the previous experiments\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n52",
+   "cond": "Bt",
+   "cat": "fragment",
+   "root": "applied",
+   "depFails": [],
+   "spanFails": []
+  },
+  {
+   "id": "n53",
+   "cond": "Bt",
+   "cat": "long",
+   "root": "quantified",
+   "depFails": [
+    "influences -> how advcl:relcl (gold quantified ccomp)"
+   ],
+   "spanFails": [
+    "SBAR \"Although several studies have reported that vegetation recovery after wildfires depends strongly on pre-fire conditions\": con=- dep=ok depTrim=ok",
+    "SBAR \"which varies considerably between years\": con=- dep=ok depTrim=ok",
+    "NP \"the rate at which canopy cover returns to its original level\": con=- dep=ok depTrim=ok",
+    "SBAR \"how the timing of the first post-fire rainfall, which varies considerably between years, influences the rate at which canopy cover returns to its original level\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n54",
+   "cond": "Bt",
+   "cat": "long",
+   "root": "reduces",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"which combines a physically based radiative transfer model with a data-driven correction trained on field observations collected over three growing seasons\": con=- dep=ok depTrim=ok",
+    "VP \"trained on field observations collected over three growing seasons\": con=- dep=ok depTrim=ok",
+    "NP \"the retrieval error\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "n55",
+   "cond": "Bt",
+   "cat": "multi",
+   "root": "summarized",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 2
+  },
+  {
+   "id": "n56",
+   "cond": "Bt",
+   "cat": "multi",
+   "root": "collected",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 2
+  },
+  {
+   "id": "n57",
+   "cond": "Bt",
+   "cat": "multi",
+   "root": "reported",
+   "depFails": [],
+   "spanFails": [],
+   "ssplit": 2
+  },
+  {
+   "id": "k1",
+   "cond": "Bt",
+   "cat": "known",
+   "root": "set",
+   "depFails": [],
+   "spanFails": [
+    "S|VP \"to prevent overfitting during model training\": con=- dep=ok depTrim=ok",
+    "PP \"during model training\": con=- dep=ok depTrim=ok",
+    "NP|NML \"model training\": con=- dep=no depTrim=ok"
+   ]
+  },
+  {
+   "id": "k2",
+   "cond": "Bt",
+   "cat": "known",
+   "root": "limited",
+   "depFails": [],
+   "spanFails": [
+    "VP|S \"offering improved spatial accuracy\": con=- dep=ok depTrim=ok",
+    "PP \"by the availability of training data\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "k3",
+   "cond": "Bt",
+   "cat": "known",
+   "root": "approaches",
+   "depFails": [],
+   "spanFails": [
+    "SBAR \"As the number of observations increases\": con=- dep=ok depTrim=ok",
+    "NP \"the number of observations\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "k4",
+   "cond": "Bt",
+   "cat": "known",
+   "root": "improves",
+   "depFails": [],
+   "spanFails": [
+    "NP|NML \"burned area mapping\": con=- dep=no depTrim=ok",
+    "PP \"by combining multiple prediction models\": con=- dep=ok depTrim=ok",
+    "NP \"multiple prediction models\": con=- dep=ok depTrim=ok",
+    "NP \"the robustness of burned area mapping\": con=- dep=ok depTrim=ok"
+   ]
+  },
+  {
+   "id": "k5",
+   "cond": "Bt",
+   "cat": "known",
+   "root": "conditions",
+   "depFails": [],
+   "spanFails": [
+    "PP \"Under different environmental conditions\": con=- dep=ok depTrim=ok",
+    "NP \"different environmental conditions\": con=- dep=no depTrim=ok"
+   ]
+  }
+ ],
+ "constituencyChangesDependency": {
+  "AvsC": "293/293 identical",
+  "BvsD": "293/293 identical"
+ },
+ "existingRawChangesVsA": {
+  "B": {
+   "inputs": 232,
+   "tokenizationChanged": 4,
+   "rootChanged": 5,
+   "anyHeadOrRelChanged": 58,
+   "wordsCompared": 2867,
+   "headChanged": 108,
+   "relChanged": 82,
+   "uposChanged": 34,
+   "xposChanged": 49,
+   "featsChanged": 42
+  },
+  "C": {
+   "inputs": 232,
+   "tokenizationChanged": 0,
+   "rootChanged": 0,
+   "anyHeadOrRelChanged": 0,
+   "wordsCompared": 2927,
+   "headChanged": 0,
+   "relChanged": 0,
+   "uposChanged": 0,
+   "xposChanged": 0,
+   "featsChanged": 0
+  },
+  "D": {
+   "inputs": 232,
+   "tokenizationChanged": 4,
+   "rootChanged": 5,
+   "anyHeadOrRelChanged": 58,
+   "wordsCompared": 2867,
+   "headChanged": 108,
+   "relChanged": 82,
+   "uposChanged": 34,
+   "xposChanged": 49,
+   "featsChanged": 42
+  },
+  "Bt": {
+   "inputs": 232,
+   "tokenizationChanged": 0,
+   "rootChanged": 5,
+   "anyHeadOrRelChanged": 61,
+   "wordsCompared": 2927,
+   "headChanged": 115,
+   "relChanged": 85,
+   "uposChanged": 34,
+   "xposChanged": 49,
+   "featsChanged": 42
+  }
+ }
+}

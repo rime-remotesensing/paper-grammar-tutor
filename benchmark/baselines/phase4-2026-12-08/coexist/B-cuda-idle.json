@@ -1,0 +1,102 @@
+{
+ "label": "B-cuda-idle",
+ "parser": {
+  "config": "B",
+  "device": "cuda",
+  "concurrentLoad": false
+ },
+ "warmup": {
+  "status": 200,
+  "wallMs": 4072,
+  "loadMs": 2850,
+  "evalCount": 123,
+  "evalTokPerS": 109.1,
+  "promptEvalMs": 75,
+  "error": null
+ },
+ "generations": [
+  {
+   "status": 200,
+   "wallMs": 1293,
+   "loadMs": 106,
+   "evalCount": 126,
+   "evalTokPerS": 109,
+   "promptEvalMs": 9,
+   "error": null
+  },
+  {
+   "status": 200,
+   "wallMs": 1294,
+   "loadMs": 107,
+   "evalCount": 126,
+   "evalTokPerS": 109.1,
+   "promptEvalMs": 9,
+   "error": null
+  },
+  {
+   "status": 200,
+   "wallMs": 1280,
+   "loadMs": 107,
+   "evalCount": 126,
+   "evalTokPerS": 109.6,
+   "promptEvalMs": 9,
+   "error": null
+  }
+ ],
+ "medianWallMs": 1293,
+ "medianTokPerS": 109.1,
+ "ollamaPs": [
+  {
+   "name": "qwen2.5:7b-instruct",
+   "size": 4748056984,
+   "sizeVram": 4748056984,
+   "cpuOffloadBytes": 0,
+   "contextLength": 4096
+  }
+ ],
+ "ocr": {
+  "status": 200,
+  "ms": 257,
+  "lines": 15
+ },
+ "parserUnderLoad": null,
+ "parserHealthAfter": {
+  "status": "ok",
+  "config": "B",
+  "device": "cuda",
+  "processors": {
+   "tokenize": "combined_charlm",
+   "pos": "combined_electra-large",
+   "lemma": "combined_charlm",
+   "depparse": "combined_electra-large"
+  },
+  "stanzaVersion": "1.14.0",
+  "torchVersion": "2.13.0+cu130",
+  "transformersVersion": "5.26.0",
+  "cudaAvailable": true,
+  "torchThreads": 20,
+  "importMs": 5869,
+  "initMs": 20882,
+  "memBefore": {
+   "VmHWM": 546,
+   "VmRSS": 546,
+   "cudaAllocatedMiB": 0,
+   "cudaReservedMiB": 0,
+   "cudaMaxAllocatedMiB": 0
+  },
+  "memAfterLoad": {
+   "VmHWM": 2714,
+   "VmRSS": 2602,
+   "cudaAllocatedMiB": 1749,
+   "cudaReservedMiB": 1762,
+   "cudaMaxAllocatedMiB": 1749
+  },
+  "memNow": {
+   "VmHWM": 2714,
+   "VmRSS": 2605,
+   "cudaAllocatedMiB": 1749,
+   "cudaReservedMiB": 1762,
+   "cudaMaxAllocatedMiB": 1749
+  }
+ }
+}

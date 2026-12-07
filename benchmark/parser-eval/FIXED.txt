@@ -1,0 +1,3 @@
+Fixed before the first model run of Phase 4 (2026-12-07T16:36Z); no condition B/C/D container had been started and no model had parsed the new set.
+4ff115b962d77842d8ed6583d09cf8d24dbb59a2d55740f04a28d51cb4f2e31c *CRITERIA.md
+b9f685d1786b9336c1c42ab7ed2612fd841114c7ca23c739e4f378566f026593 *cases-phase4.ts

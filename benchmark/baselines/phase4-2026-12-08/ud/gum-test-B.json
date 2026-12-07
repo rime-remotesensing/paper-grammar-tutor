@@ -1,0 +1,236 @@
+{
+ "label": "B",
+ "treebank": "UD_English-GUM_master_en_gum-ud-test.conllu",
+ "gold": "human (UD)",
+ "words": "gold (pretokenized)",
+ "relation": "base label",
+ "parseMs": 179902,
+ "scores": {
+  "all": {
+   "sents": 1464,
+   "words": 28397,
+   "UAS": 95.34,
+   "LAS": 93.78,
+   "UPOS": 98.38
+  },
+  "academic": {
+   "sents": 90,
+   "words": 1952,
+   "UAS": 94.47,
+   "LAS": 92.83,
+   "UPOS": 98.46
+  },
+  "bio": {
+   "sents": 69,
+   "words": 1679,
+   "UAS": 95.06,
+   "LAS": 93.27,
+   "UPOS": 98.09
+  },
+  "conversation": {
+   "sents": 193,
+   "words": 1868,
+   "UAS": 94.65,
+   "LAS": 92.77,
+   "UPOS": 98.34
+  },
+  "court": {
+   "sents": 72,
+   "words": 2075,
+   "UAS": 95.33,
+   "LAS": 93.54,
+   "UPOS": 98.46
+  },
+  "essay": {
+   "sents": 115,
+   "words": 2359,
+   "UAS": 97.5,
+   "LAS": 96.23,
+   "UPOS": 98.77
+  },
+  "fiction": {
+   "sents": 123,
+   "words": 2029,
+   "UAS": 94.68,
+   "LAS": 92.66,
+   "UPOS": 97.93
+  },
+  "interview": {
+   "sents": 100,
+   "words": 1653,
+   "UAS": 95.89,
+   "LAS": 94.74,
+   "UPOS": 98.43
+  },
+  "letter": {
+   "sents": 104,
+   "words": 1939,
+   "UAS": 95.87,
+   "LAS": 94.17,
+   "UPOS": 97.78
+  },
+  "news": {
+   "sents": 85,
+   "words": 1891,
+   "UAS": 93.92,
+   "LAS": 92.6,
+   "UPOS": 98.63
+  },
+  "podcast": {
+   "sents": 77,
+   "words": 2119,
+   "UAS": 94.01,
+   "LAS": 92.5,
+   "UPOS": 98.3
+  },
+  "speech": {
+   "sents": 77,
+   "words": 1728,
+   "UAS": 97.69,
+   "LAS": 96.82,
+   "UPOS": 98.5
+  },
+  "textbook": {
+   "sents": 112,
+   "words": 2072,
+   "UAS": 98.17,
+   "LAS": 96.91,
+   "UPOS": 99.13
+  },
+  "vlog": {
+   "sents": 64,
+   "words": 1669,
+   "UAS": 95.33,
+   "LAS": 92.99,
+   "UPOS": 98.2
+  },
+  "voyage": {
+   "sents": 75,
+   "words": 1722,
+   "UAS": 90.19,
+   "LAS": 88.85,
+   "UPOS": 98.08
+  },
+  "whow": {
+   "sents": 108,
+   "words": 1642,
+   "UAS": 96.83,
+   "LAS": 95.19,
+   "UPOS": 98.48
+  }
+ },
+ "tokenizer": {
+  "all": {
+   "gold": 28397,
+   "pred": 28430,
+   "P": 99.66,
+   "R": 99.77,
+   "F1": 99.72
+  },
+  "academic": {
+   "gold": 1952,
+   "pred": 1957,
+   "P": 98.82,
+   "R": 99.08,
+   "F1": 98.95
+  },
+  "bio": {
+   "gold": 1679,
+   "pred": 1690,
+   "P": 99.17,
+   "R": 99.82,
+   "F1": 99.5
+  },
+  "conversation": {
+   "gold": 1868,
+   "pred": 1871,
+   "P": 99.57,
+   "R": 99.73,
+   "F1": 99.65
+  },
+  "court": {
+   "gold": 2075,
+   "pred": 2076,
+   "P": 99.9,
+   "R": 99.95,
+   "F1": 99.93
+  },
+  "essay": {
+   "gold": 2359,
+   "pred": 2361,
+   "P": 99.83,
+   "R": 99.92,
+   "F1": 99.87
+  },
+  "fiction": {
+   "gold": 2029,
+   "pred": 2030,
+   "P": 99.9,
+   "R": 99.95,
+   "F1": 99.93
+  },
+  "interview": {
+   "gold": 1653,
+   "pred": 1655,
+   "P": 99.82,
+   "R": 99.94,
+   "F1": 99.88
+  },
+  "letter": {
+   "gold": 1939,
+   "pred": 1945,
+   "P": 99.23,
+   "R": 99.54,
+   "F1": 99.38
+  },
+  "news": {
+   "gold": 1891,
+   "pred": 1891,
+   "P": 100,
+   "R": 100,
+   "F1": 100
+  },
+  "podcast": {
+   "gold": 2119,
+   "pred": 2120,
+   "P": 99.81,
+   "R": 99.86,
+   "F1": 99.83
+  },
+  "speech": {
+   "gold": 1728,
+   "pred": 1728,
+   "P": 100,
+   "R": 100,
+   "F1": 100
+  },
+  "textbook": {
+   "gold": 2072,
+   "pred": 2074,
+   "P": 99.37,
+   "R": 99.47,
+   "F1": 99.42
+  },
+  "vlog": {
+   "gold": 1669,
+   "pred": 1666,
+   "P": 99.88,
+   "R": 99.7,
+   "F1": 99.79
+  },
+  "voyage": {
+   "gold": 1722,
+   "pred": 1722,
+   "P": 99.83,
+   "R": 99.83,
+   "F1": 99.83
+  },
+  "whow": {
+   "gold": 1642,
+   "pred": 1644,
+   "P": 99.76,
+   "R": 99.88,
+   "F1": 99.82
+  }
+ }
+}

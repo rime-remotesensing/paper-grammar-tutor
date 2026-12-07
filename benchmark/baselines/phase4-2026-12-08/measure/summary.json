@@ -1,0 +1,341 @@
+{
+ "A-cpu": {
+  "cfg": "A",
+  "dev": "cpu",
+  "coldStartToReadyMs": 11847,
+  "importMs": 6574,
+  "pipelineInitMs": 4264,
+  "rssMiB": {
+   "beforeLoad": 545,
+   "afterLoad": 1108,
+   "peak": 1365,
+   "dockerMax": 1082
+  },
+  "cuda": null,
+  "cpuPct": {
+   "mean": 308,
+   "max": 390
+  },
+  "latencyMs": {
+   "normal": {
+    "n": 574,
+    "median": 140,
+    "p95": 194
+   },
+   "long": {
+    "n": 12,
+    "median": 510,
+    "p95": 899
+   }
+  },
+  "serverParseMsMedian": 127,
+  "burst": {
+   "n": 50,
+   "totalMs": 8099,
+   "medianMs": 145,
+   "p95Ms": 203,
+   "maxMs": 609
+  },
+  "diskMiB": 321
+ },
+ "A-cuda": {
+  "cfg": "A",
+  "dev": "cuda",
+  "coldStartToReadyMs": 13032,
+  "importMs": 6610,
+  "pipelineInitMs": 4815,
+  "rssMiB": {
+   "beforeLoad": 546,
+   "afterLoad": 1058,
+   "peak": 1835,
+   "dockerMax": 1493
+  },
+  "cuda": {
+   "allocatedMiB": 445,
+   "reservedMiB": 652,
+   "maxAllocatedMiB": 499,
+   "gpuUsedMiB": {
+    "before": 5303,
+    "afterLoad": 5897,
+    "end": 6147
+   }
+  },
+  "cpuPct": {
+   "mean": 75,
+   "max": 193
+  },
+  "latencyMs": {
+   "normal": {
+    "n": 574,
+    "median": 58,
+    "p95": 76
+   },
+   "long": {
+    "n": 12,
+    "median": 152,
+    "p95": 261
+   }
+  },
+  "serverParseMsMedian": 46,
+  "burst": {
+   "n": 50,
+   "totalMs": 3091,
+   "medianMs": 59,
+   "p95Ms": 75,
+   "maxMs": 173
+  },
+  "diskMiB": 321
+ },
+ "B-cpu": {
+  "cfg": "B",
+  "dev": "cpu",
+  "coldStartToReadyMs": 31203,
+  "importMs": 6525,
+  "pipelineInitMs": 23475,
+  "rssMiB": {
+   "beforeLoad": 546,
+   "afterLoad": 2879,
+   "peak": 3161,
+   "dockerMax": 2868
+  },
+  "cuda": null,
+  "cpuPct": {
+   "mean": 444,
+   "max": 564
+  },
+  "latencyMs": {
+   "normal": {
+    "n": 576,
+    "median": 316,
+    "p95": 406
+   },
+   "long": {
+    "n": 10,
+    "median": 920,
+    "p95": 1226
+   }
+  },
+  "serverParseMsMedian": 304,
+  "burst": {
+   "n": 50,
+   "totalMs": 17536,
+   "medianMs": 333,
+   "p95Ms": 483,
+   "maxMs": 965
+  },
+  "diskMiB": 1681
+ },
+ "B-cuda": {
+  "cfg": "B",
+  "dev": "cuda",
+  "coldStartToReadyMs": 31380,
+  "importMs": 6584,
+  "pipelineInitMs": 23341,
+  "rssMiB": {
+   "beforeLoad": 546,
+   "afterLoad": 2600,
+   "peak": 3439,
+   "dockerMax": 3089
+  },
+  "cuda": {
+   "allocatedMiB": 1781,
+   "reservedMiB": 2008,
+   "maxAllocatedMiB": 1849,
+   "gpuUsedMiB": {
+    "before": 5286,
+    "afterLoad": 7234,
+    "end": 7492
+   }
+  },
+  "cpuPct": {
+   "mean": 72,
+   "max": 194
+  },
+  "latencyMs": {
+   "normal": {
+    "n": 576,
+    "median": 80,
+    "p95": 105
+   },
+   "long": {
+    "n": 10,
+    "median": 219,
+    "p95": 281
+   }
+  },
+  "serverParseMsMedian": 69,
+  "burst": {
+   "n": 50,
+   "totalMs": 4177,
+   "medianMs": 80,
+   "p95Ms": 103,
+   "maxMs": 215
+  },
+  "diskMiB": 1681
+ },
+ "Bt-cpu": {
+  "cfg": "Bt",
+  "dev": "cpu",
+  "coldStartToReadyMs": 26879,
+  "importMs": 6368,
+  "pipelineInitMs": 19339,
+  "rssMiB": {
+   "beforeLoad": 546,
+   "afterLoad": 2461,
+   "peak": 2722,
+   "dockerMax": 2433
+  },
+  "cuda": null,
+  "cpuPct": {
+   "mean": 430,
+   "max": 543
+  },
+  "latencyMs": {
+   "normal": {
+    "n": 574,
+    "median": 302,
+    "p95": 370
+   },
+   "long": {
+    "n": 12,
+    "median": 792,
+    "p95": 1261
+   }
+  },
+  "serverParseMsMedian": 290,
+  "burst": {
+   "n": 50,
+   "totalMs": 16677,
+   "medianMs": 313,
+   "p95Ms": 391,
+   "maxMs": 958
+  },
+  "diskMiB": 1632
+ },
+ "C-cpu": {
+  "cfg": "C",
+  "dev": "cpu",
+  "coldStartToReadyMs": 12181,
+  "importMs": 6241,
+  "pipelineInitMs": 4730,
+  "rssMiB": {
+   "beforeLoad": 546,
+   "afterLoad": 1251,
+   "peak": 1556,
+   "dockerMax": 1237
+  },
+  "cuda": null,
+  "cpuPct": {
+   "mean": 349,
+   "max": 440
+  },
+  "latencyMs": {
+   "normal": {
+    "n": 574,
+    "median": 272,
+    "p95": 391
+   },
+   "long": {
+    "n": 12,
+    "median": 1261,
+    "p95": 1779
+   }
+  },
+  "serverParseMsMedian": 256,
+  "burst": {
+   "n": 50,
+   "totalMs": 15921,
+   "medianMs": 278,
+   "p95Ms": 446,
+   "maxMs": 1486
+  },
+  "diskMiB": 428
+ },
+ "D-cpu": {
+  "cfg": "D",
+  "dev": "cpu",
+  "coldStartToReadyMs": 32197,
+  "importMs": 6365,
+  "pipelineInitMs": 24713,
+  "rssMiB": {
+   "beforeLoad": 546,
+   "afterLoad": 3001,
+   "peak": 3319,
+   "dockerMax": 2981
+  },
+  "cuda": null,
+  "cpuPct": {
+   "mean": 456,
+   "max": 544
+  },
+  "latencyMs": {
+   "normal": {
+    "n": 576,
+    "median": 530,
+    "p95": 687
+   },
+   "long": {
+    "n": 10,
+    "median": 1812,
+    "p95": 2321
+   }
+  },
+  "serverParseMsMedian": 515,
+  "burst": {
+   "n": 50,
+   "totalMs": 30081,
+   "medianMs": 548,
+   "p95Ms": 782,
+   "maxMs": 1872
+  },
+  "diskMiB": 1804
+ },
+ "D-cuda": {
+  "cfg": "D",
+  "dev": "cuda",
+  "coldStartToReadyMs": 31318,
+  "importMs": 6530,
+  "pipelineInitMs": 23521,
+  "rssMiB": {
+   "beforeLoad": 547,
+   "afterLoad": 2554,
+   "peak": 3449,
+   "dockerMax": 3094
+  },
+  "cuda": {
+   "allocatedMiB": 2000,
+   "reservedMiB": 2328,
+   "maxAllocatedMiB": 2122,
+   "gpuUsedMiB": {
+    "before": 5282,
+    "afterLoad": 7457,
+    "end": 7813
+   }
+  },
+  "cpuPct": {
+   "mean": 80,
+   "max": 196
+  },
+  "latencyMs": {
+   "normal": {
+    "n": 576,
+    "median": 124,
+    "p95": 170
+   },
+   "long": {
+    "n": 10,
+    "median": 414,
+    "p95": 561
+   }
+  },
+  "serverParseMsMedian": 111,
+  "burst": {
+   "n": 50,
+   "totalMs": 7597,
+   "medianMs": 136,
+   "p95Ms": 274,
+   "maxMs": 436
+  },
+  "diskMiB": 1804
+ }
+}

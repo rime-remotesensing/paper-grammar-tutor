@@ -1,0 +1,108 @@
+{
+ "label": "D-cuda-load",
+ "parser": {
+  "config": "D",
+  "device": "cuda",
+  "concurrentLoad": true
+ },
+ "warmup": {
+  "status": 200,
+  "wallMs": 1329,
+  "loadMs": 109,
+  "evalCount": 126,
+  "evalTokPerS": 104.8,
+  "promptEvalMs": 10,
+  "error": null
+ },
+ "generations": [
+  {
+   "status": 200,
+   "wallMs": 1736,
+   "loadMs": 110,
+   "evalCount": 126,
+   "evalTokPerS": 78.3,
+   "promptEvalMs": 10,
+   "error": null
+  },
+  {
+   "status": 200,
+   "wallMs": 1868,
+   "loadMs": 112,
+   "evalCount": 126,
+   "evalTokPerS": 73,
+   "promptEvalMs": 12,
+   "error": null
+  },
+  {
+   "status": 200,
+   "wallMs": 1821,
+   "loadMs": 105,
+   "evalCount": 126,
+   "evalTokPerS": 75,
+   "promptEvalMs": 17,
+   "error": null
+  }
+ ],
+ "medianWallMs": 1821,
+ "medianTokPerS": 75,
+ "ollamaPs": [
+  {
+   "name": "qwen2.5:7b-instruct",
+   "size": 4748056984,
+   "sizeVram": 4748056984,
+   "cpuOffloadBytes": 0,
+   "contextLength": 4096
+  }
+ ],
+ "ocr": {
+  "status": 200,
+  "ms": 222,
+  "lines": 15
+ },
+ "parserUnderLoad": {
+  "requests": 4,
+  "errors": 0,
+  "medianMs": 1560,
+  "p95Ms": 2318
+ },
+ "parserHealthAfter": {
+  "status": "ok",
+  "config": "D",
+  "device": "cuda",
+  "processors": {
+   "tokenize": "combined_charlm",
+   "pos": "combined_electra-large",
+   "lemma": "combined_charlm",
+   "depparse": "combined_electra-large",
+   "constituency": "ptb3-revised_electra-large"
+  },
+  "stanzaVersion": "1.14.0",
+  "torchVersion": "2.13.0+cu130",
+  "transformersVersion": "5.26.0",
+  "cudaAvailable": true,
+  "torchThreads": 20,
+  "importMs": 5888,
+  "initMs": 22237,
+  "memBefore": {
+   "VmHWM": 546,
+   "VmRSS": 546,
+   "cudaAllocatedMiB": 0,
+   "cudaReservedMiB": 0,
+   "cudaMaxAllocatedMiB": 0
+  },
+  "memAfterLoad": {
+   "VmHWM": 2674,
+   "VmRSS": 2559,
+   "cudaAllocatedMiB": 1968,
+   "cudaReservedMiB": 1978,
+   "cudaMaxAllocatedMiB": 1968
+  },
+  "memNow": {
+   "VmHWM": 3474,
+   "VmRSS": 3474,
+   "cudaAllocatedMiB": 2000,
+   "cudaReservedMiB": 2216,
+   "cudaMaxAllocatedMiB": 2122
+  }
+ }
+}

@@ -1,0 +1,193 @@
+{
+ "C": {
+  "agreement": {
+   "NP": {
+    "constituents": 888,
+    "depSpanAgrees": 812,
+    "pct": 91.4,
+    "noSingleDepHead": 30,
+    "examples": [
+     "[NP moisture in soils beneath the forest] has >1 dependency heads :: The distribution of moisture in soils beneath the forest varied sharply.",
+     "[NP sensitivity] vs dep yield of \"sensitivity\" :: Whereas optical indices saturated, radar coherence preserved sensitivity.",
+     "[NP four steps : samples were dried ; masses were recorded ; spectra were normalized ; and labels were assigned] has >1 dependency heads :: The protocol followed four steps: samples were dried; masses were recorded; spec",
+     "[NP the new monitoring framework , which integrates hourly rainfall estimates] vs dep yield of \"framework\" :: Although earlier surveys relied on sparse inventories and coarse elevation grids",
+     "[NP uncertainty for locations lacking observations] has >1 dependency heads :: Although earlier surveys relied on sparse inventories and coarse elevation grids",
+     "[NP the proposed threshold] vs dep yield of \"threshold\" :: The review panel deemed the proposed threshold unnecessarily conservative."
+    ]
+   },
+   "VP": {
+    "constituents": 417,
+    "depSpanAgrees": 336,
+    "pct": 80.6,
+    "noSingleDepHead": 3,
+    "examples": [
+     "[VP remained significant] vs dep yield of \"remained\" :: Although the sample was small, the estimated trend remained significant.",
+     "[VP saturated] vs dep yield of \"saturated\" :: Whereas optical indices saturated, radar coherence preserved sensitivity.",
+     "[VP preserved sensitivity] vs dep yield of \"sensitivity\" :: Whereas optical indices saturated, radar coherence preserved sensitivity.",
+     "[VP produced unstable estimates] vs dep yield of \"produced\" :: Because illumination changed rapidly, the retrieval produced unstable estimates.",
+     "[VP exceeds the threshold] vs dep yield of \"exceeds\" :: When rainfall exceeds the threshold, shallow failures become more frequent.",
+     "[VP become more frequent] vs dep yield of \"become\" :: When rainfall exceeds the threshold, shallow failures become more frequent."
+    ]
+   },
+   "S": {
+    "constituents": 331,
+    "depSpanAgrees": 301,
+    "pct": 90.9,
+    "noSingleDepHead": 8,
+    "examples": [
+     "[S samples were dried] vs dep yield of \"dried\" :: The protocol followed four steps: samples were dried; masses were recorded; spec",
+     "[S labels were assigned] vs dep yield of \"assigned\" :: The protocol followed four steps: samples were dried; masses were recorded; spec",
+     "[S samples were dried ; masses were recorded ; spectra were normalized ; and labels were assigned] has >1 dependency heads :: The protocol followed four steps: samples were dried; masses were recorded; spec",
+     "[S Rainfall intensified during the night] vs dep yield of \"intensified\" :: Rainfall intensified during the night, but the monitored slopes remained stable.",
+     "[S the monitored slopes remained stable] vs dep yield of \"remained\" :: Rainfall intensified during the night, but the monitored slopes remained stable.",
+     "[S The optical model performed well in summer] vs dep yield of \"performed\" :: The optical model performed well in summer; the radar model remained reliable in"
+    ]
+   },
+   "PP": {
+    "constituents": 354,
+    "depSpanAgrees": 324,
+    "pct": 91.5,
+    "noSingleDepHead": 17,
+    "examples": [
+     "[PP of moisture in soils beneath the forest] has >1 dependency heads :: The distribution of moisture in soils beneath the forest varied sharply.",
+     "[PP after extreme storms] has >1 dependency heads :: Because field inventories collected after extreme storms often omit small failur",
+     "[PP by quantile thresholds in the original assessment] has >1 dependency heads :: The susceptibility classes were defined by quantile thresholds in the original a",
+     "[PP of delays] vs dep yield of \"delays\" :: The distribution of delays across the network during peak hours varied considera",
+     "[PP throughout the year] vs dep yield of \"year\" :: Although early ridership models assumed uniform demand across all districts thro",
+     "[PP across the bridge deck] vs dep yield of \"deck\" :: Because earlier monitoring installations relied on sparse manual inspections, ra"
+    ]
+   },
+   "SBAR": {
+    "constituents": 73,
+    "depSpanAgrees": 66,
+    "pct": 90.4,
+    "noSingleDepHead": 3,
+    "examples": [
+     "[SBAR Whereas optical indices saturated] vs dep yield of \"saturated\" :: Whereas optical indices saturated, radar coherence preserved sensitivity.",
+     "[SBAR Because earlier monitoring installations relied on sparse manual inspections] vs dep yield of \"relied\" :: Because earlier monitoring installations relied on sparse manual inspections, ra",
+     "[SBAR its accuracy decreased on unseen regions] vs dep yield of \"decreased\" :: The model converged quickly. However, its accuracy decreased on unseen regions.",
+     "[SBAR as follows] vs dep yield of \"follows\" :: The update rule is written as follows: the formula.",
+     "[SBAR the formula is minimized by gradient descent] has >1 dependency heads :: The loss function the formula is minimized by gradient descent.",
+     "[SBAR that vegetation recovery after wildfires depends strongly on pre-fire conditions] has >1 dependency heads :: Although several studies have reported that vegetation recovery after wildfires "
+    ]
+   }
+  },
+  "math": {
+   "inputs": 35,
+   "placeholderLeaves": 9,
+   "inNP": 9,
+   "leafPos": {
+    "NNP": 9
+   },
+   "leavesMapped": 293
+  },
+  "productObjectComplement": {
+   "judged": 157,
+   "isConstituent": 147,
+   "notConstituent": [
+    "h10-three-predicates object: \"observations, updates forecasts\"",
+    "h20-long-80 object: \"manually reviewed records with optical change maps and radar coherence anomalies\"",
+    "bh05-svoo object: \"commuters priority access\"",
+    "bh24-long-80-plus object: \"strain measurements across the bridge deck\"",
+    "math-inline-object object: \"L(θ)\"",
+    "p2a-astral-symbol object: \"the input vector of the network\"",
+    "p2b-gerund-title object: \"the robustness of semantic segmentation under domain shift\"",
+    "p2b-full-it complement: \"therefore necessary\"",
+    "p3-phrasal-carry-out object: \"the experiments over three study areas\"",
+    "n33 object: \"state-of-the-art performance in image segmentation\""
+   ],
+   "pct": 93.6
+  }
+ },
+ "D": {
+  "agreement": {
+   "NP": {
+    "constituents": 892,
+    "depSpanAgrees": 868,
+    "pct": 97.3,
+    "noSingleDepHead": 9,
+    "examples": [
+     "[NP transferability across sites] has >1 dependency heads :: The method reduces bias and improves transferability across sites.",
+     "[NP susceptibility for every slope unit across the mountainous test area] has >1 dependency heads :: After the cloud mask had removed contaminated observations, the regional model c",
+     "[NP The correction] vs dep yield of \"correction\" :: The correction, as proposed by Silva et al. (2019), reduces terrain-induced bias",
+     "[NP separate provenance records] vs dep yield of \"records\" :: Because field inventories collected after extreme storms often omit small failur",
+     "[NP later audits and operational updates] vs dep yield of \"audits\" :: Because field inventories collected after extreme storms often omit small failur",
+     "[NP all districts throughout the year] has >1 dependency heads :: Although early ridership models assumed uniform demand across all districts thro"
+    ]
+   },
+   "VP": {
+    "constituents": 412,
+    "depSpanAgrees": 341,
+    "pct": 82.8,
+    "noSingleDepHead": 0,
+    "examples": [
+     "[VP remained significant] vs dep yield of \"remained\" :: Although the sample was small, the estimated trend remained significant.",
+     "[VP preserved sensitivity] vs dep yield of \"preserved\" :: Whereas optical indices saturated, radar coherence preserved sensitivity.",
+     "[VP produced unstable estimates] vs dep yield of \"produced\" :: Because illumination changed rapidly, the retrieval produced unstable estimates.",
+     "[VP exceeds the threshold] vs dep yield of \"exceeds\" :: When rainfall exceeds the threshold, shallow failures become more frequent.",
+     "[VP become more frequent] vs dep yield of \"become\" :: When rainfall exceeds the threshold, shallow failures become more frequent.",
+     "[VP increases] vs dep yield of \"increases\" :: If calibration data are sparse, the posterior uncertainty increases."
+    ]
+   },
+   "S": {
+    "constituents": 325,
+    "depSpanAgrees": 299,
+    "pct": 92,
+    "noSingleDepHead": 7,
+    "examples": [
+     "[S samples were dried] vs dep yield of \"dried\" :: The protocol followed four steps: samples were dried; masses were recorded; spec",
+     "[S labels were assigned] vs dep yield of \"assigned\" :: The protocol followed four steps: samples were dried; masses were recorded; spec",
+     "[S the proposed threshold unnecessarily conservative] has >1 dependency heads :: The review panel deemed the proposed threshold unnecessarily conservative.",
+     "[S Rainfall intensified during the night] vs dep yield of \"intensified\" :: Rainfall intensified during the night, but the monitored slopes remained stable.",
+     "[S the monitored slopes remained stable] vs dep yield of \"remained\" :: Rainfall intensified during the night, but the monitored slopes remained stable.",
+     "[S The optical model performed well in summer] vs dep yield of \"performed\" :: The optical model performed well in summer; the radar model remained reliable in"
+    ]
+   },
+   "PP": {
+    "constituents": 351,
+    "depSpanAgrees": 340,
+    "pct": 96.9,
+    "noSingleDepHead": 5,
+    "examples": [
+     "[PP in later audits and operational updates] vs dep yield of \"audits\" :: Because field inventories collected after extreme storms often omit small failur",
+     "[PP across all districts throughout the year] has >1 dependency heads :: Although early ridership models assumed uniform demand across all districts thro",
+     "[PP for underserved corridors during peak hours] has >1 dependency heads :: Although early ridership models assumed uniform demand across all districts thro",
+     "[PP from PlanetScope and Sentinel - 2 imagery over the study region] has >1 dependency heads :: Fig. 3. Comparison of burned area maps derived from PlanetScope and Sentinel-2 i",
+     "[PP of the predicted soil moisture in July 2021] has >1 dependency heads :: Figure 4. Spatial distribution of the predicted soil moisture in July 2021.",
+     "[PP of N observations] vs dep yield of \"observations\" :: Consider a set of N observations drawn from a Gaussian distribution."
+    ]
+   },
+   "SBAR": {
+    "constituents": 70,
+    "depSpanAgrees": 68,
+    "pct": 97.1,
+    "noSingleDepHead": 0,
+    "examples": [
+     "[SBAR so that emergency planners can distinguish robust warnings from areas requiring additional inspection] vs dep yield of \"distinguish\" :: Because field inventories collected after extreme storms often omit small failur",
+     "[SBAR as follows] vs dep yield of \"follows\" :: The update rule is written as follows: the formula."
+    ]
+   }
+  },
+  "math": {
+   "inputs": 35,
+   "placeholderLeaves": 9,
+   "inNP": 9,
+   "leafPos": {
+    "NNP": 3,
+    "NN": 6
+   },
+   "leavesMapped": 293
+  },
+  "productObjectComplement": {
+   "judged": 159,
+   "isConstituent": 155,
+   "notConstituent": [
+    "d33-long-50 object: \"terrain attributes, seasonal rainfall summaries, and vegetation indices\"",
+    "math-inline-object object: \"L(θ)\"",
+    "p2a-astral-symbol object: \"the input vector of the network\"",
+    "p2b-full-it complement: \"therefore necessary\""
+   ],
+   "pct": 97.5
+  }
+ }
+}

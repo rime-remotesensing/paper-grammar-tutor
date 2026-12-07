@@ -1,0 +1,107 @@
+{
+ "label": "B-cuda-load",
+ "parser": {
+  "config": "B",
+  "device": "cuda",
+  "concurrentLoad": true
+ },
+ "warmup": {
+  "status": 200,
+  "wallMs": 1281,
+  "loadMs": 107,
+  "evalCount": 126,
+  "evalTokPerS": 109.7,
+  "promptEvalMs": 10,
+  "error": null
+ },
+ "generations": [
+  {
+   "status": 200,
+   "wallMs": 1559,
+   "loadMs": 117,
+   "evalCount": 126,
+   "evalTokPerS": 88.8,
+   "promptEvalMs": 9,
+   "error": null
+  },
+  {
+   "status": 200,
+   "wallMs": 1891,
+   "loadMs": 108,
+   "evalCount": 126,
+   "evalTokPerS": 72.4,
+   "promptEvalMs": 17,
+   "error": null
+  },
+  {
+   "status": 200,
+   "wallMs": 1719,
+   "loadMs": 109,
+   "evalCount": 126,
+   "evalTokPerS": 80.4,
+   "promptEvalMs": 19,
+   "error": null
+  }
+ ],
+ "medianWallMs": 1719,
+ "medianTokPerS": 80.4,
+ "ollamaPs": [
+  {
+   "name": "qwen2.5:7b-instruct",
+   "size": 4748056984,
+   "sizeVram": 4748056984,
+   "cpuOffloadBytes": 0,
+   "contextLength": 4096
+  }
+ ],
+ "ocr": {
+  "status": 200,
+  "ms": 185,
+  "lines": 15
+ },
+ "parserUnderLoad": {
+  "requests": 13,
+  "errors": 0,
+  "medianMs": 291,
+  "p95Ms": 1601
+ },
+ "parserHealthAfter": {
+  "status": "ok",
+  "config": "B",
+  "device": "cuda",
+  "processors": {
+   "tokenize": "combined_charlm",
+   "pos": "combined_electra-large",
+   "lemma": "combined_charlm",
+   "depparse": "combined_electra-large"
+  },
+  "stanzaVersion": "1.14.0",
+  "torchVersion": "2.13.0+cu130",
+  "transformersVersion": "5.26.0",
+  "cudaAvailable": true,
+  "torchThreads": 20,
+  "importMs": 5869,
+  "initMs": 20882,
+  "memBefore": {
+   "VmHWM": 546,
+   "VmRSS": 546,
+   "cudaAllocatedMiB": 0,
+   "cudaReservedMiB": 0,
+   "cudaMaxAllocatedMiB": 0
+  },
+  "memAfterLoad": {
+   "VmHWM": 2714,
+   "VmRSS": 2602,
+   "cudaAllocatedMiB": 1749,
+   "cudaReservedMiB": 1762,
+   "cudaMaxAllocatedMiB": 1749
+  },
+  "memNow": {
+   "VmHWM": 3419,
+   "VmRSS": 3419,
+   "cudaAllocatedMiB": 1781,
+   "cudaReservedMiB": 1948,
+   "cudaMaxAllocatedMiB": 1849
+  }
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "label": "baseline-warm",
+ "parser": null,
+ "warmup": {
+  "status": 200,
+  "wallMs": 3303,
+  "loadMs": 2058,
+  "evalCount": 123,
+  "evalTokPerS": 107.6,
+  "promptEvalMs": 68,
+  "error": null
+ },
+ "generations": [
+  {
+   "status": 200,
+   "wallMs": 1299,
+   "loadMs": 104,
+   "evalCount": 126,
+   "evalTokPerS": 107.4,
+   "promptEvalMs": 9,
+   "error": null
+  },
+  {
+   "status": 200,
+   "wallMs": 1309,
+   "loadMs": 112,
+   "evalCount": 126,
+   "evalTokPerS": 107.8,
+   "promptEvalMs": 9,
+   "error": null
+  },
+  {
+   "status": 200,
+   "wallMs": 1296,
+   "loadMs": 107,
+   "evalCount": 126,
+   "evalTokPerS": 107.4,
+   "promptEvalMs": 9,
+   "error": null
+  }
+ ],
+ "medianWallMs": 1299,
+ "medianTokPerS": 107.4,
+ "ollamaPs": [
+  {
+   "name": "qwen2.5:7b-instruct",
+   "size": 4748056984,
+   "sizeVram": 4748056984,
+   "cpuOffloadBytes": 0,
+   "contextLength": 4096
+  }
+ ],
+ "ocr": {
+  "status": 200,
+  "ms": 189,
+  "lines": 15
+ },
+ "parserUnderLoad": null,
+ "parserHealthAfter": null
+}
