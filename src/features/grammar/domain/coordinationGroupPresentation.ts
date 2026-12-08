@@ -11,8 +11,8 @@ import type { StructureTreeNode } from './structureTree.ts'
  */
 export interface CoordinationGroup {
   members: StructureTreeNode[]
-  /** The connector before each member (index 0 is always null); null where the source has none
-   * (a comma-only boundary). */
+  /** The connector before each member; null where the source has none (a comma-only boundary).
+   * Index 0 is the first part of a correlative pair ("not only" of "not only A but also B"), else null. */
   boundaryConnectors: (string | null)[]
 }
 
@@ -42,7 +42,7 @@ export function layoutSiblingsWithCoordinationGroups(siblings: readonly Structur
     while (family && j < sorted.length && familyOf(sorted[j]!)?.key === family.key) j++
     const run = sorted.slice(i, j)
     const grouped = family !== null && run.length >= 2 && (family.structural || run.slice(1).every((m) => m.connector))
-    if (grouped) items.push({ kind: 'group', group: { members: run, boundaryConnectors: run.map((m, k) => (k === 0 ? null : m.connector?.text ?? null)) } })
+    if (grouped) items.push({ kind: 'group', group: { members: run, boundaryConnectors: run.map((m, k) => (k === 0 ? m.correlativeLead?.text ?? null : m.connector?.text ?? null)) } })
     else for (const node of run) items.push({ kind: 'node', node })
     i = j
   }

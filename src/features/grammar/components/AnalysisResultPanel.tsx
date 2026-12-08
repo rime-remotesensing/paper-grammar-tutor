@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { DEFAULT_TEMPERATURE } from '../../../config/settings'
 import type { LLMProvider } from '../../../llm/types'
 import type { AnalysisSession } from '../domain/analysisSession'
@@ -257,7 +257,10 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
                     </>
                   )}
                   <dt>V</dt>
-                  <dd>{syntaxView.clause.verb ?? spanText(core.verb)}</dd>
+                  <dd>
+                    {syntaxView.clause.correlativeLead && <><span className="core-connector">{syntaxView.clause.correlativeLead}</span>{' '}</>}
+                    {syntaxView.clause.verb ?? spanText(core.verb)}
+                  </dd>
                   {syntaxView.clause.indirectObject && (
                     <>
                       <dt>IO</dt>
@@ -276,6 +279,35 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
                       <dd>{syntaxView.clause.complement}</dd>
                     </>
                   )}
+                  {/* Phase 5: predicates coordinated with the first under the same subject */}
+                  {syntaxView.clause.coordinated.map((p, i) => (
+                    <Fragment key={`coordinated-${i}`}>
+                      <dt>V</dt>
+                      <dd>
+                        {p.connector && <><span className="core-connector">{p.connector}</span>{' '}</>}
+                        {p.verb}
+                        <span className="core-subject-head">（並列述語）</span>
+                      </dd>
+                      {p.indirectObject && (
+                        <>
+                          <dt>IO</dt>
+                          <dd>{p.indirectObject}</dd>
+                        </>
+                      )}
+                      {p.object && (
+                        <>
+                          <dt>O</dt>
+                          <dd>{p.object}</dd>
+                        </>
+                      )}
+                      {p.complement && (
+                        <>
+                          <dt>C</dt>
+                          <dd>{p.complement}</dd>
+                        </>
+                      )}
+                    </Fragment>
+                  ))}
                   <dt>型</dt>
                   <dd>{syntaxView.clause.patternText}</dd>
                 </dl>

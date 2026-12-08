@@ -1,6 +1,7 @@
 import type { StanzaToken } from './stanzaSyntaxAuthority.ts'
 import { syntheticRangeAt, type Projection } from './textProjection.ts'
-import { clauseFormOf, clauseFunctionOf, clauseLabel, clauseShortName, type ClauseFunction } from './syntax/clauseForm.ts'
+import { clauseFormOf, clauseFunctionOf, clauseLabelOf, clauseShortName, isExtraposedObjectInfinitive, isFormalObject, isPrepositionalGerund, type ClauseFunction } from './syntax/clauseForm.ts'
+import { correlativeContaining, correlativeText } from './syntax/correlative.ts'
 import { isPredicateLikeToken, childrenByHead } from './stanzaSyntaxAuthority.ts'
 
 /**
@@ -144,7 +145,7 @@ function clauseInfo(head: StanzaToken, all: readonly StanzaToken[]): ClauseInfo 
   const fn = clauseFunctionOf(head)
   const marker = all.some((c) => c.head === head.id && base(c.deprel) === 'mark')
   const form = clauseFormOf(head, all)
-  return { fn, label: clauseLabel(fn, form, marker), short: clauseShortName(fn, form) }
+  return { fn, label: clauseLabelOf(head, all, fn, marker), short: clauseShortName(fn, form) }
 }
 
 /** Japanese role of a token inside its own clause, from its own relation (and its children). */
@@ -153,8 +154,9 @@ function ownRole(t: StanzaToken, all: readonly StanzaToken[], byHead: Map<number
   const d = t.deprel
   if (d === 'nsubj' || d === 'nsubj:pass') return '主語'
   if (d === 'csubj' || d === 'csubj:pass') return '主語'
-  if (d === 'obj') return '目的語'
+  if (d === 'obj') return isFormalObject(t, all) ? '目的語（形式目的語。内容は後ろの to不定詞句）' : '目的語'
   if (d === 'iobj') return '間接目的語'
+  if (d === 'expl' && isFormalObject(t, all)) return '目的語（形式目的語。内容は後ろの to不定詞句）'
   if (clauseHeadOf(t, all, byHead)) {
     const main = d === 'root'
     if (children.some((c) => c.deprel === 'cop')) return main ? '補語（文の中心）' : '補語（述語の中心）'
@@ -165,6 +167,9 @@ function ownRole(t: StanzaToken, all: readonly StanzaToken[], byHead: Map<number
   if (d === 'xcomp') return '補語'
   if (d === 'amod' || d === 'nummod') return '名詞を前から修飾'
   if (d === 'acl' || d === 'acl:relcl') return '名詞を後ろから修飾'
+  // a part of a correlative pair ("only" of "not only … but also")
+  const corr = correlativeContaining(t, all)
+  if (corr) return `相関語句「${correlativeText(corr)}」の一部`
   if (d === 'advmod') return '修飾語'
   if (base(d) === 'obl') return '前置詞の目的語（動詞・文を修飾）'
   if (base(d) === 'nmod') return '前置詞の目的語（名詞を修飾）'
@@ -197,7 +202,12 @@ export function roleOf(t: StanzaToken, all: readonly StanzaToken[]): { role: str
     appositive: target ? `節全体で${target}と同格` : undefined,
     coordinate: target ? `節全体で${target}の節と並列` : undefined,
   } as const
-  const detail = does[info.fn]
+  const marker = all.find((c) => c.head === clauseHead.id && base(c.deprel) === 'mark')
+  const detail = isExtraposedObjectInfinitive(clauseHead, all)
+    ? '形式目的語 it が指す内容を表す'
+    : isPrepositionalGerund(clauseHead, all) && marker && target
+      ? `前置詞「${marker.text}」の目的語として${target}を補う`
+      : does[info.fn]
   return { role: own, clauseRole: `${info.label}の述語${detail ? `。${detail}` : ''}` }
 }
 
@@ -234,6 +244,8 @@ export function verbForm(t: StanzaToken, all: readonly StanzaToken[]): FormResul
   const ing = xpos === 'VBG' || form === 'Ger' || (form === 'Part' && feat(t, 'Tense') === 'Pres')
   if (ing) {
     if (auxes.length > 0) return { category: 'presentParticiple', label: '現在分詞', usage: '進行形', uncertain: null }
+    // an -ing clause after a marker that complements an adjective / noun ("the cost of labeling")
+    if (isPrepositionalGerund(t, all)) return { category: 'gerund', label: '動名詞', usage: '前置詞の目的語', uncertain: null }
     if (d === 'amod') return { category: 'presentParticiple', label: '現在分詞', usage: '名詞を前から修飾', uncertain: null }
     if (d === 'acl') return { category: 'presentParticiple', label: '現在分詞', usage: '名詞を後ろから修飾', uncertain: null }
     if (d === 'csubj') return { category: 'gerund', label: '動名詞', usage: '主語', uncertain: null }
@@ -241,6 +253,8 @@ export function verbForm(t: StanzaToken, all: readonly StanzaToken[]): FormResul
     if (d === 'advcl' || d === 'obl' || d === 'nmod') {
       // after a preposition ("by combining ...") it is the preposition's object; without one, a participle clause
       if (marker && marker.upos === 'ADP') return { category: 'gerund', label: '動名詞', usage: '前置詞の目的語', uncertain: null }
+      // the marker of an -ing clause that complements an adjective / noun can only be a preposition
+      if (marker && isPrepositionalGerund(t, all)) return { category: 'gerund', label: '動名詞', usage: '前置詞の目的語', uncertain: null }
       // a subordinating marker (UD tags "by"/"after" before an -ing clause as SCONJ, like "while"):
       // preposition + gerund or conjunction + participle clause cannot be told apart from tags alone
       if (marker) return { category: 'ingForm', label: '-ing形', usage: '前置詞・接続詞の後', uncertain: '前置詞の後の動名詞か、接続詞つきの分詞構文かを品詞タグからは区別できません' }

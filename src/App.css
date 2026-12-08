@@ -268,6 +268,14 @@
   margin: 0;
 }
 
+/* Phase 5: the connector of a coordinated predicate in the Basic Skeleton ("but also"), and the
+   first part of a correlative pair before the first verb ("not only") */
+.core-connector {
+  color: var(--text-muted);
+  font-style: italic;
+  margin-right: 0.1em;
+}
+
 .core-subject-head {
   color: var(--text-muted);
   font-size: var(--fs-control);

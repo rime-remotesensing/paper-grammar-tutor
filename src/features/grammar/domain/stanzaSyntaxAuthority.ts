@@ -436,7 +436,11 @@ export function buildPredicateFrame(headToken: StanzaToken, clause: ClauseFrame,
     auxPass: children.filter((c) => c.deprel === 'aux:pass'),
     cop: children.filter((c) => normalizeDep(c.deprel) === 'cop'),
     subjToken: children.find((c) => normalizeDep(c.deprel) === 'nsubj' || normalizeDep(c.deprel) === 'csubj') ?? null,
-    objToken: children.find((c) => normalizeDep(c.deprel) === 'obj') ?? null,
+    // Phase 5: an expletive AFTER the verb with an object complement ("makes it impossible to X",
+    // the parse labels "it" expl) is the formal object: it fills the object slot (SVOC)
+    objToken: children.find((c) => normalizeDep(c.deprel) === 'obj')
+      ?? children.find((c) => normalizeDep(c.deprel) === 'expl' && c.start > headToken.start && children.some((x) => normalizeDep(x.deprel) === 'xcomp' && x.start > c.start))
+      ?? null,
     iobjToken: children.find((c) => normalizeDep(c.deprel) === 'iobj') ?? null,
     xcompToken: children.find((c) => normalizeDep(c.deprel) === 'xcomp') ?? null,
     ccompToken: children.find((c) => normalizeDep(c.deprel) === 'ccomp') ?? null,

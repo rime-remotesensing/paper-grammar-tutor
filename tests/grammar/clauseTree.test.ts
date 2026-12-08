@@ -44,6 +44,7 @@ function shownRanges(node: StructureTreeNode): Array<[number, number]> {
   if (node.clauseType && node.children.length > 0) { if (node.marker) out.push([node.marker.start, node.marker.end]) }
   else { const p = node.presentationSpan ?? node; if (p.end > p.start) out.push([p.start, p.end]) }
   if (node.connector) out.push([node.connector.start, node.connector.end])
+  if (node.correlativeLead) out.push([node.correlativeLead.start, node.correlativeLead.end])
   return out
 }
 

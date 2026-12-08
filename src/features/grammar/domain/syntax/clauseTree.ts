@@ -40,7 +40,8 @@ import {
   type StanzaToken,
 } from '../stanzaSyntaxAuthority.ts'
 import type { StructureDisplayRole, StructureTreeNode } from '../structureTree.ts'
-import { clauseFormOf, clauseFunctionOf, clauseLabel, type ClauseFunction } from './clauseForm.ts'
+import { clauseFunctionOf, clauseLabelOf, isFormalObject, type ClauseFunction } from './clauseForm.ts'
+import { correlativeOf } from './correlative.ts'
 
 
 /** Dependents of a predicate that are part of the verb group or handled as its arguments. */
@@ -217,21 +218,90 @@ function memberSegments(members: StanzaToken[], tokens: readonly StanzaToken[], 
   })
 }
 
+interface ConstituentOptions {
+  noCoordination?: boolean
+  noSetOff?: boolean
+  /** Part of an enclosing constituent (a phrase inside it): its set-off material is collected by the
+   * enclosing constituent, which is where it is written (after the whole phrase). */
+  nested?: boolean
+  /** False for a node whose children also include other rows (a subject carries its predicates): its
+   * inner prepositional phrases are split off only when a clause inside them must be shown. */
+  collapsible?: boolean
+  roleLabel?: string
+}
+
+/** Relations of a clause that modifies / complements a nominal or adjectival head. */
+const HEAD_CLAUSE_DEPS = new Set(['acl', 'advcl', 'xcomp', 'ccomp'])
+
+const hasCase = (d: StanzaToken, ctx: Ctx) => (ctx.byHead.get(d.id) ?? []).some((c) => normalizeDep(c.deprel) === 'case' && c.start < d.start)
+
+/** A clause (predicate-like clausal dependent) anywhere in `tokens`. */
+const containsClauseToken = (tokens: readonly StanzaToken[], ctx: Ctx) =>
+  tokens.some((t) => (HEAD_CLAUSE_DEPS.has(normalizeDep(t.deprel)) || t.deprel === 'acl:relcl') && isPredicateLikeToken(t, ctx.byHead))
+
+const containsClauseNode = (n: StructureTreeNode): boolean => n.clauseType !== undefined || n.children.some(containsClauseNode)
+
+type InnerKind = 'clause' | 'phrase' | 'aside'
+
+/** What a dependent `d` written after its head inside a phrase is, when the phrase shows it as a
+ * row of its own: a clause modifying / complementing the head, a prepositional phrase modifying it,
+ * or a bracketed aside ("(TSAM)"). Null when it stays part of the head's text. */
+function innerKindOf(d: StanzaToken, span: Span | null, ctx: Ctx): InnerKind | null {
+  if (!span || isParentheticalCitation(span)) return null
+  const dep = normalizeDep(d.deprel)
+  if (HEAD_CLAUSE_DEPS.has(dep) && isPredicateLikeToken(d, ctx.byHead)) return 'clause'
+  if ((dep === 'nmod' || dep === 'obl') && d.deprel !== 'nmod:poss' && hasCase(d, ctx) && phraseHostOf(d, ctx) !== null) return 'phrase'
+  if (dep === 'appos' && /^[([]/.test(span.text) && /[)\]]$/.test(span.text)) return 'aside'
+  return null
+}
+
+/**
+ * What a prepositional phrase `d` is inner structure of: a noun (後置修飾) or an adjective (it
+ * complements the adjective). Null for a verb's prepositional phrase (a modifier of the verb, which
+ * the clause shows) and for the second preposition of a complex preposition: a bare noun between two
+ * prepositions ("in contrast to X", "with respect to X") is read with them as one preposition.
+ */
+function phraseHostOf(d: StanzaToken, ctx: Ctx): 'noun' | 'adjective' | null {
+  const host = ctx.byId.get(d.head)
+  if (!host) return null
+  if (host.upos === 'ADJ') return 'adjective'
+  if (!['NOUN', 'PROPN', 'PRON', 'NUM', 'SYM', 'X'].includes(host.upos ?? '')) return null
+  const own = (ctx.byHead.get(host.id) ?? []).filter((c) => c.id !== d.id && c.upos !== 'PUNCT')
+  const bareBetweenPrepositions = own.length > 0 && own.every((c) => normalizeDep(c.deprel) === 'case' && c.start < host.start)
+  return bareBetweenPrepositions ? null : 'noun'
+}
+
+function innerNode(kind: InnerKind, d: StanzaToken, span: Span, ctx: Ctx): StructureTreeNode {
+  if (kind === 'clause') return clauseNode(d, ctx, { span, antecedent: null })
+  if (kind === 'aside') return constituentNode('supplement', d, span, ctx, { nested: true, noCoordination: true })
+  const label = phraseHostOf(d, ctx) === 'adjective' ? '前置詞句（形容詞を補う）' : '後置修飾（前置詞句）'
+  return constituentNode('postmodifier', d, span, ctx, { nested: true, roleLabel: label })
+}
+
 /**
  * Node of a nominal / adjectival / adverbial constituent headed by `head` whose own span is `span`
  * (computed by the caller with the constituent rules of the Basic Skeleton). Children:
- *  - coordination members (container with an empty presentation);
- *  - clauses that modify the head (relative clauses, non-finite modifiers), split off at the end of
- *    the span so the row shows the head part ("The samples" + 関係節);
- *  - dependents of the head that the constituent rules keep OUT of the span (a comma-set-off
- *    relative clause, an appositive aside, a colon-introduced list, a set-off supplement).
+ *  - coordination members (container with an empty presentation), the first member's dependents
+ *    written after the last member being shared by all members ("correction or adjustment of a
+ *    model"), a correlative pair as one connector ("not only ... but also");
+ *  - Phase 5: the phrase's inner structure, taken from the end of the span while nothing inline
+ *    follows: clauses that modify / complement the head (relative clauses, non-finite modifiers,
+ *    "difficult to characterize ..."), prepositional phrases modifying it (each built the same way,
+ *    so a clause deep inside "the number of observations that can be acquired" is reached), and a
+ *    bracketed aside; the row then shows the head part ("the number"). A phrase whose inner rows hold
+ *    no clause starts collapsed (one row, as it reads);
+ *  - dependents of the head -- or, for an outermost constituent, of any word in it -- that the
+ *    constituent rules keep OUT of the span (a comma-set-off relative clause, an appositive aside, a
+ *    colon-introduced list, a set-off supplement).
  */
-function constituentNode(role: StructureDisplayRole, head: StanzaToken, span: Span, ctx: Ctx, opts: { noCoordination?: boolean; noSetOff?: boolean } = {}): StructureTreeNode {
+function constituentNode(role: StructureDisplayRole, head: StanzaToken, span: Span, ctx: Ctx, opts: ConstituentOptions = {}): StructureTreeNode {
   ctx.rendered.add(head.id)
   const inside = tokensIn(span, ctx)
   const insideIds = new Set(inside.map((t) => t.id))
   const children: StructureTreeNode[] = []
+  const inner = new Set<StructureTreeNode>()
   let presentation: Span | undefined
+  const extra: Partial<StructureTreeNode> = opts.roleLabel ? { roleLabel: opts.roleLabel } : {}
 
   const members = opts.noCoordination ? [head] : coordinationMembers(head, ctx, insideIds, false)
   if (members.length > 1) {
@@ -239,48 +309,93 @@ function constituentNode(role: StructureDisplayRole, head: StanzaToken, span: Sp
     // stays on the container's row, outside the members
     const lead = inside.filter((t) => t.start < members[0]!.start && t.head === head.id && normalizeDep(t.deprel) === 'case').sort((a, b) => a.start - b.start)
     const shared = lead.length > 0 && lead[0]!.start === span.start ? spanFromTokens(ctx.text, lead) : null
-    const sharedIds = new Set(shared ? lead.map((t) => t.id) : [])
-    for (const seg of memberSegments(members, inside.filter((t) => !sharedIds.has(t.id)), ctx)) {
-      const segSpan = trimmedSpan(seg.tokens, ctx)
-      if (!segSpan) continue
-      const member = constituentNode('coordinationMember', seg.member, segSpan, ctx, { noCoordination: true })
-      children.push(seg.connector ? { ...member, connector: seg.connector } : member)
+    const excluded = new Set(shared ? lead.map((t) => t.id) : [])
+    // dependents of the first member written after the last member modify the whole coordination
+    const last = members[members.length - 1]!
+    const sharedDeps = (ctx.byHead.get(members[0]!.id) ?? [])
+      .filter((d) => insideIds.has(d.id) && d.start > last.start)
+      .map((d) => ({ d, tokens: subtreeTokens(d, ctx).filter((t) => insideIds.has(t.id)) }))
+      .map((x) => ({ ...x, span: trimmedSpan(x.tokens, ctx) }))
+      .filter((x) => { const k = innerKindOf(x.d, x.span, ctx); return k === 'clause' || k === 'phrase' })
+    for (const x of sharedDeps) for (const t of x.tokens) excluded.add(t.id)
+    // a correlative pair ("not only A but also B") is one connector
+    const corr = correlativeOf(members, ctx.tokens)
+    for (const t of corr ? [...corr.lead, ...[...corr.connectors.values()].flat()] : []) { excluded.add(t.id); ctx.rendered.add(t.id) }
+    // the shared dependents first: a member never takes them as its own set-off material
+    for (const x of sharedDeps) {
+      if (!x.span) continue
+      const kind = innerKindOf(x.d, x.span, ctx)!
+      children.push(innerNode(kind, x.d, x.span, ctx))
     }
+    const segs = memberSegments(members, inside.filter((t) => !excluded.has(t.id)), ctx)
+    segs.forEach((seg, i) => {
+      const segSpan = trimmedSpan(seg.tokens, ctx)
+      if (!segSpan) return
+      let member = constituentNode('coordinationMember', seg.member, segSpan, ctx, { noCoordination: true, nested: opts.nested })
+      const corrConnector = corr?.connectors.get(seg.member.id)
+      if (corrConnector) member = { ...member, connector: toSpan(spanFromTokens(ctx.text, corrConnector)!) }
+      else if (seg.connector) member = { ...member, connector: seg.connector }
+      if (i === 0 && corr) member = { ...member, correlativeLead: toSpan(spanFromTokens(ctx.text, corr.lead)!) }
+      children.push(member)
+    })
     presentation = shared ?? { text: '', start: span.start, end: span.start }
   } else {
-    // clauses modifying the head, taken from the end of the span while nothing inline follows them
+    // the phrase's inner structure, taken from the end of the span while nothing inline follows
     const deps = (ctx.byHead.get(head.id) ?? []).filter((d) => insideIds.has(d.id) && d.start > head.start).sort((a, b) => b.start - a.start)
-    let cut: number | null = null
+    const taken: Array<{ d: StanzaToken; kind: InnerKind; span: Span; tokens: StanzaToken[] }> = []
+    const takenIds = new Set<number>()
     for (const d of deps) {
-      const dep = normalizeDep(d.deprel)
-      if (dep === 'punct') continue
-      if (!((dep === 'acl' || dep === 'advcl') && isPredicateLikeToken(d, ctx.byHead))) break
-      const later = inside.filter((t) => t.start > d.start && isContent(t) && !subtreeTokens(d, ctx).includes(t))
+      if (normalizeDep(d.deprel) === 'punct') continue
+      const sub = subtreeTokens(d, ctx).filter((t) => insideIds.has(t.id))
+      const subIds = new Set(sub.map((t) => t.id))
+      const later = inside.filter((t) => t.start > d.start && isContent(t) && !subIds.has(t.id) && !takenIds.has(t.id))
       if (later.length > 0) break
-      const clauseSpan = trimmedSpan(subtreeTokens(d, ctx).filter((t) => insideIds.has(t.id)), ctx)
-      if (!clauseSpan) break
-      children.push(clauseNode(d, ctx, { span: clauseSpan, antecedent: null }))
-      cut = clauseSpan.start
+      const s = trimmedSpan(sub, ctx)
+      const kind = innerKindOf(d, s, ctx)
+      if (!kind || !s) break
+      // a phrase that carries other rows (a subject with its predicates) keeps its prepositional
+      // phrases inline unless a clause inside them has to be shown
+      if (kind === 'phrase' && opts.collapsible === false && !containsClauseToken(sub, ctx)) break
+      taken.push({ d, kind, span: s, tokens: sub })
+      for (const t of sub) takenIds.add(t.id)
     }
-    if (cut !== null) {
-      const headPart = trimmedSpan(inside.filter((t) => t.end <= cut!), ctx)
+    // a bracketed aside alone is read with its head ("spectral angle matching (SAM)")
+    if (taken.some((x) => x.kind !== 'aside')) {
+      const cut = Math.min(...taken.map((x) => x.span.start))
+      const headPart = trimmedSpan(inside.filter((t) => t.end <= cut), ctx)
       if (headPart) {
         presentation = headPart
-        for (const c of children) if (c.role === 'relativeClause') c.antecedentSpan = headPart
+        // the antecedent of a relative clause is the noun phrase, without the preposition of a
+        // prepositional phrase ("of cloud-free observations" -> "cloud-free observations")
+        const antecedent = trimmedSpan(inside.filter((t) => t.end <= cut && !(t.head === head.id && normalizeDep(t.deprel) === 'case' && t.start < head.start)), ctx) ?? headPart
+        for (const x of taken) {
+          const child = innerNode(x.kind, x.d, x.span, ctx)
+          inner.add(child)
+          children.push(child.role === 'relativeClause' ? { ...child, antecedentSpan: antecedent } : child)
+        }
       }
     }
   }
 
-  // dependents kept out of the span by the constituent rules
-  for (const d of opts.noSetOff ? [] : ctx.byHead.get(head.id) ?? []) {
-    if (insideIds.has(d.id) || ctx.rendered.has(d.id) || d.upos === 'PUNCT') continue
-    const dep = normalizeDep(d.deprel)
-    if (!['acl', 'advcl', 'appos', 'nmod', 'parataxis'].includes(dep) && d.deprel !== 'acl:relcl') continue
-    const extra = setOffDependentNode(d, ctx, presentation ?? span)
-    if (extra) children.push(extra)
+  // dependents kept out of the span by the constituent rules: of the head, or -- for an outermost
+  // constituent -- of any word in it ("2 methods for correction ...: A and B", the list
+  // attached by the parse to a noun inside the phrase is written after the whole phrase)
+  const owners = opts.noSetOff ? [] : opts.nested ? [] : [head, ...inside.filter((t) => t.id !== head.id)]
+  for (const owner of owners) {
+    for (const d of ctx.byHead.get(owner.id) ?? []) {
+      if (insideIds.has(d.id) || ctx.rendered.has(d.id) || d.upos === 'PUNCT') continue
+      const dep = normalizeDep(d.deprel)
+      if (!['acl', 'advcl', 'appos', 'nmod', 'parataxis'].includes(dep) && d.deprel !== 'acl:relcl') continue
+      const setOff = setOffDependentNode(d, ctx, presentation ?? span)
+      if (setOff) children.push(setOff)
+    }
   }
 
-  return node(role, span, children, presentation ? { presentationSpan: presentation } : {})
+  // a coordination inside a phrase ("of SAM and TSAM") is inner structure of that phrase too
+  const innerCoordination = opts.nested === true && members.length > 1
+  const flagged = inner.size > 0 || innerCoordination
+  const collapsed = flagged && children.every((c) => inner.has(c) || innerCoordination || c.role === 'supplement') && !children.some(containsClauseNode)
+  return node(role, span, children, { ...extra, ...(presentation ? { presentationSpan: presentation } : {}), ...(flagged ? { collapsedByDefault: collapsed } : {}) })
 }
 
 /** A dependent written apart from its head (after a comma / colon / dash): a relative clause, a
@@ -358,7 +473,6 @@ const ROLE_OF_FUNCTION: Partial<Record<ClauseFunction, StructureDisplayRole>> = 
 /** A clause-level node: its row is the clause's marker and label, its children the clause content. */
 function clauseNode(head: StanzaToken, ctx: Ctx, opts: ClauseOptions): StructureTreeNode {
   const fn = opts.fn ?? clauseFunctionOf(head)
-  const form = clauseFormOf(head, ctx.tokens)
   const marker = markerOf(head, ctx)
   const body = clauseBody(head, ctx, opts.chainOverride ?? chainOf(head, ctx), false)
   const content = [...body.before, ...body.main, ...body.after]
@@ -373,7 +487,7 @@ function clauseNode(head: StanzaToken, ctx: Ctx, opts: ClauseOptions): Structure
   return node(role, span, content, {
     ...(cc ? { connector: toSpan(spanFromTokens(ctx.text, [cc])!) } : {}),
     clauseType: fn,
-    clauseLabel: clauseLabel(fn, form, marker !== null),
+    clauseLabel: clauseLabelOf(head, ctx.tokens, fn, marker !== null),
     ...(marker ? { marker } : {}),
     ...(opts.antecedent ? { antecedentSpan: opts.antecedent } : {}),
   })
@@ -422,7 +536,7 @@ function clauseBody(head: StanzaToken, ctx: Ctx, chain: number[], isTop: boolean
       if (span) subjectNode = clauseNode(subjToken, ctx, { span, antecedent: null, role: 'subject', fn: 'subject' })
     } else {
       const grounded = groundConstituentSpan(subjToken, ctx.byHead, ctx.tokens, boundary, ctx.text)
-      if (grounded) subjectNode = constituentNode('subject', subjToken, grounded.span, ctx)
+      if (grounded) subjectNode = constituentNode('subject', subjToken, grounded.span, ctx, { collapsible: false })
     }
   }
   const subjectStart = subjectNode?.start ?? head.start
@@ -433,6 +547,10 @@ function clauseBody(head: StanzaToken, ctx: Ctx, chain: number[], isTop: boolean
   const first = ctx.byId.get(chain[0]!)!
   let previousEnd = subjectNode?.end ?? first.start
   const branches: StructureTreeNode[] = []
+  // a correlative pair over the predicates ("not only improves ... but also reduces") is one
+  // connector, not two adverbs of the first predicate
+  const corr = chain.length > 1 ? correlativeOf(chain.map((id) => ctx.byId.get(id)!), ctx.tokens) : null
+  for (const t of corr ? [...corr.lead, ...[...corr.connectors.values()].flat()] : []) ctx.rendered.add(t.id)
 
   chain.forEach((id, idx) => {
     const p = ctx.byId.get(id)!
@@ -442,7 +560,11 @@ function clauseBody(head: StanzaToken, ctx: Ctx, chain: number[], isTop: boolean
     const slots: StructureTreeNode[] = []
     const consumed: Span[] = []
     if (pf.iobjToken && converted.indirectObject) { slots.push(constituentNode('indirectObject', pf.iobjToken, converted.indirectObject, ctx)); consumed.push(converted.indirectObject) }
-    if (pf.objToken && converted.object) { slots.push(constituentNode('object', pf.objToken, converted.object, ctx)); consumed.push(converted.object) }
+    if (pf.objToken && converted.object) {
+      // the formal object "it" of "make it difficult to X" (the to-infinitive is the real object)
+      slots.push(constituentNode('object', pf.objToken, converted.object, ctx, isFormalObject(pf.objToken, ctx.tokens) ? { roleLabel: '目的語（形式目的語）' } : {}))
+      consumed.push(converted.object)
+    }
     if (pf.ccompToken && converted.object && !pf.objToken) {
       slots.push(clauseNode(pf.ccompToken, ctx, { span: converted.object, antecedent: null, role: 'object', fn: 'object' }))
       consumed.push(converted.object)
@@ -457,7 +579,7 @@ function clauseBody(head: StanzaToken, ctx: Ctx, chain: number[], isTop: boolean
       }
       consumed.push(converted.complement)
     }
-    const expl = (ctx.byHead.get(p.id) ?? []).find((c) => normalizeDep(c.deprel) === 'expl')
+    const expl = (ctx.byHead.get(p.id) ?? []).find((c) => normalizeDep(c.deprel) === 'expl' && c.id !== pf.objToken?.id)
     if (expl) { ctx.rendered.add(expl.id); slots.push(node('expletive', toSpan(spanFromTokens(ctx.text, [expl])!))) }
 
     const deps = dependentsOf(p, ctx, consumed, verb, boundary)
@@ -469,9 +591,10 @@ function clauseBody(head: StanzaToken, ctx: Ctx, chain: number[], isTop: boolean
       own.push(d)
     }
     const cc = idx > 0 ? ccOf(p, ctx) : null
-    const connector = idx > 0 ? (cc ? toSpan(spanFromTokens(ctx.text, [cc])!) : undefined) : undefined
+    const corrConnector = corr?.connectors.get(p.id)
+    const connector = idx > 0 ? (corrConnector ? toSpan(spanFromTokens(ctx.text, corrConnector)!) : cc ? toSpan(spanFromTokens(ctx.text, [cc])!) : undefined) : undefined
     if (cc) ctx.rendered.add(cc.id)
-    let predNode = node(idx === 0 ? 'predicate' : 'coordinatedPredicate', toSpan(verb), [...slots, ...own])
+    let predNode = node(idx === 0 ? 'predicate' : 'coordinatedPredicate', toSpan(verb), [...slots, ...own], idx === 0 && corr ? { correlativeLead: toSpan(spanFromTokens(ctx.text, corr.lead)!) } : {})
     if (idx > 0) {
       const shared = sharedAuxiliary(p, first, ctx)
       if (shared) predNode = { ...predNode, sharedAuxiliarySpan: shared }
@@ -481,7 +604,7 @@ function clauseBody(head: StanzaToken, ctx: Ctx, chain: number[], isTop: boolean
     if (ownSubj && ownSubj.id !== subjToken?.id) {
       const grounded = groundConstituentSpan(ownSubj, ctx.byHead, ctx.tokens, boundary, ctx.text)
       if (grounded) {
-        const branch = constituentNode('subject', ownSubj, grounded.span, ctx)
+        const branch = constituentNode('subject', ownSubj, grounded.span, ctx, { collapsible: false })
         branches.push({ ...branch, children: sortNodes([...branch.children, predNode]), ...(connector ? { connector } : {}) })
         previousEnd = verb.end
         return
@@ -576,6 +699,7 @@ function shownTokenIds(nodes: readonly StructureTreeNode[], ctx: Ctx): Set<numbe
     if (n.clauseType && n.children.length > 0) mark(n.marker)
     else mark(n.presentationSpan ?? n)
     mark(n.connector)
+    mark(n.correlativeLead)
     n.children.forEach(visit)
   }
   nodes.forEach(visit)
@@ -590,6 +714,7 @@ function nodeShowing(nodes: StructureTreeNode[], pos: number): StructureTreeNode
     const s = n.clauseType && n.children.length > 0 ? null : (n.presentationSpan ?? n)
     if (s && s.start <= pos && pos < s.end) return n
     if (n.marker && n.marker.start <= pos && pos < n.marker.end) return n
+    if (n.correlativeLead && n.correlativeLead.start <= pos && pos < n.correlativeLead.end) return n
   }
   return null
 }
@@ -647,7 +772,12 @@ export function buildClauseTree(text: string, unitTokens: readonly StanzaToken[]
   const frames = new Map(buildClauseFrames(text, tokens, byHead).map((f) => [f.headTokenId, f]))
   const ctx: Ctx = { text, tokens, byId: new Map(tokens.map((t) => [t.id, t])), byHead, frames, rendered: new Set(), citations: parentheticalCitationRanges(text) }
 
-  const marker = markerOf(root, ctx)
+  // "The goal is to estimate X": the parse makes the infinitive the root with a finite copula; the
+  // infinitival "to" then introduces the complement, not the sentence (a finite clause has no "to")
+  const rootChildren = byHead.get(root.id) ?? []
+  const infinitivalComplement = rootChildren.some((c) => normalizeDep(c.deprel) === 'mark' && c.upos === 'PART')
+    && rootChildren.some((c) => normalizeDep(c.deprel) === 'cop' && /(?:^|\|)VerbForm=Fin(?:\||$)/.test(c.feats ?? ''))
+  const marker = infinitivalComplement ? null : markerOf(root, ctx)
   const body = clauseBody(root, ctx, chainOf(root, ctx), true)
   let nodes: StructureTreeNode[]
   if (marker) {
@@ -676,7 +806,7 @@ function clauseNodeFromBody(root: StanzaToken, body: ClauseBody, marker: Span, c
   const fn: ClauseFunction = root.deprel === 'root' ? 'adverbial' : clauseFunctionOf(root)
   return node('clause', { text: ctx.text.slice(start, end), start, end }, content, {
     clauseType: fn,
-    clauseLabel: clauseLabel(fn, clauseFormOf(root, ctx.tokens), true),
+    clauseLabel: clauseLabelOf(root, ctx.tokens, fn, true),
     marker,
   })
 }
