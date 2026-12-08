@@ -22,6 +22,16 @@ scriptはDocker/Compose、使用port、5 serviceのhealth、Paddle GPUを検査�
 
 初回は大きなDocker imageとmodel dataを取得するため、ネットワーク環境により数分以上かかります。modelはnamed volumeへ保存され、通常の再起動では再downloadされません。
 
+通常の起動と再buildは分かれています。
+
+| 操作 | コマンド | 内容 |
+| --- | --- | --- |
+| 通常の起動 | `.\scripts\start.ps1` | 既存のimageで起動します。未作成のimageだけbuildします（初回）。 |
+| 再build | `.\scripts\start.ps1 -Rebuild` | source更新後に全imageを再buildして起動します。 |
+| 一部の再build | `.\scripts\start.ps1 -Rebuild -Service web,stanza-syntax` | 指定したserviceだけ再buildします。 |
+
+再buildでは変更のないDocker layerを再利用します。Stanza imageはPyTorch（CPU版）、package、model、service codeの順にlayerを分けているため、codeだけの変更ではpackageとStanza modelを再downloadしません。Paddle・Ollamaのmodelはnamed volumeにあり、再buildの影響を受けません。
+
 停止:
 
 ```powershell
@@ -54,7 +64,7 @@ Docker runtime authority:
 | Frontend runtime | `nginx:1.29.1-alpine` |
 | PyMuPDF | `python:3.12.3-slim-bookworm` + `pymupdf==1.28.2` |
 | PaddleOCR | `paddlepaddle/paddle:3.3.1-gpu-cuda12.9-cudnn9.9` + `paddleocr==3.7.0` + `paddlex==3.7.2` |
-| Stanza syntax | `python:3.12.3-slim-bookworm` + `stanza==1.14.0` |
+| Stanza syntax | `python:3.12.3-slim-bookworm` + `stanza==1.14.0` + `torch==2.15.0+cpu`（CPU専用。CUDA runtimeなし） |
 | Ollama | `ollama/ollama:0.32.9` |
 
 公式Paddle image内のPythonは3.10.12です。Paddle 3.3.1のcommit、CUDA 12.9、cuDNN 9.9は検証済みWindows runtimeと一致し、RTX 4070 Ti SUPER上でGPU inferenceを確認しています。Paddle modelは`paddle-models` volumeの`/root/.paddlex`、Ollama modelは`ollama-models` volumeの`/root/.ollama`に保持されます。

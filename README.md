@@ -20,7 +20,9 @@
 .\scripts\stop.ps1
 ```
 
-通常の停止ではmodel cacheを削除しません。状態確認には`.\scripts\status.ps1`を使用できます。Docker非対応環境または開発作業向けの手動setupも[インストールと起動](docs/GETTING_STARTED.md)に残しています。
+通常の停止ではmodel cacheを削除しません。状態確認には`.\scripts\status.ps1`を使用できます。
+
+通常の起動（`.\scripts\start.ps1`）は既存のDocker imageを使い、再buildしません（未作成のimageだけbuildします）。sourceを更新した後は`.\scripts\start.ps1 -Rebuild`（一部だけなら`-Rebuild -Service web,stanza-syntax`）で再buildします。変更のないlayer（install済みpackage、Stanza model）はcacheを再利用します。Docker非対応環境または開発作業向けの手動setupも[インストールと起動](docs/GETTING_STARTED.md)に残しています。
 
 Paper Grammar Tutorは、日本語話者が英語論文を英語のまま読み進めるための、local-firstな学術英語リーディング支援ツールです。全文を日本語へ置き換えるのではなく、英文の構造、英語の語順、学術語彙、再利用できる語法を理解することを助けます。全文翻訳ツールではありません。
 

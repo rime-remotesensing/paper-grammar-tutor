@@ -1,0 +1,8 @@
+# Phase 5 -- PyTorch for the Stanza syntax service: the CPU-only build from the official PyTorch index.
+# The service never uses a GPU (PaddleOCR and Ollama do); the default PyPI wheel would add the CUDA
+# runtime (nvidia-* packages, triton, ~3 GB) to the image for nothing. Installed BEFORE requirements.txt,
+# so stanza's torch dependency is already satisfied and pip installs no CUDA build.
+# Same version as measured in Phase 5 (2.15.0); the CPU build gives identical parses (293/293, both
+# models, see services/stanza_syntax/README.md).
+--index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
