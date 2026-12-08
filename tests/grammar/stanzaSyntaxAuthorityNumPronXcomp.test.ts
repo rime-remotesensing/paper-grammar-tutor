@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildSentenceCoreSetFromStanzaTokens, type StanzaToken } from '../../src/features/grammar/domain/stanzaSyntaxAuthority.ts'
-import { buildStanzaHierarchicalTree } from '../../src/features/grammar/domain/stanzaStructureTree.ts'
+import { buildClauseTree as buildStanzaHierarchicalTree } from '../../src/features/grammar/domain/syntax/clauseTree.ts'
 import type { StructureTreeNode } from '../../src/features/grammar/domain/structureTree.ts'
 
 /**
@@ -252,7 +252,10 @@ describe('NUM/PRON-headed nominal xcomp -> complement', () => {
     const complement = nodes.find((n) => n.role === 'complement')
     expect(complement?.text).toBe('one of the most important techniques in the field of Machine Learning (ML)')
     const offering = flatten(complement!.children).find((n) => n.role === 'postmodifier' && n.text.startsWith('offering'))
-    expect(offering?.text).toBe('offering improved accuracy, efficiency, and explainability')
+    // Phase 5: a clause node spans its whole clause (its own subordinate clause "by combining ..." is a
+    // child), and the parenthetical citation after it is left out
+    expect(offering?.text).toBe('offering improved accuracy, efficiency, and explainability by borrowing existing models')
+    expect(flatten(offering!.children).some((n) => n.clauseType === 'adverbial' && n.marker?.text === 'by')).toBe(true)
     expect(flatten(offering!.children).filter((n) => n.role === 'coordinationMember').map((n) => n.text)).toEqual(
       expect.arrayContaining(['improved accuracy', 'efficiency', 'explainability']),
     )

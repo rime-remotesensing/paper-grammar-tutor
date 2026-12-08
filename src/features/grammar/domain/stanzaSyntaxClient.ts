@@ -1,4 +1,4 @@
-import { STANZA_SYNTAX_ANALYZE_TIMEOUT_MS, STANZA_SYNTAX_SERVICE_URL } from '../../../config/settings.ts'
+import { STANZA_SYNTAX_ANALYZE_TIMEOUT_MS, STANZA_SYNTAX_MODEL, STANZA_SYNTAX_SERVICE_URL } from '../../../config/settings.ts'
 import type { StanzaToken } from './stanzaSyntaxAuthority.ts'
 
 /**
@@ -52,7 +52,7 @@ export class StanzaSyntaxUnavailableError extends Error {
   }
 }
 
-export async function fetchStanzaAnalysis(text: string, baseUrl: string = STANZA_SYNTAX_SERVICE_URL): Promise<StanzaAnalyzeResult> {
+export async function fetchStanzaAnalysis(text: string, baseUrl: string = STANZA_SYNTAX_SERVICE_URL, expectedModel: string = STANZA_SYNTAX_MODEL): Promise<StanzaAnalyzeResult> {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), STANZA_SYNTAX_ANALYZE_TIMEOUT_MS)
   try {
@@ -68,6 +68,12 @@ export async function fetchStanzaAnalysis(text: string, baseUrl: string = STANZA
     const body: unknown = await response.json()
     if (!body || typeof body !== 'object' || !Array.isArray((body as { tokens?: unknown }).tokens)) {
       throw new StanzaSyntaxUnavailableError('Stanza syntax service returned a malformed response')
+    }
+    // Phase 5: a parse of another model configuration is never accepted (it would be cached under
+    // this app's parser identity). A service that predates the field runs the 'default' model.
+    const model = (body as { parser?: { model?: unknown } }).parser?.model ?? 'default'
+    if (model !== expectedModel) {
+      throw new StanzaSyntaxUnavailableError(`Stanza syntax service runs model "${String(model)}", the app expects "${expectedModel}"`)
     }
     return { tokens: convertCodePointOffsetsToUtf16(text, (body as { tokens: StanzaToken[] }).tokens) }
   } catch (error) {

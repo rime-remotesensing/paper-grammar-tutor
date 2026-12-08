@@ -24,7 +24,8 @@
  */
 
 // v2: PhraseNode.head -> headPhrase, which no longer contains the preposition
-export const CSR_SCHEMA_VERSION = 2 as const
+// v3 (Phase 5): primaryUnitIndex; leading figure / table labels demoted before units are split
+export const CSR_SCHEMA_VERSION = 3 as const
 
 /** Grammatical kind of one unit (≈ one sentence or one selected fragment). Titles and
  * headings are NOT kinds: they cannot be recognised from grammar alone, so a verbless title is a
@@ -193,6 +194,15 @@ export interface CanonicalSyntax {
   text: string
   tokens: SyntaxToken[]
   units: SyntaxUnit[]
+  /** Phase 5: the unit the Basic Skeleton describes -- the first unit that is not only a figure /
+   * table label ("Table 3." before the sentence it labels); 0 otherwise. */
+  primaryUnitIndex: number
+}
+
+/** Phase 5: the unit the Basic Skeleton (and the legacy core set) describes. */
+export function primaryUnitOf(csr: CanonicalSyntax | null | undefined): SyntaxUnit | undefined {
+  if (!csr) return undefined
+  return csr.units[csr.primaryUnitIndex] ?? csr.units[0]
 }
 
 export function topClauseOf(unit: SyntaxUnit): ClauseNode | null {

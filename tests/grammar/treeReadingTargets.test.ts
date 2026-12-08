@@ -8,16 +8,18 @@ import type { StructureTreeNode } from '../../src/features/grammar/domain/struct
 
 const sentence = 'Grid cells and image tiles are the two types of processing units most commonly used in LCM (Sato et al. 2021).'
 const modifier: StructureTreeNode = {
-  text: 'most commonly used', role: 'condition', start: 65, end: 83, children: [],
+  text: 'most commonly used', role: 'modifier', start: 65, end: 83, children: [],
   presentationSpan: { text: 'most commonly used in LCM', start: 65, end: 90 },
 }
 const complement: StructureTreeNode = {
   text: 'the two types of processing units most commonly used in LCM', role: 'complement',
   start: 31, end: 90, children: [modifier],
+  // Phase 5: the Tree builder states the head part of a constituent whose modifier is its child
+  presentationSpan: { text: 'the two types of processing units', start: 31, end: 64 },
 }
 const predicate: StructureTreeNode = { text: 'are', role: 'predicate', start: 27, end: 30, children: [complement] }
 const subject: StructureTreeNode = { text: 'Grid cells and image tiles', role: 'subject', start: 0, end: 26, children: [predicate] }
-const citation: StructureTreeNode = { text: '(Sato et al. 2021)', role: 'clause', start: 91, end: 109, children: [] }
+const citation: StructureTreeNode = { text: '(Sato et al. 2021)', role: 'supplement', start: 91, end: 109, children: [] }
 
 describe('deriveTreeReadingTargets', () => {
   it('derives compact stable path IDs and skips the trivial copula', () => {
@@ -31,7 +33,7 @@ describe('deriveTreeReadingTargets', () => {
     expect(targets[1]).toMatchObject({
       displayText: 'the two types of processing units',
       authorityText: 'the two types of processing units most commonly used in LCM',
-      authoritativeStart: 31, authoritativeEnd: 90, interactionStart: 31, interactionEnd: 90,
+      authoritativeStart: 31, authoritativeEnd: 90, interactionStart: 31, interactionEnd: 64,
     })
     expect(targets[2]).toMatchObject({
       displayText: 'most commonly used in LCM', authorityText: 'most commonly used',
@@ -42,7 +44,7 @@ describe('deriveTreeReadingTargets', () => {
   it('selects the coordinated subject and postmodifier as useful targets', () => {
     const targets = deriveTreeReadingTargets([subject], sentence)
     expect(targets[0]).toMatchObject({ role: 'subject', displayText: 'Grid cells and image tiles' })
-    expect(targets[2]).toMatchObject({ role: 'condition', parentTargetId: 'tree-0-0-0' })
+    expect(targets[2]).toMatchObject({ role: 'modifier', parentTargetId: 'tree-0-0-0' })
   })
 
   it('does not create a citation reading target', () => {

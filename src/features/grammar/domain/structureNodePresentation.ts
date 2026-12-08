@@ -1,5 +1,4 @@
-import type { Span } from '../schemas/grammarAnalysis.schema.ts'
-import type { StructureTreeNode } from './structureTree.ts'
+import type { StructureDisplayRole, StructureTreeNode } from './structureTree.ts'
 
 export interface StructureNodePresentation {
   text: string
@@ -7,90 +6,52 @@ export interface StructureNodePresentation {
   end: number
 }
 
-const DECOMPOSING_ROLES = new Set<StructureTreeNode['role']>(['modifier', 'condition'])
-
-interface GroundedEvidence {
-  text: string
-  start: number
-  end: number
-}
-
-function presentationOf(node: StructureTreeNode): StructureNodePresentation {
+/**
+ * What a Tree node shows on its own row: its presentation span when the builder set one (the head
+ * part of a constituent whose clauses are its children; an empty presentation for a pure container),
+ * otherwise its own grounded span. Phase 5: the Tree builder decides this from the parse; the former
+ * text-offset repairs for the removed LLM-driven Tree (single-child complement prefixes, lossless
+ * complement presentation) are gone with that Tree.
+ */
+export function deriveStructureNodePresentation(node: StructureTreeNode): StructureNodePresentation {
   return node.presentationSpan ?? { text: node.text, start: node.start, end: node.end }
 }
 
-/** True when every non-whitespace character in the authority text is owned by at least
- * one proposed visible span. Spans are already in the same normalized coordinate space. */
-export function hasLosslessPresentationCoverage(
-  authority: StructureNodePresentation,
-  visibleSpans: ReadonlyArray<{ start: number; end: number }>,
-): boolean {
-  for (let offset = 0; offset < authority.text.length; offset++) {
-    const sourcePosition = authority.start + offset
-    if (/\s/.test(authority.text[offset])) continue
-    if (!visibleSpans.some((span) => span.start <= sourcePosition && sourcePosition < span.end)) return false
+/** True when a clause-level node shows a header row (its marker and clause label) while its
+ * children show its content. Collapsed, the same node shows its whole text instead. */
+export function showsClauseHeader(node: StructureTreeNode): boolean {
+  return node.clauseType !== undefined && node.children.length > 0
+}
+
+export const STRUCTURE_NODE_ROLE_LABEL: Record<StructureDisplayRole, string> = {
+  subject: '主語',
+  predicate: '述語',
+  coordinatedPredicate: '並列述語',
+  openingModifier: '前置き',
+  supplement: '補足・同格',
+  relativeClause: '関係節',
+  postmodifier: '後置修飾',
+  indirectObject: '間接目的語',
+  object: '目的語',
+  complement: '補語',
+  modifier: '修飾',
+  clause: '節',
+  other: '他',
+  enumeration: '列挙',
+  expletive: '形式主語',
+  coordinationMember: '並列要素',
+  enumerationMember: '列挙項目',
+  phraseHead: '中心の名詞句',
+  phrasePreposition: '前置詞',
+  label: '番号・ラベル',
+}
+
+/** Label of a node: a clause-level node is named by its clause kind (「副詞節（従属節）」「関係節」
+ * 「名詞節（目的語）」...), every other node by its role. */
+export function structureNodeLabel(node: StructureTreeNode): string {
+  if (node.clauseLabel) {
+    // a clause filling an argument slot keeps the slot in its label ("名詞節（目的語）")
+    return node.clauseLabel
   }
-  return true
-}
-
-/**
- * Assigns a complement's otherwise-unowned suffix to its sole informative child only when
- * a suppressed grounded modifier crosses the complement's right boundary and begins after
- * that child with whitespace-only separation. The child keeps its authority fields; only
- * presentationSpan expands, clipped exactly to the parent authority (citation text beyond
- * it is never absorbed). Without that evidence, a lexical remainder triggers the lossless
- * fallback: hide the decomposition child and show the full parent.
- */
-export function prepareLosslessComplementPresentation(
-  node: StructureTreeNode,
-  suppressedEvidence: readonly GroundedEvidence[],
-): StructureTreeNode {
-  const children = node.children.map((child) => prepareLosslessComplementPresentation(child, suppressedEvidence))
-  const current = { ...node, children }
-  if (current.role !== 'complement' || children.length !== 1) return current
-
-  const [child] = children
-  if (!DECOMPOSING_ROLES.has(child.role) || child.start <= current.start || child.end > current.end) return current
-  if (presentationOf(child).end >= current.end) return current
-
-  const support = suppressedEvidence.find((evidence) => {
-    if (evidence.start < child.end || evidence.start >= current.end || evidence.end <= current.end) return false
-    const gapStart = child.end - current.start
-    const gapEnd = evidence.start - current.start
-    return /^\s*$/.test(current.text.slice(gapStart, gapEnd))
-  })
-  if (!support) return { ...current, children: [] }
-
-  const displayStart = child.start
-  const displayEnd = current.end
-  const text = current.text.slice(displayStart - current.start, displayEnd - current.start).trim()
-  const presentationSpan: Span = { text, start: displayStart, end: displayEnd }
-  return { ...current, children: [{ ...child, presentationSpan }] }
-}
-
-/**
- * Prototype 2.6B3: derives a non-overlapping visible label without changing the TreeNode's
- * authoritative text/span. Deliberately narrow: only one grounded modifier/condition child
- * decomposing a complement can shorten its parent's display to the source prefix before
- * that child. Multiple children are left unchanged rather than concatenating disjoint
- * remnants into unnatural English; coordination and non-complement nodes never enter this
- * path. All arithmetic is based on grounded offsets—no replace/startsWith/indexOf.
- */
-export function deriveStructureNodePresentation(node: StructureTreeNode): StructureNodePresentation {
-  const authority = presentationOf(node)
-  if (node.presentationSpan) return authority
-  if (node.role !== 'complement' || node.children.length !== 1) return authority
-
-  const [child] = node.children
-  if (!DECOMPOSING_ROLES.has(child.role)) return authority
-  const childPresentation = presentationOf(child)
-  if (childPresentation.start <= node.start || childPresentation.end > node.end) return authority
-
-  const prefixLength = childPresentation.start - node.start
-  const text = node.text.slice(0, prefixLength).trimEnd()
-  if (text.length === 0 || !/[a-zA-Z]/.test(text)) return authority
-
-  const parentPresentation = { text, start: node.start, end: node.start + text.length }
-  if (!hasLosslessPresentationCoverage(authority, [parentPresentation, childPresentation])) return authority
-  return parentPresentation
+  return STRUCTURE_NODE_ROLE_LABEL[node.role]
 }

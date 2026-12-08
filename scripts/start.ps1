@@ -81,6 +81,14 @@ try {
         throw "Paddle GPU healthが不正です: $($paddleHealth | ConvertTo-Json -Compress)"
     }
 
+    # Phase 5: the syntax service runs the parser model the web build expects (same PGT_STANZA_MODEL)
+    $stanzaModel = Get-ConfiguredValue 'PGT_STANZA_MODEL' 'accurate-dep'
+    $stanzaHealth = Invoke-RestMethod -Uri "http://127.0.0.1:$($ports.stanza)/health" -TimeoutSec 10
+    if ($stanzaHealth.status -ne 'ok' -or $stanzaHealth.model -ne $stanzaModel) {
+        throw "Stanzaの解析モデルが設定と一致しません (設定: $stanzaModel): $($stanzaHealth | ConvertTo-Json -Compress)"
+    }
+    Write-Host "  stanza model : $($stanzaHealth.model)" -ForegroundColor Green
+
     $model = Get-ConfiguredValue 'PGT_OLLAMA_MODEL' 'qwen2.5:7b-instruct'
     $models = docker compose exec -T ollama ollama list
     if ($LASTEXITCODE -ne 0) { throw 'Ollama model一覧を取得できません。' }

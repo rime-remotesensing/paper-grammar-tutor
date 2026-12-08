@@ -122,6 +122,31 @@ export const PYMUPDF_REGISTER_TIMEOUT_MS = 10_000
  */
 export const STANZA_SYNTAX_SERVICE_URL = 'http://127.0.0.1:8010'
 
+/**
+ * Phase 5 — the parser model configuration the app expects from the syntax service (default: Bt,
+ * adopted in Phase 5)
+ * (services/stanza_syntax/main.py STANZA_MODEL, set by the service's PGT_STANZA_MODEL):
+ *  - 'default'      Stanza `default` package (tokenize / lemma / pos / depparse, charlm models);
+ *  - 'accurate-dep' Bt: `default`'s tokenizer and lemmatizer + `default_accurate`'s electra-large
+ *                   pos and depparse.
+ * It is part of every syntax cache key, and a response from a service running another model is
+ * rejected as "syntax unavailable" instead of being mixed into the cache. Switching back to the
+ * previous model = set PGT_STANZA_MODEL=default (it drives both the web build and the service).
+ */
+export type StanzaSyntaxModel = 'default' | 'accurate-dep'
+
+/** Read at build time from VITE_PGT_STANZA_MODEL (compose passes PGT_STANZA_MODEL, the same variable
+ * that selects the service's model); evaluation scripts running the code under Node may set the same
+ * name in the process environment. Unset = 'accurate-dep' (Bt). Any other value is kept as is, so the client
+ * rejects every response (a visible 'syntax unavailable') instead of silently using another model. */
+function configuredStanzaModel(): string {
+  const vite = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_PGT_STANZA_MODEL
+  const node = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VITE_PGT_STANZA_MODEL
+  return vite || node || 'accurate-dep'
+}
+
+export const STANZA_SYNTAX_MODEL: StanzaSyntaxModel | string = configuredStanzaModel()
+
 /** A single-sentence dependency parse; generous relative to `/health` for CPU-only inference
  * on very long (80+ word) sentences. */
 export const STANZA_SYNTAX_ANALYZE_TIMEOUT_MS = 15_000

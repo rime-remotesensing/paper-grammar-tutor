@@ -1,6 +1,6 @@
 import type { SentenceCore, SentenceCoreSet } from '../schemas/grammarAnalysis.schema.ts'
 import { analyzeSyntaxAuthority, SYNTAX_AUTHORITY_VERSION } from './analyzeSyntaxAuthority.ts'
-import { projectPrimaryCore } from './sentenceCoreSet.ts'
+import { projectPrimaryCore, validateGroundedSentenceCoreSet } from './sentenceCoreSet.ts'
 import type { StanzaToken } from './stanzaSyntaxAuthority.ts'
 import { buildCanonicalSyntax } from './syntax/buildCanonicalSyntax.ts'
 import { CSR_SCHEMA_VERSION, type CanonicalSyntax } from './syntax/canonicalSyntax.ts'
@@ -39,7 +39,7 @@ export interface SyntaxAuthorityMeta {
   rejectedElements: RejectedSyntaxElement[]
 }
 
-export const SYNTAX_TRACK_VERSION = 'phase2c-syntax-1'
+export const SYNTAX_TRACK_VERSION = 'phase5-syntax-1'
 
 export interface SyntaxTrackOptions {
   /** The analysis text (the Projection's text). */
@@ -76,30 +76,46 @@ export interface ResolvedSyntax {
   syntax: CanonicalSyntax | null
 }
 
-/** Stanza -> CSR -> legacy projection -> grounding validation (unchanged from Phase 2B). */
+/**
+ * Stanza -> CSR -> legacy core-set projection -> validation. Phase 5: every status is decided here,
+ * once, from the CSR (the parse used to be converted to a core set a second time in
+ * analyzeSyntaxAuthority.ts, with the same converter):
+ *  - 'no-main-predicate': the primary unit has no main-clause predicate (title, heading, phrase);
+ *  - 'validation-failed': the projected core set breaks a structural invariant (order / overlap of
+ *    predicates, connector placement) or a grounding invariant -- nothing is shown partially;
+ *  - 'ok' otherwise.
+ */
 export async function resolveSyntax(options: SyntaxTrackOptions): Promise<ResolvedSyntax> {
-  const syntax = await analyzeSyntaxAuthority(options.sentence)
-  const csrOf = (tokens: StanzaToken[]) => buildCanonicalSyntax(options.sentence, tokens, { projection: options.projection, authorityVersion: SYNTAX_AUTHORITY_VERSION })
-  if (syntax.status === 'no-main-predicate') {
+  const parsed = await analyzeSyntaxAuthority(options.sentence)
+  if (parsed.status === 'unavailable') {
     return {
-      meta: { source: 'stanza', status: 'no-main-predicate', unavailableReason: syntax.reason, rejectedElements: [] },
+      meta: { source: 'unavailable', status: 'service-unavailable', unavailableReason: parsed.reason, rejectedElements: [] },
       coreSet: EMPTY_CORE_SET,
-      tokens: syntax.tokens,
-      syntax: csrOf(syntax.tokens),
-    }
-  }
-  if (syntax.status === 'unavailable') {
-    const status: SyntaxAuthorityStatus = syntax.reasonCode === 'service-unavailable' ? 'service-unavailable' : 'validation-failed'
-    return {
-      meta: { source: status === 'service-unavailable' ? 'unavailable' : 'stanza', status, unavailableReason: syntax.reason, rejectedElements: [] },
-      coreSet: EMPTY_CORE_SET,
-      tokens: syntax.tokens,
+      tokens: null,
       syntax: null,
     }
   }
-  const csr = csrOf(syntax.tokens)
+  const tokens = parsed.tokens
+  const csr = buildCanonicalSyntax(options.sentence, tokens, { projection: options.projection, authorityVersion: SYNTAX_AUTHORITY_VERSION })
   const coreSet = projectCanonicalSyntaxToCoreSet(csr)
-  const rejected = validateCoreSetGrounding({ text: options.sentence, tokens: syntax.tokens, projection: options.projection }, coreSet)
+  if (coreSet.predicateCores.length === 0) {
+    return {
+      meta: { source: 'stanza', status: 'no-main-predicate', unavailableReason: 'no main-clause predicate found in the Stanza parse', rejectedElements: [] },
+      coreSet: EMPTY_CORE_SET,
+      tokens,
+      syntax: csr,
+    }
+  }
+  const issues = validateGroundedSentenceCoreSet(coreSet)
+  if (issues.length > 0) {
+    return {
+      meta: { source: 'stanza', status: 'validation-failed', unavailableReason: `Stanza-derived core set failed validation: ${issues.join('; ')}`, rejectedElements: [] },
+      coreSet: EMPTY_CORE_SET,
+      tokens,
+      syntax: null,
+    }
+  }
+  const rejected = validateCoreSetGrounding({ text: options.sentence, tokens, projection: options.projection }, coreSet)
   if (rejected.length > 0) {
     return {
       meta: {
@@ -109,11 +125,11 @@ export async function resolveSyntax(options: SyntaxTrackOptions): Promise<Resolv
         rejectedElements: rejected,
       },
       coreSet: EMPTY_CORE_SET,
-      tokens: syntax.tokens,
+      tokens,
       syntax: null,
     }
   }
-  return { meta: { source: 'stanza', status: 'ok', unavailableReason: null, rejectedElements: [] }, coreSet, tokens: syntax.tokens, syntax: csr }
+  return { meta: { source: 'stanza', status: 'ok', unavailableReason: null, rejectedElements: [] }, coreSet, tokens, syntax: csr }
 }
 
 let cache = new Map<string, Promise<SyntaxTrackResult>>()

@@ -1,5 +1,7 @@
 import type { StanzaToken } from './stanzaSyntaxAuthority.ts'
 import { syntheticRangeAt, type Projection } from './textProjection.ts'
+import { clauseFormOf, clauseFunctionOf, clauseLabel, clauseShortName, type ClauseFunction } from './syntax/clauseForm.ts'
+import { isPredicateLikeToken, childrenByHead } from './stanzaSyntaxAuthority.ts'
 
 /**
  * Phase 3B — the part of speech of a vocabulary item comes from the Stanza parse, not from the LLM.
@@ -42,8 +44,14 @@ export interface VocabularyGrammar {
   label: string
   /** What the form does here, e.g. 「名詞を後ろから修飾」「受動態」「分詞構文」; null when none. */
   usage: string | null
-  /** The role of the item's head word in the sentence, e.g. 「主語」「目的語」; null when not informative. */
+  /** The role of the item's head word inside its own clause, e.g. 「主語」「目的語」「述語」; for a word of
+   * a subordinate / non-finite clause the clause is named too (「主語（副詞節（従属節）の中）」). Null
+   * when not informative. */
   role: string | null
+  /** Phase 5: for the predicate of a subordinate / non-finite / relative clause -- what that WHOLE
+   * clause does and what it attaches to (「副詞節（従属節）の述語。節全体で「approaches」を修飾」). Kept apart
+   * from `role`: the clause modifies the main verb, its predicate does not. Null otherwise. */
+  clauseRole: string | null
   uncertain: boolean
   /** Why the classification is uncertain (empty when certain). */
   reasons: string[]
@@ -104,23 +112,59 @@ const feat = (t: StanzaToken, name: string): string | null => {
 const base = (deprel: string) => deprel.split(':')[0] ?? deprel
 const isPunct = (t: StanzaToken) => t.upos === 'PUNCT' || t.upos === 'SYM'
 
-/** Japanese role of a token in the sentence, from its own relation (and its children). */
-function roleOf(t: StanzaToken, all: readonly StanzaToken[]): string | null {
+const CLAUSE_HEAD_DEPRELS = new Set(['root', 'advcl', 'acl', 'ccomp', 'csubj', 'xcomp', 'parataxis', 'appos', 'conj'])
+
+/** Head of the clause token `t` heads, when it heads one: a predicate-like token whose relation starts
+ * a clause. A coordinated predicate (conj) belongs to the clause of its first conjunct. */
+function clauseHeadOf(t: StanzaToken, all: readonly StanzaToken[], byHead: Map<number, StanzaToken[]>): StanzaToken | null {
+  if (!isPredicateLikeToken(t, byHead) || !CLAUSE_HEAD_DEPRELS.has(base(t.deprel))) return null
+  let head = t
+  for (let guard = 0; base(head.deprel) === 'conj' && guard < 32; guard++) {
+    const up = all.find((x) => x.id === head.head)
+    if (!up || !isPredicateLikeToken(up, byHead)) break
+    head = up
+  }
+  return head
+}
+
+/** The clause a token belongs to: the nearest clause head at or above it. */
+function enclosingClause(t: StanzaToken, all: readonly StanzaToken[], byHead: Map<number, StanzaToken[]>): StanzaToken | null {
+  let cur: StanzaToken | undefined = t
+  for (let guard = 0; cur && guard < 64; guard++) {
+    const h = clauseHeadOf(cur, all, byHead)
+    if (h) return h
+    cur = all.find((x) => x.id === cur!.head)
+  }
+  return null
+}
+
+interface ClauseInfo { fn: ClauseFunction; label: string; short: string }
+
+function clauseInfo(head: StanzaToken, all: readonly StanzaToken[]): ClauseInfo {
+  const fn = clauseFunctionOf(head)
+  const marker = all.some((c) => c.head === head.id && base(c.deprel) === 'mark')
+  const form = clauseFormOf(head, all)
+  return { fn, label: clauseLabel(fn, form, marker), short: clauseShortName(fn, form) }
+}
+
+/** Japanese role of a token inside its own clause, from its own relation (and its children). */
+function ownRole(t: StanzaToken, all: readonly StanzaToken[], byHead: Map<number, StanzaToken[]>): string | null {
   const children = all.filter((c) => c.head === t.id)
   const d = t.deprel
   if (d === 'nsubj' || d === 'nsubj:pass') return '主語'
   if (d === 'csubj' || d === 'csubj:pass') return '主語'
   if (d === 'obj') return '目的語'
   if (d === 'iobj') return '間接目的語'
-  if (d === 'root') {
-    if (children.some((c) => c.deprel === 'cop')) return '補語（文の中心）'
-    return t.upos === 'VERB' || t.upos === 'AUX' ? '述語（文の中心）' : '句の中心'
+  if (clauseHeadOf(t, all, byHead)) {
+    const main = d === 'root'
+    if (children.some((c) => c.deprel === 'cop')) return main ? '補語（文の中心）' : '補語（述語の中心）'
+    return t.upos === 'VERB' || t.upos === 'AUX' ? (main ? '述語（文の中心）' : '述語') : '句の中心'
   }
+  if (d === 'root') return '句の中心'
   if (children.some((c) => c.deprel === 'cop')) return '補語'
   if (d === 'xcomp') return '補語'
   if (d === 'amod' || d === 'nummod') return '名詞を前から修飾'
   if (d === 'acl' || d === 'acl:relcl') return '名詞を後ろから修飾'
-  if (d === 'advcl') return '動詞・文を修飾（副詞的）'
   if (d === 'advmod') return '修飾語'
   if (base(d) === 'obl') return '前置詞の目的語（動詞・文を修飾）'
   if (base(d) === 'nmod') return '前置詞の目的語（名詞を修飾）'
@@ -128,6 +172,33 @@ function roleOf(t: StanzaToken, all: readonly StanzaToken[]): string | null {
   if (d === 'conj') return '並列された要素'
   if (d === 'appos') return '同格'
   return null
+}
+
+/** Role of a token in its clause, naming the clause when it is not the main clause; and, for the
+ * predicate of such a clause, what the whole clause does (`clauseRole`). */
+export function roleOf(t: StanzaToken, all: readonly StanzaToken[]): { role: string | null; clauseRole: string | null } {
+  const byHead = childrenByHead([...all])
+  const own = ownRole(t, all, byHead)
+  const clauseHead = enclosingClause(t, all, byHead)
+  if (!clauseHead || base(clauseHead.deprel) === 'root') return { role: own, clauseRole: null }
+  const info = clauseInfo(clauseHead, all)
+  const isPredicate = clauseHeadOf(t, all, byHead) !== null
+  if (!isPredicate) return { role: own ? `${own}（${info.short}の中）` : null, clauseRole: null }
+  const governor = all.find((x) => x.id === clauseHead.head)
+  const target = governor ? `「${governor.text}」` : null
+  const does: Partial<Record<ClauseFunction, string>> = {
+    adverbial: target ? `節全体で${target}を修飾` : '節全体で文を修飾',
+    relative: target ? `節全体で名詞${target}を修飾` : '節全体で名詞を修飾',
+    nounModifier: target ? `節全体で名詞${target}を修飾` : '節全体で名詞を修飾',
+    object: target ? `節全体が${target}の目的語` : '節全体が目的語',
+    subject: '節全体が主語',
+    verbComplement: target ? `節全体で${target}を補う` : undefined,
+    parataxis: '節全体を並べて補足',
+    appositive: target ? `節全体で${target}と同格` : undefined,
+    coordinate: target ? `節全体で${target}の節と並列` : undefined,
+  } as const
+  const detail = does[info.fn]
+  return { role: own, clauseRole: `${info.label}の述語${detail ? `。${detail}` : ''}` }
 }
 
 export interface FormResult { category: VocabularyGrammarCategory; label: string; usage: string | null; uncertain: string | null }
@@ -267,13 +338,15 @@ function multiWord(members: readonly StanzaToken[], all: readonly StanzaToken[])
  * -- the caller then shows the item without a part of speech.
  */
 export function classifyVocabularyItem(range: SourceRange, tokens: readonly SourceToken[], all: readonly StanzaToken[]): VocabularyGrammar {
+  // Phase 5 note: `all` should be the CSR's normalised tokens (syntaxTokensForGrammar) so the role
+  // agrees with the Basic Skeleton and the Tree (e.g. a demoted figure label).
   const covered = tokens.filter((t) => t.start < range.end && t.end > range.start)
   const tokenIds = covered.map((t) => t.token.id)
   if (covered.length === 0) {
-    return { tokenIds, category: 'undetermined', label: '語句', usage: null, role: null, uncertain: true, reasons: ['構文解析の単語と対応付けられません'] }
+    return { tokenIds, category: 'undetermined', label: '語句', usage: null, role: null, clauseRole: null, uncertain: true, reasons: ['構文解析の単語と対応付けられません'] }
   }
   if (covered.some((t) => t.synthetic)) {
-    return { tokenIds, category: 'math', label: '数式・記号を含む語句', usage: null, role: null, uncertain: false, reasons: [] }
+    return { tokenIds, category: 'math', label: '数式・記号を含む語句', usage: null, role: null, clauseRole: null, uncertain: false, reasons: [] }
   }
   const reasons: string[] = []
   if (covered[0]!.start !== range.start || covered[covered.length - 1]!.end !== range.end) {
@@ -281,14 +354,14 @@ export function classifyVocabularyItem(range: SourceRange, tokens: readonly Sour
   }
   const members = covered.map((t) => t.token).filter((t) => !isPunct(t))
   if (members.length === 0) {
-    return { tokenIds, category: 'undetermined', label: '記号', usage: null, role: null, uncertain: true, reasons: ['記号のみです'] }
+    return { tokenIds, category: 'undetermined', label: '記号', usage: null, role: null, clauseRole: null, uncertain: true, reasons: ['記号のみです'] }
   }
   const result = members.length === 1 ? singleWord(members[0]!, all) : multiWord(members, all)
   if (result.uncertain) reasons.push(result.uncertain)
   const ids = new Set(members.map((t) => t.id))
   const heads = members.filter((t) => !ids.has(t.head))
-  const role = heads.length === 1 && result.category !== 'undetermined' ? roleOf(heads[0]!, all) : null
-  return { tokenIds, category: result.category, label: result.label, usage: result.usage, role, uncertain: reasons.length > 0, reasons }
+  const { role, clauseRole } = heads.length === 1 && result.category !== 'undetermined' ? roleOf(heads[0]!, all) : { role: null, clauseRole: null }
+  return { tokenIds, category: result.category, label: result.label, usage: result.usage, role, clauseRole, uncertain: reasons.length > 0, reasons }
 }
 
 /** Display text of a classification, e.g. 「現在分詞・名詞を後ろから修飾」「語句（品詞は判定を保留）」. */
@@ -296,4 +369,22 @@ export function vocabularyGrammarLabel(g: VocabularyGrammar): string {
   if (g.uncertain && g.category === 'undetermined') return `${g.label}（品詞は判定を保留）`
   const main = g.usage ? `${g.label}・${g.usage}` : g.label
   return g.uncertain ? `${main}（判定に不確実な点あり）` : main
+}
+
+/**
+ * Phase 5 — the tokens every vocabulary classification reads: the CSR's normalised parse (the same
+ * heads the Basic Skeleton and the Structure Tree use -- e.g. a leading figure label demoted, each
+ * sentence unit re-rooted), with the parser's own lemma / Penn tag. Falls back to the raw tokens
+ * when there is no CSR.
+ */
+export function grammarTokensOf(syntax: { stanzaTokens: StanzaToken[] | null; syntax: { tokens: Array<{ id: number; head: number; deprel: string }> } | null } | null): StanzaToken[] | null {
+  const raw = syntax?.stanzaTokens ?? null
+  if (!raw) return null
+  const csr = syntax?.syntax
+  if (!csr || csr.tokens.length !== raw.length) return raw
+  const normalised = new Map(csr.tokens.map((t) => [t.id, t]))
+  return raw.map((t) => {
+    const n = normalised.get(t.id)
+    return n ? { ...t, head: n.head, deprel: n.deprel } : t
+  })
 }

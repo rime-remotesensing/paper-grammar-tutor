@@ -16,7 +16,7 @@ const ROLE_OF: Record<PhraseDependent['relation'], StructureDisplayRole> = {
   relativeClause: 'relativeClause',
   appositive: 'supplement',
   coordinate: 'coordinationMember',
-  label: 'supplement',
+  label: 'label',
   other: 'other',
 }
 

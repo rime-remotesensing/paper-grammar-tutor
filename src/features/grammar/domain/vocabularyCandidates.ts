@@ -1,7 +1,7 @@
 import type { StanzaToken } from './stanzaSyntaxAuthority.ts'
 import type { SyntaxTrackResult } from './syntaxTrack.ts'
 import { syntheticRangeAt, type Projection } from './textProjection.ts'
-import { analysisRangeToSourceRange, type SourceRange } from './vocabularyGrammar.ts'
+import { analysisRangeToSourceRange, grammarTokensOf, type SourceRange } from './vocabularyGrammar.ts'
 
 /**
  * Phase 3B — candidate vocabulary UNITS from the parse, offered to the learning-support LLM call.
@@ -21,6 +21,10 @@ import { analysisRangeToSourceRange, type SourceRange } from './vocabularyGramma
 
 const CHUNK_DEPRELS = new Set(['compound', 'flat', 'amod'])
 
+/** An adjective, or a participle used as one before its noun (Phase 5: "burned" of "burned area
+ * mapping" -- tagged VERB, VerbForm=Part -- belongs to the term like an adjective does). */
+const isAdjectival = (t: StanzaToken) => t.upos === 'ADJ' || (t.upos === 'VERB' && /(?:^|\|)VerbForm=Part(?:\||$)/.test(t.feats ?? ''))
+
 function isSynthetic(t: StanzaToken, analysis: Projection): boolean {
   for (let i = t.start; i < t.end; i++) if (syntheticRangeAt(analysis, i) || analysis.sourceIndexOf[i] === null) return true
   return false
@@ -33,7 +37,7 @@ function chunkOf(head: StanzaToken, tokens: readonly StanzaToken[]): StanzaToken
   const add = (id: number) => {
     for (const t of tokens) {
       if (t.head !== id || t.id >= head.id || ids.has(t.id)) continue
-      if (CHUNK_DEPRELS.has(t.deprel) && (t.deprel !== 'amod' || t.upos === 'ADJ')) { ids.add(t.id); add(t.id) }
+      if (CHUNK_DEPRELS.has(t.deprel) && (t.deprel !== 'amod' || isAdjectival(t))) { ids.add(t.id); add(t.id) }
       else if (t.deprel === 'punct' && ids.size > 1) { ids.add(t.id) }
     }
   }
@@ -66,7 +70,7 @@ function llmTextOf(llm: Projection, range: SourceRange): string | null {
 }
 
 export function vocabularyCandidates(syntax: SyntaxTrackResult | null, analysis: Projection | null, llm: Projection | null): string[] {
-  const tokens = syntax?.stanzaTokens ?? null
+  const tokens = grammarTokensOf(syntax)
   if (!tokens || !analysis || !llm || tokens.length === 0) return []
   const units: Array<{ start: number; tokens: StanzaToken[] }> = []
   const used = new Set<number>()

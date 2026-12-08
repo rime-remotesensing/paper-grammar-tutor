@@ -34,19 +34,31 @@ forward scanning (never trusted blindly from Stanza's own `start_char`/`end_char
 the frozen benchmark's own `alignTokensToSource`. `422` on empty/missing text, `503` if the
 pipeline failed to load.
 
-## Model distribution
+## Models (Phase 5)
 
-The English model is downloaded at Docker **build** time (`docker/stanza-syntax/Dockerfile`
-runs `stanza.download(...)` during the image build), not at first container start. A running
-container never needs network access and never depends on a cloud API. Users never run
-`pip install` / `stanza.download(...)` manually.
+`PGT_STANZA_MODEL` selects the parser model the service runs; the web app expects the same name
+(`VITE_PGT_STANZA_MODEL`, set from the same variable by compose) and rejects a response of another model.
+
+| value | processors |
+|---|---|
+| `accurate-dep` (default, "Bt") | tokenize / lemma `combined_nocharlm`, pos / depparse `combined_electra-large` (+ google/electra-large-discriminator) |
+| `default` (fall-back) | the Stanza `default` package (tokenize / mwt / pos / lemma / depparse) |
+
+Every model is downloaded at Docker **build** time by `provision_models.py` from its official source
+(Stanza's download for 1.14.0; electra-large from Hugging Face at the pinned commit
+`c13c3df7efadc2162f42588bd28eb4e187d602a5`) and verified against `model-checksums.sha256`; the build
+arg `STANZA_MODELS` (compose: `PGT_STANZA_MODELS`, default `default,accurate-dep`) chooses what is
+baked in. A running container never downloads (`download_method=None`, `HF_HUB_OFFLINE=1`). Model
+weights are never committed. An image containing the models is for local use; distribution to third
+parties is on hold (training-data licence question). `/health` and every `/analyze` response report
+the model.
 
 ## Running locally (outside Docker)
 
 ```
-pip install -r requirements.txt
-python -c "import stanza; stanza.download('en', package='default', processors='tokenize,pos,lemma,depparse')"
-python main.py
+pip install -r requirements.txt -r requirements-accurate.txt
+python provision_models.py default,accurate-dep
+python main.py          # PGT_STANZA_MODEL=default for the fall-back model
 pytest
 ```
 

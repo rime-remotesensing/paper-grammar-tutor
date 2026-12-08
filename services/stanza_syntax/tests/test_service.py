@@ -146,3 +146,27 @@ def test_service_reports_not_ready_without_crashing(client: TestClient) -> None:
         assert health["modelReady"] is False
     finally:
         service._state["pipeline"] = original_pipeline
+
+
+def test_analyze_reports_parser_identity(client: TestClient) -> None:
+    # Phase 5 -- the app rejects a parse whose model differs from the one it expects
+    body = client.post("/analyze", json={"text": "It works."}).json()
+    assert body["parser"] == {"stanzaVersion": service.STANZA_VERSION, "model": service.STANZA_MODEL}
+    health = client.get("/health").json()
+    assert health["model"] == service.STANZA_MODEL
+
+
+def test_model_configurations_name_every_model_explicitly() -> None:
+    # Phase 5 -- "default" keeps the unchanged package loading path; "accurate-dep" (Bt) names each
+    # processor's model; an unknown name is refused instead of silently falling back.
+    assert service._pipeline_arguments("default") == {"processors": service.STANZA_PROCESSORS, "package": "default"}
+    bt = service._pipeline_arguments("accurate-dep")
+    assert bt["package"] is None
+    assert bt["processors"] == {
+        "tokenize": "combined_nocharlm",
+        "lemma": "combined_nocharlm",
+        "pos": "combined_electra-large",
+        "depparse": "combined_electra-large",
+    }
+    with pytest.raises(ValueError):
+        service._pipeline_arguments("latest")

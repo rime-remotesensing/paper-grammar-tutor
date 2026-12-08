@@ -190,7 +190,12 @@ export function collectConstituentTokens(
         const apposChildren = byHead.get(child.id) ?? []
         const isPpObject = apposChildren.some((gc) => normalizeDep(gc.deprel) === 'case')
         const isParenWrappedAbbreviation = apposChildren.some((gc) => gc.text === '(') && apposChildren.some((gc) => gc.text === ')')
-        if (!isPpObject && !isParenWrappedAbbreviation) continue
+        // Phase 5: (3) a TIGHT appositive -- directly after its head with nothing but spaces between
+        // ("the reflectance ρ_NIR", "the exponent β") -- is a restrictive, naming appositive and part of
+        // the constituent (Phase 4: the subject span used to stop before ρ_NIR). A comma / colon /
+        // dash between the two keeps the default exclusion (an aside or a list).
+        const isTight = child.start >= current.end && allTokens.every((t) => t.end <= current.end || t.start >= child.start)
+        if (!isPpObject && !isParenWrappedAbbreviation && !isTight) continue
       } else if (ALWAYS_NONRESTRICTIVE.has(dep)) {
         continue
       }
@@ -262,6 +267,54 @@ export function isPredicateLikeToken(token: StanzaToken, byHead: Map<number, Sta
   return false
 }
 
+/** Predicate heads of one clause: `head` plus its coordinated predicates (see buildClauseFrames). */
+export function coordinatedPredicateChain(text: string, head: StanzaToken, byHead: Map<number, StanzaToken[]>): number[] {
+  const reachable: StanzaToken[] = []
+  const queue = [head]
+  const seen = new Set([head.id])
+  while (queue.length > 0) {
+    const current = queue.shift()!
+    for (const child of byHead.get(current.id) ?? []) {
+      if (seen.has(child.id)) continue
+      if (normalizeDep(child.deprel) !== 'conj') continue
+      if (!isPredicateLikeToken(child, byHead)) continue
+      seen.add(child.id)
+      reachable.push(child)
+      queue.push(child)
+    }
+  }
+  const out = [head.id]
+  let previousEnd = head.end
+  for (const child of reachable.sort((a, b) => a.start - b.start)) {
+    if (child.start < head.start) continue
+    if (text.slice(previousEnd, child.start).includes(';')) break
+    out.push(child.id)
+    previousEnd = child.end
+  }
+  return out
+}
+
+/**
+ * Phase 5 — tokens a constituent of the clause with predicate heads `chain` must not reach into: the
+ * clause's own coordinated predicates (each is its own predicate frame) and every predicate-like
+ * conjunct of them that is NOT in the chain (a clause after a semicolon, or one the parse coordinates
+ * with a non-predicate): that conjunct is a separate clause. Without the second part a copular
+ * complement swallowed the following list items ("adequate; staffing was insufficient; and ...").
+ */
+export function clauseBoundaryIds(chain: readonly number[], byHead: Map<number, StanzaToken[]>): Set<number> {
+  const ids = new Set(chain)
+  const queue = [...chain]
+  while (queue.length > 0) {
+    const id = queue.shift()!
+    for (const child of byHead.get(id) ?? []) {
+      if (ids.has(child.id) || normalizeDep(child.deprel) !== 'conj' || !isPredicateLikeToken(child, byHead)) continue
+      ids.add(child.id)
+      queue.push(child.id)
+    }
+  }
+  return ids
+}
+
 export function buildClauseFrames(text: string, tokens: StanzaToken[], byHead: Map<number, StanzaToken[]>): ClauseFrame[] {
   const byId = new Map(tokens.map((t) => [t.id, t]))
 
@@ -275,26 +328,14 @@ export function buildClauseFrames(text: string, tokens: StanzaToken[], byHead: M
   // semicolon-separated conjunct is a colon-introduced enumeration item, not a further
   // coordinated action of the clause's own subject (punctuation is the only general signal UD
   // gives for this distinction).
-  function collectCoordinatedPredicates(head: StanzaToken): number[] {
-    const out = [head.id]
-    const stack = [head]
-    const seen = new Set([head.id])
-    let previousEnd = head.end
-    while (stack.length > 0) {
-      const current = stack.pop()!
-      for (const child of byHead.get(current.id) ?? []) {
-        if (seen.has(child.id)) continue
-        if (normalizeDep(child.deprel) !== 'conj') continue
-        if (!isPredicateLikeToken(child, byHead)) continue
-        if (text.slice(previousEnd, child.start).includes(';')) continue
-        seen.add(child.id)
-        out.push(child.id)
-        stack.push(child)
-        previousEnd = child.end
-      }
-    }
-    return out
-  }
+  //
+  // Phase 5: the chain is collected TRANSITIVELY (a conjunct of a conjunct -- "A, B and C" where the
+  // parser attaches C to B -- is a further predicate of the same clause) and returned in SOURCE ORDER.
+  // The former depth-first walk returned a nested chain out of order, which the core-set validation
+  // then rejected ("predicateCores.3.verb is not in source order", Phase 4 d34). The semicolon test
+  // compares each conjunct with the predicate before it in source order, whichever token the parser
+  // attached it to; once a conjunct is excluded, every later one is reached across that semicolon too.
+  const collectCoordinatedPredicates = (head: StanzaToken) => coordinatedPredicateChain(text, head, byHead)
 
   const frames = clauseHeadTokens
     .sort((a, b) => a.start - b.start)
@@ -380,6 +421,8 @@ export interface PredicateFrame {
   iobjToken: StanzaToken | null
   xcompToken: StanzaToken | null
   ccompToken: StanzaToken | null
+  /** Phase 5: phrasal-verb particle (compound:prt), when the parse has one. */
+  particle: StanzaToken | null
 }
 
 export function buildPredicateFrame(headToken: StanzaToken, clause: ClauseFrame, byHead: Map<number, StanzaToken[]>, isFirstInClause: boolean): PredicateFrame {
@@ -397,6 +440,7 @@ export function buildPredicateFrame(headToken: StanzaToken, clause: ClauseFrame,
     iobjToken: children.find((c) => normalizeDep(c.deprel) === 'iobj') ?? null,
     xcompToken: children.find((c) => normalizeDep(c.deprel) === 'xcomp') ?? null,
     ccompToken: children.find((c) => normalizeDep(c.deprel) === 'ccomp') ?? null,
+    particle: children.find((c) => c.deprel === 'compound:prt') ?? null,
   }
 }
 
@@ -671,6 +715,13 @@ export function verbSpanFor(frame: PredicateFrame, text: string): Span {
   // the verb.
   if (frame.cop.length === 0) parts.set(frame.headToken.id, frame.headToken)
   for (const t of [...frame.aux, ...frame.auxPass, ...frame.cop]) parts.set(t.id, t)
+  // Phase 5: a particle directly after the verb ("carried out", "set up") belongs to the verb
+  // (phrasal verb); a particle separated from it by the object ("carried the test out") is left out,
+  // since a span is one contiguous stretch.
+  if (frame.cop.length === 0) {
+    const particle = frame.particle
+    if (particle && particle.start >= frame.headToken.end && /^\s*$/.test(text.slice(frame.headToken.end, particle.start))) parts.set(particle.id, particle)
+  }
   return spanFromTokens(text, [...parts.values()])!
 }
 
@@ -835,7 +886,7 @@ export function buildSentenceCoreSetFromStanzaTokens(text: string, rawTokens: St
   // the SAME clause -- that sibling is already its own PredicateFrame. Deliberately scoped to
   // same-clause siblings only: a restrictive acl/acl:relcl postmodifier is its own ClauseFrame
   // too, but must still be absorbable into the subject/object NP it restrictively modifies.
-  const siblingBoundaryIds = new Set<number>(mainClause.predicateHeadIds)
+  const siblingBoundaryIds = clauseBoundaryIds(mainClause.predicateHeadIds, byHead)
 
   const mainSubjToken = (byHead.get(mainClause.headTokenId) ?? []).find(
     (c) => normalizeDep(c.deprel) === 'nsubj' || normalizeDep(c.deprel) === 'csubj',

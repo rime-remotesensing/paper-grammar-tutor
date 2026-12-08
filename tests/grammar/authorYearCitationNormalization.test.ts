@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { removeCitationMarkersForAnalysis } from '../../src/features/grammar/domain/citationNormalization.ts'
 import { normalizeSentenceForGrammarAnalysis, projectSentenceForGrammarAnalysis } from '../../src/features/grammar/domain/grammarInputNormalization.ts'
 import { buildSentenceCoreSetFromStanzaTokens, type StanzaToken } from '../../src/features/grammar/domain/stanzaSyntaxAuthority.ts'
-import { buildStanzaHierarchicalTree } from '../../src/features/grammar/domain/stanzaStructureTree.ts'
+import { buildClauseTree as buildStanzaHierarchicalTree } from '../../src/features/grammar/domain/syntax/clauseTree.ts'
 import type { StructureTreeNode } from '../../src/features/grammar/domain/structureTree.ts'
 
 /**

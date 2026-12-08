@@ -28,7 +28,8 @@ const S_LST = 'The land surface temperature retrieval algorithm relies on split-
 
 describe('Phase 3B: single words get their class and verb form from the parse', () => {
   it('nouns, adjectives and adverbs', () => {
-    expect(classify(S_OFFERING, 'accuracy')).toMatchObject({ category: 'noun', label: '名詞', role: '目的語', uncertain: false })
+    // Phase 5: a word inside a non-finite clause names that clause
+    expect(classify(S_OFFERING, 'accuracy')).toMatchObject({ category: 'noun', label: '名詞', role: '目的語（現在分詞句の中）', uncertain: false })
     expect(classify(S_UNDER, 'environmental')).toMatchObject({ category: 'adjective', role: '名詞を前から修飾' })
     expect(classify(S_TRAINED, 'well')).toMatchObject({ category: 'adverb' })
   })

@@ -335,11 +335,6 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
           <>
           <StructureTreeView
             nodes={tree}
-            sentence={analysisText}
-            // Phase 2C: the relative-link LLM output is not applied to the Stanza Tree, so it no
-            // longer reaches the Tree display at all (it only toggled relation markers here).
-            multipleRelations={false}
-            structuredSyntax={syntaxAuthority.source === 'stanza'}
             activeNodeKey={activeKey}
             pinnedNodeKey={treeInteraction.pinnedKey}
             onPreview={(node) => dispatchTreeInteraction({ type: 'preview', key: structureTreeNodeKey(node) })}
@@ -384,6 +379,7 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
                     </p>
                     <p>{v.contextualMeaning}</p>
                     {v.grammar?.role && <p className="empty-note">文中の働き：{v.grammar.role}</p>}
+                    {v.grammar?.clauseRole && <p className="empty-note">節の働き：{v.grammar.clauseRole}</p>}
                   </li>
                 ))}
               </ul>

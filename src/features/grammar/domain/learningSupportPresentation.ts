@@ -8,6 +8,7 @@ import { findVocabularyForTreeNode, groundVocabularyForDisplay } from './vocabul
 import {
   analysisRangeToSourceRange,
   classifyVocabularyItem,
+  grammarTokensOf,
   sourceTokensOf,
   vocabularyGrammarLabel,
   type SourceRange,
@@ -67,7 +68,7 @@ export function presentVocabulary({ learning, session, syntaxValue, sourceText }
   const projection = learningProjectionOf(session)
   if (!projection) return []
   const grounded = groundVocabularyForDisplay(learning.analysis.vocabulary, projection.text, projection, sourceText)
-  const tokens = syntaxValue?.stanzaTokens ?? null
+  const tokens = grammarTokensOf(syntaxValue)
   const analysisProjection = session.projection
   const sourceTokens = tokens && analysisProjection ? sourceTokensOf(tokens, analysisProjection) : null
   const out: DisplayVocabularyItem[] = []
@@ -117,7 +118,7 @@ export function filterExpressionsByParse<T extends { start: number; end: number 
   analysisProjection: Projection | null,
   syntaxValue: SyntaxTrackResult | null,
 ): T[] {
-  const tokens = syntaxValue?.stanzaTokens ?? null
+  const tokens = grammarTokensOf(syntaxValue)
   if (!tokens || !analysisProjection) return [...expressions]
   const sourceTokens = sourceTokensOf(tokens, analysisProjection)
   return expressions.filter((e) => {

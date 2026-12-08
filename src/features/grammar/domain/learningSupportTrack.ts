@@ -1,3 +1,4 @@
+import { SYNTAX_AUTHORITY_VERSION } from './analyzeSyntaxAuthority.ts'
 import { LEARNING_SUPPORT_PROMPT_VERSION } from '../../../llm/prompts/learningSupportPrompt.ts'
 import { AbortableCache, isCancellation } from '../../../llm/abortableCache.ts'
 import { LLMProviderError, type LLMProvider } from '../../../llm/types.ts'
@@ -52,7 +53,8 @@ export function learningSupportCacheStats() {
 
 export function learningSupportCacheKey(options: LearningSupportTrackOptions): string {
   const candidates = options.candidates && options.candidates.length > 0 ? `|c:${options.candidates.join('␞')}` : ''
-  return `${LEARNING_SUPPORT_TRACK_VERSION}|v${LEARNING_SUPPORT_PROMPT_VERSION}|${options.model}|${options.temperature}|${options.sentence}${candidates}`
+  // Phase 5: the candidate units come from this parser's analysis
+  return `${LEARNING_SUPPORT_TRACK_VERSION}|v${LEARNING_SUPPORT_PROMPT_VERSION}|${SYNTAX_AUTHORITY_VERSION}|${options.model}|${options.temperature}|${options.sentence}${candidates}`
 }
 
 export const LEARNING_SUPPORT_GENERIC_ERROR = '解析中に予期しないエラーが発生しました。Ollamaの接続状態を確認してください。'

@@ -1,0 +1,21 @@
+# Phase 5 -- sha256 of every model file the syntax service loads, as evaluated (Phase 4 / Phase 5).
+# Paths: "stanza:<path under STANZA_RESOURCES_DIR>" or "electra:<file of the pinned HF snapshot>".
+# provision_models.py downloads from the official sources and refuses a file whose hash differs.
+# --- default (Stanza 1.14.0 "default" package; stanza-resources resources_1.14.0.json)
+4e41c1df152146fa26ed0c006a08feea7a60bb3414bb6d57dbda24ad2e3cb99c default stanza:resources.json
+0b67d0cc24bf9461176d854ca891706616a6eea3a7f698ccf085fcf559fa87ec default stanza:en/tokenize/combined_nocharlm.pt
+5f7579111def1f6212c98fa8154ff964bf0eafb9218845ecfa3a1d5a931be237 default stanza:en/mwt/combined.pt
+775d42962ae209d4ff2fc3a799a9438333a44aa6ede3a7368dc07afd573d79d3 default stanza:en/lemma/combined_nocharlm.pt
+e9952f2e2943a583cb7af7150140ec66197bbe046b671fe020324b0f877190eb default stanza:en/pos/combined_charlm.pt
+862b1edda8fc9c371164650d4fbeb222f27b8da86ebfce696a87d478ea036fae default stanza:en/depparse/combined_charlm.pt
+edde4c195f91ba45aab3f3a6254202011f284559da8a5ead5e62ce522f819c5e default stanza:en/pretrain/conll17.pt
+8a32ac2226dda8ea5d30f2a15fe3f835639977f299cfda315ce1b8a656596fd2 default stanza:en/forward_charlm/1billion.pt
+5d8cb2306650e4fc2b4f7517cc0fb33b38269e05bbf8d05e712e481471052225 default stanza:en/backward_charlm/1billion.pt
+# --- accurate-dep (Bt): default_accurate pos / depparse + google/electra-large-discriminator
+bbfee56955dabf3f62f3813ce5f5d7b9d666fbfaf4a25f1b7a1ef41098b2210a accurate-dep stanza:en/pos/combined_electra-large.pt
+93ded24efa88929c0a13d0a2362ce5537d82991da2908139dc4db88d8a60e0bf accurate-dep stanza:en/depparse/combined_electra-large.pt
+9df6e6aeb17dbb95a44b31c3ba081dc84478f168ec0d56d1e94e397a8d876ac6 accurate-dep electra:config.json
+a23e7b62fb92e2cacc11087144ff99699f5575758cec85318a31f5295ae02f3b accurate-dep electra:tokenizer.json
+a025160ef0431f1a392f6f050c1310f4c5d9fb6f275932dbccba73c4d214bf10 accurate-dep electra:tokenizer_config.json
+07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3 accurate-dep electra:vocab.txt
+070894f07d07a499d73946378afa5548d64aca2418d17e67d398233692497e63 accurate-dep electra:pytorch_model.bin
