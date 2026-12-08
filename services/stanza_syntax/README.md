@@ -53,9 +53,21 @@ weights are never committed. An image containing the models is for local use; di
 parties is on hold (training-data licence question). `/health` and every `/analyze` response report
 the model.
 
+## CPU only
+
+The service runs on the CPU and never uses a GPU (PaddleOCR and Ollama do). The image installs
+PyTorch from the official CPU index first (`requirements-torch-cpu.txt`, `torch==2.15.0+cpu`), so no
+CUDA runtime (nvidia-* packages, triton) is in the image; the build fails if one is. Verified: the CPU
+build parses the 293 recorded development inputs identically to the CUDA build (tokens, lemmas, tags,
+features, heads, relations; both models), service tests 14/14 per model.
+
+Docker layers go from the least to the most frequently changed (PyTorch, packages, models, code): a
+rebuild after a code change reuses the installed packages and the downloaded models.
+
 ## Running locally (outside Docker)
 
 ```
+pip install -r requirements-torch-cpu.txt
 pip install -r requirements.txt -r requirements-accurate.txt
 python provision_models.py default,accurate-dep
 python main.py          # PGT_STANZA_MODEL=default for the fall-back model

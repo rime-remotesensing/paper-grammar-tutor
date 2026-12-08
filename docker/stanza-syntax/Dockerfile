@@ -17,9 +17,19 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     HF_HOME=/root/hf-cache
 
 WORKDIR /app
+# Layers from the least to the most frequently changed, so a rebuild after a code change reuses the
+# installed packages and the downloaded models (only the last COPY is rebuilt):
+#   1. PyTorch, CPU-only build (no CUDA runtime: this service never uses a GPU)
+#   2. Stanza / service packages (+ transformers for accurate-dep)
+#   3. models (official sources, checksums)
+#   4. service code
+COPY services/stanza_syntax/requirements-torch-cpu.txt ./
+RUN python -m pip install --no-cache-dir -r requirements-torch-cpu.txt
 COPY services/stanza_syntax/requirements.txt services/stanza_syntax/requirements-accurate.txt ./
 RUN python -m pip install --no-cache-dir -r requirements.txt \
- && case ",$STANZA_MODELS," in *,accurate-dep,*) python -m pip install --no-cache-dir -r requirements-accurate.txt ;; esac
+ && case ",$STANZA_MODELS," in *,accurate-dep,*) python -m pip install --no-cache-dir -r requirements-accurate.txt ;; esac \
+ && python -c "import torch; assert torch.version.cuda is None, 'a CUDA build of torch was installed: ' + torch.__version__; print('torch', torch.__version__)" \
+ && if python -m pip list 2>/dev/null | grep -iE '^(nvidia-|triton |cuda-)'; then echo 'CUDA packages must not be installed in the Stanza image' >&2; exit 1; fi
 
 # Deterministic model provisioning at build time: every model is downloaded from its official source
 # (Stanza's download, Hugging Face at a pinned commit) and checked against model-checksums.sha256;

@@ -1,6 +1,11 @@
 ﻿[CmdletBinding()]
 param(
-    [switch]$NoBrowser
+    [switch]$NoBrowser,
+    # Rebuild the Docker images before starting (after updating the source). Without it, a normal start
+    # uses the existing images and builds only an image that does not exist yet (first start).
+    [switch]$Rebuild,
+    # With -Rebuild: rebuild only these services (e.g. -Service web,stanza-syntax). Default: all.
+    [string[]]$Service = @()
 )
 
 Set-StrictMode -Version Latest
@@ -65,8 +70,20 @@ try {
         ollama = [int](Get-ConfiguredValue 'PGT_OLLAMA_PORT' '11434')
     }
 
-    Write-Host 'Docker imageをbuildし、serviceを起動します。初回は時間がかかります。'
-    docker compose up --build -d
+    # Normal start and rebuild are separate: a normal start never rebuilds an existing image (no
+    # re-download of packages / models, no new build cache); -Rebuild rebuilds explicitly, reusing the
+    # unchanged Docker layers (installed packages, Stanza models) of the previous build.
+    if ($Service.Count -gt 0 -and -not $Rebuild) { throw '-Service は -Rebuild と一緒に指定してください。' }
+    if ($Rebuild) {
+        $target = if ($Service.Count -gt 0) { $Service -join ', ' } else { 'all services' }
+        Write-Host "Docker imageを再buildします ($target)。変更のないlayerはcacheを再利用します。"
+        docker compose build @Service
+        if ($LASTEXITCODE -ne 0) { throw 'docker compose build に失敗しました。' }
+    } else {
+        Write-Host '既存のDocker imageでserviceを起動します（未作成のimageだけをbuildします。初回は時間がかかります）。'
+        Write-Host '  sourceを更新した後は .\scripts\start.ps1 -Rebuild で再buildしてください。'
+    }
+    docker compose up -d
     if ($LASTEXITCODE -ne 0) { throw 'docker compose up に失敗しました。' }
 
     Write-Host 'service healthを待機しています。'
