@@ -1,0 +1,31 @@
+{
+ "what": "product stanza-syntax image rebuilt from phase5/csr-tree bbe9ccd (docker compose build, STANZA_MODELS=default,accurate-dep)",
+ "image": {
+  "size": "6.58GB (before: 14GB with torch 2.15.0+cu132)",
+  "torch": "2.15.0+cpu",
+  "torchCuda": null,
+  "cudaPackages": 0,
+  "sitePackages": "1.3G (before: 5.6G)"
+ },
+ "modelChecksums": "16/16 ok at build time",
+ "parityVsPhase4Records": {
+  "default": {
+   "records": 293,
+   "identical": 293,
+   "different": 0,
+   "missing": 0
+  },
+  "accurateDep": {
+   "records": 293,
+   "identical": 293,
+   "different": 0,
+   "missing": 0
+  }
+ },
+ "servicePytestOffline": {
+  "default": "14 passed",
+  "accurateDep": "14 passed",
+  "network": "none"
+ },
+ "webImage": "rebuilt from the same commit: every layer from cache (sources identical to the image already running)"
+}

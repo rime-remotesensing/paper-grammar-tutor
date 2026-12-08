@@ -322,7 +322,7 @@ Docker operation (product):
 
 | item | status |
 |---|---|
-| Stanza on CPU-only PyTorch | was not met: the image had torch 2.15.0+cu132 with nvidia-* / triton (~3 GB of 14 GB), CUDA unavailable in the container. Fixed: `requirements-torch-cpu.txt` (torch 2.15.0+cpu, official CPU index) installed first; the build fails on a CUDA build or CUDA packages. Verified without a new image: the product service with that torch parses the 293 recorded inputs identically for both models (`final-check/torch-cpu-parity.json`), pytest 14/14 each |
+| Stanza on CPU-only PyTorch | was not met: the image had torch 2.15.0+cu132 with nvidia-* / triton (~3 GB of 14 GB), CUDA unavailable in the container. Fixed: `requirements-torch-cpu.txt` (torch 2.15.0+cpu, official CPU index) installed first; the build fails on a CUDA build or CUDA packages. Verified without a new image: the product service with that torch parses the 293 recorded inputs identically for both models (`final-check/torch-cpu-parity.json`), pytest 14/14 each. Rebuilt product image (bbe9ccd): 6.58 GB (was 14 GB), torch 2.15.0+cpu, no CUDA package, 16/16 model checksums, parity 293/293 per model, offline pytest 14/14 per model (`final-check/stanza-image-verification.json`) |
 | no unneeded CUDA libraries | Stanza: removed (above). PyMuPDF / web: none. PaddleOCR / Ollama: CUDA by design |
 | PaddleOCR / Ollama on GPU | kept: Paddle `/health` device gpu, gpuAvailable true; Ollama `ollama ps` 100% GPU (RTX 5070); compose GPU reservations unchanged |
 | normal start vs rebuild | was not met: `start.ps1` ran `docker compose up --build` on every start. Fixed: normal start = `docker compose up -d` (builds only missing images); `-Rebuild [-Service ...]` rebuilds |
