@@ -16,7 +16,7 @@ import type { SyntaxAuthorityMeta } from '../syntaxTrack.ts'
 import { getBasicSkeletonDisplayText, getSubjectHeadDisplayText, getVerbDisplayText, restoreBasicSkeletonMathRuns } from '../basicSkeletonPresentation.ts'
 import { restoreTextForRange } from '../mathRunPresentation.ts'
 import type { Projection } from '../textProjection.ts'
-import { topClauseOf, topPredicateOf, type CanonicalSyntax, type Element, type InputKind, type PhraseDependent, type SyntaxUnit } from './canonicalSyntax.ts'
+import { primaryUnitOf, topClauseOf, topPredicateOf, type CanonicalSyntax, type Element, type InputKind, type PhraseDependent, type SyntaxUnit } from './canonicalSyntax.ts'
 
 export type StructureDisplayState = 'structure' | 'syntax-unavailable' | 'validation-failed' | 'undetermined'
 
@@ -133,13 +133,17 @@ export function buildSyntaxView(input: BuildSyntaxViewInput): SyntaxView {
   const empty = (state: StructureDisplayState): SyntaxView => ({ state, kind: null, kindLabel: null, notices: [], clause: null, phrase: null, unitCount: csr?.units.length ?? 0 })
   if (syntaxAuthority.status === 'service-unavailable') return empty('syntax-unavailable')
   if (syntaxAuthority.status === 'validation-failed') return empty('validation-failed')
-  const unit = csr?.units[0]
+  const unit = primaryUnitOf(csr)
   if (!csr || !unit || unit.kind === 'undetermined') return { ...empty('undetermined'), kind: unit?.kind ?? null }
 
   const notices: string[] = []
   if (unit.phrase) notices.push('主節の述語（定形動詞）はありません。論文タイトル・見出し・図表の説明などの可能性があるため、文型は表示しません。')
   if (csr.units.length === 1 && unit.traits.includes('multipleSentences')) notices.push('この選択範囲には複数の文が含まれています。数式の後に続く文は解析の対象外のため、基本の骨格は1文目について表示します。')
-  if (csr.units.length > 1) notices.push(`この選択範囲には${csr.units.length}つの文が含まれています。基本の骨格は1文目について表示します（構文解析は全体を1つの文として行っているため、2文目以降の構造は参考です）。`)
+  // Phase 5: a leading figure / table label unit ("Table 3.") is not a sentence of its own
+  const labels = csr.units.slice(0, csr.primaryUnitIndex)
+  if (labels.length > 0) notices.push(`先頭の「${labels.map((u) => restoreTextForRange(csr.text.slice(u.start, u.end), u.start, u.end, projection, sourceText)).join(' ')}」は図表番号などのラベルとして扱い、続く文について基本の骨格を表示します。`)
+  const sentenceCount = csr.units.length - labels.length
+  if (sentenceCount > 1) notices.push(`この選択範囲には${sentenceCount}つの文が含まれています。基本の骨格は${labels.length > 0 ? 'ラベルの後の' : ''}1文目について表示します（構文解析は全体を1つの文として行っているため、2文目以降の構造は参考です）。`)
   if (unit.traits.includes('startsMidConstituent')) notices.push('選択範囲が文の途中から始まっている可能性があります。')
   if (unit.traits.includes('endsMidConstituent')) notices.push('選択範囲が文の途中で終わっている可能性があります。')
   if (unit.uncertainties.some((u) => u.kind === 'subjectStartsWithPreposition')) notices.push('主語の範囲を確定できません（本来の主語が選択範囲の外にある可能性があります）。')

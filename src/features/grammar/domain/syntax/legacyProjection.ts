@@ -15,14 +15,14 @@
  */
 import type { PredicateCore, SentenceCoreSet, Span } from '../../schemas/grammarAnalysis.schema.ts'
 import { derivePattern } from '../derivePattern.ts'
-import { topClauseOf, type CanonicalSyntax, type Element } from './canonicalSyntax.ts'
+import { primaryUnitOf, topClauseOf, type CanonicalSyntax, type Element } from './canonicalSyntax.ts'
 
 const EMPTY: SentenceCoreSet = { subject: null, subjectHead: null, subjectPresentationText: null, predicateCores: [] }
 
 const span = (e: Element | null): Span | null => (e ? { text: e.text, start: e.start, end: e.end } : null)
 
 export function projectCanonicalSyntaxToCoreSet(csr: CanonicalSyntax | null): SentenceCoreSet {
-  const unit = csr?.units[0]
+  const unit = primaryUnitOf(csr)
   if (!csr || !unit) return EMPTY
   const clause = topClauseOf(unit)
   if (!clause || clause.predicates.length === 0) return EMPTY

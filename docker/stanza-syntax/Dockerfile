@@ -1,20 +1,34 @@
 FROM python:3.12.3-slim-bookworm
 
+# Phase 5 -- which parser models are baked into the image (comma-separated):
+#   default        Stanza "default" package (tokenize / mwt / pos / lemma / depparse); always included,
+#                  the fall-back model (PGT_STANZA_MODEL=default)
+#   accurate-dep   "Bt": + default_accurate electra-large pos / depparse, transformers and
+#                  google/electra-large-discriminator at the pinned commit (~1.6 GB more)
+# The model the service RUNS is chosen at start-up by PGT_STANZA_MODEL (compose.yaml; default Bt).
+# An image built with accurate-dep contains the trained Stanza / ELECTRA models: for local use only,
+# distribution of such an image to third parties is on hold (training-data licence, see
+# benchmark/phase5-eval/KNOWN-LIMITATIONS.md of the evaluation branch).
+ARG STANZA_MODELS=default,accurate-dep
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    STANZA_RESOURCES_DIR=/root/stanza_resources
+    STANZA_RESOURCES_DIR=/root/stanza_resources \
+    HF_HOME=/root/hf-cache
 
 WORKDIR /app
-COPY services/stanza_syntax/requirements.txt ./requirements.txt
-RUN python -m pip install --no-cache-dir -r requirements.txt
+COPY services/stanza_syntax/requirements.txt services/stanza_syntax/requirements-accurate.txt ./
+RUN python -m pip install --no-cache-dir -r requirements.txt \
+ && case ",$STANZA_MODELS," in *,accurate-dep,*) python -m pip install --no-cache-dir -r requirements-accurate.txt ;; esac
 
-# Deterministic model provisioning at build time (Prototype 2.6G1 section 8): the English
-# "default" package (tokenize/pos/lemma/depparse + 1B-word charlm) is downloaded into the
-# image itself, so a running container never needs network access or a manual
-# `stanza.download(...)` step. Pinned to the exact package identity the service loads at
-# runtime (see main.py STANZA_LANG/STANZA_PACKAGE) so a build-time download mismatch is
-# impossible.
-RUN python -c "import stanza; stanza.download('en', package='default', processors='tokenize,pos,lemma,depparse', verbose=False)"
+# Deterministic model provisioning at build time: every model is downloaded from its official source
+# (Stanza's download, Hugging Face at a pinned commit) and checked against model-checksums.sha256;
+# a running container never needs network access (download_method=None, HF_HUB_OFFLINE=1).
+COPY services/stanza_syntax/provision_models.py services/stanza_syntax/model-checksums.sha256 ./
+RUN python provision_models.py "$STANZA_MODELS"
+
+ENV HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1
 
 COPY services/stanza_syntax/main.py ./main.py
 

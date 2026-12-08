@@ -7,7 +7,7 @@ import type { StructureTreeNode } from './structureTree.ts'
 import type { SyntaxTrackResult } from './syntaxTrack.ts'
 import type { Projection } from './textProjection.ts'
 import { deriveTreeReadingTargets, type ReadingTargetSyntaxFacts, type TreeReadingTarget } from './treeReadingTargets.ts'
-import { verbForm } from './vocabularyGrammar.ts'
+import { grammarTokensOf, verbForm } from './vocabularyGrammar.ts'
 
 /**
  * Phase 3C — the Reading Guide is told what the parse already knows about each target, so the
@@ -42,13 +42,15 @@ const ROLE: Partial<Record<StructureTreeNode['role'] | string, string>> = {
   enumeration: '列挙',
   coordinationMember: '並列された要素の一つ',
   enumerationMember: '列挙の項目',
-  condition: '条件',
-  range: '範囲',
-  clause: '従属節',
+  clause: '節',
+  label: '図表番号などのラベル',
+  modifier: '修飾語句',
 }
 
 function roleOf(target: TreeReadingTarget, head: StanzaToken | null): string {
   if (target.unitKind === 'prepositionalPhrase' && target.parentTargetId === null) return '入力全体（前置詞句）'
+  // Phase 5: a clause-level target is named by its clause kind (the Tree shows the same label)
+  if (target.clauseLabel) return target.clauseLabel
   if (target.role === 'modifier' && head) {
     const d = base(head.deprel)
     if (d === 'nmod' || d === 'amod' || d === 'acl') return '名詞を修飾'
@@ -110,7 +112,7 @@ export function readingTargetFacts(target: TreeReadingTarget, tokens: readonly S
     : heads.length !== 1 ? '構文解析上、一つのまとまりになっていません' : formUncertainty
   const coordinated = target.role === 'coordinatedPredicate' || target.role === 'enumeration'
     || members.some((t) => t.deprel === 'conj' && ids.has(t.head))
-  const modifierLike = ['modifier', 'openingModifier', 'supplement', 'relativeClause', 'postmodifier', 'condition', 'range', 'clause'].includes(target.role)
+  const modifierLike = ['modifier', 'openingModifier', 'supplement', 'relativeClause', 'postmodifier', 'clause'].includes(target.role)
   return {
     unit,
     role: roleOf(target, head),
@@ -168,7 +170,7 @@ export function deriveReadingGuideRequest({ session, tree, sourceText }: {
   const llmProjection = session.llmProjection ?? analysisProjection!
   const syntaxValue: SyntaxTrackResult | null = session.syntax.status === 'ready' ? session.syntax.value : null
   const analysisText = syntaxValue?.analysisText ?? analysisProjection?.text ?? llmProjection.text
-  const tokens = syntaxValue?.stanzaTokens ?? null
+  const tokens = grammarTokensOf(syntaxValue)
   const targets = enrichReadingTargets(
     deriveTreeReadingTargets(tree, analysisText, analysisProjection ?? undefined, sourceText),
     tokens,

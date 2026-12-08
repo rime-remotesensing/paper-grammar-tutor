@@ -367,6 +367,46 @@
   opacity: 0.85;
 }
 
+
+/* Phase 5: expand / collapse toggle before a Tree row, and the header row of a clause-level node
+   (marker + clause label; its children show the clause content). */
+.structure-tree-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  max-width: 100%;
+}
+
+.structure-tree-toggle {
+  flex: none;
+  width: 1.2rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.structure-tree-toggle:hover,
+.structure-tree-toggle:focus-visible {
+  color: inherit;
+}
+
+.structure-tree-toggle-spacer {
+  flex: none;
+  width: 1.2rem;
+}
+
+.structure-tree-clause-label {
+  margin-left: 0;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: inherit;
+}
+
 .structure-tree-role {
   margin-left: 0.5rem;
   font-size: var(--fs-label);
@@ -631,13 +671,17 @@
 
 .vocabulary-card-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem;
 }
 
 .vocabulary-pos {
-  flex: none;
+  /* Phase 5: a long part-of-speech label wraps inside the card instead of overflowing it */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--text-muted);
   font-size: var(--fs-label);
   font-weight: 500;

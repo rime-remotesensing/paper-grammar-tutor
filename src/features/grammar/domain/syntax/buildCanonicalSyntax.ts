@@ -20,6 +20,7 @@ import {
   buildPredicateFrame,
   buildSentenceCoreSetFromStanzaTokens,
   childrenByHead,
+  clauseBoundaryIds,
   convertPredicateFrame,
   groundConstituentSpan,
   normalizeDep,
@@ -179,6 +180,63 @@ function reRootUnit(unit: StanzaToken[]): StanzaToken[] {
   })
 }
 
+// ---------------------------------------------------------------------------- leading label
+
+const LABEL_NUMBER = /^(?:\d+(?:\.\d+)*[a-z]?|[IVXivx]+|[A-Z])\.?$/
+
+/**
+ * Phase 5 — a figure / table / section label at the start of the input ("Figure 5.", "Fig. 3.",
+ * "Table 2:") is not the head of what follows it. Some parses (Phase 4: default_accurate) make the
+ * label noun the root and hang the caption or sentence under it (parataxis / appos / dep), which
+ * turned "Figure 5. The model was trained ..." into a noun phrase with a second "sentence". When the
+ * unit starts with such a label -- a noun followed by its number and a period or colon, and nothing
+ * else attached to it before that mark -- and the label is the root, the one content dependent after
+ * the mark becomes the root and the label becomes its `discourse` dependent (the analysis other
+ * parses already give). Decided from positions, tags and punctuation only; returns `tokens` unchanged
+ * otherwise.
+ */
+function subtreeOf(head: StanzaToken, tokens: readonly StanzaToken[]): StanzaToken[] {
+  const out = [head]
+  for (let i = 0; i < out.length; i++) out.push(...tokens.filter((t) => t.head === out[i]!.id && !out.includes(t)))
+  return out
+}
+
+export function demoteLeadingLabel(tokens: readonly StanzaToken[]): StanzaToken[] {
+  const sorted = [...tokens].sort((a, b) => a.start - b.start)
+  const [first, second, third] = sorted
+  if (!first || !second || !third || first.head !== 0) return [...tokens]
+  if (first.upos !== 'NOUN' && first.upos !== 'PROPN') return [...tokens]
+  // "Fig." may carry its own period; the number follows, then the closing mark
+  if (!(second.upos === 'NUM' || LABEL_NUMBER.test(second.text)) || second.head !== first.id) return [...tokens]
+  // the label ends with a period / colon, or -- without one ("Fig. 5 Spatial distribution ...") --
+  // the caption starts right after the number with a capital letter
+  const closed = third.upos === 'PUNCT' && /^[.:]$/.test(third.text)
+  if (!closed && !/^\p{Lu}/u.test(third.text)) return [...tokens]
+  const label = new Set(closed ? [first.id, second.id, third.id] : [first.id, second.id])
+  const attached = sorted.filter((t) => !label.has(t.id) && label.has(t.head) && t.upos !== 'PUNCT')
+  if (attached.length !== 1) return [...tokens]
+  const content = attached[0]!
+  if (content.start < (closed ? third.end : second.end)) return [...tokens]
+  // without a closing mark the caption must begin at the token after the number
+  if (!closed && Math.min(...subtreeOf(content, sorted).map((t) => t.start)) !== third.start) return [...tokens]
+  return tokens.map((t) => {
+    if (t.id === content.id) return { ...t, head: 0, deprel: 'root' }
+    if (t.id === first.id) return { ...t, head: content.id, deprel: 'discourse' }
+    if (t.upos === 'PUNCT' && t.head === first.id && t.start > content.start) return { ...t, head: content.id }
+    return t
+  })
+}
+
+/** Phase 5 — a unit that is only a label ("Table 3." before the sentence it labels): a phrase of at
+ * most a noun and its number. The primary unit (Basic Skeleton) is the first unit that is not one. */
+export function isLabelOnlyUnit(unit: SyntaxUnit, tokens: readonly SyntaxToken[]): boolean {
+  if (!unit.phrase) return false
+  const content = tokens.filter((t) => t.unitIndex === unit.index && t.upos !== 'PUNCT')
+  if (content.length === 0 || content.length > 2) return false
+  const [head, number] = [...content].sort((a, b) => a.start - b.start)
+  return (head!.upos === 'NOUN' || head!.upos === 'PROPN') && (number === undefined || number.upos === 'NUM' || LABEL_NUMBER.test(number.text))
+}
+
 // ---------------------------------------------------------------------------- clauses
 
 function clauseRelationOf(frame: ClauseFrame, head: StanzaToken, isTop: boolean, cls: UnitClassification, byHead: Map<number, StanzaToken[]>): ClauseRelation {
@@ -290,7 +348,7 @@ function buildClauses(text: string, unitTokens: StanzaToken[], cls: UnitClassifi
       })
     } else {
       // Any other clause: same frame converter, scoped to this clause's own predicates.
-      const boundary = new Set(frame.predicateHeadIds)
+      const boundary = clauseBoundaryIds(frame.predicateHeadIds, byHead)
       frame.predicateHeadIds.forEach((headId, idx) => {
         const predHead = byId.get(headId)
         if (!predHead) return
@@ -342,7 +400,8 @@ function phraseRelationOf(dep: StanzaToken, head: StanzaToken): PhraseRelation {
   if (full === 'acl:relcl') return 'relativeClause'
   if (d === 'acl' || (d === 'amod' && dep.start > head.end)) return 'postmodifier'
   if (d === 'nmod' || d === 'obl') return 'modifier'
-  if (d === 'appos') return 'appositive'
+  // a phrase set beside the head after a colon ("...: a comparative evaluation") is an aside like an appositive
+  if (d === 'appos' || d === 'parataxis') return 'appositive'
   if (d === 'conj') return 'coordinate'
   return 'other'
 }
@@ -409,9 +468,9 @@ export function isPhraseKind(kind: InputKind): boolean {
 export function buildCanonicalSyntax(text: string, rawTokens: readonly StanzaToken[], options: BuildCanonicalSyntaxOptions = {}): CanonicalSyntax {
   const projection = options.projection ?? null
   const base = { schemaVersion: CSR_SCHEMA_VERSION, parser: { engines: ['stanza-dependency' as const], authorityVersion: options.authorityVersion ?? 'stanza' }, text }
-  if (rawTokens.length === 0) return { ...base, status: 'empty', tokens: [], units: [] }
+  if (rawTokens.length === 0) return { ...base, status: 'empty', tokens: [], units: [], primaryUnitIndex: 0 }
 
-  const unitTokenLists = splitUnits(rawTokens)
+  const unitTokenLists = splitUnits(demoteLeadingLabel(rawTokens))
   const multiple = unitTokenLists.length > 1
   const tokens: SyntaxToken[] = []
   const units: SyntaxUnit[] = []
@@ -477,5 +536,6 @@ export function buildCanonicalSyntax(text: string, rawTokens: readonly StanzaTok
     })
   })
 
-  return { ...base, status: 'parsed', tokens, units }
+  const primary = units.find((u) => !(units.length > 1 && isLabelOnlyUnit(u, tokens))) ?? units[0]!
+  return { ...base, status: 'parsed', tokens, units, primaryUnitIndex: primary.index }
 }

@@ -68,8 +68,8 @@ describe('Phase 2C syntax track', () => {
 
   it('the cache key carries the track, parser and CSR schema versions', () => {
     const key = syntaxTrackCacheKey({ sentence: 'It works.' })
-    expect(key).toContain('phase2c-syntax-1')
-    expect(key).toContain('stanza-1.14.0-default')
+    expect(key).toContain('phase5-syntax-1')
+    expect(key).toContain('stanza-1.14.0-accurate-dep')
     expect(key).toContain(`csr${CSR_SCHEMA_VERSION}`)
   })
 })
@@ -122,7 +122,7 @@ describe('Phase 3A learning-support track', () => {
 
   it('the cache key carries the track and prompt versions, model, temperature and exact text', () => {
     const key = learningSupportCacheKey({ provider: {} as LLMProvider, model: 'qwen', sentence: 'It works.', temperature: 0.1 })
-    expect(key).toBe(`phase3-learning-1|v${LEARNING_SUPPORT_PROMPT_VERSION}|qwen|0.1|It works.`)
+    expect(key).toBe(`phase3-learning-1|v${LEARNING_SUPPORT_PROMPT_VERSION}|stanza-1.14.0-accurate-dep|qwen|0.1|It works.`) // Phase 5: + parser identity
   })
 })
 

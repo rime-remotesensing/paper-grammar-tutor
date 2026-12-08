@@ -15,6 +15,8 @@ export interface TreeReadingTarget {
   authorityText: string
   interactionText: string
   role: StructureTreeNode['role']
+  /** Phase 5: the clause kind of a clause-level node (「副詞節（従属節）」「関係節」...). */
+  clauseLabel?: string
   parentTargetId: string | null
   parentDisplayText: string | null
   /** Phase 3C: other Tree nodes this target explains (their node keys). A prepositional-phrase
@@ -118,6 +120,7 @@ export function deriveTreeReadingTargets(
             ? restoreTextForRange(rawInteractionText, interaction.start, interaction.end, projection, sourceText)
             : rawInteractionText,
         role: node.role,
+        ...(node.clauseLabel ? { clauseLabel: node.clauseLabel } : {}),
         parentTargetId: parentTarget?.targetId ?? null,
         parentDisplayText: parentTarget?.displayText ?? null,
       }
@@ -156,6 +159,7 @@ export function treeReadingTargetSignature(targets: readonly TreeReadingTarget[]
       target.authorityText,
       target.interactionText,
       target.role,
+      target.clauseLabel ?? '',
       target.parentTargetId ?? '',
       target.parentDisplayText ?? '',
       (target.componentNodeKeys ?? []).join(','),

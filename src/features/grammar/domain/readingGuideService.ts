@@ -1,3 +1,4 @@
+import { SYNTAX_AUTHORITY_VERSION } from './analyzeSyntaxAuthority.ts'
 import { READING_GUIDE_PROMPT_VERSION } from '../../../llm/prompts/readingGuidePrompt.ts'
 import { AbortableCache, isCancellation } from '../../../llm/abortableCache.ts'
 import { recordStageTiming } from '../../../llm/timing.ts'
@@ -59,6 +60,8 @@ function spanKey(span: Span | null): string {
 function cacheKeyOf({ originalText, model, sentenceCore, targets, parsedWords }: ReadingGuideCacheKey): string {
   return [
     `rg-v${READING_GUIDE_PROMPT_VERSION}`,
+    // Phase 5: the targets / facts come from this parser's analysis
+    SYNTAX_AUTHORITY_VERSION,
     originalText,
     model,
     sentenceCore.pattern,

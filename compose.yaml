@@ -5,6 +5,9 @@ services:
     build:
       context: .
       dockerfile: docker/web/Dockerfile
+      args:
+        # Phase 5: must match the stanza-syntax service model (same variable)
+        VITE_PGT_STANZA_MODEL: ${PGT_STANZA_MODEL:-accurate-dep}
     ports:
       - "127.0.0.1:${PGT_WEB_PORT:-5173}:80"
     healthcheck:
@@ -64,6 +67,12 @@ services:
     build:
       context: .
       dockerfile: docker/stanza-syntax/Dockerfile
+      args:
+        # Phase 5: models baked into the image ("default,accurate-dep"; "default" for an image without Bt)
+        STANZA_MODELS: ${PGT_STANZA_MODELS:-default,accurate-dep}
+    environment:
+      # Phase 5: the model the service runs; must match src/config/settings.ts STANZA_SYNTAX_MODEL
+      PGT_STANZA_MODEL: ${PGT_STANZA_MODEL:-accurate-dep}
     ports:
       - "127.0.0.1:${PGT_STANZA_PORT:-8010}:8010"
     healthcheck:
@@ -75,7 +84,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 40
-      start_period: 20s
+      # Phase 5: accurate-dep (electra-large) needs ~20-30 s to load on CPU (Phase 4: 27 s)
+      start_period: 60s
     restart: unless-stopped
 
   ollama:
