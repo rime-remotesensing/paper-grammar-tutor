@@ -68,4 +68,14 @@ export interface StructureTreeNode {
   /** For a coordinated predicate without its own auxiliary: the first predicate's auxiliary span it
    * shares ("were" of "were collected and converted"); reference metadata, never part of `text`. */
   sharedAuxiliarySpan?: Span
+  /** Phase 5: the first part of a correlative coordination ("not only" of "not only A but also B"),
+   * set on the first member; the later member's `connector` holds the second part ("but also"). */
+  correlativeLead?: Span
+  /** Phase 5: the row label when it is more specific than the role's (「後置修飾（前置詞句）」
+   * 「目的語（形式目的語）」). */
+  roleLabel?: string
+  /** Phase 5: whether the row starts collapsed. Set by the Tree builder on a phrase whose children
+   * only show its inner structure (prepositional phrases inside it, no clause): collapsed, it reads
+   * as one row like the phrase it is; expanded, it shows what modifies what. */
+  collapsedByDefault?: boolean
 }

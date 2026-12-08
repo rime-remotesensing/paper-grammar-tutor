@@ -4,9 +4,11 @@ import type { StructureDisplayRole, StructureTreeNode } from '../domain/structur
 import { structureTreeNodeKey } from '../domain/treeReadingMatching'
 import { deriveStructureNodePresentation, showsClauseHeader, structureNodeLabel } from '../domain/structureNodePresentation'
 
-/** Noun-modifying clauses start collapsed (one row with their whole text, as before Phase 5); every
+/** Noun-modifying clauses start collapsed (one row with their whole text, as before Phase 5), and so
+ * does a phrase whose rows only show its inner structure (the builder's collapsedByDefault); every
  * other level starts expanded. */
 function startsCollapsed(node: StructureTreeNode): boolean {
+  if (node.collapsedByDefault !== undefined) return node.collapsedByDefault && node.children.length > 0
   return (node.role === 'relativeClause' || node.role === 'postmodifier') && node.children.length > 0
 }
 
@@ -128,14 +130,21 @@ function TreeRow({ node, parent, interaction }: { node: StructureTreeNode; paren
   const presentation = deriveStructureNodePresentation(node)
   const text = header ? '' : collapsed ? node.text : presentation.text
   const label = structureNodeLabel(node)
-  // the noun a relative clause modifies is underlined like the relative word
-  const isAntecedent = node.children.some((c) => {
-    if (c.role !== 'relativeClause' || !c.antecedentSpan) return false
-    const shown = node.presentationSpan ?? node
-    return shown.start >= c.antecedentSpan.start && shown.end <= c.antecedentSpan.end
-  })
+  // the noun a relative clause modifies is underlined like the relative word: the whole row, or only
+  // its noun phrase when the row also shows a preposition ("of [cloud-free observations]")
+  const shownSpan = collapsed ? { start: node.start, end: node.end } : presentation
+  const antecedent = node.children.find((c) => c.role === 'relativeClause' && c.antecedentSpan)?.antecedentSpan
+  const underline = antecedent && !header
+    ? antecedent.start <= shownSpan.start && shownSpan.end <= antecedent.end
+      ? { from: 0, to: text.length }
+      : antecedent.start >= shownSpan.start && antecedent.end <= shownSpan.end
+        ? { from: antecedent.start - shownSpan.start, to: antecedent.end - shownSpan.start }
+        : null
+    : null
   const parentText = parent ? deriveStructureNodePresentation(parent).text || parent.text : null
-  const target = MODIFIER_ROLES.has(node.role) && parentText ? `修飾先: ${parentText}` : undefined
+  // a relative clause names its antecedent; any other modifier, the row it hangs on
+  const modified = node.role === 'relativeClause' && node.antecedentSpan ? node.antecedentSpan.text : parentText
+  const target = MODIFIER_ROLES.has(node.role) && modified ? `修飾先: ${modified}` : undefined
   return (
     <span className="structure-tree-row">
       {node.children.length > 0 ? (
@@ -168,7 +177,7 @@ function TreeRow({ node, parent, interaction }: { node: StructureTreeNode; paren
             interaction.onClearPin?.()
           }
         }}
-        aria-label={`${node.marker ? node.marker.text + ' ' : ''}${node.connector ? node.connector.text + ' ' : ''}${node.sharedAuxiliarySpan ? node.sharedAuxiliarySpan.text + ' ' : ''}${header ? node.text : text}（${label}${target ? `、${target}` : ''}）${pinned ? '、選択固定中' : ''}`}
+        aria-label={`${node.correlativeLead ? node.correlativeLead.text + ' ' : ''}${node.marker ? node.marker.text + ' ' : ''}${node.connector ? node.connector.text + ' ' : ''}${node.sharedAuxiliarySpan ? node.sharedAuxiliarySpan.text + ' ' : ''}${header ? node.text : text}（${label}${target ? `、${target}` : ''}）${pinned ? '、選択固定中' : ''}`}
       >
         {/* a clause's marker ("because", "to", "that") heads its row; on a collapsed row it is part of the text */}
         {node.marker && header && <span className="structure-tree-marker">{node.marker.text}</span>}
@@ -176,7 +185,17 @@ function TreeRow({ node, parent, interaction }: { node: StructureTreeNode; paren
         {text.trim().length > 0 && (
           node.role === 'relativeClause'
             ? <RelativeClauseText text={text} />
-            : <span className={isAntecedent ? 'structure-tree-text relative-antecedent' : 'structure-tree-text'}>{text}</span>
+            : underline && underline.from === 0 && underline.to === text.length
+              ? <span className="structure-tree-text relative-antecedent">{text}</span>
+              : underline
+                ? (
+                    <span className="structure-tree-text">
+                      {text.slice(0, underline.from)}
+                      <span className="relative-antecedent">{text.slice(underline.from, underline.to)}</span>
+                      {text.slice(underline.to)}
+                    </span>
+                  )
+                : <span className="structure-tree-text">{text}</span>
         )}
         <span className={header ? 'structure-tree-role structure-tree-clause-label' : 'structure-tree-role'}>{label}</span>
       </button>

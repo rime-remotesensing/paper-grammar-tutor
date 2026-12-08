@@ -16,7 +16,8 @@ import type { SyntaxAuthorityMeta } from '../syntaxTrack.ts'
 import { getBasicSkeletonDisplayText, getSubjectHeadDisplayText, getVerbDisplayText, restoreBasicSkeletonMathRuns } from '../basicSkeletonPresentation.ts'
 import { restoreTextForRange } from '../mathRunPresentation.ts'
 import type { Projection } from '../textProjection.ts'
-import { primaryUnitOf, topClauseOf, topPredicateOf, type CanonicalSyntax, type Element, type InputKind, type PhraseDependent, type SyntaxUnit } from './canonicalSyntax.ts'
+import { primaryUnitOf, topClauseOf, topPredicateOf, type Argument, type CanonicalSyntax, type Element, type InputKind, type PhraseDependent, type SyntaxUnit } from './canonicalSyntax.ts'
+import { correlativeOf } from './correlative.ts'
 
 export type StructureDisplayState = 'structure' | 'syntax-unavailable' | 'validation-failed' | 'undetermined'
 
@@ -38,6 +39,19 @@ export interface ClauseView {
   patternText: string
   /** True only when a genuine five-pattern label (not a reference / not-applicable text) is shown. */
   patternApplicable: boolean
+  /** Phase 5: the first part of a correlative pair before the verb ("not only"), or null. */
+  correlativeLead: string | null
+  /** Phase 5: the further predicates of the clause that share its subject ("... improves X but also
+   * reduces Y"), each with its connector and its own arguments, in source order. */
+  coordinated: CoordinatedPredicateView[]
+}
+
+export interface CoordinatedPredicateView {
+  connector: string | null
+  verb: string
+  indirectObject: string | null
+  object: string | null
+  complement: string | null
 }
 
 export interface PhraseView {
@@ -172,6 +186,43 @@ export function buildSyntaxView(input: BuildSyntaxViewInput): SyntaxView {
     } else if (unit.kind === 'nonFinitePhrase') heading = '句の中の要素（定形動詞・主語はありません）'
 
     const pattern = patternTextOf(unit, coreUncertain)
+    // Phase 5: the predicates coordinated with the first one under the same subject are part of the
+    // skeleton too (a coordinated clause with its own subject is not: the Tree shows it)
+    const sameSubject = (a: Argument | null, b: Argument | null) =>
+      a?.realization === b?.realization && (a?.realization !== 'overt' || (b?.realization === 'overt' && a.element.start === b.element.start && a.element.end === b.element.end))
+    const unitTokens = csr.tokens.filter((t) => t.unitIndex === unit.index)
+    // the predicate's lexical head in the parse (a copula / auxiliary hangs on it)
+    const lexicalHead = (p: typeof predicate) => {
+      const t = unitTokens.find((x) => x.id === p.verb.headTokenId)
+      return t && ['cop', 'aux'].includes(t.deprel.split(':')[0]!) ? unitTokens.find((x) => x.id === t.head) ?? t : t
+    }
+    // the CSR lends a later predicate the first subject; one with a subject of its own in the parse
+    // ("... and the second model underestimates X") is a coordinated clause, not a shared-subject predicate
+    const ownSubject = (p: typeof predicate) => {
+      const head = lexicalHead(p)
+      return head !== undefined && unitTokens.some((t) => t.head === head.id && /^(?:nsubj|csubj|expl)/.test(t.deprel))
+    }
+    const later = top.predicates.slice(1).filter((p) => sameSubject(p.subject, predicate.subject) && !ownSubject(p))
+    const heads = [predicate, ...later].map(lexicalHead).filter((t) => t !== undefined)
+    const corr = heads.length === later.length + 1 ? correlativeOf(heads, unitTokens) : null
+    const spanOf = (tokens: ReadonlyArray<{ start: number; end: number }>) => {
+      const start = Math.min(...tokens.map((t) => t.start))
+      const end = Math.max(...tokens.map((t) => t.end))
+      return restoreTextForRange(csr.text.slice(start, end), start, end, projection, sourceText)
+    }
+    const coordinated: CoordinatedPredicateView[] = later.map((p) => {
+      const corrConnector = corr?.connectors.get(p.verb.headTokenId)
+      return {
+        connector: corrConnector ? spanOf(corrConnector) : p.connector ? render(p.connector, projection, sourceText) : null,
+        verb: render(p.verb, projection, sourceText),
+        indirectObject: p.indirectObject ? render(p.indirectObject, projection, sourceText) : null,
+        object: p.object ? render(p.object, projection, sourceText) : null,
+        complement: p.complement && !coreUncertain ? render(p.complement, projection, sourceText) : null,
+      }
+    })
+    // the pattern of every predicate, in order, when they differ ("SVC / SV")
+    const patterns = [predicate, ...later].map((p) => (p.fivePattern.applicable ? p.fivePattern.pattern : null))
+    const patternText = pattern.applicable && new Set(patterns).size > 1 && patterns.every((x) => x !== null) ? patterns.join(' / ') : pattern.text
     clause = {
       heading,
       subject,
@@ -179,8 +230,10 @@ export function buildSyntaxView(input: BuildSyntaxViewInput): SyntaxView {
       indirectObject: core.indirectObject ? basic.indirectObject ?? null : null,
       object: core.object ? basic.object ?? null : null,
       complement: core.complement && !coreUncertain ? basic.complement ?? null : null,
-      patternText: pattern.text,
+      patternText,
       patternApplicable: pattern.applicable,
+      correlativeLead: corr ? spanOf(corr.lead) : null,
+      coordinated,
     }
   }
 

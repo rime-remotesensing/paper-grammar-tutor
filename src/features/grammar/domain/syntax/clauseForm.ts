@@ -64,12 +64,85 @@ export function clauseFormOf(head: StanzaToken, tokens: readonly StanzaToken[]):
   if (xpos === 'VBG' || form === 'Ger' || form === 'Part') {
     // after a preposition ("by combining ...") the -ing form is a gerund
     if (children.some((c) => normalizeDep(c.deprel) === 'mark' && c.upos === 'ADP') || children.some((c) => normalizeDep(c.deprel) === 'case')) return 'gerund'
+    // an -ing clause introduced by a marker that complements an adjective / noun ("capable of
+    // detecting", "the cost of maintaining"): the marker can only be a preposition there (UD tags
+    // it SCONJ like "while"), so the -ing form is its object, a gerund
+    if (isPrepositionalGerund(head, tokens)) return 'gerund'
     if (['csubj', 'obj', 'nsubj'].includes(normalizeDep(head.deprel))) return 'gerund'
     // modifying a noun, or a participle clause / complement of a verb: a present participle
     if (['acl', 'advcl', 'amod', 'xcomp'].includes(normalizeDep(head.deprel))) return 'presentParticiple'
     return 'ingForm'
   }
   return 'finite'
+}
+
+/** The token `t` depends on (its governor), or null at the root. */
+function governorOf(t: StanzaToken, tokens: readonly StanzaToken[]): StanzaToken | null {
+  return tokens.find((x) => x.id === t.head) ?? null
+}
+
+const isNominalOrAdjectival = (t: StanzaToken | null): t is StanzaToken => t !== null && (t.upos === 'ADJ' || t.upos === 'NOUN' || t.upos === 'PROPN')
+
+const isIngForm = (t: StanzaToken) => {
+  const form = feat(t, 'VerbForm')
+  return t.xpos === 'VBG' || form === 'Ger' || (form === 'Part' && feat(t, 'Tense') === 'Pres')
+}
+
+/**
+ * An -ing clause introduced by a marker that depends on an adjective or a noun ("capable of
+ * detecting ...", "the cost of maintaining ..."). An adverbial clause of a VERB with a marker
+ * ("while detecting") may be conjunction + participle, but an adjective / noun takes no adverbial
+ * conjunction clause there: the marker is a preposition and the -ing form its object (a gerund).
+ */
+export function isPrepositionalGerund(head: StanzaToken, tokens: readonly StanzaToken[]): boolean {
+  if (!isIngForm(head)) return false
+  if (!['advcl', 'acl'].includes(normalizeDep(head.deprel)) || head.deprel === 'acl:relcl') return false
+  const marker = childrenOf(head, tokens).find((c) => normalizeDep(c.deprel) === 'mark' && c.start < head.start)
+  return marker !== undefined && isNominalOrAdjectival(governorOf(head, tokens))
+}
+
+/**
+ * The to-infinitive of a formal-object construction ("making it difficult to characterize X"): it
+ * complements an adjective / noun that is the object complement (xcomp) of a verb whose object is
+ * the pronoun "it" before it. The infinitive is the real object; "it" stands in for it. Only when the
+ * infinitive has an object of its own: with a gap ("makes it easy to read"), "it" can be the object
+ * of the infinitive itself (a referential "it"), which the parse cannot settle.
+ */
+export function isExtraposedObjectInfinitive(head: StanzaToken, tokens: readonly StanzaToken[]): boolean {
+  if (!['xcomp', 'ccomp'].includes(normalizeDep(head.deprel))) return false
+  const children = childrenOf(head, tokens)
+  if (!children.some((c) => normalizeDep(c.deprel) === 'mark' && c.upos === 'PART')) return false
+  if (!children.some((c) => ['obj', 'ccomp'].includes(normalizeDep(c.deprel)))) return false
+  const adjective = governorOf(head, tokens)
+  if (!isNominalOrAdjectival(adjective) || normalizeDep(adjective.deprel) !== 'xcomp') return false
+  const verb = governorOf(adjective, tokens)
+  if (!verb) return false
+  return childrenOf(verb, tokens).some((c) => (normalizeDep(c.deprel) === 'obj' || (normalizeDep(c.deprel) === 'expl' && c.start > verb.start)) && c.upos === 'PRON' && (c.lemma ?? c.text).toLowerCase() === 'it' && c.start < adjective.start)
+}
+
+/** The formal object "it" of a verb whose object complement has an extraposed to-infinitive. */
+export function isFormalObject(t: StanzaToken, tokens: readonly StanzaToken[]): boolean {
+  if (t.upos !== 'PRON') return false
+  const verb = governorOf(t, tokens)
+  if (!verb) return false
+  if (normalizeDep(t.deprel) !== 'obj' && !(normalizeDep(t.deprel) === 'expl' && t.start > verb.start)) return false
+  return childrenOf(verb, tokens).some((adj) => normalizeDep(adj.deprel) === 'xcomp' && childrenOf(adj, tokens).some((inf) => isExtraposedObjectInfinitive(inf, tokens)))
+}
+
+/**
+ * Label of the clause headed by `head`: clauseLabel() of its function and form, refined by what it
+ * depends on -- the object of a preposition ("capable of detecting"), the complement of an adjective
+ * ("difficult to characterize"), the real object after a formal "it". Shared by the Structure Tree
+ * and the vocabulary card so both name the clause the same way.
+ */
+export function clauseLabelOf(head: StanzaToken, tokens: readonly StanzaToken[], fn: ClauseFunction, hasMarker: boolean): string {
+  const form = clauseFormOf(head, tokens)
+  if (fn === 'verbComplement' && isExtraposedObjectInfinitive(head, tokens)) return 'to不定詞句（真の目的語）'
+  if ((fn === 'adverbial' || fn === 'nounModifier') && isPrepositionalGerund(head, tokens)) return '動名詞句（前置詞の目的語）'
+  if (fn === 'verbComplement' && isNominalOrAdjectival(governorOf(head, tokens))) {
+    return form !== 'finite' && form !== 'verbless' ? `${FORM_NAME[form]}（形容詞を補う）` : '形容詞を補う節'
+  }
+  return clauseLabel(fn, form, hasMarker)
 }
 
 export function clauseFunctionOf(head: StanzaToken): ClauseFunction {

@@ -49,6 +49,7 @@ export const STRUCTURE_NODE_ROLE_LABEL: Record<StructureDisplayRole, string> = {
 /** Label of a node: a clause-level node is named by its clause kind (「副詞節（従属節）」「関係節」
  * 「名詞節（目的語）」...), every other node by its role. */
 export function structureNodeLabel(node: StructureTreeNode): string {
+  if (node.roleLabel) return node.roleLabel
   if (node.clauseLabel) {
     // a clause filling an argument slot keeps the slot in its label ("名詞節（目的語）")
     return node.clauseLabel
