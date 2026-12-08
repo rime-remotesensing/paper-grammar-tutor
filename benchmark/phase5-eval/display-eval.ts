@@ -90,7 +90,7 @@ function shownRange(node: any): [number, number] | null {
 function flatten(nodes: any[], depth = 0, parentPath = '', out: FlatNode[] = []): FlatNode[] {
   nodes.forEach((n, i) => {
     const pth = parentPath ? `${parentPath}.${i}` : String(i)
-    out.push({ depth, path: pth, role: n.role, text: n.text, start: n.start, end: n.end, shown: shownRange(n), badges: [n.connector, n.marker].filter(Boolean).map((b: any) => [b.start, b.end] as [number, number]), clauseType: n.clauseType, marker: n.marker?.text, connector: n.connector?.text, children: n.children.length })
+    out.push({ depth, path: pth, role: n.role, text: n.text, start: n.start, end: n.end, shown: shownRange(n), badges: [n.connector, n.marker, n.correlativeLead].filter(Boolean).map((b: any) => [b.start, b.end] as [number, number]), clauseType: n.clauseType, marker: n.marker?.text, connector: n.connector?.text, children: n.children.length })
     flatten(n.children, depth + 1, pth, out)
   })
   return out

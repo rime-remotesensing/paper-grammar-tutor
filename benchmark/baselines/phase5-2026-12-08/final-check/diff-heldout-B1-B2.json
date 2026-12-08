@@ -1,0 +1,47 @@
+{
+ "a": "benchmark/baselines/phase5-2026-12-08/heldout-B1.json",
+ "b": "benchmark/baselines/phase5-2026-12-08/final-check/heldout-B2.json",
+ "totals": {
+  "a": {
+   "cases": 40,
+   "states": {
+    "structure": 40
+   },
+   "treeWithheld": 0,
+   "missingTokens": 0,
+   "casesWithMissing": 0,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "groundingRejections": 0,
+   "treeNodes": 258,
+   "clauseNodes": 30,
+   "readingTargets": 218,
+   "productMsMedian": 0.39,
+   "productMsMax": 19.59
+  },
+  "b": {
+   "cases": 40,
+   "states": {
+    "structure": 40
+   },
+   "treeWithheld": 0,
+   "missingTokens": 0,
+   "casesWithMissing": 0,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "groundingRejections": 0,
+   "treeNodes": 280,
+   "clauseNodes": 32,
+   "readingTargets": 238,
+   "productMsMedian": 0.43,
+   "productMsMax": 21.9
+  }
+ },
+ "changedCases": {
+  "tree": 13,
+  "targets": 13,
+  "vocabRole": 1
+ },
+ "skeletonChanged": 0,
+ "changed": []
+}

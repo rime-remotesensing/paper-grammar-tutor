@@ -1,0 +1,275 @@
+{
+ "a": "benchmark/baselines/phase5-2026-12-08/dev-B1.json",
+ "b": "benchmark/baselines/phase5-2026-12-08/final-check/dev-B2.json",
+ "totals": {
+  "a": {
+   "cases": 294,
+   "states": {
+    "structure": 293,
+    "validation-failed": 1
+   },
+   "treeWithheld": 0,
+   "missingTokens": 0,
+   "casesWithMissing": 0,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "groundingRejections": 0,
+   "treeNodes": 1600,
+   "clauseNodes": 176,
+   "readingTargets": 1363,
+   "productMsMedian": 0.24,
+   "productMsMax": 19.01
+  },
+  "b": {
+   "cases": 294,
+   "states": {
+    "structure": 293,
+    "validation-failed": 1
+   },
+   "treeWithheld": 0,
+   "missingTokens": 0,
+   "casesWithMissing": 0,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "groundingRejections": 0,
+   "treeNodes": 1666,
+   "clauseNodes": 177,
+   "readingTargets": 1429,
+   "productMsMedian": 0.23,
+   "productMsMax": 17.44
+  }
+ },
+ "changedCases": {
+  "pattern": 7,
+  "tree": 49,
+  "targets": 49,
+  "vocabRole": 2
+ },
+ "skeletonChanged": 7,
+ "changed": [
+  {
+   "id": "d16-svc-passive-coordination",
+   "set": "corpus96",
+   "analysis": "The response is nonlinear and is controlled by soil moisture.",
+   "facets": [
+    "pattern"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The response",
+    "V": "is",
+    "IO": null,
+    "O": null,
+    "C": "nonlinear",
+    "pattern": "SVC",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The response",
+    "V": "is",
+    "IO": null,
+    "O": null,
+    "C": "nonlinear",
+    "pattern": "SVC / SV",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "d17-active-passive-coordination",
+   "set": "corpus96",
+   "analysis": "The algorithm removes cloud shadows and is evaluated on winter scenes.",
+   "facets": [
+    "pattern"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The algorithm",
+    "V": "removes",
+    "IO": null,
+    "O": "cloud shadows",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The algorithm",
+    "V": "removes",
+    "IO": null,
+    "O": "cloud shadows",
+    "C": null,
+    "pattern": "SVO / SV",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "d19-different-modifiers",
+   "set": "corpus96",
+   "analysis": "The sensor operates continuously and reports anomalies to the server after sunset.",
+   "facets": [
+    "pattern"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The sensor",
+    "V": "operates",
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": "SV",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The sensor",
+    "V": "operates",
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": "SV / SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "d48-mixed-three-patterns",
+   "set": "corpus96",
+   "analysis": "The product is operational, detects rapid changes, and is distributed through an open portal.",
+   "facets": [
+    "pattern"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The product",
+    "V": "is",
+    "IO": null,
+    "O": null,
+    "C": "operational",
+    "pattern": "SVC",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The product",
+    "V": "is",
+    "IO": null,
+    "O": null,
+    "C": "operational",
+    "pattern": "SVC / SVO / SV",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "h07-svc-passive",
+   "set": "corpus96",
+   "analysis": "The mechanism appears simple but is affected by several interacting thresholds.",
+   "facets": [
+    "pattern"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The mechanism",
+    "V": "appears",
+    "IO": null,
+    "O": null,
+    "C": "simple",
+    "pattern": "SVC",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The mechanism",
+    "V": "appears",
+    "IO": null,
+    "O": null,
+    "C": "simple",
+    "pattern": "SVC / SV",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "h09-active-passive",
+   "set": "corpus96",
+   "analysis": "The system flags uncertain segments and is reviewed by a human analyst.",
+   "facets": [
+    "pattern"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The system",
+    "V": "flags",
+    "IO": null,
+    "O": "uncertain segments",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The system",
+    "V": "flags",
+    "IO": null,
+    "O": "uncertain segments",
+    "C": null,
+    "pattern": "SVO / SV",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "h12-subordinate-coordination",
+   "set": "corpus96",
+   "analysis": "Although clouds obscured the valley, radar images remained usable and supported rapid assessment.",
+   "facets": [
+    "pattern"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:radar images",
+    "V": "remained",
+    "IO": null,
+    "O": null,
+    "C": "usable",
+    "pattern": "SVC",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:radar images",
+    "V": "remained",
+    "IO": null,
+    "O": null,
+    "C": "usable",
+    "pattern": "SVC / SVO",
+    "phrase": null,
+    "reason": null
+   }
+  }
+ ]
+}

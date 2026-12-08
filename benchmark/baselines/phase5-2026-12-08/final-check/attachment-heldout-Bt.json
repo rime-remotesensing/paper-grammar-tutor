@@ -1,0 +1,53 @@
+{
+ "parser": "Bt",
+ "checked": 122,
+ "governorNotAbove": 4,
+ "byDesign": 4,
+ "toReview": 0,
+ "list": [
+  {
+   "id": "h5-08",
+   "byDesign": true,
+   "role": "complement",
+   "clauseType": null,
+   "node": "frequent",
+   "head": "frequent/advcl",
+   "governor": "degrades",
+   "parent": "are",
+   "parentRole": "predicate"
+  },
+  {
+   "id": "h5-24",
+   "byDesign": true,
+   "role": "complement",
+   "clauseType": null,
+   "node": "noisy",
+   "head": "noisy/parataxis",
+   "governor": "remain",
+   "parent": "are",
+   "parentRole": "predicate"
+  },
+  {
+   "id": "h5-31",
+   "byDesign": true,
+   "role": "label",
+   "clauseType": null,
+   "node": "Table 3",
+   "head": "Table/discourse",
+   "governor": "improves",
+   "parent": "(top)",
+   "parentRole": null
+  },
+  {
+   "id": "h5-32",
+   "byDesign": true,
+   "role": "label",
+   "clauseType": null,
+   "node": "Figure 7",
+   "head": "Figure/discourse",
+   "governor": "distribution",
+   "parent": "(top)",
+   "parentRole": null
+  }
+ ]
+}

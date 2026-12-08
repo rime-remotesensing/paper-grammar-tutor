@@ -240,3 +240,90 @@ conversion limitation (expletive + extraposed clause), not hidden by the S figur
 validation-failed (subject-verb overlap) in A0, B0, A1 and B1 alike: a pre-existing failure, not a new one.
 
 **Known limitations** are kept in `KNOWN-LIMITATIONS.md`.
+
+## 11. Inner structure of phrases (browser check, 2026-12-08)
+
+Six sentences checked in the browser (`final-check/inner-structure-cases.json`, c1-c6) showed phrases whose
+inner structure the Tree did not expand. Stage by stage (`final-check/stages-before.txt` / `stages-after.txt`:
+Stanza parse -> CSR -> Tree -> vocabulary):
+
+| case | Stanza (Bt) | CSR | Tree before | cause |
+|---|---|---|---|---|
+| c1 colon list | list attached to the noun inside the PP, not to the object's head; coordination and relative clause correct | clause level only (relative clause present) | the list as ONE flat "補足・同格" row (attached by the coverage pass) | A (attachment) + C (set-off material of a word inside a phrase only reached the coverage pass) |
+| c2 NP-internal PP / coordination | correct (of -> performance, conj, in -> assess, with -> studies) | phrase-internal structure not part of the CSR (by design) | object / modifier as one row | E (only clauses of the head were split off) |
+| c3 control | list attached to "types" | — | expanded (list of the object head) | — |
+| c4 participle in the subject | correct (obtained -> observations) | non-finite clause present | subject as one row | C (clause not on the head) |
+| c5 relative clause in the object | correct (acquired -> observations) | relative clause present | buried in the object row | C |
+| c5 "capable of detecting" | of = SCONJ mark, detecting = advcl of capable (UD convention) | — | 現在分詞句（副詞的） | B/C (classification) |
+| c5 "making it difficult to characterize" | it = obj, difficult = xcomp, characterize = xcomp of difficult | — | complement as one row; no formal object | C + E |
+| c6 not only ... but also | not / only = advmod, but = cc, also = advmod | both predicates present | "not", "only", "also" as adverbs; skeleton showed only the first predicate | D (skeleton showed predicateCores[0] only) + C |
+
+Changes (product, `phase5/csr-tree` 387322c): `syntax/clauseTree.ts` (phrase inner structure taken from
+the end of a phrase: clauses of the head, prepositional phrases of a noun / adjective, a bracketed aside;
+recursive; set-off material of any word of an outermost phrase; dependents of the first conjunct after the
+last one shared by the coordination; correlative pairs; a "to" of an infinitival root with a finite copula
+does not introduce the sentence), `syntax/clauseForm.ts` (prepositional gerund, adjective complement,
+extraposed infinitive / formal object, shared label function), `syntax/correlative.ts` (new),
+`stanzaSyntaxAuthority.ts` (a post-verbal expl with an object complement fills the object slot),
+`syntax/syntaxView.ts` + `AnalysisResultPanel.tsx` (shared-subject coordinated predicates and correlatives in
+the Basic Skeleton), `vocabularyGrammar.ts` (same rules on the vocabulary card), `StructureTreeView.tsx`,
+`coordinationGroupPresentation.ts`, `structureTree.ts`, `structureNodePresentation.ts`, `App.css`. Phrases
+whose inner rows hold no clause start collapsed (one row, as before); a subject keeps its prepositional
+phrases inline unless a clause inside them must be shown; a bare noun between two prepositions ("in contrast
+to") is not split. Attachments are shown as parsed: nothing is re-attached.
+
+Regression (same recorded parses as §4, `final-check/`): dev A / Bt and held-out A / Bt: missing 0,
+duplicated 0, order 0, skeleton mismatch 0, grounding 0, states unchanged; attachment check 0 to review
+(691 / 699 / 123 / 122 nodes). Held-out score Bt: S 34/34, V 35/35, O 17/18, coord 7/8 unchanged, clauses
+22/23 -> 23/23 (A 21 -> 22). Skeleton changes: 7 dev cases, all shared-subject coordinated predicates with
+different patterns ("SVC / SV"); held-out 0. Tree changes: dev 53 (A) / 49 (Bt), all inner rows of phrases
+(collapsed by default) plus the cases above. Browser (`final-check/browser-check.json`, product Bt service,
+measurement server of the worktree): normal screen and Floating Analysis identical initial rows for c1-c6,
+source highlight = the hovered node, antecedent underline / tooltip on the noun phrase, no console error.
+Tests: vitest 1112 passed (+ `innerStructure.test.ts`, 10, on recorded Bt parses of c1-c6 and 12 sentences of
+similar structure incl. negative controls), tsc / oxlint / vite build clean.
+
+## 12. Comparison conditions of §11 and harness change
+
+| condition | product code | parses | cases |
+|---|---|---|---|
+| A1 / B1 | `phase5/csr-tree` c79a4d9 (CSR Tree, before §11) — the §4 results `dev-A1/B1.json`, `heldout-A1/B1.json` | Phase 4 records (`phase4-2026-12-08/raw/A-cpu.jsonl`, `Bt-cpu.jsonl`) and the held-out records (`heldout-raw-A/Bt.jsonl`) | 294 development + 40 held-out |
+| A2 / B2 | 387322c (§11: inner structure, correlatives, skeleton) — `final-check/dev-A2/B2.json`, `heldout-A2/B2.json` | the same records (no new parse; `liveParsed` 0) | the same |
+
+Both conditions run with the model identity kept (`--expect-model` = `--record-model` = the parser's model).
+A2/B2 are compared with A1/B1 by `compare.ts` (`final-check/diff-*.json`), scored by `score-heldout.ts`
+(`final-check/heldout-score.json`) and checked by `attachment-check.ts` (`final-check/attachment-*.json`).
+
+**Harness change.** `display-eval.ts` counts a correlative first part (`correlativeLead`, "not only") as
+shown, like a connector or a marker (one line: the `badges` of a row). Without it, "not" / "only" / "both"
+would be counted as missing content words although the Tree shows them. Nothing else in the harness changed;
+A1/B1 were not re-run (they have no correlative field, so the change does not affect them).
+
+**Browser.** `final-check/browser-check.json`: the worktree's app on a measurement server
+(`vite.measure.config.mjs`, port 5187) against the product Stanza service (Bt) and Ollama, headless Chrome
+(profile and scratch on the work drive), normal screen and Floating Analysis. Afterwards the user checked
+the same sentences in the product Docker environment.
+
+## 13. Phase 5 final results and Docker operation (2026-12-08)
+
+Final results (B = Bt, the adopted parser; A = the fall-back model):
+
+| measure | A | Bt |
+|---|---|---|
+| development 294: missing / duplicated / out of order / skeleton mismatch / grounding | 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 |
+| development states | structure 292, undetermined 1, validation-failed 1 | structure 293, validation-failed 1 |
+| held-out 40: S / V / O / coord / clauses | 33/34, 34/35, 15/18, 6/8, 22/23 | 34/34, 35/35, 17/18, 7/8, 23/23 |
+| attachment check (nodes / to review), dev + held-out | 691 + 123 / 0 | 699 + 122 / 0 |
+| vitest | 1112 passed, 1 skipped | |
+
+Known limitations: `KNOWN-LIMITATIONS.md` (final).
+
+Docker operation (product):
+
+| item | status |
+|---|---|
+| Stanza on CPU-only PyTorch | was not met: the image had torch 2.15.0+cu132 with nvidia-* / triton (~3 GB of 14 GB), CUDA unavailable in the container. Fixed: `requirements-torch-cpu.txt` (torch 2.15.0+cpu, official CPU index) installed first; the build fails on a CUDA build or CUDA packages. Verified without a new image: the product service with that torch parses the 293 recorded inputs identically for both models (`final-check/torch-cpu-parity.json`), pytest 14/14 each |
+| no unneeded CUDA libraries | Stanza: removed (above). PyMuPDF / web: none. PaddleOCR / Ollama: CUDA by design |
+| PaddleOCR / Ollama on GPU | kept: Paddle `/health` device gpu, gpuAvailable true; Ollama `ollama ps` 100% GPU (RTX 5070); compose GPU reservations unchanged |
+| normal start vs rebuild | was not met: `start.ps1` ran `docker compose up --build` on every start. Fixed: normal start = `docker compose up -d` (builds only missing images); `-Rebuild [-Service ...]` rebuilds |
+| build cache / model reuse | Stanza layers: torch, packages, models, code (a code change rebuilds only the last layer; models are not re-downloaded); web: `npm ci` layer before the sources; Paddle / Ollama models in named volumes (kept by stop and rebuild) |

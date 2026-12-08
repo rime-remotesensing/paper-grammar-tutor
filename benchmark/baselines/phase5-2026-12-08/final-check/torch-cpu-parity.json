@@ -1,0 +1,47 @@
+{
+ "what": "Stanza service (product main.py) with torch 2.15.0+cpu from the official PyTorch CPU index, offline models, vs the Phase 4 records (torch CUDA builds); every token field compared (id, text, lemma, upos, xpos, feats, head, deprel, start, end)",
+ "torch": "2.15.0+cpu",
+ "default": {
+  "records": 293,
+  "identical": 293,
+  "different": 0,
+  "missing": 0,
+  "health": {
+   "status": "ok",
+   "engine": "stanza",
+   "serviceVersion": "phase5-model-1",
+   "stanzaVersion": "1.14.0",
+   "lang": "en",
+   "package": "default",
+   "model": "default",
+   "processors": "tokenize,pos,lemma,depparse",
+   "modelReady": true
+  }
+ },
+ "accurateDep": {
+  "records": 293,
+  "identical": 293,
+  "different": 0,
+  "missing": 0,
+  "health": {
+   "status": "ok",
+   "engine": "stanza",
+   "serviceVersion": "phase5-model-1",
+   "stanzaVersion": "1.14.0",
+   "lang": "en",
+   "package": "default",
+   "model": "accurate-dep",
+   "processors": {
+    "tokenize": "combined_nocharlm",
+    "lemma": "combined_nocharlm",
+    "pos": "combined_electra-large",
+    "depparse": "combined_electra-large"
+   },
+   "modelReady": true
+  }
+ },
+ "servicePytest": {
+  "default": "14 passed",
+  "accurateDep": "14 passed"
+ }
+}
