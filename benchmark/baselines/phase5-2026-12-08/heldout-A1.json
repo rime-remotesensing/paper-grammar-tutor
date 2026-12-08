@@ -1,0 +1,9170 @@
+{
+ "src": "pgt-wt-phase5",
+ "parser": "A",
+ "expectModel": "default",
+ "recordModel": "default",
+ "cases": 40,
+ "liveParsed": 0,
+ "ms": 68,
+ "rows": [
+  {
+   "id": "h5-01",
+   "set": "phase5-heldout",
+   "analysis": "The buoy measures wave height, stores hourly averages on board, and sends compressed summaries to the shore station.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The buoy",
+     "head": "buoy"
+    },
+    "verb": "measures",
+    "indirectObject": null,
+    "object": "wave height",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "The buoy",
+     "start": 0,
+     "end": 8,
+     "shown": [
+      0,
+      8
+     ],
+     "badges": [],
+     "children": 3
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "measures",
+     "start": 9,
+     "end": 17,
+     "shown": [
+      9,
+      17
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "wave height",
+     "start": 18,
+     "end": 29,
+     "shown": [
+      18,
+      29
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.1",
+     "role": "coordinatedPredicate",
+     "text": "stores",
+     "start": 31,
+     "end": 37,
+     "shown": [
+      31,
+      37
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 2,
+     "path": "0.1.0",
+     "role": "object",
+     "text": "hourly averages",
+     "start": 38,
+     "end": 53,
+     "shown": [
+      38,
+      53
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.1.1",
+     "role": "modifier",
+     "text": "on board",
+     "start": 54,
+     "end": 62,
+     "shown": [
+      54,
+      62
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.2",
+     "role": "coordinatedPredicate",
+     "text": "sends",
+     "start": 68,
+     "end": 73,
+     "shown": [
+      68,
+      73
+     ],
+     "badges": [
+      [
+       64,
+       67
+      ]
+     ],
+     "connector": "and",
+     "children": 2
+    },
+    {
+     "depth": 2,
+     "path": "0.2.0",
+     "role": "object",
+     "text": "compressed summaries",
+     "start": 74,
+     "end": 94,
+     "shown": [
+      74,
+      94
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.2.1",
+     "role": "modifier",
+     "text": "to the shore station",
+     "start": 95,
+     "end": 115,
+     "shown": [
+      95,
+      115
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 18,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "buoy",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "measures",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "wave height",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "stores",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "hourly averages",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "board",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "sends",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "compressed summaries",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "shore station",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "The buoy",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "measures",
+     "parent": "The buoy"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "wave height",
+     "parent": "measures"
+    },
+    {
+     "id": "tree-0-1",
+     "role": "coordinatedPredicate",
+     "text": "stores",
+     "parent": "The buoy"
+    },
+    {
+     "id": "tree-0-1-0",
+     "role": "object",
+     "text": "hourly averages",
+     "parent": "stores"
+    },
+    {
+     "id": "tree-0-1-1",
+     "role": "modifier",
+     "text": "on board",
+     "parent": "stores"
+    },
+    {
+     "id": "tree-0-2",
+     "role": "coordinatedPredicate",
+     "text": "sends",
+     "parent": "The buoy"
+    },
+    {
+     "id": "tree-0-2-0",
+     "role": "object",
+     "text": "compressed summaries",
+     "parent": "sends"
+    },
+    {
+     "id": "tree-0-2-1",
+     "role": "modifier",
+     "text": "to the shore station",
+     "parent": "sends"
+    }
+   ],
+   "productMs": 22.42
+  },
+  {
+   "id": "h5-02",
+   "set": "phase5-heldout",
+   "analysis": "Volunteers photographed the nesting sites, counted the chicks in each colony, and later archived both the images and the field notes.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "Volunteers",
+     "head": null
+    },
+    "verb": "photographed",
+    "indirectObject": null,
+    "object": "the nesting sites",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "Volunteers",
+     "start": 0,
+     "end": 10,
+     "shown": [
+      0,
+      10
+     ],
+     "badges": [],
+     "children": 3
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "photographed",
+     "start": 11,
+     "end": 23,
+     "shown": [
+      11,
+      23
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "the nesting sites",
+     "start": 24,
+     "end": 41,
+     "shown": [
+      24,
+      41
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.1",
+     "role": "coordinatedPredicate",
+     "text": "counted",
+     "start": 43,
+     "end": 50,
+     "shown": [
+      43,
+      50
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 2,
+     "path": "0.1.0",
+     "role": "object",
+     "text": "the chicks",
+     "start": 51,
+     "end": 61,
+     "shown": [
+      51,
+      61
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.1.1",
+     "role": "modifier",
+     "text": "in each colony",
+     "start": 62,
+     "end": 76,
+     "shown": [
+      62,
+      76
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.2",
+     "role": "coordinatedPredicate",
+     "text": "archived",
+     "start": 88,
+     "end": 96,
+     "shown": [
+      88,
+      96
+     ],
+     "badges": [
+      [
+       78,
+       81
+      ]
+     ],
+     "connector": "and",
+     "children": 2
+    },
+    {
+     "depth": 2,
+     "path": "0.2.0",
+     "role": "modifier",
+     "text": "later",
+     "start": 82,
+     "end": 87,
+     "shown": [
+      82,
+      87
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.2.1",
+     "role": "object",
+     "text": "both the images and the field notes",
+     "start": 97,
+     "end": 132,
+     "shown": null,
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 3,
+     "path": "0.2.1.0",
+     "role": "coordinationMember",
+     "text": "both the images",
+     "start": 97,
+     "end": 112,
+     "shown": [
+      97,
+      112
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 3,
+     "path": "0.2.1.1",
+     "role": "coordinationMember",
+     "text": "the field notes",
+     "start": 117,
+     "end": 132,
+     "shown": [
+      117,
+      132
+     ],
+     "badges": [
+      [
+       113,
+       116
+      ]
+     ],
+     "connector": "and",
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 21,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "Volunteers",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "photographed",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "nesting sites",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "counted",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "chicks",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "colony",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "later",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "archived",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "images",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "field notes",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "並列された要素",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "Volunteers",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "photographed",
+     "parent": "Volunteers"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "the nesting sites",
+     "parent": "photographed"
+    },
+    {
+     "id": "tree-0-1",
+     "role": "coordinatedPredicate",
+     "text": "counted",
+     "parent": "Volunteers"
+    },
+    {
+     "id": "tree-0-1-0",
+     "role": "object",
+     "text": "the chicks",
+     "parent": "counted"
+    },
+    {
+     "id": "tree-0-1-1",
+     "role": "modifier",
+     "text": "in each colony",
+     "parent": "counted"
+    },
+    {
+     "id": "tree-0-2",
+     "role": "coordinatedPredicate",
+     "text": "archived",
+     "parent": "Volunteers"
+    },
+    {
+     "id": "tree-0-2-1-0",
+     "role": "coordinationMember",
+     "text": "both the images",
+     "parent": null
+    },
+    {
+     "id": "tree-0-2-1-1",
+     "role": "coordinationMember",
+     "text": "the field notes",
+     "parent": null
+    }
+   ],
+   "productMs": 1.37
+  },
+  {
+   "id": "h5-03",
+   "set": "phase5-heldout",
+   "analysis": "The first model overestimates and the second model underestimates peak discharge during spring floods.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The first model",
+     "head": "model"
+    },
+    "verb": "overestimates",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "The first model",
+     "start": 0,
+     "end": 15,
+     "shown": [
+      0,
+      15
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "overestimates",
+     "start": 16,
+     "end": 29,
+     "shown": [
+      16,
+      29
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 0,
+     "path": "1",
+     "role": "subject",
+     "text": "the second model",
+     "start": 34,
+     "end": 50,
+     "shown": [
+      34,
+      50
+     ],
+     "badges": [
+      [
+       30,
+       33
+      ]
+     ],
+     "connector": "and",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "1.0",
+     "role": "coordinatedPredicate",
+     "text": "underestimates",
+     "start": 51,
+     "end": 65,
+     "shown": [
+      51,
+      65
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 2,
+     "path": "1.0.0",
+     "role": "object",
+     "text": "peak discharge",
+     "start": 66,
+     "end": 80,
+     "shown": [
+      66,
+      80
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "1.0.1",
+     "role": "modifier",
+     "text": "during spring floods",
+     "start": 81,
+     "end": 101,
+     "shown": [
+      81,
+      101
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 14,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "first model",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "overestimates",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "second model",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "underestimates",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "peak discharge",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "spring floods",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "The first model",
+     "parent": null
+    },
+    {
+     "id": "tree-1",
+     "role": "subject",
+     "text": "the second model",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0",
+     "role": "coordinatedPredicate",
+     "text": "underestimates",
+     "parent": "the second model"
+    },
+    {
+     "id": "tree-1-0-0",
+     "role": "object",
+     "text": "peak discharge",
+     "parent": "underestimates"
+    },
+    {
+     "id": "tree-1-0-1",
+     "role": "modifier",
+     "text": "during spring floods",
+     "parent": "underestimates"
+    }
+   ],
+   "productMs": 0.82
+  },
+  {
+   "id": "h5-04",
+   "set": "phase5-heldout",
+   "analysis": "The proposed index is simple to compute, robust to sensor noise, and directly comparable across regions.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The proposed index",
+     "head": "index"
+    },
+    "verb": "is",
+    "indirectObject": null,
+    "object": null,
+    "complement": "simple to compute, robust to sensor noise, and directly comparable across regions",
+    "patternText": "SVC",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "The proposed index",
+     "start": 0,
+     "end": 18,
+     "shown": [
+      0,
+      18
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "is",
+     "start": 19,
+     "end": 21,
+     "shown": [
+      19,
+      21
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "complement",
+     "text": "simple to compute, robust to sensor noise, and directly comparable across regions",
+     "start": 22,
+     "end": 103,
+     "shown": [
+      22,
+      28
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "clause",
+     "text": "to compute, robust to sensor noise, and directly comparable across regions",
+     "start": 29,
+     "end": 103,
+     "shown": [
+      29,
+      31
+     ],
+     "badges": [
+      [
+       29,
+       31
+      ]
+     ],
+     "clauseType": "adverbial",
+     "marker": "to",
+     "children": 1
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.0",
+     "role": "predicate",
+     "text": "compute",
+     "start": 32,
+     "end": 39,
+     "shown": [
+      32,
+      39
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 5,
+     "path": "0.0.0.0.0.0",
+     "role": "modifier",
+     "text": "robust to sensor noise",
+     "start": 41,
+     "end": 63,
+     "shown": [
+      41,
+      63
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 5,
+     "path": "0.0.0.0.0.1",
+     "role": "coordinationMember",
+     "text": "and directly comparable across regions",
+     "start": 65,
+     "end": 103,
+     "shown": [
+      65,
+      103
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 16,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "proposed index",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "simple",
+     "category": "adjective",
+     "label": "形容詞",
+     "usage": null,
+     "role": "補語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "compute",
+     "category": "infinitive",
+     "label": "to不定詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "to不定詞句（副詞的）の述語。節全体で「simple」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "robust",
+     "category": "adjective",
+     "label": "形容詞",
+     "usage": null,
+     "role": null,
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "sensor noise",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）（to不定詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "directly",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語（to不定詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "comparable",
+     "category": "adjective",
+     "label": "形容詞",
+     "usage": null,
+     "role": "並列された要素（to不定詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "regions",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）（to不定詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "The proposed index",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "complement",
+     "text": "simple",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "clause",
+     "text": "to compute, robust to sensor noise, and directly comparable across regions",
+     "parent": "simple"
+    },
+    {
+     "id": "tree-0-0-0-0-0",
+     "role": "predicate",
+     "text": "compute",
+     "parent": "to compute, robust to sensor noise, and directly comparable across regions"
+    },
+    {
+     "id": "tree-0-0-0-0-0-0",
+     "role": "modifier",
+     "text": "robust to sensor noise",
+     "parent": "compute"
+    },
+    {
+     "id": "tree-0-0-0-0-0-1",
+     "role": "coordinationMember",
+     "text": "and directly comparable across regions",
+     "parent": "compute"
+    }
+   ],
+   "productMs": 1.46
+  },
+  {
+   "id": "h5-05",
+   "set": "phase5-heldout",
+   "analysis": "Elevation, slope, aspect, and distance to rivers were used as predictor variables.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "Elevation, slope, aspect, and distance to rivers",
+     "head": "Elevation"
+    },
+    "verb": "were used",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "Elevation, slope, aspect, and distance to rivers",
+     "start": 0,
+     "end": 48,
+     "shown": null,
+     "badges": [],
+     "children": 5
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "coordinationMember",
+     "text": "Elevation",
+     "start": 0,
+     "end": 9,
+     "shown": [
+      0,
+      9
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.1",
+     "role": "coordinationMember",
+     "text": "slope",
+     "start": 11,
+     "end": 16,
+     "shown": [
+      11,
+      16
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.2",
+     "role": "coordinationMember",
+     "text": "aspect",
+     "start": 18,
+     "end": 24,
+     "shown": [
+      18,
+      24
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.3",
+     "role": "coordinationMember",
+     "text": "distance to rivers",
+     "start": 30,
+     "end": 48,
+     "shown": [
+      30,
+      48
+     ],
+     "badges": [
+      [
+       26,
+       29
+      ]
+     ],
+     "connector": "and",
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.4",
+     "role": "predicate",
+     "text": "were used",
+     "start": 49,
+     "end": 58,
+     "shown": [
+      49,
+      58
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.4.0",
+     "role": "modifier",
+     "text": "as predictor variables",
+     "start": 59,
+     "end": 81,
+     "shown": [
+      59,
+      81
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 12,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "Elevation",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "slope",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "並列された要素",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "aspect",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "並列された要素",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "distance",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "並列された要素",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "rivers",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（名詞を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "used",
+     "category": "pastParticiple",
+     "label": "過去分詞",
+     "usage": "受動態",
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "predictor variables",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0-3",
+     "role": "coordinationMember",
+     "text": "distance to rivers",
+     "parent": null
+    },
+    {
+     "id": "tree-0-4",
+     "role": "predicate",
+     "text": "were used",
+     "parent": null
+    },
+    {
+     "id": "tree-0-4-0",
+     "role": "modifier",
+     "text": "as predictor variables",
+     "parent": "were used"
+    }
+   ],
+   "productMs": 0.58
+  },
+  {
+   "id": "h5-06",
+   "set": "phase5-heldout",
+   "analysis": "Because the training set contains few extreme events, the network rarely predicts severe droughts.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "the network",
+     "head": "network"
+    },
+    "verb": "predicts",
+    "indirectObject": null,
+    "object": "severe droughts",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "clause",
+     "text": "Because the training set contains few extreme events",
+     "start": 0,
+     "end": 52,
+     "shown": [
+      0,
+      7
+     ],
+     "badges": [
+      [
+       0,
+       7
+      ]
+     ],
+     "clauseType": "adverbial",
+     "marker": "Because",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "subject",
+     "text": "the training set",
+     "start": 8,
+     "end": 24,
+     "shown": [
+      8,
+      24
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "predicate",
+     "text": "contains",
+     "start": 25,
+     "end": 33,
+     "shown": [
+      25,
+      33
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "object",
+     "text": "few extreme events",
+     "start": 34,
+     "end": 52,
+     "shown": [
+      34,
+      52
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 0,
+     "path": "1",
+     "role": "clause",
+     "text": "the network rarely predicts severe droughts",
+     "start": 54,
+     "end": 97,
+     "shown": null,
+     "badges": [],
+     "clauseType": "main",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "1.0",
+     "role": "subject",
+     "text": "the network",
+     "start": 54,
+     "end": 65,
+     "shown": [
+      54,
+      65
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "1.0.0",
+     "role": "predicate",
+     "text": "predicts",
+     "start": 73,
+     "end": 81,
+     "shown": [
+      73,
+      81
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 3,
+     "path": "1.0.0.0",
+     "role": "modifier",
+     "text": "rarely",
+     "start": 66,
+     "end": 72,
+     "shown": [
+      66,
+      72
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 3,
+     "path": "1.0.0.1",
+     "role": "object",
+     "text": "severe droughts",
+     "start": 82,
+     "end": 97,
+     "shown": [
+      82,
+      97
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 14,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "training set",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "主語（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "contains",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "副詞節（従属節）の述語。節全体で「predicts」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "few extreme events",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "目的語（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "network",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "rarely",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "predicts",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "severe droughts",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "clause",
+     "text": "Because the training set contains few extreme events",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "subject",
+     "text": "the training set",
+     "parent": "Because the training set contains few extreme events"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "predicate",
+     "text": "contains",
+     "parent": "the training set"
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "object",
+     "text": "few extreme events",
+     "parent": "contains"
+    },
+    {
+     "id": "tree-1",
+     "role": "clause",
+     "text": "the network rarely predicts severe droughts",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0",
+     "role": "subject",
+     "text": "the network",
+     "parent": "the network rarely predicts severe droughts"
+    },
+    {
+     "id": "tree-1-0-0",
+     "role": "predicate",
+     "text": "predicts",
+     "parent": "the network"
+    },
+    {
+     "id": "tree-1-0-0-1",
+     "role": "object",
+     "text": "severe droughts",
+     "parent": "predicts"
+    }
+   ],
+   "productMs": 0.57
+  },
+  {
+   "id": "h5-07",
+   "set": "phase5-heldout",
+   "analysis": "The error decreases as the number of ensemble members grows.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The error",
+     "head": "error"
+    },
+    "verb": "decreases",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "The error",
+     "start": 0,
+     "end": 9,
+     "shown": [
+      0,
+      9
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "decreases",
+     "start": 10,
+     "end": 19,
+     "shown": [
+      10,
+      19
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "clause",
+     "text": "as the number of ensemble members grows",
+     "start": 20,
+     "end": 59,
+     "shown": [
+      20,
+      22
+     ],
+     "badges": [
+      [
+       20,
+       22
+      ]
+     ],
+     "clauseType": "adverbial",
+     "marker": "as",
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "subject",
+     "text": "the number of ensemble members",
+     "start": 23,
+     "end": 53,
+     "shown": [
+      23,
+      53
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.0",
+     "role": "predicate",
+     "text": "grows",
+     "start": 54,
+     "end": 59,
+     "shown": [
+      54,
+      59
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 10,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "error",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "decreases",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "number",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "ensemble members",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "前置詞の目的語（名詞を修飾）（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "grows",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "副詞節（従属節）の述語。節全体で「decreases」を修飾",
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "The error",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "decreases",
+     "parent": "The error"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "clause",
+     "text": "as the number of ensemble members grows",
+     "parent": "decreases"
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "subject",
+     "text": "the number of ensemble members",
+     "parent": "as the number of ensemble members grows"
+    }
+   ],
+   "productMs": 0.67
+  },
+  {
+   "id": "h5-08",
+   "set": "phase5-heldout",
+   "analysis": "Although the correction improves accuracy in dry seasons, it degrades performance when clouds are frequent.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "it",
+     "head": null
+    },
+    "verb": "degrades",
+    "indirectObject": null,
+    "object": "performance",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "clause",
+     "text": "Although the correction improves accuracy in dry seasons",
+     "start": 0,
+     "end": 56,
+     "shown": [
+      0,
+      8
+     ],
+     "badges": [
+      [
+       0,
+       8
+      ]
+     ],
+     "clauseType": "adverbial",
+     "marker": "Although",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "subject",
+     "text": "the correction",
+     "start": 9,
+     "end": 23,
+     "shown": [
+      9,
+      23
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "predicate",
+     "text": "improves",
+     "start": 24,
+     "end": 32,
+     "shown": [
+      24,
+      32
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "object",
+     "text": "accuracy",
+     "start": 33,
+     "end": 41,
+     "shown": [
+      33,
+      41
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.1",
+     "role": "modifier",
+     "text": "in dry seasons",
+     "start": 42,
+     "end": 56,
+     "shown": [
+      42,
+      56
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 0,
+     "path": "1",
+     "role": "clause",
+     "text": "it degrades performance when clouds are frequent",
+     "start": 58,
+     "end": 106,
+     "shown": null,
+     "badges": [],
+     "clauseType": "main",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "1.0",
+     "role": "subject",
+     "text": "it",
+     "start": 58,
+     "end": 60,
+     "shown": [
+      58,
+      60
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "1.0.0",
+     "role": "predicate",
+     "text": "degrades",
+     "start": 61,
+     "end": 69,
+     "shown": [
+      61,
+      69
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 3,
+     "path": "1.0.0.0",
+     "role": "object",
+     "text": "performance",
+     "start": 70,
+     "end": 81,
+     "shown": [
+      70,
+      81
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 3,
+     "path": "1.0.0.1",
+     "role": "clause",
+     "text": "when clouds are frequent",
+     "start": 82,
+     "end": 106,
+     "shown": null,
+     "badges": [],
+     "clauseType": "adverbial",
+     "children": 2
+    },
+    {
+     "depth": 4,
+     "path": "1.0.0.1.0",
+     "role": "openingModifier",
+     "text": "when",
+     "start": 82,
+     "end": 86,
+     "shown": [
+      82,
+      86
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 4,
+     "path": "1.0.0.1.1",
+     "role": "subject",
+     "text": "clouds",
+     "start": 87,
+     "end": 93,
+     "shown": [
+      87,
+      93
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 5,
+     "path": "1.0.0.1.1.0",
+     "role": "predicate",
+     "text": "are",
+     "start": 94,
+     "end": 97,
+     "shown": [
+      94,
+      97
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 6,
+     "path": "1.0.0.1.1.0.0",
+     "role": "complement",
+     "text": "frequent",
+     "start": 98,
+     "end": 106,
+     "shown": [
+      98,
+      106
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 15,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "correction",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "improves",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "副詞節（従属節）の述語。節全体で「degrades」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "accuracy",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "目的語（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "dry seasons",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "degrades",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "performance",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "when",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "clouds",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "frequent",
+     "category": "adjective",
+     "label": "形容詞",
+     "usage": null,
+     "role": "補語（述語の中心）",
+     "clauseRole": "副詞節（従属節）の述語。節全体で「degrades」を修飾",
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "clause",
+     "text": "Although the correction improves accuracy in dry seasons",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "subject",
+     "text": "the correction",
+     "parent": "Although the correction improves accuracy in dry seasons"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "predicate",
+     "text": "improves",
+     "parent": "the correction"
+    },
+    {
+     "id": "tree-0-0-0-1",
+     "role": "modifier",
+     "text": "in dry seasons",
+     "parent": "improves"
+    },
+    {
+     "id": "tree-1",
+     "role": "clause",
+     "text": "it degrades performance when clouds are frequent",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0-0",
+     "role": "predicate",
+     "text": "degrades",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0-0-1",
+     "role": "clause",
+     "text": "when clouds are frequent",
+     "parent": "degrades"
+    },
+    {
+     "id": "tree-1-0-0-1-0",
+     "role": "openingModifier",
+     "text": "when",
+     "parent": "when clouds are frequent"
+    }
+   ],
+   "productMs": 0.52
+  },
+  {
+   "id": "h5-09",
+   "set": "phase5-heldout",
+   "analysis": "Pixels that are covered by clouds are removed before the composite is generated.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "Pixels that are covered by clouds",
+     "head": "Pixels"
+    },
+    "verb": "are removed",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "Pixels that are covered by clouds",
+     "start": 0,
+     "end": 33,
+     "shown": [
+      0,
+      6
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "relativeClause",
+     "text": "that are covered by clouds",
+     "start": 7,
+     "end": 33,
+     "shown": null,
+     "badges": [],
+     "clauseType": "relative",
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "subject",
+     "text": "that",
+     "start": 7,
+     "end": 11,
+     "shown": [
+      7,
+      11
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "predicate",
+     "text": "are covered",
+     "start": 12,
+     "end": 23,
+     "shown": [
+      12,
+      23
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.0",
+     "role": "modifier",
+     "text": "by clouds",
+     "start": 24,
+     "end": 33,
+     "shown": [
+      24,
+      33
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.1",
+     "role": "predicate",
+     "text": "are removed",
+     "start": 34,
+     "end": 45,
+     "shown": [
+      34,
+      45
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.1.0",
+     "role": "clause",
+     "text": "before the composite is generated",
+     "start": 46,
+     "end": 79,
+     "shown": [
+      46,
+      52
+     ],
+     "badges": [
+      [
+       46,
+       52
+      ]
+     ],
+     "clauseType": "adverbial",
+     "marker": "before",
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.1.0.0",
+     "role": "subject",
+     "text": "the composite",
+     "start": 53,
+     "end": 66,
+     "shown": [
+      53,
+      66
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 4,
+     "path": "0.1.0.0.0",
+     "role": "predicate",
+     "text": "is generated",
+     "start": 67,
+     "end": 79,
+     "shown": [
+      67,
+      79
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 13,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "Pixels",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "covered",
+     "category": "pastParticiple",
+     "label": "過去分詞",
+     "usage": "受動態",
+     "role": "述語",
+     "clauseRole": "関係節の述語。節全体で名詞「Pixels」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "clouds",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）（関係節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "removed",
+     "category": "pastParticiple",
+     "label": "過去分詞",
+     "usage": "受動態",
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "composite",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "generated",
+     "category": "pastParticiple",
+     "label": "過去分詞",
+     "usage": "受動態",
+     "role": "述語",
+     "clauseRole": "副詞節（従属節）の述語。節全体で「removed」を修飾",
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "Pixels",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "relativeClause",
+     "text": "that are covered by clouds",
+     "parent": "Pixels"
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "predicate",
+     "text": "are covered",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0-0-0-0",
+     "role": "modifier",
+     "text": "by clouds",
+     "parent": "are covered"
+    },
+    {
+     "id": "tree-0-1",
+     "role": "predicate",
+     "text": "are removed",
+     "parent": "Pixels"
+    },
+    {
+     "id": "tree-0-1-0",
+     "role": "clause",
+     "text": "before the composite is generated",
+     "parent": "are removed"
+    },
+    {
+     "id": "tree-0-1-0-0",
+     "role": "subject",
+     "text": "the composite",
+     "parent": "before the composite is generated"
+    },
+    {
+     "id": "tree-0-1-0-0-0",
+     "role": "predicate",
+     "text": "is generated",
+     "parent": "the composite"
+    }
+   ],
+   "productMs": 0.84
+  },
+  {
+   "id": "h5-10",
+   "set": "phase5-heldout",
+   "analysis": "We focus on catchments where groundwater dominates the summer baseflow.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "We",
+     "head": null
+    },
+    "verb": "focus",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "We",
+     "start": 0,
+     "end": 2,
+     "shown": [
+      0,
+      2
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "focus",
+     "start": 3,
+     "end": 8,
+     "shown": [
+      3,
+      8
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "modifier",
+     "text": "on catchments where groundwater dominates the summer baseflow",
+     "start": 9,
+     "end": 70,
+     "shown": [
+      9,
+      22
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "relativeClause",
+     "text": "where groundwater dominates the summer baseflow",
+     "start": 23,
+     "end": 70,
+     "shown": null,
+     "badges": [],
+     "clauseType": "relative",
+     "children": 2
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.0",
+     "role": "openingModifier",
+     "text": "where",
+     "start": 23,
+     "end": 28,
+     "shown": [
+      23,
+      28
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.1",
+     "role": "subject",
+     "text": "groundwater",
+     "start": 29,
+     "end": 40,
+     "shown": [
+      29,
+      40
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 5,
+     "path": "0.0.0.0.1.0",
+     "role": "predicate",
+     "text": "dominates",
+     "start": 41,
+     "end": 50,
+     "shown": [
+      41,
+      50
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 6,
+     "path": "0.0.0.0.1.0.0",
+     "role": "object",
+     "text": "the summer baseflow",
+     "start": 51,
+     "end": 70,
+     "shown": [
+      51,
+      70
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 10,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "focus",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "catchments",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "where",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語（関係節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "groundwater",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語（関係節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "dominates",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "関係節の述語。節全体で名詞「catchments」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "summer baseflow",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "目的語（関係節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "focus",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "modifier",
+     "text": "on catchments",
+     "parent": "focus"
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "relativeClause",
+     "text": "where groundwater dominates the summer baseflow",
+     "parent": "on catchments"
+    },
+    {
+     "id": "tree-0-0-0-0-0",
+     "role": "openingModifier",
+     "text": "where",
+     "parent": "where groundwater dominates the summer baseflow"
+    },
+    {
+     "id": "tree-0-0-0-0-1-0",
+     "role": "predicate",
+     "text": "dominates",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0-0-0-1-0-0",
+     "role": "object",
+     "text": "the summer baseflow",
+     "parent": "dominates"
+    }
+   ],
+   "productMs": 0.68
+  },
+  {
+   "id": "h5-11",
+   "set": "phase5-heldout",
+   "analysis": "The second experiment, which used a coarser grid, produced noticeably smoother fields.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The second experiment",
+     "head": "experiment"
+    },
+    "verb": "produced",
+    "indirectObject": null,
+    "object": "noticeably smoother fields",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "The second experiment",
+     "start": 0,
+     "end": 21,
+     "shown": [
+      0,
+      21
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "relativeClause",
+     "text": "which used a coarser grid",
+     "start": 23,
+     "end": 48,
+     "shown": null,
+     "badges": [],
+     "clauseType": "relative",
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "subject",
+     "text": "which",
+     "start": 23,
+     "end": 28,
+     "shown": [
+      23,
+      28
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "predicate",
+     "text": "used",
+     "start": 29,
+     "end": 33,
+     "shown": [
+      29,
+      33
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.0",
+     "role": "object",
+     "text": "a coarser grid",
+     "start": 34,
+     "end": 48,
+     "shown": [
+      34,
+      48
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.1",
+     "role": "predicate",
+     "text": "produced",
+     "start": 50,
+     "end": 58,
+     "shown": [
+      50,
+      58
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.1.0",
+     "role": "object",
+     "text": "noticeably smoother fields",
+     "start": 59,
+     "end": 85,
+     "shown": [
+      59,
+      85
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 12,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "second experiment",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "used",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "関係節の述語。節全体で名詞「experiment」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "coarser grid",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "目的語（関係節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "produced",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "noticeably",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "smoother fields",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "The second experiment",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "relativeClause",
+     "text": "which used a coarser grid",
+     "parent": "The second experiment"
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "predicate",
+     "text": "used",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0-0-0-0",
+     "role": "object",
+     "text": "a coarser grid",
+     "parent": "used"
+    },
+    {
+     "id": "tree-0-1",
+     "role": "predicate",
+     "text": "produced",
+     "parent": "The second experiment"
+    },
+    {
+     "id": "tree-0-1-0",
+     "role": "object",
+     "text": "noticeably smoother fields",
+     "parent": "produced"
+    }
+   ],
+   "productMs": 0.53
+  },
+  {
+   "id": "h5-12",
+   "set": "phase5-heldout",
+   "analysis": "We applied a median filter to suppress speckle noise in the radar images.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "We",
+     "head": null
+    },
+    "verb": "applied",
+    "indirectObject": null,
+    "object": "a median filter",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "We",
+     "start": 0,
+     "end": 2,
+     "shown": [
+      0,
+      2
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "applied",
+     "start": 3,
+     "end": 10,
+     "shown": [
+      3,
+      10
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "a median filter",
+     "start": 11,
+     "end": 26,
+     "shown": [
+      11,
+      26
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.0.1",
+     "role": "clause",
+     "text": "to suppress speckle noise in the radar images",
+     "start": 27,
+     "end": 72,
+     "shown": [
+      27,
+      29
+     ],
+     "badges": [
+      [
+       27,
+       29
+      ]
+     ],
+     "clauseType": "adverbial",
+     "marker": "to",
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.1.0",
+     "role": "predicate",
+     "text": "suppress",
+     "start": 30,
+     "end": 38,
+     "shown": [
+      30,
+      38
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 4,
+     "path": "0.0.1.0.0",
+     "role": "object",
+     "text": "speckle noise",
+     "start": 39,
+     "end": 52,
+     "shown": [
+      39,
+      52
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 4,
+     "path": "0.0.1.0.1",
+     "role": "modifier",
+     "text": "in the radar images",
+     "start": 53,
+     "end": 72,
+     "shown": [
+      53,
+      72
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 13,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "applied",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "median filter",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "suppress",
+     "category": "infinitive",
+     "label": "to不定詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "to不定詞句（副詞的）の述語。節全体で「applied」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "speckle noise",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "目的語（to不定詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "radar images",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）（to不定詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "applied",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "a median filter",
+     "parent": "applied"
+    },
+    {
+     "id": "tree-0-0-1",
+     "role": "clause",
+     "text": "to suppress speckle noise in the radar images",
+     "parent": "applied"
+    },
+    {
+     "id": "tree-0-0-1-0",
+     "role": "predicate",
+     "text": "suppress",
+     "parent": "to suppress speckle noise in the radar images"
+    },
+    {
+     "id": "tree-0-0-1-0-0",
+     "role": "object",
+     "text": "speckle noise",
+     "parent": "suppress"
+    },
+    {
+     "id": "tree-0-0-1-0-1",
+     "role": "modifier",
+     "text": "in the radar images",
+     "parent": "suppress"
+    }
+   ],
+   "productMs": 0.4
+  },
+  {
+   "id": "h5-13",
+   "set": "phase5-heldout",
+   "analysis": "The authors attempted to reconstruct the missing observations from neighbouring stations.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The authors",
+     "head": "authors"
+    },
+    "verb": "attempted",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "The authors",
+     "start": 0,
+     "end": 11,
+     "shown": [
+      0,
+      11
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "attempted",
+     "start": 12,
+     "end": 21,
+     "shown": [
+      12,
+      21
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "clause",
+     "text": "to reconstruct the missing observations from neighbouring stations",
+     "start": 22,
+     "end": 88,
+     "shown": [
+      22,
+      24
+     ],
+     "badges": [
+      [
+       22,
+       24
+      ]
+     ],
+     "clauseType": "verbComplement",
+     "marker": "to",
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "predicate",
+     "text": "reconstruct",
+     "start": 25,
+     "end": 36,
+     "shown": [
+      25,
+      36
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.0",
+     "role": "object",
+     "text": "the missing observations",
+     "start": 37,
+     "end": 61,
+     "shown": [
+      37,
+      61
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.1",
+     "role": "modifier",
+     "text": "from neighbouring stations",
+     "start": 62,
+     "end": 88,
+     "shown": [
+      62,
+      88
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 11,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "authors",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "attempted",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "reconstruct",
+     "category": "infinitive",
+     "label": "to不定詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "to不定詞句（動詞を補う）の述語。節全体で「attempted」を補う",
+     "uncertain": false
+    },
+    {
+     "w": "missing observations",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "目的語（to不定詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "neighbouring",
+     "category": "presentParticiple",
+     "label": "現在分詞",
+     "usage": "名詞を前から修飾",
+     "role": "名詞を前から修飾（to不定詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "stations",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）（to不定詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "The authors",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "attempted",
+     "parent": "The authors"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "clause",
+     "text": "to reconstruct the missing observations from neighbouring stations",
+     "parent": "attempted"
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "predicate",
+     "text": "reconstruct",
+     "parent": "to reconstruct the missing observations from neighbouring stations"
+    },
+    {
+     "id": "tree-0-0-0-0-0",
+     "role": "object",
+     "text": "the missing observations",
+     "parent": "reconstruct"
+    },
+    {
+     "id": "tree-0-0-0-0-1",
+     "role": "modifier",
+     "text": "from neighbouring stations",
+     "parent": "reconstruct"
+    }
+   ],
+   "productMs": 0.33
+  },
+  {
+   "id": "h5-14",
+   "set": "phase5-heldout",
+   "analysis": "This approach allows users to estimate uncertainty without additional field campaigns.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "This approach",
+     "head": "approach"
+    },
+    "verb": "allows",
+    "indirectObject": "users",
+    "object": null,
+    "complement": null,
+    "patternText": "該当なし（五文型に当てはめられない構造）",
+    "patternApplicable": false
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "This approach",
+     "start": 0,
+     "end": 13,
+     "shown": [
+      0,
+      13
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "allows",
+     "start": 14,
+     "end": 20,
+     "shown": [
+      14,
+      20
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "indirectObject",
+     "text": "users",
+     "start": 21,
+     "end": 26,
+     "shown": [
+      21,
+      26
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.0.1",
+     "role": "clause",
+     "text": "to estimate uncertainty without additional field campaigns",
+     "start": 27,
+     "end": 85,
+     "shown": [
+      27,
+      29
+     ],
+     "badges": [
+      [
+       27,
+       29
+      ]
+     ],
+     "clauseType": "verbComplement",
+     "marker": "to",
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.1.0",
+     "role": "predicate",
+     "text": "estimate",
+     "start": 30,
+     "end": 38,
+     "shown": [
+      30,
+      38
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 4,
+     "path": "0.0.1.0.0",
+     "role": "object",
+     "text": "uncertainty",
+     "start": 39,
+     "end": 50,
+     "shown": [
+      39,
+      50
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 4,
+     "path": "0.0.1.0.1",
+     "role": "modifier",
+     "text": "without additional field campaigns",
+     "start": 51,
+     "end": 85,
+     "shown": [
+      51,
+      85
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 11,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "approach",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "allows",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "users",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "間接目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "estimate",
+     "category": "infinitive",
+     "label": "to不定詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "to不定詞句（動詞を補う）の述語。節全体で「allows」を補う",
+     "uncertain": false
+    },
+    {
+     "w": "uncertainty",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "目的語（to不定詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "additional field campaigns",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）（to不定詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "This approach",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "allows",
+     "parent": "This approach"
+    },
+    {
+     "id": "tree-0-0-1",
+     "role": "clause",
+     "text": "to estimate uncertainty without additional field campaigns",
+     "parent": "allows"
+    },
+    {
+     "id": "tree-0-0-1-0",
+     "role": "predicate",
+     "text": "estimate",
+     "parent": "to estimate uncertainty without additional field campaigns"
+    },
+    {
+     "id": "tree-0-0-1-0-1",
+     "role": "modifier",
+     "text": "without additional field campaigns",
+     "parent": "estimate"
+    }
+   ],
+   "productMs": 0.33
+  },
+  {
+   "id": "h5-15",
+   "set": "phase5-heldout",
+   "analysis": "Using a nested grid, the model resolves convective storms at a horizontal resolution of one kilometre.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "the model",
+     "head": "model"
+    },
+    "verb": "resolves",
+    "indirectObject": null,
+    "object": "convective storms",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "clause",
+     "text": "Using a nested grid",
+     "start": 0,
+     "end": 19,
+     "shown": null,
+     "badges": [],
+     "clauseType": "adverbial",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "Using",
+     "start": 0,
+     "end": 5,
+     "shown": [
+      0,
+      5
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "a nested grid",
+     "start": 6,
+     "end": 19,
+     "shown": [
+      6,
+      19
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 0,
+     "path": "1",
+     "role": "clause",
+     "text": "the model resolves convective storms at a horizontal resolution of one kilometre",
+     "start": 21,
+     "end": 101,
+     "shown": null,
+     "badges": [],
+     "clauseType": "main",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "1.0",
+     "role": "subject",
+     "text": "the model",
+     "start": 21,
+     "end": 30,
+     "shown": [
+      21,
+      30
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "1.0.0",
+     "role": "predicate",
+     "text": "resolves",
+     "start": 31,
+     "end": 39,
+     "shown": [
+      31,
+      39
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 3,
+     "path": "1.0.0.0",
+     "role": "object",
+     "text": "convective storms",
+     "start": 40,
+     "end": 57,
+     "shown": [
+      40,
+      57
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 3,
+     "path": "1.0.0.1",
+     "role": "modifier",
+     "text": "at a horizontal resolution of one kilometre",
+     "start": 58,
+     "end": 101,
+     "shown": [
+      58,
+      101
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 16,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "Using",
+     "category": "presentParticiple",
+     "label": "現在分詞",
+     "usage": "分詞構文",
+     "role": "述語",
+     "clauseRole": "分詞構文（副詞的）の述語。節全体で「resolves」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "nested grid",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "目的語（現在分詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "model",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "resolves",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "convective storms",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "horizontal resolution",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "kilometre",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（名詞を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "clause",
+     "text": "Using a nested grid",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "Using",
+     "parent": "Using a nested grid"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "a nested grid",
+     "parent": "Using"
+    },
+    {
+     "id": "tree-1",
+     "role": "clause",
+     "text": "the model resolves convective storms at a horizontal resolution of one kilometre",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0",
+     "role": "subject",
+     "text": "the model",
+     "parent": "the model resolves convective storms at a horizontal resolution of one kilometre"
+    },
+    {
+     "id": "tree-1-0-0",
+     "role": "predicate",
+     "text": "resolves",
+     "parent": "the model"
+    },
+    {
+     "id": "tree-1-0-0-0",
+     "role": "object",
+     "text": "convective storms",
+     "parent": "resolves"
+    },
+    {
+     "id": "tree-1-0-0-1",
+     "role": "modifier",
+     "text": "at a horizontal resolution of one kilometre",
+     "parent": "resolves"
+    }
+   ],
+   "productMs": 0.39
+  },
+  {
+   "id": "h5-16",
+   "set": "phase5-heldout",
+   "analysis": "Wells drilled after the drought showed markedly lower nitrate concentrations.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "Wells",
+     "head": null
+    },
+    "verb": "drilled",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "Wells",
+     "start": 0,
+     "end": 5,
+     "shown": [
+      0,
+      5
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "drilled",
+     "start": 6,
+     "end": 13,
+     "shown": [
+      6,
+      13
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "clause",
+     "text": "after the drought showed markedly lower nitrate concentrations",
+     "start": 14,
+     "end": 76,
+     "shown": [
+      14,
+      19
+     ],
+     "badges": [
+      [
+       14,
+       19
+      ]
+     ],
+     "clauseType": "adverbial",
+     "marker": "after",
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "subject",
+     "text": "the drought",
+     "start": 20,
+     "end": 31,
+     "shown": [
+      20,
+      31
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.0",
+     "role": "predicate",
+     "text": "showed",
+     "start": 32,
+     "end": 38,
+     "shown": [
+      32,
+      38
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 5,
+     "path": "0.0.0.0.0.0",
+     "role": "object",
+     "text": "markedly lower nitrate concentrations",
+     "start": 39,
+     "end": 76,
+     "shown": [
+      39,
+      76
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 10,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "Wells",
+     "category": "properNoun",
+     "label": "固有名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "drilled",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "drought",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "showed",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "副詞節（従属節）の述語。節全体で「drilled」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "markedly",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "lower nitrate concentrations",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "目的語（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "drilled",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "clause",
+     "text": "after the drought showed markedly lower nitrate concentrations",
+     "parent": "drilled"
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "subject",
+     "text": "the drought",
+     "parent": "after the drought showed markedly lower nitrate concentrations"
+    },
+    {
+     "id": "tree-0-0-0-0-0",
+     "role": "predicate",
+     "text": "showed",
+     "parent": "the drought"
+    },
+    {
+     "id": "tree-0-0-0-0-0-0",
+     "role": "object",
+     "text": "markedly lower nitrate concentrations",
+     "parent": "showed"
+    }
+   ],
+   "productMs": 0.26
+  },
+  {
+   "id": "h5-17",
+   "set": "phase5-heldout",
+   "analysis": "The river discharge increased sharply, reaching a maximum in late April.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The river discharge",
+     "head": "discharge"
+    },
+    "verb": "increased",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "The river discharge",
+     "start": 0,
+     "end": 19,
+     "shown": [
+      0,
+      19
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "increased",
+     "start": 20,
+     "end": 29,
+     "shown": [
+      20,
+      29
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "modifier",
+     "text": "sharply",
+     "start": 30,
+     "end": 37,
+     "shown": [
+      30,
+      37
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.0.1",
+     "role": "clause",
+     "text": "reaching a maximum in late April",
+     "start": 39,
+     "end": 71,
+     "shown": null,
+     "badges": [],
+     "clauseType": "adverbial",
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.1.0",
+     "role": "predicate",
+     "text": "reaching",
+     "start": 39,
+     "end": 47,
+     "shown": [
+      39,
+      47
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 4,
+     "path": "0.0.1.0.0",
+     "role": "object",
+     "text": "a maximum",
+     "start": 48,
+     "end": 57,
+     "shown": [
+      48,
+      57
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 4,
+     "path": "0.0.1.0.1",
+     "role": "modifier",
+     "text": "in late April",
+     "start": 58,
+     "end": 71,
+     "shown": [
+      58,
+      71
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 11,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "river discharge",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "increased",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "sharply",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "reaching",
+     "category": "presentParticiple",
+     "label": "現在分詞",
+     "usage": "分詞構文",
+     "role": "述語",
+     "clauseRole": "分詞構文（副詞的）の述語。節全体で「increased」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "maximum",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "目的語（現在分詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "late April",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）（現在分詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "The river discharge",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "increased",
+     "parent": "The river discharge"
+    },
+    {
+     "id": "tree-0-0-1",
+     "role": "clause",
+     "text": "reaching a maximum in late April",
+     "parent": "increased"
+    },
+    {
+     "id": "tree-0-0-1-0",
+     "role": "predicate",
+     "text": "reaching",
+     "parent": "reaching a maximum in late April"
+    },
+    {
+     "id": "tree-0-0-1-0-0",
+     "role": "object",
+     "text": "a maximum",
+     "parent": "reaching"
+    },
+    {
+     "id": "tree-0-0-1-0-1",
+     "role": "modifier",
+     "text": "in late April",
+     "parent": "reaching"
+    }
+   ],
+   "productMs": 0.25
+  },
+  {
+   "id": "h5-18",
+   "set": "phase5-heldout",
+   "analysis": "Our measurements indicate that the glacier lost most of its mass during the last decade.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "Our measurements",
+     "head": "measurements"
+    },
+    "verb": "indicate",
+    "indirectObject": null,
+    "object": "that the glacier lost most of its mass during the last decade",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "Our measurements",
+     "start": 0,
+     "end": 16,
+     "shown": [
+      0,
+      16
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "indicate",
+     "start": 17,
+     "end": 25,
+     "shown": [
+      17,
+      25
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "that the glacier lost most of its mass during the last decade",
+     "start": 26,
+     "end": 87,
+     "shown": [
+      26,
+      30
+     ],
+     "badges": [
+      [
+       26,
+       30
+      ]
+     ],
+     "clauseType": "object",
+     "marker": "that",
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "subject",
+     "text": "the glacier",
+     "start": 31,
+     "end": 42,
+     "shown": [
+      31,
+      42
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.0",
+     "role": "predicate",
+     "text": "lost",
+     "start": 43,
+     "end": 47,
+     "shown": [
+      43,
+      47
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 5,
+     "path": "0.0.0.0.0.0",
+     "role": "object",
+     "text": "most of its mass",
+     "start": 48,
+     "end": 64,
+     "shown": [
+      48,
+      64
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 5,
+     "path": "0.0.0.0.0.1",
+     "role": "modifier",
+     "text": "during the last decade",
+     "start": 65,
+     "end": 87,
+     "shown": [
+      65,
+      87
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 15,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "measurements",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "indicate",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "glacier",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語（名詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "lost",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "名詞節（目的語）の述語。節全体が「indicate」の目的語",
+     "uncertain": false
+    },
+    {
+     "w": "most",
+     "category": "adjective",
+     "label": "形容詞",
+     "usage": null,
+     "role": "目的語（名詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "mass",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（名詞を修飾）（名詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "last decade",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）（名詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "Our measurements",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "indicate",
+     "parent": "Our measurements"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "that the glacier lost most of its mass during the last decade",
+     "parent": "indicate"
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "subject",
+     "text": "the glacier",
+     "parent": "that the glacier lost most of its mass during the last decade"
+    },
+    {
+     "id": "tree-0-0-0-0-0",
+     "role": "predicate",
+     "text": "lost",
+     "parent": "the glacier"
+    },
+    {
+     "id": "tree-0-0-0-0-0-0",
+     "role": "object",
+     "text": "most of its mass",
+     "parent": "lost"
+    },
+    {
+     "id": "tree-0-0-0-0-0-1",
+     "role": "modifier",
+     "text": "during the last decade",
+     "parent": "lost"
+    }
+   ],
+   "productMs": 0.38
+  },
+  {
+   "id": "h5-19",
+   "set": "phase5-heldout",
+   "analysis": "It remains unclear whether the observed trend reflects climate change or land management.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "fragment",
+   "kindLabel": "文の一部（選択範囲の外に続きがある可能性）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "missing",
+     "text": "（なし：選択範囲の外にある可能性）"
+    },
+    "verb": "remains",
+    "indirectObject": null,
+    "object": null,
+    "complement": "unclear whether the observed trend reflects climate change or land management",
+    "patternText": "該当なし（主語を確定できないため）",
+    "patternApplicable": false
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "predicate",
+     "text": "remains",
+     "start": 3,
+     "end": 10,
+     "shown": [
+      3,
+      10
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "expletive",
+     "text": "It",
+     "start": 0,
+     "end": 2,
+     "shown": [
+      0,
+      2
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.1",
+     "role": "complement",
+     "text": "unclear whether the observed trend reflects climate change or land management",
+     "start": 11,
+     "end": 88,
+     "shown": [
+      11,
+      88
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 13,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "remains",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "unclear",
+     "category": "adjective",
+     "label": "形容詞",
+     "usage": null,
+     "role": "補語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "observed trend",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "主語（名詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "reflects",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "名詞節（目的語）の述語。節全体が「unclear」の目的語",
+     "uncertain": false
+    },
+    {
+     "w": "climate change",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "目的語（名詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "land management",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "並列された要素（名詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "predicate",
+     "text": "remains",
+     "parent": null
+    },
+    {
+     "id": "tree-0-1",
+     "role": "complement",
+     "text": "unclear whether the observed trend reflects climate change or land management",
+     "parent": "remains"
+    }
+   ],
+   "productMs": 0.4
+  },
+  {
+   "id": "h5-20",
+   "set": "phase5-heldout",
+   "analysis": "The leaf area index, a measure of canopy density, was derived from hyperspectral data.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The leaf area index",
+     "head": "index"
+    },
+    "verb": "was derived",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "The leaf area index",
+     "start": 0,
+     "end": 19,
+     "shown": [
+      0,
+      19
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "supplement",
+     "text": "a measure of canopy density",
+     "start": 21,
+     "end": 48,
+     "shown": [
+      21,
+      48
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.1",
+     "role": "predicate",
+     "text": "was derived",
+     "start": 50,
+     "end": 61,
+     "shown": [
+      50,
+      61
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.1.0",
+     "role": "modifier",
+     "text": "from hyperspectral data",
+     "start": 62,
+     "end": 85,
+     "shown": [
+      62,
+      85
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 14,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "leaf area index",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "measure",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "同格",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "canopy density",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "前置詞の目的語（名詞を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "derived",
+     "category": "pastParticiple",
+     "label": "過去分詞",
+     "usage": "受動態",
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "hyperspectral data",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "The leaf area index",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "supplement",
+     "text": "a measure of canopy density",
+     "parent": "The leaf area index"
+    },
+    {
+     "id": "tree-0-1",
+     "role": "predicate",
+     "text": "was derived",
+     "parent": "The leaf area index"
+    },
+    {
+     "id": "tree-0-1-0",
+     "role": "modifier",
+     "text": "from hyperspectral data",
+     "parent": "was derived"
+    }
+   ],
+   "productMs": 0.39
+  },
+  {
+   "id": "h5-21",
+   "set": "phase5-heldout",
+   "analysis": "The scaling exponent β controls the shape of the response curve.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The scaling exponent β",
+     "head": "β"
+    },
+    "verb": "controls",
+    "indirectObject": null,
+    "object": "the shape of the response curve",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "The scaling exponent β",
+     "start": 0,
+     "end": 22,
+     "shown": [
+      0,
+      22
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "controls",
+     "start": 23,
+     "end": 31,
+     "shown": [
+      23,
+      31
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "the shape of the response curve",
+     "start": 32,
+     "end": 63,
+     "shown": [
+      32,
+      63
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 11,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "scaling exponent β",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "controls",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "shape",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "response curve",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "前置詞の目的語（名詞を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "The scaling exponent β",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "controls",
+     "parent": "The scaling exponent β"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "the shape of the response curve",
+     "parent": "controls"
+    }
+   ],
+   "productMs": 0.54
+  },
+  {
+   "id": "h5-22",
+   "set": "phase5-heldout",
+   "analysis": "The northern plots were irrigated weekly; the southern plots received only natural rainfall.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The northern plots",
+     "head": "plots"
+    },
+    "verb": "were irrigated",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "clause",
+     "text": "The northern plots were irrigated weekly",
+     "start": 0,
+     "end": 40,
+     "shown": null,
+     "badges": [],
+     "clauseType": "main",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "subject",
+     "text": "The northern plots",
+     "start": 0,
+     "end": 18,
+     "shown": [
+      0,
+      18
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "predicate",
+     "text": "were irrigated",
+     "start": 19,
+     "end": 33,
+     "shown": [
+      19,
+      33
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "modifier",
+     "text": "weekly",
+     "start": 34,
+     "end": 40,
+     "shown": [
+      34,
+      40
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 0,
+     "path": "1",
+     "role": "clause",
+     "text": "the southern plots received only natural rainfall",
+     "start": 42,
+     "end": 91,
+     "shown": null,
+     "badges": [],
+     "clauseType": "parataxis",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "1.0",
+     "role": "subject",
+     "text": "the southern plots",
+     "start": 42,
+     "end": 60,
+     "shown": [
+      42,
+      60
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "1.0.0",
+     "role": "predicate",
+     "text": "received",
+     "start": 61,
+     "end": 69,
+     "shown": [
+      61,
+      69
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "1.0.0.0",
+     "role": "object",
+     "text": "only natural rainfall",
+     "start": 70,
+     "end": 91,
+     "shown": [
+      70,
+      91
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 13,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "northern plots",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "irrigated",
+     "category": "pastParticiple",
+     "label": "過去分詞",
+     "usage": "受動態",
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "weekly",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "southern plots",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "主語（節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "received",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "並置された節の述語。節全体を並べて補足",
+     "uncertain": false
+    },
+    {
+     "w": "only",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語（節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "natural rainfall",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "目的語（節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "clause",
+     "text": "The northern plots were irrigated weekly",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "subject",
+     "text": "The northern plots",
+     "parent": "The northern plots were irrigated weekly"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "predicate",
+     "text": "were irrigated",
+     "parent": "The northern plots"
+    },
+    {
+     "id": "tree-1",
+     "role": "clause",
+     "text": "the southern plots received only natural rainfall",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0",
+     "role": "subject",
+     "text": "the southern plots",
+     "parent": "the southern plots received only natural rainfall"
+    },
+    {
+     "id": "tree-1-0-0",
+     "role": "predicate",
+     "text": "received",
+     "parent": "the southern plots"
+    },
+    {
+     "id": "tree-1-0-0-0",
+     "role": "object",
+     "text": "only natural rainfall",
+     "parent": "received"
+    }
+   ],
+   "productMs": 0.32
+  },
+  {
+   "id": "h5-23",
+   "set": "phase5-heldout",
+   "analysis": "Each record contains three fields: a timestamp, a station code, and the measured pressure.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "Each record",
+     "head": "record"
+    },
+    "verb": "contains",
+    "indirectObject": null,
+    "object": "three fields",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "Each record",
+     "start": 0,
+     "end": 11,
+     "shown": [
+      0,
+      11
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "contains",
+     "start": 12,
+     "end": 20,
+     "shown": [
+      12,
+      20
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "three fields",
+     "start": 21,
+     "end": 33,
+     "shown": [
+      21,
+      33
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "enumeration",
+     "text": "a timestamp, a station code, and the measured pressure",
+     "start": 35,
+     "end": 89,
+     "shown": [
+      35,
+      89
+     ],
+     "badges": [],
+     "children": 3
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.0",
+     "role": "enumerationMember",
+     "text": "a timestamp",
+     "start": 35,
+     "end": 46,
+     "shown": [
+      35,
+      46
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.1",
+     "role": "enumerationMember",
+     "text": "a station code",
+     "start": 48,
+     "end": 62,
+     "shown": [
+      48,
+      62
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.2",
+     "role": "enumerationMember",
+     "text": "the measured pressure",
+     "start": 68,
+     "end": 89,
+     "shown": [
+      68,
+      89
+     ],
+     "badges": [
+      [
+       64,
+       67
+      ]
+     ],
+     "connector": "and",
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 14,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "record",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "contains",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "fields",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "timestamp",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "同格",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "station code",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "並列された要素",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "measured pressure",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "並列された要素",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "Each record",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "contains",
+     "parent": "Each record"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "three fields",
+     "parent": "contains"
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "enumeration",
+     "text": "a timestamp, a station code, and the measured pressure",
+     "parent": "three fields"
+    },
+    {
+     "id": "tree-0-0-0-0-0",
+     "role": "enumerationMember",
+     "text": "a timestamp",
+     "parent": "a timestamp, a station code, and the measured pressure"
+    },
+    {
+     "id": "tree-0-0-0-0-1",
+     "role": "enumerationMember",
+     "text": "a station code",
+     "parent": "a timestamp, a station code, and the measured pressure"
+    },
+    {
+     "id": "tree-0-0-0-0-2",
+     "role": "enumerationMember",
+     "text": "the measured pressure",
+     "parent": "a timestamp, a station code, and the measured pressure"
+    }
+   ],
+   "productMs": 0.37
+  },
+  {
+   "id": "h5-24",
+   "set": "phase5-heldout",
+   "analysis": "Two problems remain: the labels are noisy, and the classes are highly imbalanced.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "Two problems",
+     "head": "problems"
+    },
+    "verb": "remain",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "clause",
+     "text": "Two problems remain: the labels are noisy, and the classes are highly imbalanced",
+     "start": 0,
+     "end": 80,
+     "shown": null,
+     "badges": [],
+     "clauseType": "main",
+     "children": 2
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "subject",
+     "text": "Two problems",
+     "start": 0,
+     "end": 12,
+     "shown": [
+      0,
+      12
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "predicate",
+     "text": "remain",
+     "start": 13,
+     "end": 19,
+     "shown": [
+      13,
+      19
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.1",
+     "role": "subject",
+     "text": "the classes",
+     "start": 47,
+     "end": 58,
+     "shown": [
+      47,
+      58
+     ],
+     "badges": [
+      [
+       43,
+       46
+      ]
+     ],
+     "connector": "and",
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.1.0",
+     "role": "coordinatedPredicate",
+     "text": "are",
+     "start": 59,
+     "end": 62,
+     "shown": [
+      59,
+      62
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.1.0.0",
+     "role": "complement",
+     "text": "highly imbalanced",
+     "start": 63,
+     "end": 80,
+     "shown": [
+      63,
+      80
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 0,
+     "path": "1",
+     "role": "clause",
+     "text": "the labels are noisy",
+     "start": 21,
+     "end": 41,
+     "shown": null,
+     "badges": [],
+     "clauseType": "parataxis",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "1.0",
+     "role": "subject",
+     "text": "the labels",
+     "start": 21,
+     "end": 31,
+     "shown": [
+      21,
+      31
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "1.0.0",
+     "role": "predicate",
+     "text": "are",
+     "start": 32,
+     "end": 35,
+     "shown": [
+      32,
+      35
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "1.0.0.0",
+     "role": "complement",
+     "text": "noisy",
+     "start": 36,
+     "end": 41,
+     "shown": [
+      36,
+      41
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 13,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "problems",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "remain",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "labels",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語（節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "noisy",
+     "category": "adjective",
+     "label": "形容詞",
+     "usage": null,
+     "role": "補語（述語の中心）",
+     "clauseRole": "並置された節の述語。節全体を並べて補足",
+     "uncertain": false
+    },
+    {
+     "w": "classes",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "highly",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "imbalanced",
+     "category": "adjective",
+     "label": "形容詞",
+     "usage": null,
+     "role": "補語（述語の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "clause",
+     "text": "Two problems remain: the labels are noisy, and the classes are highly imbalanced",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "subject",
+     "text": "Two problems",
+     "parent": "Two problems remain: the labels are noisy, and the classes are highly imbalanced"
+    },
+    {
+     "id": "tree-0-1",
+     "role": "subject",
+     "text": "the classes",
+     "parent": "Two problems remain: the labels are noisy, and the classes are highly imbalanced"
+    },
+    {
+     "id": "tree-0-1-0-0",
+     "role": "complement",
+     "text": "highly imbalanced",
+     "parent": null
+    },
+    {
+     "id": "tree-1",
+     "role": "clause",
+     "text": "the labels are noisy",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0",
+     "role": "subject",
+     "text": "the labels",
+     "parent": "the labels are noisy"
+    }
+   ],
+   "productMs": 0.32
+  },
+  {
+   "id": "h5-25",
+   "set": "phase5-heldout",
+   "analysis": "Snow cover duration controls spring groundwater recharge in alpine watersheds.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "Snow cover duration",
+     "head": "duration"
+    },
+    "verb": "controls",
+    "indirectObject": null,
+    "object": "spring groundwater recharge",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "Snow cover duration",
+     "start": 0,
+     "end": 19,
+     "shown": [
+      0,
+      19
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "controls",
+     "start": 20,
+     "end": 28,
+     "shown": [
+      20,
+      28
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "spring groundwater recharge",
+     "start": 29,
+     "end": 56,
+     "shown": [
+      29,
+      56
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.0.1",
+     "role": "modifier",
+     "text": "in alpine watersheds",
+     "start": 57,
+     "end": 77,
+     "shown": [
+      57,
+      77
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 10,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "Snow cover duration",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "controls",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "spring groundwater recharge",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "alpine watersheds",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "Snow cover duration",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "controls",
+     "parent": "Snow cover duration"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "spring groundwater recharge",
+     "parent": "controls"
+    },
+    {
+     "id": "tree-0-0-1",
+     "role": "modifier",
+     "text": "in alpine watersheds",
+     "parent": "controls"
+    }
+   ],
+   "productMs": 0.28
+  },
+  {
+   "id": "h5-26",
+   "set": "phase5-heldout",
+   "analysis": "Recurrent sequence models have improved flood inundation mapping from synthetic aperture radar.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "Recurrent sequence models",
+     "head": "models"
+    },
+    "verb": "have improved",
+    "indirectObject": null,
+    "object": "flood inundation mapping from synthetic aperture radar",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "Recurrent sequence models",
+     "start": 0,
+     "end": 25,
+     "shown": [
+      0,
+      25
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "have improved",
+     "start": 26,
+     "end": 39,
+     "shown": [
+      26,
+      39
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "flood inundation mapping from synthetic aperture radar",
+     "start": 40,
+     "end": 94,
+     "shown": [
+      40,
+      56
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "postmodifier",
+     "text": "mapping from synthetic aperture radar",
+     "start": 57,
+     "end": 94,
+     "shown": null,
+     "badges": [],
+     "clauseType": "nounModifier",
+     "children": 1
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.0",
+     "role": "predicate",
+     "text": "mapping",
+     "start": 57,
+     "end": 64,
+     "shown": [
+      57,
+      64
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 5,
+     "path": "0.0.0.0.0.0",
+     "role": "modifier",
+     "text": "from synthetic aperture radar",
+     "start": 65,
+     "end": 94,
+     "shown": [
+      65,
+      94
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 12,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "Recurrent sequence models",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "improved",
+     "category": "pastParticiple",
+     "label": "過去分詞",
+     "usage": "完了形",
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "flood inundation",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "mapping",
+     "category": "presentParticiple",
+     "label": "現在分詞",
+     "usage": "名詞を後ろから修飾",
+     "role": "述語",
+     "clauseRole": "現在分詞句（名詞を修飾）の述語。節全体で名詞「inundation」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "synthetic aperture radar",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）（現在分詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "Recurrent sequence models",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "have improved",
+     "parent": "Recurrent sequence models"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "flood inundation",
+     "parent": "have improved"
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "postmodifier",
+     "text": "mapping from synthetic aperture radar",
+     "parent": "flood inundation"
+    },
+    {
+     "id": "tree-0-0-0-0-0",
+     "role": "predicate",
+     "text": "mapping",
+     "parent": "mapping from synthetic aperture radar"
+    },
+    {
+     "id": "tree-0-0-0-0-0-0",
+     "role": "modifier",
+     "text": "from synthetic aperture radar",
+     "parent": "mapping"
+    }
+   ],
+   "productMs": 0.35
+  },
+  {
+   "id": "h5-27",
+   "set": "phase5-heldout",
+   "analysis": "Annual yields varied considerably between irrigated and rainfed fields in the study area.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "Annual yields",
+     "head": "yields"
+    },
+    "verb": "varied",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "Annual yields",
+     "start": 0,
+     "end": 13,
+     "shown": [
+      0,
+      13
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "varied",
+     "start": 14,
+     "end": 20,
+     "shown": [
+      14,
+      20
+     ],
+     "badges": [],
+     "children": 3
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "modifier",
+     "text": "considerably",
+     "start": 21,
+     "end": 33,
+     "shown": [
+      21,
+      33
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.0.1",
+     "role": "modifier",
+     "text": "between irrigated and rainfed fields",
+     "start": 34,
+     "end": 70,
+     "shown": [
+      34,
+      70
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.0.2",
+     "role": "modifier",
+     "text": "in the study area",
+     "start": 71,
+     "end": 88,
+     "shown": [
+      71,
+      88
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 13,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "Annual yields",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "varied",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "considerably",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "irrigated",
+     "category": "pastParticiple",
+     "label": "過去分詞",
+     "usage": "名詞を前から修飾",
+     "role": "名詞を前から修飾",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "rainfed",
+     "category": "pastParticiple",
+     "label": "過去分詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "過去分詞句の述語",
+     "uncertain": false
+    },
+    {
+     "w": "fields",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "study area",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "Annual yields",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "varied",
+     "parent": "Annual yields"
+    },
+    {
+     "id": "tree-0-0-1",
+     "role": "modifier",
+     "text": "between irrigated and rainfed fields",
+     "parent": "varied"
+    },
+    {
+     "id": "tree-0-0-2",
+     "role": "modifier",
+     "text": "in the study area",
+     "parent": "varied"
+    }
+   ],
+   "productMs": 0.37
+  },
+  {
+   "id": "h5-28",
+   "set": "phase5-heldout",
+   "analysis": "The contrast between urban and rural surface temperatures weakens at night.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The contrast between urban and rural surface temperatures",
+     "head": "contrast"
+    },
+    "verb": "weakens",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "The contrast between urban and rural surface temperatures",
+     "start": 0,
+     "end": 57,
+     "shown": [
+      0,
+      57
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "weakens",
+     "start": 58,
+     "end": 65,
+     "shown": [
+      58,
+      65
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "modifier",
+     "text": "at night",
+     "start": 66,
+     "end": 74,
+     "shown": [
+      66,
+      74
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 11,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "contrast",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "urban",
+     "category": "adjective",
+     "label": "形容詞",
+     "usage": null,
+     "role": "名詞を前から修飾",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "rural",
+     "category": "adjective",
+     "label": "形容詞",
+     "usage": null,
+     "role": "並列された要素",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "surface",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "複合名詞の一部",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "temperatures",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（名詞を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "weakens",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "night",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "The contrast between urban and rural surface temperatures",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "weakens",
+     "parent": "The contrast between urban and rural surface temperatures"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "modifier",
+     "text": "at night",
+     "parent": "weakens"
+    }
+   ],
+   "productMs": 0.25
+  },
+  {
+   "id": "h5-29",
+   "set": "phase5-heldout",
+   "analysis": "The correlation coefficient r exceeds 0.9 for all stations.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The correlation coefficient r",
+     "head": "coefficient"
+    },
+    "verb": "exceeds",
+    "indirectObject": null,
+    "object": "0.9",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "The correlation coefficient r",
+     "start": 0,
+     "end": 29,
+     "shown": [
+      0,
+      29
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "exceeds",
+     "start": 30,
+     "end": 37,
+     "shown": [
+      30,
+      37
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "0.9",
+     "start": 38,
+     "end": 41,
+     "shown": [
+      38,
+      41
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.0.1",
+     "role": "modifier",
+     "text": "for all stations",
+     "start": 42,
+     "end": 58,
+     "shown": [
+      42,
+      58
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 9,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "correlation coefficient",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "r",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "複合名詞の一部",
+     "clauseRole": null,
+     "uncertain": true
+    },
+    {
+     "w": "exceeds",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "stations",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "The correlation coefficient r",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "exceeds",
+     "parent": "The correlation coefficient r"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "0.9",
+     "parent": "exceeds"
+    },
+    {
+     "id": "tree-0-0-1",
+     "role": "modifier",
+     "text": "for all stations",
+     "parent": "exceeds"
+    }
+   ],
+   "productMs": 2.2
+  },
+  {
+   "id": "h5-30",
+   "set": "phase5-heldout",
+   "analysis": "We set the learning rate to 0.001 and the batch size to 64.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "We",
+     "head": null
+    },
+    "verb": "set",
+    "indirectObject": null,
+    "object": "the learning rate to 0.001 and the batch size to 64",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "We",
+     "start": 0,
+     "end": 2,
+     "shown": [
+      0,
+      2
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "set",
+     "start": 3,
+     "end": 6,
+     "shown": [
+      3,
+      6
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "the learning rate to 0.001 and the batch size to 64",
+     "start": 7,
+     "end": 58,
+     "shown": null,
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "coordinationMember",
+     "text": "the learning rate to 0.001",
+     "start": 7,
+     "end": 33,
+     "shown": [
+      7,
+      33
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.1",
+     "role": "coordinationMember",
+     "text": "the batch size to 64",
+     "start": 38,
+     "end": 58,
+     "shown": [
+      38,
+      58
+     ],
+     "badges": [
+      [
+       34,
+       37
+      ]
+     ],
+     "connector": "and",
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 13,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "set",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "learning rate",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "batch size",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "並列された要素",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "set",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "coordinationMember",
+     "text": "the learning rate to 0.001",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0-0-1",
+     "role": "coordinationMember",
+     "text": "the batch size to 64",
+     "parent": null
+    }
+   ],
+   "productMs": 0.41
+  },
+  {
+   "id": "h5-31",
+   "set": "phase5-heldout",
+   "analysis": "Table 3. Accuracy improves with longer training periods.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "Accuracy",
+     "head": null
+    },
+    "verb": "improves",
+    "indirectObject": null,
+    "object": null,
+    "complement": null,
+    "patternText": "SV",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "label",
+     "text": "Table 3",
+     "start": 0,
+     "end": 7,
+     "shown": [
+      0,
+      7
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 0,
+     "path": "1",
+     "role": "subject",
+     "text": "Accuracy",
+     "start": 9,
+     "end": 17,
+     "shown": [
+      9,
+      17
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "1.0",
+     "role": "predicate",
+     "text": "improves",
+     "start": 18,
+     "end": 26,
+     "shown": [
+      18,
+      26
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "1.0.0",
+     "role": "modifier",
+     "text": "with longer training periods",
+     "start": 27,
+     "end": 55,
+     "shown": [
+      27,
+      55
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 8,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "Table",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": null,
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "Accuracy",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "improves",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "longer training periods",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "label",
+     "text": "Table 3",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0",
+     "role": "predicate",
+     "text": "improves",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0-0",
+     "role": "modifier",
+     "text": "with longer training periods",
+     "parent": "improves"
+    }
+   ],
+   "productMs": 0.34
+  },
+  {
+   "id": "h5-32",
+   "set": "phase5-heldout",
+   "analysis": "Figure 7. Spatial distribution of annual precipitation over the basin.",
+   "status": "no-main-predicate",
+   "reason": "no main-clause predicate found in the Stanza parse",
+   "state": "structure",
+   "kind": "nounPhrase",
+   "kindLabel": "名詞句（主節の述語なし）",
+   "unitCount": 1,
+   "notices": [
+    "主節の述語（定形動詞）はありません。論文タイトル・見出し・図表の説明などの可能性があるため、文型は表示しません。"
+   ],
+   "clause": null,
+   "phrase": {
+    "preposition": null,
+    "headPhrase": "Spatial distribution",
+    "headWord": "distribution",
+    "dependents": [
+     {
+      "label": "番号・ラベル",
+      "text": "Figure 7",
+      "connector": null
+     },
+     {
+      "label": "修飾",
+      "text": "of annual precipitation",
+      "connector": null
+     },
+     {
+      "label": "修飾",
+      "text": "over the basin",
+      "connector": null
+     }
+    ]
+   },
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "label",
+     "text": "Figure 7",
+     "start": 0,
+     "end": 8,
+     "shown": [
+      0,
+      8
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 0,
+     "path": "1",
+     "role": "phraseHead",
+     "text": "Spatial distribution",
+     "start": 10,
+     "end": 30,
+     "shown": [
+      10,
+      30
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 1,
+     "path": "1.0",
+     "role": "modifier",
+     "text": "of annual precipitation",
+     "start": 31,
+     "end": 54,
+     "shown": [
+      31,
+      54
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "1.1",
+     "role": "modifier",
+     "text": "over the basin",
+     "start": 55,
+     "end": 69,
+     "shown": [
+      55,
+      69
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 10,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "Figure",
+     "category": "properNoun",
+     "label": "固有名詞",
+     "usage": null,
+     "role": "句の中心",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "Spatial distribution",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "同格",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "annual precipitation",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（名詞を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "basin",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（名詞を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "label",
+     "text": "Figure 7",
+     "parent": null
+    },
+    {
+     "id": "tree-1",
+     "role": "phraseHead",
+     "text": "Spatial distribution",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0",
+     "role": "modifier",
+     "text": "of annual precipitation",
+     "parent": "Spatial distribution"
+    },
+    {
+     "id": "tree-1-1",
+     "role": "modifier",
+     "text": "over the basin",
+     "parent": "Spatial distribution"
+    }
+   ],
+   "productMs": 0.98
+  },
+  {
+   "id": "h5-33",
+   "set": "phase5-heldout",
+   "analysis": "Seasonal variability of evapotranspiration in semi-arid grasslands.",
+   "status": "no-main-predicate",
+   "reason": "no main-clause predicate found in the Stanza parse",
+   "state": "structure",
+   "kind": "nounPhrase",
+   "kindLabel": "名詞句（主節の述語なし）",
+   "unitCount": 1,
+   "notices": [
+    "主節の述語（定形動詞）はありません。論文タイトル・見出し・図表の説明などの可能性があるため、文型は表示しません。"
+   ],
+   "clause": null,
+   "phrase": {
+    "preposition": null,
+    "headPhrase": "Seasonal variability",
+    "headWord": "variability",
+    "dependents": [
+     {
+      "label": "修飾",
+      "text": "of evapotranspiration",
+      "connector": null
+     },
+     {
+      "label": "修飾",
+      "text": "in semi-arid grasslands",
+      "connector": null
+     }
+    ]
+   },
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "phraseHead",
+     "text": "Seasonal variability",
+     "start": 0,
+     "end": 20,
+     "shown": [
+      0,
+      20
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "modifier",
+     "text": "of evapotranspiration",
+     "start": 21,
+     "end": 42,
+     "shown": [
+      21,
+      42
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.1",
+     "role": "modifier",
+     "text": "in semi-arid grasslands",
+     "start": 43,
+     "end": 66,
+     "shown": [
+      43,
+      66
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 7,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "Seasonal variability",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "句の中心",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "evapotranspiration",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（名詞を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "semi-arid grasslands",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（名詞を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "phraseHead",
+     "text": "Seasonal variability",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "modifier",
+     "text": "of evapotranspiration",
+     "parent": "Seasonal variability"
+    },
+    {
+     "id": "tree-0-1",
+     "role": "modifier",
+     "text": "in semi-arid grasslands",
+     "parent": "Seasonal variability"
+    }
+   ],
+   "productMs": 0.19
+  },
+  {
+   "id": "h5-34",
+   "set": "phase5-heldout",
+   "analysis": "Estimating snow water equivalent from passive microwave observations.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "nonFinitePhrase",
+   "kindLabel": "分詞句（定形動詞なし・主節なし）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": "句の中の要素（定形動詞・主語はありません）",
+    "subject": {
+     "mode": "notApplicable"
+    },
+    "verb": "Estimating",
+    "indirectObject": null,
+    "object": "snow water",
+    "complement": "equivalent from passive microwave observations",
+    "patternText": "該当なし（定形動詞がないため）",
+    "patternApplicable": false
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "predicate",
+     "text": "Estimating",
+     "start": 0,
+     "end": 10,
+     "shown": [
+      0,
+      10
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "object",
+     "text": "snow water",
+     "start": 11,
+     "end": 21,
+     "shown": [
+      11,
+      21
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.1",
+     "role": "complement",
+     "text": "equivalent from passive microwave observations",
+     "start": 22,
+     "end": 68,
+     "shown": [
+      22,
+      68
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 8,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "Estimating",
+     "category": "ingForm",
+     "label": "-ing形",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": true
+    },
+    {
+     "w": "snow water",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "equivalent",
+     "category": "adjective",
+     "label": "形容詞",
+     "usage": null,
+     "role": "名詞を前から修飾",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "passive microwave observations",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "predicate",
+     "text": "Estimating",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "object",
+     "text": "snow water",
+     "parent": "Estimating"
+    },
+    {
+     "id": "tree-0-1",
+     "role": "complement",
+     "text": "equivalent from passive microwave observations",
+     "parent": "Estimating"
+    }
+   ],
+   "productMs": 0.24
+  },
+  {
+   "id": "h5-35",
+   "set": "phase5-heldout",
+   "analysis": "If the threshold is set too low.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "subordinateClauseOnly",
+   "kindLabel": "従属節のみ（主節なし）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": "従属節「If …」の中の要素（主節はありません）",
+    "subject": {
+     "mode": "overt",
+     "text": "the threshold",
+     "head": "threshold"
+    },
+    "verb": "is set",
+    "indirectObject": null,
+    "object": null,
+    "complement": "too low",
+    "patternText": "該当なし（主節がないため）",
+    "patternApplicable": false
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "clause",
+     "text": "If the threshold is set too low",
+     "start": 0,
+     "end": 31,
+     "shown": [
+      0,
+      2
+     ],
+     "badges": [
+      [
+       0,
+       2
+      ]
+     ],
+     "clauseType": "adverbial",
+     "marker": "If",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "subject",
+     "text": "the threshold",
+     "start": 3,
+     "end": 16,
+     "shown": [
+      3,
+      16
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "predicate",
+     "text": "is set",
+     "start": 17,
+     "end": 23,
+     "shown": [
+      17,
+      23
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "complement",
+     "text": "too low",
+     "start": 24,
+     "end": 31,
+     "shown": [
+      24,
+      31
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 7,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "threshold",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "set",
+     "category": "pastParticiple",
+     "label": "過去分詞",
+     "usage": "受動態",
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "too",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "low",
+     "category": "adjective",
+     "label": "形容詞",
+     "usage": null,
+     "role": "補語",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "clause",
+     "text": "If the threshold is set too low",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "subject",
+     "text": "the threshold",
+     "parent": "If the threshold is set too low"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "predicate",
+     "text": "is set",
+     "parent": "the threshold"
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "complement",
+     "text": "too low",
+     "parent": "is set"
+    }
+   ],
+   "productMs": 0.26
+  },
+  {
+   "id": "h5-36",
+   "set": "phase5-heldout",
+   "analysis": "which reduces the bias in coastal regions.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "subordinateClauseOnly",
+   "kindLabel": "関係節のみ（主節なし）",
+   "unitCount": 1,
+   "notices": [
+    "選択範囲が文の途中から始まっている可能性があります。"
+   ],
+   "clause": {
+    "heading": "関係節の中の要素（主節はありません）",
+    "subject": {
+     "mode": "overt",
+     "text": "which",
+     "head": null
+    },
+    "verb": "reduces",
+    "indirectObject": null,
+    "object": "the bias",
+    "complement": null,
+    "patternText": "該当なし（主節がないため）",
+    "patternApplicable": false
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "which",
+     "start": 0,
+     "end": 5,
+     "shown": [
+      0,
+      5
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "reduces",
+     "start": 6,
+     "end": 13,
+     "shown": [
+      6,
+      13
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "the bias",
+     "start": 14,
+     "end": 22,
+     "shown": [
+      14,
+      22
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.0.1",
+     "role": "modifier",
+     "text": "in coastal regions",
+     "start": 23,
+     "end": 41,
+     "shown": [
+      23,
+      41
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 7,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "reduces",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "bias",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "coastal regions",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "reduces",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "the bias",
+     "parent": "reduces"
+    },
+    {
+     "id": "tree-0-0-1",
+     "role": "modifier",
+     "text": "in coastal regions",
+     "parent": "reduces"
+    }
+   ],
+   "productMs": 0.23
+  },
+  {
+   "id": "h5-37",
+   "set": "phase5-heldout",
+   "analysis": "When the soil is saturated, additional rainfall becomes surface runoff, which increases the risk of flash floods in steep catchments.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "additional rainfall",
+     "head": "rainfall"
+    },
+    "verb": "becomes",
+    "indirectObject": null,
+    "object": null,
+    "complement": "surface runoff",
+    "patternText": "SVC",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "clause",
+     "text": "When the soil is saturated",
+     "start": 0,
+     "end": 26,
+     "shown": null,
+     "badges": [],
+     "clauseType": "adverbial",
+     "children": 2
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "openingModifier",
+     "text": "When",
+     "start": 0,
+     "end": 4,
+     "shown": [
+      0,
+      4
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.1",
+     "role": "subject",
+     "text": "the soil",
+     "start": 5,
+     "end": 13,
+     "shown": [
+      5,
+      13
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.1.0",
+     "role": "predicate",
+     "text": "is saturated",
+     "start": 14,
+     "end": 26,
+     "shown": [
+      14,
+      26
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 0,
+     "path": "1",
+     "role": "clause",
+     "text": "additional rainfall becomes surface runoff, which increases the risk of flash floods in steep catchments",
+     "start": 28,
+     "end": 132,
+     "shown": null,
+     "badges": [],
+     "clauseType": "main",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "1.0",
+     "role": "subject",
+     "text": "additional rainfall",
+     "start": 28,
+     "end": 47,
+     "shown": [
+      28,
+      47
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "1.0.0",
+     "role": "predicate",
+     "text": "becomes",
+     "start": 48,
+     "end": 55,
+     "shown": [
+      48,
+      55
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "1.0.0.0",
+     "role": "complement",
+     "text": "surface runoff",
+     "start": 56,
+     "end": 70,
+     "shown": [
+      56,
+      70
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 4,
+     "path": "1.0.0.0.0",
+     "role": "relativeClause",
+     "text": "which increases the risk of flash floods in steep catchments",
+     "start": 72,
+     "end": 132,
+     "shown": null,
+     "badges": [],
+     "clauseType": "relative",
+     "children": 1
+    },
+    {
+     "depth": 5,
+     "path": "1.0.0.0.0.0",
+     "role": "subject",
+     "text": "which",
+     "start": 72,
+     "end": 77,
+     "shown": [
+      72,
+      77
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 6,
+     "path": "1.0.0.0.0.0.0",
+     "role": "predicate",
+     "text": "increases",
+     "start": 78,
+     "end": 87,
+     "shown": [
+      78,
+      87
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 7,
+     "path": "1.0.0.0.0.0.0.0",
+     "role": "object",
+     "text": "the risk of flash floods",
+     "start": 88,
+     "end": 112,
+     "shown": [
+      88,
+      112
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 7,
+     "path": "1.0.0.0.0.0.0.1",
+     "role": "modifier",
+     "text": "in steep catchments",
+     "start": 113,
+     "end": 132,
+     "shown": [
+      113,
+      132
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 20,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "When",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "soil",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語（副詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "saturated",
+     "category": "pastParticiple",
+     "label": "過去分詞",
+     "usage": "受動態",
+     "role": "述語",
+     "clauseRole": "副詞節（従属節）の述語。節全体で「becomes」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "additional rainfall",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "becomes",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "surface runoff",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "補語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "increases",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "関係節の述語。節全体で名詞「runoff」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "risk",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "目的語（関係節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "flash floods",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "前置詞の目的語（名詞を修飾）（関係節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "steep catchments",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）（関係節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "clause",
+     "text": "When the soil is saturated",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "openingModifier",
+     "text": "When",
+     "parent": "When the soil is saturated"
+    },
+    {
+     "id": "tree-0-1",
+     "role": "subject",
+     "text": "the soil",
+     "parent": "When the soil is saturated"
+    },
+    {
+     "id": "tree-0-1-0",
+     "role": "predicate",
+     "text": "is saturated",
+     "parent": "the soil"
+    },
+    {
+     "id": "tree-1",
+     "role": "clause",
+     "text": "additional rainfall becomes surface runoff, which increases the risk of flash floods in steep catchments",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0",
+     "role": "subject",
+     "text": "additional rainfall",
+     "parent": "additional rainfall becomes surface runoff, which increases the risk of flash floods in steep catchments"
+    },
+    {
+     "id": "tree-1-0-0",
+     "role": "predicate",
+     "text": "becomes",
+     "parent": "additional rainfall"
+    },
+    {
+     "id": "tree-1-0-0-0",
+     "role": "complement",
+     "text": "surface runoff",
+     "parent": "becomes"
+    },
+    {
+     "id": "tree-1-0-0-0-0",
+     "role": "relativeClause",
+     "text": "which increases the risk of flash floods in steep catchments",
+     "parent": "surface runoff"
+    },
+    {
+     "id": "tree-1-0-0-0-0-0-0",
+     "role": "predicate",
+     "text": "increases",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0-0-0-0-0-0-0",
+     "role": "object",
+     "text": "the risk of flash floods",
+     "parent": "increases"
+    },
+    {
+     "id": "tree-1-0-0-0-0-0-0-1",
+     "role": "modifier",
+     "text": "in steep catchments",
+     "parent": "increases"
+    }
+   ],
+   "productMs": 0.54
+  },
+  {
+   "id": "h5-38",
+   "set": "phase5-heldout",
+   "analysis": "The lake model assimilates buoy temperatures every six hours and forecasts ice formation for the following week.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The lake model",
+     "head": "model"
+    },
+    "verb": "assimilates",
+    "indirectObject": null,
+    "object": "buoy temperatures",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "The lake model",
+     "start": 0,
+     "end": 14,
+     "shown": [
+      0,
+      14
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "assimilates",
+     "start": 15,
+     "end": 26,
+     "shown": [
+      15,
+      26
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "buoy temperatures",
+     "start": 27,
+     "end": 44,
+     "shown": [
+      27,
+      44
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.0.1",
+     "role": "modifier",
+     "text": "every six hours",
+     "start": 45,
+     "end": 60,
+     "shown": [
+      45,
+      60
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 1,
+     "path": "0.1",
+     "role": "coordinatedPredicate",
+     "text": "forecasts",
+     "start": 65,
+     "end": 74,
+     "shown": [
+      65,
+      74
+     ],
+     "badges": [
+      [
+       61,
+       64
+      ]
+     ],
+     "connector": "and",
+     "children": 2
+    },
+    {
+     "depth": 2,
+     "path": "0.1.0",
+     "role": "object",
+     "text": "ice formation",
+     "start": 75,
+     "end": 88,
+     "shown": [
+      75,
+      88
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 2,
+     "path": "0.1.1",
+     "role": "modifier",
+     "text": "for the following week",
+     "start": 89,
+     "end": 111,
+     "shown": [
+      89,
+      111
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 17,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "lake model",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "assimilates",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "buoy temperatures",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "hours",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "forecasts",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "ice formation",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "following",
+     "category": "presentParticiple",
+     "label": "現在分詞",
+     "usage": "名詞を前から修飾",
+     "role": "名詞を前から修飾",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "week",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "The lake model",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "assimilates",
+     "parent": "The lake model"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "buoy temperatures",
+     "parent": "assimilates"
+    },
+    {
+     "id": "tree-0-0-1",
+     "role": "modifier",
+     "text": "every six hours",
+     "parent": "assimilates"
+    },
+    {
+     "id": "tree-0-1",
+     "role": "coordinatedPredicate",
+     "text": "forecasts",
+     "parent": "The lake model"
+    },
+    {
+     "id": "tree-0-1-0",
+     "role": "object",
+     "text": "ice formation",
+     "parent": "forecasts"
+    },
+    {
+     "id": "tree-0-1-1",
+     "role": "modifier",
+     "text": "for the following week",
+     "parent": "forecasts"
+    }
+   ],
+   "productMs": 0.41
+  },
+  {
+   "id": "h5-39",
+   "set": "phase5-heldout",
+   "analysis": "To reduce computational cost, the authors trained a smaller network, which they then distilled from the larger one.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "the authors",
+     "head": "authors"
+    },
+    "verb": "trained",
+    "indirectObject": null,
+    "object": "a smaller network",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "clause",
+     "text": "To reduce computational cost",
+     "start": 0,
+     "end": 28,
+     "shown": [
+      0,
+      2
+     ],
+     "badges": [
+      [
+       0,
+       2
+      ]
+     ],
+     "clauseType": "adverbial",
+     "marker": "To",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "reduce",
+     "start": 3,
+     "end": 9,
+     "shown": [
+      3,
+      9
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "computational cost",
+     "start": 10,
+     "end": 28,
+     "shown": [
+      10,
+      28
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 0,
+     "path": "1",
+     "role": "clause",
+     "text": "the authors trained a smaller network, which they then distilled from the larger one",
+     "start": 30,
+     "end": 114,
+     "shown": null,
+     "badges": [],
+     "clauseType": "main",
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "1.0",
+     "role": "subject",
+     "text": "the authors",
+     "start": 30,
+     "end": 41,
+     "shown": [
+      30,
+      41
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "1.0.0",
+     "role": "predicate",
+     "text": "trained",
+     "start": 42,
+     "end": 49,
+     "shown": [
+      42,
+      49
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 3,
+     "path": "1.0.0.0",
+     "role": "object",
+     "text": "a smaller network",
+     "start": 50,
+     "end": 67,
+     "shown": [
+      50,
+      67
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 4,
+     "path": "1.0.0.0.0",
+     "role": "relativeClause",
+     "text": "which they then distilled from the larger one",
+     "start": 69,
+     "end": 114,
+     "shown": null,
+     "badges": [],
+     "clauseType": "relative",
+     "children": 1
+    },
+    {
+     "depth": 5,
+     "path": "1.0.0.0.0.0",
+     "role": "subject",
+     "text": "they",
+     "start": 75,
+     "end": 79,
+     "shown": [
+      75,
+      79
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 6,
+     "path": "1.0.0.0.0.0.0",
+     "role": "predicate",
+     "text": "distilled",
+     "start": 85,
+     "end": 94,
+     "shown": [
+      85,
+      94
+     ],
+     "badges": [],
+     "children": 3
+    },
+    {
+     "depth": 7,
+     "path": "1.0.0.0.0.0.0.0",
+     "role": "object",
+     "text": "which",
+     "start": 69,
+     "end": 74,
+     "shown": [
+      69,
+      74
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 7,
+     "path": "1.0.0.0.0.0.0.1",
+     "role": "modifier",
+     "text": "then",
+     "start": 80,
+     "end": 84,
+     "shown": [
+      80,
+      84
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 7,
+     "path": "1.0.0.0.0.0.0.2",
+     "role": "modifier",
+     "text": "from the larger one",
+     "start": 95,
+     "end": 114,
+     "shown": [
+      95,
+      114
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 18,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "reduce",
+     "category": "infinitive",
+     "label": "to不定詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "to不定詞句（副詞的）の述語。節全体で「trained」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "computational cost",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "目的語（to不定詞句の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "authors",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "trained",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "smaller network",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "目的語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "then",
+     "category": "adverb",
+     "label": "副詞",
+     "usage": null,
+     "role": "修飾語（関係節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "distilled",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "関係節の述語。節全体で名詞「network」を修飾",
+     "uncertain": false
+    },
+    {
+     "w": "larger one",
+     "category": "nounPhrase",
+     "label": "名詞句",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）（関係節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "clause",
+     "text": "To reduce computational cost",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "reduce",
+     "parent": "To reduce computational cost"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "computational cost",
+     "parent": "reduce"
+    },
+    {
+     "id": "tree-1",
+     "role": "clause",
+     "text": "the authors trained a smaller network, which they then distilled from the larger one",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0",
+     "role": "subject",
+     "text": "the authors",
+     "parent": "the authors trained a smaller network, which they then distilled from the larger one"
+    },
+    {
+     "id": "tree-1-0-0",
+     "role": "predicate",
+     "text": "trained",
+     "parent": "the authors"
+    },
+    {
+     "id": "tree-1-0-0-0",
+     "role": "object",
+     "text": "a smaller network",
+     "parent": "trained"
+    },
+    {
+     "id": "tree-1-0-0-0-0",
+     "role": "relativeClause",
+     "text": "which they then distilled from the larger one",
+     "parent": "a smaller network"
+    },
+    {
+     "id": "tree-1-0-0-0-0-0-0",
+     "role": "predicate",
+     "text": "distilled",
+     "parent": null
+    },
+    {
+     "id": "tree-1-0-0-0-0-0-0-2",
+     "role": "modifier",
+     "text": "from the larger one",
+     "parent": "distilled"
+    }
+   ],
+   "productMs": 0.65
+  },
+  {
+   "id": "h5-40",
+   "set": "phase5-heldout",
+   "analysis": "The results show that the hybrid model outperforms both baselines and that its advantage grows with forecast lead time.",
+   "status": "ok",
+   "reason": null,
+   "state": "structure",
+   "kind": "clause",
+   "kindLabel": "完全な文（主節あり）",
+   "unitCount": 1,
+   "notices": [],
+   "clause": {
+    "heading": null,
+    "subject": {
+     "mode": "overt",
+     "text": "The results",
+     "head": "results"
+    },
+    "verb": "show",
+    "indirectObject": null,
+    "object": "that the hybrid model outperforms both baselines and that its advantage grows with forecast lead time",
+    "complement": null,
+    "patternText": "SVO",
+    "patternApplicable": true
+   },
+   "phrase": null,
+   "tree": [
+    {
+     "depth": 0,
+     "path": "0",
+     "role": "subject",
+     "text": "The results",
+     "start": 0,
+     "end": 11,
+     "shown": [
+      0,
+      11
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 1,
+     "path": "0.0",
+     "role": "predicate",
+     "text": "show",
+     "start": 12,
+     "end": 16,
+     "shown": [
+      12,
+      16
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 2,
+     "path": "0.0.0",
+     "role": "object",
+     "text": "that the hybrid model outperforms both baselines and that its advantage grows with forecast lead time",
+     "start": 17,
+     "end": 118,
+     "shown": [
+      17,
+      21
+     ],
+     "badges": [
+      [
+       17,
+       21
+      ]
+     ],
+     "clauseType": "object",
+     "marker": "that",
+     "children": 2
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.0",
+     "role": "subject",
+     "text": "the hybrid model",
+     "start": 22,
+     "end": 38,
+     "shown": [
+      22,
+      38
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.0.0",
+     "role": "predicate",
+     "text": "outperforms",
+     "start": 39,
+     "end": 50,
+     "shown": [
+      39,
+      50
+     ],
+     "badges": [],
+     "children": 1
+    },
+    {
+     "depth": 5,
+     "path": "0.0.0.0.0.0",
+     "role": "object",
+     "text": "both baselines",
+     "start": 51,
+     "end": 65,
+     "shown": [
+      51,
+      65
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 3,
+     "path": "0.0.0.1",
+     "role": "subject",
+     "text": "its advantage",
+     "start": 75,
+     "end": 88,
+     "shown": [
+      75,
+      88
+     ],
+     "badges": [
+      [
+       66,
+       69
+      ]
+     ],
+     "connector": "and",
+     "children": 1
+    },
+    {
+     "depth": 4,
+     "path": "0.0.0.1.0",
+     "role": "coordinatedPredicate",
+     "text": "grows",
+     "start": 89,
+     "end": 94,
+     "shown": [
+      89,
+      94
+     ],
+     "badges": [],
+     "children": 2
+    },
+    {
+     "depth": 5,
+     "path": "0.0.0.1.0.0",
+     "role": "other",
+     "text": "that",
+     "start": 70,
+     "end": 74,
+     "shown": [
+      70,
+      74
+     ],
+     "badges": [],
+     "children": 0
+    },
+    {
+     "depth": 5,
+     "path": "0.0.0.1.0.1",
+     "role": "modifier",
+     "text": "with forecast lead time",
+     "start": 95,
+     "end": 118,
+     "shown": [
+      95,
+      118
+     ],
+     "badges": [],
+     "children": 0
+    }
+   ],
+   "checks": {
+    "contentTokens": 19,
+    "missing": [],
+    "duplicated": [],
+    "siblingDup": 0,
+    "outOfOrder": 0
+   },
+   "treeRejected": 0,
+   "grounding": 0,
+   "skeletonMismatches": 0,
+   "vocab": [
+    {
+     "w": "results",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "show",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語（文の中心）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "hybrid model",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "主語（名詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "outperforms",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "名詞節（目的語）の述語。節全体が「show」の目的語",
+     "uncertain": false
+    },
+    {
+     "w": "baselines",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "目的語（名詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "advantage",
+     "category": "noun",
+     "label": "名詞",
+     "usage": null,
+     "role": "主語（名詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    },
+    {
+     "w": "grows",
+     "category": "verb",
+     "label": "動詞",
+     "usage": null,
+     "role": "述語",
+     "clauseRole": "名詞節（目的語）の述語。節全体が「show」の目的語",
+     "uncertain": false
+    },
+    {
+     "w": "forecast lead time",
+     "category": "compoundNoun",
+     "label": "複合名詞",
+     "usage": null,
+     "role": "前置詞の目的語（動詞・文を修飾）（名詞節の中）",
+     "clauseRole": null,
+     "uncertain": false
+    }
+   ],
+   "targets": [
+    {
+     "id": "tree-0",
+     "role": "subject",
+     "text": "The results",
+     "parent": null
+    },
+    {
+     "id": "tree-0-0",
+     "role": "predicate",
+     "text": "show",
+     "parent": "The results"
+    },
+    {
+     "id": "tree-0-0-0",
+     "role": "object",
+     "text": "that the hybrid model outperforms both baselines and that its advantage grows with forecast lead time",
+     "parent": "show"
+    },
+    {
+     "id": "tree-0-0-0-0",
+     "role": "subject",
+     "text": "the hybrid model",
+     "parent": "that the hybrid model outperforms both baselines and that its advantage grows with forecast lead time"
+    },
+    {
+     "id": "tree-0-0-0-0-0",
+     "role": "predicate",
+     "text": "outperforms",
+     "parent": "the hybrid model"
+    },
+    {
+     "id": "tree-0-0-0-0-0-0",
+     "role": "object",
+     "text": "both baselines",
+     "parent": "outperforms"
+    },
+    {
+     "id": "tree-0-0-0-1",
+     "role": "subject",
+     "text": "its advantage",
+     "parent": "that the hybrid model outperforms both baselines and that its advantage grows with forecast lead time"
+    },
+    {
+     "id": "tree-0-0-0-1-0",
+     "role": "coordinatedPredicate",
+     "text": "grows",
+     "parent": "its advantage"
+    },
+    {
+     "id": "tree-0-0-0-1-0-1",
+     "role": "modifier",
+     "text": "with forecast lead time",
+     "parent": "grows"
+    }
+   ],
+   "productMs": 0.42
+  }
+ ]
+}

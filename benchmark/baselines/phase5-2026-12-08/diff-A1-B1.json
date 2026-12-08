@@ -1,0 +1,1052 @@
+{
+ "a": "benchmark/baselines/phase5-2026-12-08/dev-A1.json",
+ "b": "benchmark/baselines/phase5-2026-12-08/dev-B1.json",
+ "totals": {
+  "a": {
+   "cases": 294,
+   "states": {
+    "structure": 292,
+    "undetermined": 1,
+    "validation-failed": 1
+   },
+   "treeWithheld": 0,
+   "missingTokens": 0,
+   "casesWithMissing": 0,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "groundingRejections": 0,
+   "treeNodes": 1548,
+   "clauseNodes": 171,
+   "readingTargets": 1320,
+   "productMsMedian": 0.22,
+   "productMsMax": 19
+  },
+  "b": {
+   "cases": 294,
+   "states": {
+    "structure": 293,
+    "validation-failed": 1
+   },
+   "treeWithheld": 0,
+   "missingTokens": 0,
+   "casesWithMissing": 0,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "groundingRejections": 0,
+   "treeNodes": 1600,
+   "clauseNodes": 176,
+   "readingTargets": 1363,
+   "productMsMedian": 0.22,
+   "productMsMax": 18.52
+  }
+ },
+ "changedCases": {
+  "state": 1,
+  "kind": 2,
+  "pattern": 4,
+  "S": 7,
+  "V": 4,
+  "O": 18,
+  "tree": 48,
+  "vocabRole": 57,
+  "targets": 47,
+  "IO": 1,
+  "phrase": 6,
+  "notices": 2,
+  "C": 2
+ },
+ "skeletonChanged": 28,
+ "changed": [
+  {
+   "id": "d23-whereas",
+   "set": "corpus96",
+   "analysis": "Whereas optical indices saturated, radar coherence preserved sensitivity.",
+   "facets": [
+    "state",
+    "kind",
+    "pattern",
+    "S",
+    "V",
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "undetermined",
+    "kind": "undetermined",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": null,
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:radar coherence",
+    "V": "preserved",
+    "IO": null,
+    "O": "sensitivity",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "d34-long-80",
+   "set": "corpus96",
+   "analysis": "Although earlier surveys relied on sparse inventories and coarse elevation grids, the new monitoring framework, which integrates hourly rainfall estimates, slope-unit morphology, land-cover transitions, and road-network proximity, produces susceptibility maps for six administrative districts, compares them with independent field reports collected after major storms, quantifies uncertainty for locations lacking observations, and publishes the resulting layers through a regional decision-support portal.",
+   "facets": [
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:the new monitoring framework",
+    "V": "produces",
+    "IO": null,
+    "O": "susceptibility maps",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:the new monitoring framework",
+    "V": "produces",
+    "IO": null,
+    "O": "susceptibility maps for six administrative districts",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "h10-three-predicates",
+   "set": "corpus96",
+   "analysis": "The platform ingests observations, updates forecasts, and alerts local managers.",
+   "facets": [
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The platform",
+    "V": "ingests",
+    "IO": null,
+    "O": "observations, updates forecasts",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The platform",
+    "V": "ingests",
+    "IO": null,
+    "O": "observations",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "h19-long-50",
+   "set": "corpus96",
+   "analysis": "When the seasonal model was transferred to a neighboring basin, the research team recalibrated rainfall thresholds using five years of gauge observations, compared the resulting warnings with independent event records, and documented the remaining uncertainty for steep slopes near recently constructed roads.",
+   "facets": [
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:the research team",
+    "V": "recalibrated",
+    "IO": null,
+    "O": "rainfall thresholds using five years of gauge observations",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:the research team",
+    "V": "recalibrated",
+    "IO": null,
+    "O": "rainfall thresholds",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "h20-long-80",
+   "set": "corpus96",
+   "analysis": "Because field inventories collected after extreme storms often omit small failures and contain inconsistent location descriptions, the evaluation framework combines manually reviewed records with optical change maps and radar coherence anomalies, assigns reliability weights to each source, estimates separate performance intervals for accessible and inaccessible terrain, and reports both regional accuracy and slope-unit uncertainty so that emergency planners can distinguish robust warnings from areas requiring additional inspection, while preserving separate provenance records for every observation used in later audits and operational updates across the monitored region.",
+   "facets": [
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:the evaluation framework",
+    "V": "combines",
+    "IO": null,
+    "O": "manually reviewed records with optical change maps and radar coherence anomalies",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:the evaluation framework",
+    "V": "combines",
+    "IO": null,
+    "O": "manually reviewed records",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "bh05-svoo",
+   "set": "corpus96",
+   "analysis": "The platform grants commuters priority access.",
+   "facets": [
+    "pattern",
+    "IO",
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The platform",
+    "V": "grants",
+    "IO": null,
+    "O": "commuters priority access",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The platform",
+    "V": "grants",
+    "IO": "commuters",
+    "O": "priority access",
+    "C": null,
+    "pattern": "SVOO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "bh24-long-80-plus",
+   "set": "corpus96",
+   "analysis": "Because earlier monitoring installations relied on sparse manual inspections, rarely captured short-term stress fluctuations, and seldom distinguished genuine structural degradation from routine thermal expansion, the redesigned sensor network continuously records strain measurements across the bridge deck, flags anomalous readings that exceed calibrated thresholds under variable environmental conditions, estimates residual fatigue life for critical structural members, and transmits consolidated alerts to maintenance engineers responsible for scheduling timely interventions across the regional transportation corridor before minor deficiencies gradually develop into costly, hard-to-reverse structural failures.",
+   "facets": [
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:the redesigned sensor network",
+    "V": "records",
+    "IO": null,
+    "O": "strain measurements across the bridge deck",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:the redesigned sensor network",
+    "V": "records",
+    "IO": null,
+    "O": "strain measurements",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "title-target",
+   "set": "candidates",
+   "analysis": "Adaptive spectral unmixing for automatic correction and revision of land cover maps with accuracy guarantees.",
+   "facets": [
+    "phrase",
+    "tree",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Bayesian logistic regression / regression",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Bayesian logistic regression / regression",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   }
+  },
+  {
+   "id": "title-gerund",
+   "set": "candidates",
+   "analysis": "Mapping wildfire severity with Sentinel-2 and machine learning.",
+   "facets": [
+    "kind",
+    "pattern",
+    "S",
+    "V",
+    "O",
+    "phrase",
+    "notices",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Mapping wildfire severity / severity",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "nonFinitePhrase",
+    "S": "notApplicable",
+    "V": "Mapping",
+    "IO": null,
+    "O": "wildfire severity",
+    "C": null,
+    "pattern": "該当なし（定形動詞がないため）",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "cite-bracket",
+   "set": "candidates",
+   "analysis": "Previous studies reported similar trends in boreal forests.",
+   "facets": [
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:Previous studies",
+    "V": "reported",
+    "IO": null,
+    "O": "similar trends in boreal forests",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:Previous studies",
+    "V": "reported",
+    "IO": null,
+    "O": "similar trends",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p2a-eq-object",
+   "set": "phase2a",
+   "analysis": "We minimize the formula with respect to the network weights.",
+   "facets": [
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "minimize",
+    "IO": null,
+    "O": "[式 (4)] with respect to the network weights",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "minimize",
+    "IO": null,
+    "O": "[式 (4)]",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p2a-eq-complement-mid",
+   "set": "phase2a",
+   "analysis": "The objective function becomes the formula after normalization.",
+   "facets": [
+    "C",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The objective function",
+    "V": "becomes",
+    "IO": null,
+    "O": null,
+    "C": "[式 (9)] after normalization",
+    "pattern": "SVC",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The objective function",
+    "V": "becomes",
+    "IO": null,
+    "O": null,
+    "C": "[式 (9)]",
+    "pattern": "SVC",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p2a-eq-same-twice",
+   "set": "phase2a",
+   "analysis": "We apply the formula to the first layer and the formula to the second layer.",
+   "facets": [
+    "O",
+    "tree",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "apply",
+    "IO": null,
+    "O": "[式 (2)]",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "apply",
+    "IO": null,
+    "O": "[式 (2)] to the first layer and [式 (2)] to the second layer",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p2a-eq-appositive-2",
+   "set": "phase2a",
+   "analysis": "The update rule the formula converges for small step sizes.",
+   "facets": [
+    "pattern",
+    "S",
+    "V",
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The update",
+    "V": "rule",
+    "IO": null,
+    "O": "[式 (6)] converges for small step sizes",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The update rule",
+    "V": "converges",
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": "SV",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p2a-astral-symbol",
+   "set": "phase2a",
+   "analysis": "The variable 𝑥 denotes the input vector of the network.",
+   "facets": [
+    "S",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The variable",
+    "V": "denotes",
+    "IO": null,
+    "O": "the input vector of the network",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The variable 𝑥",
+    "V": "denotes",
+    "IO": null,
+    "O": "the input vector of the network",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p2a-eqref-subject",
+   "set": "phase2a",
+   "analysis": "Equation (4) gives the update rule for the weights.",
+   "facets": [
+    "S",
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:Equation",
+    "V": "gives",
+    "IO": null,
+    "O": "the update rule",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:Equation (4)",
+    "V": "gives",
+    "IO": null,
+    "O": "the update rule for the weights",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p2a-literal-formula-with-eq",
+   "set": "phase2a",
+   "analysis": "We rewrite the formula in the formula as a sum of two terms.",
+   "facets": [
+    "O",
+    "tree",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "rewrite",
+    "IO": null,
+    "O": "the formula",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "rewrite",
+    "IO": null,
+    "O": "the formula in [式 (3)]",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p2b-title-np-of",
+   "set": "phase2b",
+   "analysis": "A deep learning framework for early detection of crop disease from UAV imagery.",
+   "facets": [
+    "phrase",
+    "tree",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / A deep learning framework / framework",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / A deep learning framework / framework",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   }
+  },
+  {
+   "id": "p2b-sub-when",
+   "set": "phase2b",
+   "analysis": "When the training data are imbalanced.",
+   "facets": [
+    "V",
+    "C",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "subordinateClauseOnly",
+    "S": "overt:the training data",
+    "V": "are imbalanced",
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": "該当なし（主節がないため）",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "subordinateClauseOnly",
+    "S": "overt:the training data",
+    "V": "are",
+    "IO": null,
+    "O": null,
+    "C": "imbalanced",
+    "pattern": "該当なし（主節がないため）",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p2b-full-there",
+   "set": "phase2b",
+   "analysis": "There are three main sources of error in this retrieval.",
+   "facets": [
+    "S",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:three main sources of error",
+    "V": "are",
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": "SV",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:three main sources of error in this retrieval",
+    "V": "are",
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": "SV",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p3-phrasal-carry-out",
+   "set": "phase3",
+   "analysis": "We carried out the experiments over three study areas.",
+   "facets": [
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "carried out",
+    "IO": null,
+    "O": "the experiments over three study areas",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "carried out",
+    "IO": null,
+    "O": "the experiments",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "n33",
+   "set": "phase4-new",
+   "analysis": "Deep convolutional neural networks achieve state-of-the-art performance in image segmentation.",
+   "facets": [
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:Deep convolutional neural networks",
+    "V": "achieve",
+    "IO": null,
+    "O": "state-of-the-art performance in image segmentation",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:Deep convolutional neural networks",
+    "V": "achieve",
+    "IO": null,
+    "O": "state-of-the-art performance",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "n38",
+   "set": "phase4-new",
+   "analysis": "We observed the patterns with a high-resolution microscope.",
+   "facets": [
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "observed",
+    "IO": null,
+    "O": "the patterns with a high-resolution microscope",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "observed",
+    "IO": null,
+    "O": "the patterns",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "n45",
+   "set": "phase4-new",
+   "analysis": "Table 2: Accuracy of each classifier on the validation set.",
+   "facets": [
+    "phrase",
+    "tree",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Accuracy / Accuracy",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Accuracy / Accuracy",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   }
+  },
+  {
+   "id": "n46",
+   "set": "phase4-new",
+   "analysis": "Fig. 5 Spatial distribution of the estimated burned area in 2023.",
+   "facets": [
+    "phrase",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Fig. 5 Spatial distribution / distribution",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Spatial distribution / distribution",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   }
+  },
+  {
+   "id": "n48",
+   "set": "phase4-new",
+   "analysis": "We define the residual as MATH_EXPR where ŷ denotes the predicted value.",
+   "facets": [
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "define",
+    "IO": null,
+    "O": "the residual as r = y − ŷ, where ŷ denotes the predicted value",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "define",
+    "IO": null,
+    "O": "the residual",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "n49",
+   "set": "phase4-new",
+   "analysis": "Equation (4) shows that the variance decreases with n.",
+   "facets": [
+    "S",
+    "tree",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:Equation",
+    "V": "shows",
+    "IO": null,
+    "O": "that the variance decreases with n.",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:Equation (4)",
+    "V": "shows",
+    "IO": null,
+    "O": "that the variance decreases with n.",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "n50",
+   "set": "phase4-new",
+   "analysis": "the effect of the proposed method on.",
+   "facets": [
+    "phrase",
+    "tree",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / the effect / effect",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / the effect / effect",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   }
+  }
+ ]
+}

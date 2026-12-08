@@ -1,0 +1,588 @@
+{
+ "a": "benchmark/baselines/phase5-2026-12-08/dev-B0.json",
+ "b": "benchmark/baselines/phase5-2026-12-08/dev-B1.json",
+ "totals": {
+  "a": {
+   "cases": 294,
+   "states": {
+    "structure": 292,
+    "validation-failed": 2
+   },
+   "treeWithheld": 1,
+   "missingTokens": 61,
+   "casesWithMissing": 21,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "groundingRejections": 0,
+   "treeNodes": 1254,
+   "clauseNodes": 0,
+   "readingTargets": 1071,
+   "productMsMedian": 0.24,
+   "productMsMax": 17.76
+  },
+  "b": {
+   "cases": 294,
+   "states": {
+    "structure": 293,
+    "validation-failed": 1
+   },
+   "treeWithheld": 0,
+   "missingTokens": 0,
+   "casesWithMissing": 0,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "groundingRejections": 0,
+   "treeNodes": 1600,
+   "clauseNodes": 176,
+   "readingTargets": 1363,
+   "productMsMedian": 0.22,
+   "productMsMax": 18.52
+  }
+ },
+ "changedCases": {
+  "vocabRole": 165,
+  "tree": 142,
+  "targets": 141,
+  "state": 1,
+  "kind": 2,
+  "pattern": 2,
+  "S": 7,
+  "V": 3,
+  "O": 1,
+  "phrase": 8,
+  "notices": 1
+ },
+ "skeletonChanged": 15,
+ "changed": [
+  {
+   "id": "d34-long-80",
+   "set": "corpus96",
+   "analysis": "Although earlier surveys relied on sparse inventories and coarse elevation grids, the new monitoring framework, which integrates hourly rainfall estimates, slope-unit morphology, land-cover transitions, and road-network proximity, produces susceptibility maps for six administrative districts, compares them with independent field reports collected after major storms, quantifies uncertainty for locations lacking observations, and publishes the resulting layers through a regional decision-support portal.",
+   "facets": [
+    "state",
+    "kind",
+    "pattern",
+    "S",
+    "V",
+    "O",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "validation-failed",
+    "kind": null,
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": null,
+    "reason": "Stanza-derived core set failed validation: predicateCores.3.verb is not in source order"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:the new monitoring framework",
+    "V": "produces",
+    "IO": null,
+    "O": "susceptibility maps for six administrative districts",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "title-np-colon",
+   "set": "candidates",
+   "analysis": "Deep learning for burned area mapping from PlanetScope imagery: a comparative evaluation.",
+   "facets": [
+    "phrase",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Deep learning / learning",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Deep learning / learning",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   }
+  },
+  {
+   "id": "caption-np-derived",
+   "set": "candidates",
+   "analysis": "Fig. 3. Comparison of burned area maps derived from PlanetScope and Sentinel-2 imagery over the study region.",
+   "facets": [
+    "phrase",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Fig. 3 / Fig.",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Comparison / Comparison",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   }
+  },
+  {
+   "id": "caption-np-table",
+   "set": "candidates",
+   "analysis": "Table 2. Accuracy metrics for each classifier on the validation set.",
+   "facets": [
+    "phrase",
+    "tree",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Table 2 / Table",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Accuracy metrics / metrics",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   }
+  },
+  {
+   "id": "caption-clause",
+   "set": "candidates",
+   "analysis": "Figure 5. The model was trained for 200 epochs.",
+   "facets": [
+    "kind",
+    "pattern",
+    "S",
+    "V",
+    "phrase",
+    "notices",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Figure 5 / Figure",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The model",
+    "V": "was trained",
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": "SV",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "math-relational-appositive",
+   "set": "candidates",
+   "analysis": "The threshold MATH_EXPR was selected by cross-validation.",
+   "facets": [
+    "S",
+    "tree",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The threshold",
+    "V": "was selected",
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": "SV",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The threshold t = 0.5",
+    "V": "was selected",
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": "SV",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p2a-eq-unicode",
+   "set": "phase2a",
+   "analysis": "The near-infrared reflectance ρ_NIR, computed from the formula, exceeds the red-edge threshold.",
+   "facets": [
+    "S",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The near-infrared reflectance",
+    "V": "exceeds",
+    "IO": null,
+    "O": "the red-edge threshold",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The near-infrared reflectance ρ_NIR",
+    "V": "exceeds",
+    "IO": null,
+    "O": "the red-edge threshold",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p2a-astral-symbol",
+   "set": "phase2a",
+   "analysis": "The variable 𝑥 denotes the input vector of the network.",
+   "facets": [
+    "S",
+    "tree",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The variable",
+    "V": "denotes",
+    "IO": null,
+    "O": "the input vector of the network",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The variable 𝑥",
+    "V": "denotes",
+    "IO": null,
+    "O": "the input vector of the network",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p2b-caption-fig",
+   "set": "phase2b",
+   "analysis": "Figure 4. Spatial distribution of the predicted soil moisture in July 2021.",
+   "facets": [
+    "phrase",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Figure 4 / Figure",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Spatial distribution / distribution",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   }
+  },
+  {
+   "id": "p3-phrasal-carry-out",
+   "set": "phase3",
+   "analysis": "We carried out the experiments over three study areas.",
+   "facets": [
+    "V",
+    "tree",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "carried",
+    "IO": null,
+    "O": "the experiments",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:We",
+    "V": "carried out",
+    "IO": null,
+    "O": "the experiments",
+    "C": null,
+    "pattern": "SVO",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p3-math-run",
+   "set": "phase3",
+   "analysis": "The learning rate MATH_EXPR was chosen to stabilize the gradient descent.",
+   "facets": [
+    "S",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The learning rate",
+    "V": "was chosen",
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": "SV",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The learning rate λ = 0.01",
+    "V": "was chosen",
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": "SV",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "p3-math-inline",
+   "set": "phase3",
+   "analysis": "The threshold T was set to 0.5, and pixels with MATH_EXPR were labeled as vegetation.",
+   "facets": [
+    "S",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The threshold",
+    "V": "was set",
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": "SV",
+    "phrase": null,
+    "reason": null
+   },
+   "b": {
+    "state": "structure",
+    "kind": "clause",
+    "S": "overt:The threshold T",
+    "V": "was set",
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": "SV",
+    "phrase": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "n44",
+   "set": "phase4-new",
+   "analysis": "Figure 3. Comparison of the predicted and observed values for the test set.",
+   "facets": [
+    "phrase",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Figure 3 / Figure",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Comparison / Comparison",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   }
+  },
+  {
+   "id": "n45",
+   "set": "phase4-new",
+   "analysis": "Table 2: Accuracy of each classifier on the validation set.",
+   "facets": [
+    "phrase",
+    "tree",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Table 2 / Table",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Accuracy / Accuracy",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   }
+  },
+  {
+   "id": "n46",
+   "set": "phase4-new",
+   "analysis": "Fig. 5 Spatial distribution of the estimated burned area in 2023.",
+   "facets": [
+    "phrase",
+    "tree",
+    "vocabRole",
+    "targets"
+   ],
+   "a": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Fig. 5 / Fig.",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   },
+   "b": {
+    "state": "structure",
+    "kind": "nounPhrase",
+    "S": null,
+    "V": null,
+    "IO": null,
+    "O": null,
+    "C": null,
+    "pattern": null,
+    "phrase": "- / Spatial distribution / distribution",
+    "reason": "no main-clause predicate found in the Stanza parse"
+   }
+  }
+ ]
+}

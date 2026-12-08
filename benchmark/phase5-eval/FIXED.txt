@@ -1,0 +1,3 @@
+Fixed before any Phase 5 code change (2026-12-07T22:48Z); no parser has seen the held-out sentences.
+c0213650be0b09a1eba6737ac88c3f58e1af83d2c7acf30afc851189d89170c3 *CRITERIA.md
+07ce54efb9d21a92e5ebe3667aa08009e3d69ff6e302e6f7e6bf4e8e4b036943 *cases-phase5-heldout.ts

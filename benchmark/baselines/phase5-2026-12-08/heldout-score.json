@@ -1,0 +1,397 @@
+{
+ "gold": "provisional (AI-written before any Phase 5 change; not human-verified)",
+ "conditions": {
+  "A0": {
+   "states": {
+    "structure": 40
+   },
+   "missingTokens": 25,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "treeWithheld": 0,
+   "scores": {
+    "kind": {
+     "ok": 38,
+     "judged": 40,
+     "pct": 95,
+     "fails": [
+      "h5-19: kind fragment (gold clause)",
+      "h5-36: kind subordinateClauseOnly (gold fragment)"
+     ]
+    },
+    "slot-S": {
+     "ok": 33,
+     "judged": 34,
+     "pct": 97.1,
+     "fails": [
+      "h5-16: S \"Wells\" (gold \"Wells drilled after the drought\")"
+     ]
+    },
+    "slot-V": {
+     "ok": 34,
+     "judged": 35,
+     "pct": 97.1,
+     "fails": [
+      "h5-16: V \"drilled\" (gold \"showed\")"
+     ]
+    },
+    "slot-O": {
+     "ok": 15,
+     "judged": 18,
+     "pct": 83.3,
+     "fails": [
+      "h5-14: O \"-\" (gold \"users\")",
+      "h5-16: O \"-\" (gold \"markedly lower nitrate concentrations\")",
+      "h5-30: O \"the learning rate to 0.001 and the batch size to 64\" (gold \"the learning rate\")"
+     ]
+    },
+    "coord": {
+     "ok": 6,
+     "judged": 8,
+     "pct": 75,
+     "fails": [
+      "h5-04: coordination simple / robust / comparable not shown",
+      "h5-40: coordination outperforms / grows not shown"
+     ]
+    },
+    "visible": {
+     "ok": 48,
+     "judged": 59,
+     "pct": 81.4,
+     "fails": [
+      "h5-13: \"missing\" not shown",
+      "h5-13: \"observations\" not shown",
+      "h5-13: \"neighbouring\" not shown",
+      "h5-13: \"stations\" not shown",
+      "h5-14: \"uncertainty\" not shown",
+      "h5-14: \"campaigns\" not shown",
+      "h5-20: \"measure\" not shown",
+      "h5-20: \"canopy\" not shown",
+      "h5-20: \"density\" not shown",
+      "h5-31: \"Table\" not shown",
+      "h5-31: \"3\" not shown"
+     ]
+    },
+    "slot-C": {
+     "ok": 1,
+     "judged": 3,
+     "pct": 33.3,
+     "fails": [
+      "h5-04: C \"simple to compute, robust to sensor noise, and directly comparable across regions\" (gold \"simple to compute || simple\")",
+      "h5-19: C \"unclear whether the observed trend reflects climate change or land management\" (gold \"unclear\")"
+     ]
+    },
+    "clauses": {
+     "ok": 10,
+     "judged": 23,
+     "pct": 43.5,
+     "fails": [
+      "h5-08: no clause node for \"frequent\" (adverbial)",
+      "h5-09: no clause node for \"generated\" (adverbial)",
+      "h5-13: no clause node for \"reconstruct\" (infinitive)",
+      "h5-14: no clause node for \"estimate\" (infinitive)",
+      "h5-15: no clause node for \"Using\" (participle)",
+      "h5-16: no clause node for \"drilled\" (reduced)",
+      "h5-17: no clause node for \"reaching\" (participle)",
+      "h5-18: no clause node for \"lost\" (nounClause)",
+      "h5-19: no clause node for \"reflects\" (nounClause)",
+      "h5-22: no clause node for \"received\" (parataxis)",
+      "h5-37: no clause node for \"saturated\" (adverbial)",
+      "h5-40: no clause node for \"outperforms\" (nounClause)",
+      "h5-40: no clause node for \"grows\" (nounClause)"
+     ]
+    },
+    "roles": {
+     "ok": 0,
+     "judged": 5,
+     "pct": 0,
+     "fails": [
+      "h5-06: role of \"contains\" = \"動詞・文を修飾（副詞的）\" (needs \"従属節\")",
+      "h5-07: role of \"grows\" = \"動詞・文を修飾（副詞的）\" (needs \"従属節\")",
+      "h5-08: role of \"improves\" = \"動詞・文を修飾（副詞的）\" (needs \"従属節\")",
+      "h5-18: role of \"lost\" = \"(no candidate)\" (needs \"節\")",
+      "h5-37: role of \"increases\" = \"名詞を後ろから修飾\" (needs \"節\")"
+     ]
+    }
+   }
+  },
+  "B0": {
+   "states": {
+    "structure": 40
+   },
+   "missingTokens": 29,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "treeWithheld": 1,
+   "scores": {
+    "kind": {
+     "ok": 37,
+     "judged": 40,
+     "pct": 92.5,
+     "fails": [
+      "h5-19: kind fragment (gold clause)",
+      "h5-31: kind nounPhrase (gold clause)",
+      "h5-36: kind subordinateClauseOnly (gold fragment)"
+     ]
+    },
+    "slot-S": {
+     "ok": 31,
+     "judged": 34,
+     "pct": 91.2,
+     "fails": [
+      "h5-21: S \"The scaling exponent\" (gold \"The scaling exponent β\")",
+      "h5-29: S \"The correlation coefficient\" (gold \"The correlation coefficient r\")",
+      "h5-31: S \"-\" (gold \"Accuracy\")"
+     ]
+    },
+    "slot-V": {
+     "ok": 34,
+     "judged": 35,
+     "pct": 97.1,
+     "fails": [
+      "h5-31: V \"-\" (gold \"improves\")"
+     ]
+    },
+    "slot-O": {
+     "ok": 17,
+     "judged": 18,
+     "pct": 94.4,
+     "fails": [
+      "h5-14: O \"-\" (gold \"users\")"
+     ]
+    },
+    "coord": {
+     "ok": 7,
+     "judged": 8,
+     "pct": 87.5,
+     "fails": [
+      "h5-40: coordination outperforms / grows not shown"
+     ]
+    },
+    "visible": {
+     "ok": 45,
+     "judged": 59,
+     "pct": 76.3,
+     "fails": [
+      "h5-13: \"missing\" not shown",
+      "h5-13: \"observations\" not shown",
+      "h5-13: \"neighbouring\" not shown",
+      "h5-13: \"stations\" not shown",
+      "h5-14: \"uncertainty\" not shown",
+      "h5-14: \"campaigns\" not shown",
+      "h5-20: \"measure\" not shown",
+      "h5-20: \"canopy\" not shown",
+      "h5-20: \"density\" not shown",
+      "h5-30: \"batch\" not shown",
+      "h5-30: \"size\" not shown",
+      "h5-30: \"64\" not shown",
+      "h5-31: \"Table\" not shown",
+      "h5-31: \"3\" not shown"
+     ]
+    },
+    "slot-C": {
+     "ok": 1,
+     "judged": 3,
+     "pct": 33.3,
+     "fails": [
+      "h5-04: C \"simple to compute, robust to sensor noise, and directly comparable across regions\" (gold \"simple to compute || simple\")",
+      "h5-19: C \"unclear whether the observed trend reflects climate change or land management\" (gold \"unclear\")"
+     ]
+    },
+    "clauses": {
+     "ok": 11,
+     "judged": 23,
+     "pct": 47.8,
+     "fails": [
+      "h5-08: no clause node for \"frequent\" (adverbial)",
+      "h5-09: no clause node for \"generated\" (adverbial)",
+      "h5-13: no clause node for \"reconstruct\" (infinitive)",
+      "h5-14: no clause node for \"estimate\" (infinitive)",
+      "h5-15: no clause node for \"Using\" (participle)",
+      "h5-17: no clause node for \"reaching\" (participle)",
+      "h5-18: no clause node for \"lost\" (nounClause)",
+      "h5-19: no clause node for \"reflects\" (nounClause)",
+      "h5-22: no clause node for \"received\" (parataxis)",
+      "h5-37: no clause node for \"saturated\" (adverbial)",
+      "h5-40: no clause node for \"outperforms\" (nounClause)",
+      "h5-40: no clause node for \"grows\" (nounClause)"
+     ]
+    },
+    "roles": {
+     "ok": 0,
+     "judged": 5,
+     "pct": 0,
+     "fails": [
+      "h5-06: role of \"contains\" = \"動詞・文を修飾（副詞的）\" (needs \"従属節\")",
+      "h5-07: role of \"grows\" = \"動詞・文を修飾（副詞的）\" (needs \"従属節\")",
+      "h5-08: role of \"improves\" = \"動詞・文を修飾（副詞的）\" (needs \"従属節\")",
+      "h5-18: role of \"lost\" = \"(no candidate)\" (needs \"節\")",
+      "h5-37: role of \"increases\" = \"名詞を後ろから修飾\" (needs \"節\")"
+     ]
+    }
+   }
+  },
+  "A1": {
+   "states": {
+    "structure": 40
+   },
+   "missingTokens": 0,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "treeWithheld": 0,
+   "scores": {
+    "kind": {
+     "ok": 38,
+     "judged": 40,
+     "pct": 95,
+     "fails": [
+      "h5-19: kind fragment (gold clause)",
+      "h5-36: kind subordinateClauseOnly (gold fragment)"
+     ]
+    },
+    "slot-S": {
+     "ok": 33,
+     "judged": 34,
+     "pct": 97.1,
+     "fails": [
+      "h5-16: S \"Wells\" (gold \"Wells drilled after the drought\")"
+     ]
+    },
+    "slot-V": {
+     "ok": 34,
+     "judged": 35,
+     "pct": 97.1,
+     "fails": [
+      "h5-16: V \"drilled\" (gold \"showed\")"
+     ]
+    },
+    "slot-O": {
+     "ok": 15,
+     "judged": 18,
+     "pct": 83.3,
+     "fails": [
+      "h5-14: O \"-\" (gold \"users\")",
+      "h5-16: O \"-\" (gold \"markedly lower nitrate concentrations\")",
+      "h5-30: O \"the learning rate to 0.001 and the batch size to 64\" (gold \"the learning rate\")"
+     ]
+    },
+    "coord": {
+     "ok": 6,
+     "judged": 8,
+     "pct": 75,
+     "fails": [
+      "h5-04: coordination simple / robust / comparable not shown",
+      "h5-40: coordination outperforms / grows not shown"
+     ]
+    },
+    "visible": {
+     "ok": 59,
+     "judged": 59,
+     "pct": 100,
+     "fails": []
+    },
+    "slot-C": {
+     "ok": 1,
+     "judged": 3,
+     "pct": 33.3,
+     "fails": [
+      "h5-04: C \"simple to compute, robust to sensor noise, and directly comparable across regions\" (gold \"simple to compute || simple\")",
+      "h5-19: C \"unclear whether the observed trend reflects climate change or land management\" (gold \"unclear\")"
+     ]
+    },
+    "clauses": {
+     "ok": 21,
+     "judged": 23,
+     "pct": 91.3,
+     "fails": [
+      "h5-16: no clause node for \"drilled\" (reduced)",
+      "h5-19: no clause node for \"reflects\" (nounClause)"
+     ]
+    },
+    "roles": {
+     "ok": 5,
+     "judged": 5,
+     "pct": 100,
+     "fails": []
+    }
+   }
+  },
+  "B1": {
+   "states": {
+    "structure": 40
+   },
+   "missingTokens": 0,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "treeWithheld": 0,
+   "scores": {
+    "kind": {
+     "ok": 38,
+     "judged": 40,
+     "pct": 95,
+     "fails": [
+      "h5-19: kind fragment (gold clause)",
+      "h5-36: kind subordinateClauseOnly (gold fragment)"
+     ]
+    },
+    "slot-S": {
+     "ok": 34,
+     "judged": 34,
+     "pct": 100,
+     "fails": []
+    },
+    "slot-V": {
+     "ok": 35,
+     "judged": 35,
+     "pct": 100,
+     "fails": []
+    },
+    "slot-O": {
+     "ok": 17,
+     "judged": 18,
+     "pct": 94.4,
+     "fails": [
+      "h5-14: O \"-\" (gold \"users\")"
+     ]
+    },
+    "coord": {
+     "ok": 7,
+     "judged": 8,
+     "pct": 87.5,
+     "fails": [
+      "h5-40: coordination outperforms / grows not shown"
+     ]
+    },
+    "visible": {
+     "ok": 59,
+     "judged": 59,
+     "pct": 100,
+     "fails": []
+    },
+    "slot-C": {
+     "ok": 1,
+     "judged": 3,
+     "pct": 33.3,
+     "fails": [
+      "h5-04: C \"simple to compute, robust to sensor noise, and directly comparable across regions\" (gold \"simple to compute || simple\")",
+      "h5-19: C \"unclear whether the observed trend reflects climate change or land management\" (gold \"unclear\")"
+     ]
+    },
+    "clauses": {
+     "ok": 22,
+     "judged": 23,
+     "pct": 95.7,
+     "fails": [
+      "h5-19: no clause node for \"reflects\" (nounClause)"
+     ]
+    },
+    "roles": {
+     "ok": 5,
+     "judged": 5,
+     "pct": 100,
+     "fails": []
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,202 @@
+[
+ {
+  "id": "h5-01",
+  "set": "phase5-heldout",
+  "text": "The buoy measures wave height, stores hourly averages on board, and sends compressed summaries to the shore station."
+ },
+ {
+  "id": "h5-02",
+  "set": "phase5-heldout",
+  "text": "Volunteers photographed the nesting sites, counted the chicks in each colony, and later archived both the images and the field notes."
+ },
+ {
+  "id": "h5-03",
+  "set": "phase5-heldout",
+  "text": "The first model overestimates and the second model underestimates peak discharge during spring floods."
+ },
+ {
+  "id": "h5-04",
+  "set": "phase5-heldout",
+  "text": "The proposed index is simple to compute, robust to sensor noise, and directly comparable across regions."
+ },
+ {
+  "id": "h5-05",
+  "set": "phase5-heldout",
+  "text": "Elevation, slope, aspect, and distance to rivers were used as predictor variables."
+ },
+ {
+  "id": "h5-06",
+  "set": "phase5-heldout",
+  "text": "Because the training set contains few extreme events, the network rarely predicts severe droughts."
+ },
+ {
+  "id": "h5-07",
+  "set": "phase5-heldout",
+  "text": "The error decreases as the number of ensemble members grows."
+ },
+ {
+  "id": "h5-08",
+  "set": "phase5-heldout",
+  "text": "Although the correction improves accuracy in dry seasons, it degrades performance when clouds are frequent."
+ },
+ {
+  "id": "h5-09",
+  "set": "phase5-heldout",
+  "text": "Pixels that are covered by clouds are removed before the composite is generated."
+ },
+ {
+  "id": "h5-10",
+  "set": "phase5-heldout",
+  "text": "We focus on catchments where groundwater dominates the summer baseflow."
+ },
+ {
+  "id": "h5-11",
+  "set": "phase5-heldout",
+  "text": "The second experiment, which used a coarser grid, produced noticeably smoother fields."
+ },
+ {
+  "id": "h5-12",
+  "set": "phase5-heldout",
+  "text": "We applied a median filter to suppress speckle noise in the radar images."
+ },
+ {
+  "id": "h5-13",
+  "set": "phase5-heldout",
+  "text": "The authors attempted to reconstruct the missing observations from neighbouring stations."
+ },
+ {
+  "id": "h5-14",
+  "set": "phase5-heldout",
+  "text": "This approach allows users to estimate uncertainty without additional field campaigns."
+ },
+ {
+  "id": "h5-15",
+  "set": "phase5-heldout",
+  "text": "Using a nested grid, the model resolves convective storms at a horizontal resolution of one kilometre."
+ },
+ {
+  "id": "h5-16",
+  "set": "phase5-heldout",
+  "text": "Wells drilled after the drought showed markedly lower nitrate concentrations."
+ },
+ {
+  "id": "h5-17",
+  "set": "phase5-heldout",
+  "text": "The river discharge increased sharply, reaching a maximum in late April."
+ },
+ {
+  "id": "h5-18",
+  "set": "phase5-heldout",
+  "text": "Our measurements indicate that the glacier lost most of its mass during the last decade."
+ },
+ {
+  "id": "h5-19",
+  "set": "phase5-heldout",
+  "text": "It remains unclear whether the observed trend reflects climate change or land management."
+ },
+ {
+  "id": "h5-20",
+  "set": "phase5-heldout",
+  "text": "The leaf area index, a measure of canopy density, was derived from hyperspectral data."
+ },
+ {
+  "id": "h5-21",
+  "set": "phase5-heldout",
+  "text": "The scaling exponent β controls the shape of the response curve."
+ },
+ {
+  "id": "h5-22",
+  "set": "phase5-heldout",
+  "text": "The northern plots were irrigated weekly; the southern plots received only natural rainfall."
+ },
+ {
+  "id": "h5-23",
+  "set": "phase5-heldout",
+  "text": "Each record contains three fields: a timestamp, a station code, and the measured pressure."
+ },
+ {
+  "id": "h5-24",
+  "set": "phase5-heldout",
+  "text": "Two problems remain: the labels are noisy, and the classes are highly imbalanced."
+ },
+ {
+  "id": "h5-25",
+  "set": "phase5-heldout",
+  "text": "Snow cover duration controls spring groundwater recharge in alpine watersheds."
+ },
+ {
+  "id": "h5-26",
+  "set": "phase5-heldout",
+  "text": "Recurrent sequence models have improved flood inundation mapping from synthetic aperture radar."
+ },
+ {
+  "id": "h5-27",
+  "set": "phase5-heldout",
+  "text": "Annual yields varied considerably between irrigated and rainfed fields in the study area."
+ },
+ {
+  "id": "h5-28",
+  "set": "phase5-heldout",
+  "text": "The contrast between urban and rural surface temperatures weakens at night."
+ },
+ {
+  "id": "h5-29",
+  "set": "phase5-heldout",
+  "text": "The correlation coefficient r exceeds 0.9 for all stations."
+ },
+ {
+  "id": "h5-30",
+  "set": "phase5-heldout",
+  "text": "We set the learning rate to 0.001 and the batch size to 64."
+ },
+ {
+  "id": "h5-31",
+  "set": "phase5-heldout",
+  "text": "Table 3. Accuracy improves with longer training periods."
+ },
+ {
+  "id": "h5-32",
+  "set": "phase5-heldout",
+  "text": "Figure 7. Spatial distribution of annual precipitation over the basin."
+ },
+ {
+  "id": "h5-33",
+  "set": "phase5-heldout",
+  "text": "Seasonal variability of evapotranspiration in semi-arid grasslands"
+ },
+ {
+  "id": "h5-34",
+  "set": "phase5-heldout",
+  "text": "Estimating snow water equivalent from passive microwave observations"
+ },
+ {
+  "id": "h5-35",
+  "set": "phase5-heldout",
+  "text": "If the threshold is set too low"
+ },
+ {
+  "id": "h5-36",
+  "set": "phase5-heldout",
+  "text": "which reduces the bias in coastal regions"
+ },
+ {
+  "id": "h5-37",
+  "set": "phase5-heldout",
+  "text": "When the soil is saturated, additional rainfall becomes surface runoff, which increases the risk of flash floods in steep catchments."
+ },
+ {
+  "id": "h5-38",
+  "set": "phase5-heldout",
+  "text": "The lake model assimilates buoy temperatures every six hours and forecasts ice formation for the following week."
+ },
+ {
+  "id": "h5-39",
+  "set": "phase5-heldout",
+  "text": "To reduce computational cost, the authors trained a smaller network, which they then distilled from the larger one."
+ },
+ {
+  "id": "h5-40",
+  "set": "phase5-heldout",
+  "text": "The results show that the hybrid model outperforms both baselines and that its advantage grows with forecast lead time."
+ }
+]

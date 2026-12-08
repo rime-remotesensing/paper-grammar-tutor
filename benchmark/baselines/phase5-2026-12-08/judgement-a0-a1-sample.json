@@ -1,0 +1,135 @@
+{
+ "note": "AI judgement (provisional) of 25 of the 137 development cases whose Structure Tree changed from A0 to A1 (every 5th changed case), conversion effect with the current model A.",
+ "tally": {
+  "better": 15,
+  "neutral": 10,
+  "worse": 0
+ },
+ "cases": [
+  {
+   "id": "d07-passive-infinitive",
+   "A1vsA0": "better",
+   "reason": "the to-clause is nested under the verb it modifies and labelled to不定詞句（副詞的）"
+  },
+  {
+   "id": "d20-internal-np-coordination",
+   "A1vsA0": "better",
+   "reason": "the PP coordination is shown as members under the shared preposition"
+  },
+  {
+   "id": "d28-semicolon-enumeration",
+   "A1vsA0": "better",
+   "reason": "clauses labelled and in source order (A0: flat subject list, out of order, \"and\" lost)"
+  },
+  {
+   "id": "d39-clause-object",
+   "A1vsA0": "better",
+   "reason": "the that-clause object shows its subject / predicate / modifier"
+  },
+  {
+   "id": "h11-internal-np-citation",
+   "A1vsA0": "better",
+   "reason": "PP coordination members"
+  },
+  {
+   "id": "h20-long-80",
+   "A1vsA0": "better",
+   "reason": "no content lost (A0 lost \"after\", the estimates conjunct, \"both\", \"that\"); clauses labelled and nested"
+  },
+  {
+   "id": "bh13-main-and-subordinate-coordination",
+   "A1vsA0": "better",
+   "reason": "main clause labelled beside the subordinate clause"
+  },
+  {
+   "id": "heading-results",
+   "A1vsA0": "better",
+   "reason": "section number shown as a label"
+  },
+  {
+   "id": "inf-evaluate",
+   "A1vsA0": "better",
+   "reason": "clause labelled to不定詞句"
+  },
+  {
+   "id": "full-passive-using",
+   "A1vsA0": "better",
+   "reason": "the using-clause and its two reduced relatives decomposed"
+  },
+  {
+   "id": "p2b-heading-intro",
+   "A1vsA0": "better",
+   "reason": "section number shown as a label"
+  },
+  {
+   "id": "p3-math-inline",
+   "A1vsA0": "better",
+   "reason": "empty container row removed; coordinated clauses grouped by their connector"
+  },
+  {
+   "id": "n12",
+   "A1vsA0": "better",
+   "reason": "participle clause labelled 分詞構文 and separated from the main clause (A0: modifier of the verb)"
+  },
+  {
+   "id": "n17",
+   "A1vsA0": "better",
+   "reason": "purpose clause nested under the verb"
+  },
+  {
+   "id": "n27",
+   "A1vsA0": "better",
+   "reason": "because-clause at the sentence level (A0: under the complement)"
+  },
+  {
+   "id": "d45-reduced-relative-passive",
+   "A1vsA0": "neutral",
+   "reason": "same row when collapsed; internal structure available"
+  },
+  {
+   "id": "bh20-equation-adjacent",
+   "A1vsA0": "neutral",
+   "reason": "same row when collapsed"
+  },
+  {
+   "id": "sub-because",
+   "A1vsA0": "neutral",
+   "reason": "clause label added"
+  },
+  {
+   "id": "partial-of",
+   "A1vsA0": "neutral",
+   "reason": "dangling \"and\" now shown (as a member row)"
+  },
+  {
+   "id": "p2a-eq-comma-where",
+   "A1vsA0": "neutral",
+   "reason": "relative clause decomposed; \"n\" stays \"other\" (A parse)"
+  },
+  {
+   "id": "p2a-eq-appositive-2",
+   "A1vsA0": "neutral",
+   "reason": "object clause decomposed; A parse (verb \"rule\") unchanged"
+  },
+  {
+   "id": "p2b-sub-since",
+   "A1vsA0": "neutral",
+   "reason": "clause label added"
+  },
+  {
+   "id": "p2b-full-it",
+   "A1vsA0": "neutral",
+   "reason": "extraposed to-clause shown as a clause beside the predicate"
+  },
+  {
+   "id": "p3-participle-postmod",
+   "A1vsA0": "neutral",
+   "reason": "same row when collapsed"
+  },
+  {
+   "id": "n22",
+   "A1vsA0": "neutral",
+   "reason": "relative clause decomposed when expanded; the relative adverb \"where\" is labelled 前置き inside it (imprecise)"
+  }
+ ]
+}
