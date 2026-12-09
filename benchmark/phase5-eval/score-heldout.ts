@@ -50,7 +50,7 @@ for (const [name, run] of Object.entries<any>(runs)) {
       const ok = at >= 0 && clauseNodes.some((n) => {
         if (n.clauseType || n.role === 'relativeClause' || n.role === 'postmodifier') return n.start <= at && at < n.end
         const idx = tree.indexOf(n)
-        const sub = tree.slice(idx + 1).filter((m, j, arr) => arr.slice(0, j + 1).every((x) => x.depth > n.depth))
+        const sub = tree.slice(idx + 1).filter((_m, j, arr) => arr.slice(0, j + 1).every((x) => x.depth > n.depth))
         return sub.some((m) => m.start <= at && at < m.end)
       })
       add('clauses', ok, `${g.id}: no clause node for "${head}" (${type})`)

@@ -201,3 +201,7 @@ qwen3:8b は削除していません。`PGT_OLLAMA_MODEL=qwen3:8b` で選択で�
 | 読み方「small and short-lived fires」 | 「fires が中心語。small と short-lived の二つの形容詞が修飾」 | 正確 |
 | 訳（regret の文） | 数式は保持 | 用語が不正確 |
 | 読み方「Under mild assumptions」 | 「前提条件がやや緩和されている」 | 不正確（mild assumptions は「弱い／緩やかな仮定」） |
+
+## 補足：確認用ケースの英文の誤り
+
+確認用ケース `p7c-regret-bounded`（`../safety-eval/cases-phase7.ts`）の英文は、文字列の書き方の誤りで LaTeX のバックスラッシュが落ち、`$O(sqrt{T})$` になっていました（意図は `$O(\sqrt{T})$`）。基盤整理（2026-12-09）で修正しました。このケースの過去の実行結果（`results/confirm-after.jsonl` など）は、修正前の英文で得たものです。画面での確認（`learning-check.ts`）は、正しい英文で実行しています。

@@ -1,0 +1,90 @@
+# 評価パイプライン
+
+現在の製品（Docker）で採用している解析方式の評価です。評価資産は `develop` ブランチにだけ置きます。
+
+置き換えた方式や採用しなかった方式の評価コードと記録は削除しました（Git の履歴に残っています）。各報告書には、比較した不採用の条件や、削除した記録への言及が残っている場合があります。
+
+## 準備
+
+1. 製品を起動します（`.\scripts\start.ps1`）。評価は製品のサービスを使います。
+
+   | Service | port |
+   | --- | --- |
+   | Stanza | 8010 |
+   | PyMuPDF | 8009 |
+   | PaddleOCR | 8008 |
+   | Ollama（Qwen） | 11434 |
+   | 翻訳用 Ollama（PLaMo） | 11436 |
+   | Web | 5173 |
+
+2. repository root で `npm ci` を実行します。評価スクリプトは host の Node.js で、作業中の `src` を直接読み込みます（`--src src`）。Windows では大文字のドライブ文字のパスから実行してください（`CONTRIBUTING.md`）。
+3. 出力（一時ファイル）は `benchmark/results/` に置きます（Git 管理外）。報告に使う記録だけを、各ディレクトリの `results/` または `baselines/` に入れます。
+4. Git に入れられない入力は `benchmark/local-data/`（Git 管理外）に置きます。
+
+   | 置き場所 | 内容 | 入手先 |
+   | --- | --- | --- |
+   | `benchmark/local-data/papers/` | PDF 選択・数式の評価に使う論文 PDF：`1312.6114.pdf`、`1412.6980.pdf`、`1502.03167.pdf`、`1512.03385.pdf`、`1609.02907.pdf`（arXiv）、`ocab280.pdf` | 各出版元 |
+   | `benchmark/local-data/ud/` | `UD_English-EWT_master_en_ewt-ud-test.conllu`、`UD_English-GUM_master_en_gum-ud-test.conllu` | Universal Dependencies の公式 GitHub（UD_English-EWT、UD_English-GUM の master） |
+
+## 評価の一覧
+
+| 対象 | 場所 | 主なスクリプト | 採用時の記録・報告 |
+| --- | --- | --- | --- |
+| 構文解析（Stanza electra-large）、CSR、基本の骨格、Structure Tree | `parser-eval/`、`phase5-eval/` | `build-inputs.ts`、`run-parse.ts`、`display-eval.ts`、`score-heldout.ts`、`compare.ts`、`attachment-check.ts`、`ud-score.ts` | `baselines/phase4-2026-12-08/`、`baselines/phase5-2026-12-08/`、`parser-eval/PHASE4-REPORT.md`、`phase5-eval/PHASE5-REPORT.md` |
+| PDF 選択、数式認識（PP-FormulaNet_plus-M）・LaTeX 表示 | `phase6-eval/` | `pdf-select.ts`、`tree-math-check.ts`、`py/` | `phase6-eval/results/`、`phase6-eval/REPORT.md` |
+| 語彙・表現・語法、Qwen による読解支援 | `phase7-eval/`、`safety-eval/` | `learning-run.ts`、`score-phase7.ts`、`learning-check.ts` | `phase7-eval/results/`、`phase7-eval/REPORT.md` |
+| PLaMo による全文訳・専門用語訳 | `phase7-eval/` | `term-run.ts`（条件 A / T）、`plamo-run.ts` | `phase7-eval/results/plamo/`、`phase7-eval/PLAMO-REPORT.md` |
+| 処理時間・リソース使用量 | 各ディレクトリ | `learning-run.ts`（呼び出しごとの時間）、`parser-eval/burst.ts`、`safety-eval/sample-resources.ts` | 各報告書 |
+| 翻訳のフォールバックとキャッシュ | `phase7-eval/` | `fallback-retry-check.ts` | `phase7-eval/results/fallback-retry-check.json` |
+
+## 再実行の例（repository root から）
+
+### 構文解析・CSR・Structure Tree
+
+```powershell
+$R = "benchmark/results/syntax"; $B5 = "benchmark/baselines/phase5-2026-12-08"
+node --no-warnings benchmark/parser-eval/build-inputs.ts --src src --out $R/inputs.json
+node --no-warnings benchmark/parser-eval/run-parse.ts --base http://127.0.0.1:8010 --inputs $R/inputs.json --out $R/raw-Bt.jsonl --label Bt
+$env:VITE_PGT_STANZA_MODEL = "accurate-dep"
+node --no-warnings benchmark/phase5-eval/display-eval.ts --src src --parser Bt --raw $R/raw-Bt.jsonl --cases $B5/dev-cases.json --out $R/dev.json
+node --no-warnings benchmark/phase5-eval/compare.ts --a $B5/final-check/dev-B2.json --b $R/dev.json --out $R/diff-dev.json
+node --no-warnings benchmark/phase5-eval/display-eval.ts --src src --parser Bt --raw $R/heldout-raw.jsonl --live http://127.0.0.1:8010 --live-out $R/heldout-raw.jsonl --cases $B5/heldout-cases.json --out $R/heldout.json
+node --no-warnings benchmark/phase5-eval/score-heldout.ts --runs B2=$B5/final-check/heldout-B2.json,now=$R/heldout.json --out $R/heldout-score.json
+node --no-warnings benchmark/parser-eval/ud-score.ts --base http://127.0.0.1:8010 --conllu benchmark/local-data/ud/UD_English-GUM_master_en_gum-ud-test.conllu --label now --out $R/ud-gum.json --tokenize
+node --no-warnings benchmark/parser-eval/burst.ts --base http://127.0.0.1:8010 --inputs $R/inputs.json --n 50 --out $R/burst.json
+```
+
+`compare.ts` は採用時の記録との差分（基本の骨格、Tree、語彙カードの役割など）を、`score-heldout.ts` は hold-out の仮の正解（`phase5-eval/cases-phase5-heldout.ts`）に対する得点を出します。`ud-score.ts` は製品の service に合わせ、`--tokenize`（tokenizer を含む評価）で実行します。
+
+### PDF 選択・数式
+
+```powershell
+node --no-warnings benchmark/phase6-eval/pdf-select.ts --url http://127.0.0.1:5173 --papers benchmark/local-data/papers --scenarios benchmark/phase6-eval/pdf-scenarios.json --out benchmark/results/pdf-select.json [--floating]
+node --no-warnings benchmark/phase6-eval/pdf-select.ts --url http://127.0.0.1:5173 --papers benchmark/local-data/papers --scenarios benchmark/phase6-eval/math-scenarios.json --out benchmark/results/math.json
+node --no-warnings benchmark/phase6-eval/tree-math-check.ts --url http://127.0.0.1:5173 --out benchmark/results/tree-math.json
+```
+
+### 語彙・表現・読解支援・PLaMo
+
+```powershell
+$env:VITE_PGT_STANZA_MODEL = "accurate-dep"; $env:PGT_TRANSLATION_URL = "http://127.0.0.1:11436"
+node --no-warnings benchmark/safety-eval/learning-run.ts --src src --set phase7-dev --out benchmark/results/learning-dev.jsonl
+node --no-warnings benchmark/safety-eval/score-phase7.ts --runs ref=benchmark/phase7-eval/results/plamo-phase7-dev.jsonl,now=benchmark/results/learning-dev.jsonl --out benchmark/results/score.json --review benchmark/results/review.md
+node --no-warnings benchmark/phase7-eval/term-run.ts --src src --split dev --conditions A,T --out benchmark/results/terms
+node --no-warnings benchmark/phase7-eval/learning-check.ts --url http://127.0.0.1:5173 --out benchmark/results/learning-check.json
+node --no-warnings benchmark/phase7-eval/fallback-retry-check.ts --url http://127.0.0.1:5173 --compose-dir . --out benchmark/results/fallback.json
+```
+
+`PGT_TRANSLATION_URL` を外すと Qwen だけで実行します。`learning-run.ts` の `--set` は `phase7-dev`、`phase7-final`、`quality`（以前の Phase の回帰用の文）などです（`safety-eval/learning-run-cases.ts`）。
+
+### リソース使用量
+
+```powershell
+node --no-warnings benchmark/safety-eval/sample-resources.ts --out benchmark/results/resources.csv --stop benchmark/results/stop --interval 3
+```
+
+`benchmark/results/stop` ファイルを作ると記録を止めます。GPU の値は GPU 全体の合計です。
+
+## PLaMo の生成物
+
+`phase7-eval/results/` の一部には PLaMo 3 Translate の生成物が含まれます（Built with PLaMo）。これらで学習したモデルには PLaMo Community License の条件が適用されます。該当ファイルは `phase7-eval/results/PLAMO-OUTPUT-NOTICE.md` を参照してください。

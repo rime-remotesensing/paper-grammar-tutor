@@ -1,12 +1,12 @@
 /**
- * Phase 7 — technical-term conditions A–D on the term set (cases-phase7-terms.ts), scored by the
- * criteria fixed in TERMS-CRITERIA.md. Runs the product's own learning-support call (vocabulary +
- * translation) with the product context, adding per condition:
- *   A: nothing (Phase 7)   B: termFirst   C: paper context (title + abstract opening)   D: B + C
- *   T: A + the translation model (PLaMo 3 Translate) through the product track (--src of
- *      phase7/plamo-translate; --translation-url, default the ollama-translate service)
+ * Technical terms on the term set (cases-phase7-terms.ts), scored by the criteria fixed in
+ * TERMS-CRITERIA.md. Runs the product's own learning-support call (vocabulary + translation) with
+ * the product context:
+ *   A: Qwen alone (the translation model disabled)
+ *   T: the product: Qwen + the translation model (PLaMo 3 Translate) through the product track
+ *      (--translation-url, default the ollama-translate service)
  *
- * node --no-warnings benchmark/phase7-eval/term-run.ts --src <src> --split dev|final --conditions A,B,C,D
+ * node --no-warnings benchmark/phase7-eval/term-run.ts --src <src> --split dev|final|new --conditions A,T
  *   --out <dir> [--model qwen2.5:7b-instruct]
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -15,7 +15,8 @@ import { PHASE7_TERM_CASES, type TermCase, type TermExpectation } from '../safet
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined }
 const src = arg('src')!, split = arg('split')!, out = arg('out')!
-const conditions = (arg('conditions') ?? 'A,B,C,D').split(',')
+const conditions = (arg('conditions') ?? 'A,T').split(',')
+if (conditions.some((c) => c !== 'A' && c !== 'T')) throw new Error('conditions: A (Qwen alone) and/or T (Qwen + the translation model)')
 const model = arg('model') ?? 'qwen2.5:7b-instruct'
 process.env.VITE_PGT_STANZA_MODEL = 'accurate-dep'
 mkdirSync(out, { recursive: true })
@@ -31,7 +32,7 @@ const { learningSupportContextOf } = await imp('features/grammar/domain/learning
 const { analyzeLearningSupport } = await imp('features/grammar/domain/LearningSupportAnalyzer.ts')
 const { OllamaProvider } = await imp('llm/providers/ollama/OllamaProvider.ts')
 const provider = new OllamaProvider('http://127.0.0.1:11434')
-// Condition T (phase7/plamo-translate src only): the product learning-support track with the translation
+// Condition T: the product learning-support track with the translation
 // model (PLaMo 3 Translate on the ollama-translate service), exactly as the app calls it.
 const translationUrl = arg('translation-url') ?? 'http://127.0.0.1:11436'
 const trackT = conditions.includes('T') ? await (async () => {
@@ -87,18 +88,17 @@ for (const cond of conditions) {
     const { analysis, llm, syntax } = await prepare(c)
     const candidates = vocabularyCandidates(syntax, analysis, llm)
     const base = learningSupportContextOf(syntax, analysis, llm, c.text)
-    const withPaper = (cond === 'C' || cond === 'D') && c.context ? { ...base, paper: { title: c.context.title, abstract: c.context.abstract } } : base
     const t0 = performance.now()
     // a failed call (timeout, network) is a failed case: every term counts as not offered
     const r = await (cond === 'T' ? trackT!({ provider, model, sentence: llm.text, temperature: 0.1, candidates, context: base })
-      : analyzeLearningSupport({ provider, model, sentence: llm.text, temperature: 0.1, candidates, context: withPaper, termFirst: cond === 'B' || cond === 'D' }))
+      : analyzeLearningSupport({ provider, model, sentence: llm.text, temperature: 0.1, candidates, context: base }))
       .catch((err: Error) => ({ analysis: { vocabulary: [], referenceTranslation: null, terms: null }, meta: { regenerated: false, schemaValid: false, error: String(err.message).slice(0, 120) } }))
     const ms = performance.now() - t0
     const vocab = r.analysis.vocabulary ?? []
     const translation = r.analysis.referenceTranslation
     const terms = c.terms.map((e) => scoreTerm(e, vocab, translation))
     const formulas = c.text.match(/(?<!\$)\$(?!\$)[^$]+\$(?!\$)/g) ?? []
-    rows.push({ id: c.id, ms: Math.round(ms), regenerated: r.meta.regenerated, schemaValid: r.meta.schemaValid, translationSource: (r.meta as { translationSource?: string }).translationSource ?? null, translatedTermCount: (r.meta as { translatedTermCount?: number }).translatedTermCount ?? null, error: (r.meta as { error?: string }).error ?? null, translation, vocab, modelTerms: r.analysis.terms ?? null, terms, mathKept: formulas.length ? formulas.every((f: string) => (translation ?? '').includes(f)) : null })
+    rows.push({ id: c.id, ms: Math.round(ms), regenerated: r.meta.regenerated, schemaValid: r.meta.schemaValid, translationSource: (r.meta as { translationSource?: string }).translationSource ?? null, translatedTermCount: (r.meta as { translatedTermCount?: number }).translatedTermCount ?? null, error: (r.meta as { error?: string }).error ?? null, translation, vocab, terms, mathKept: formulas.length ? formulas.every((f: string) => (translation ?? '').includes(f)) : null })
     process.stdout.write(`${cond} ${c.id} ${Math.round(ms)}ms ${terms.map((t: any) => `${t.term}:${t.meaningOk ? 'ok' : 'NG'}`).join(' ')}\n`)
   }
   writeFileSync(`${out}/${split}-${cond}.json`, JSON.stringify(rows, null, 1))

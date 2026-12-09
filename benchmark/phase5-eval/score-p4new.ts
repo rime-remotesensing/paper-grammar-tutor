@@ -22,5 +22,5 @@ for (const file of process.argv.slice(2)) {
       else fails.push(`${r.id}.${k}`)
     }
   }
-  console.log(file.split(/[\/]/).pop(), `${ok}/${judged}`, fails.join(' '))
+  console.log(file.split(/[\\/]/).pop(), `${ok}/${judged}`, fails.join(' '))
 }

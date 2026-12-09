@@ -1,44 +1,37 @@
 /**
- * Phase 3 — learning-support runner. For one variant and a case list it runs the variant's own
- * analysis flow headlessly (the same functions its panel calls) and appends one JSON line per
+ * Learning-support runner. For a case list it runs the product's analysis flow headlessly (the
+ * same functions the app and its panel call, from the `src` given) and appends one JSON line per
  * case with:
  *  - every LLM call: label, start/end (ms from the analysis start), ok, prompt / output tokens,
  *    Ollama prompt-eval / eval / load durations;
  *  - what the learning-support areas would show: vocabulary (word, part-of-speech label, meaning,
- *    token ids when the variant grounds them), reference translation, Reading Guide targets
- *    (+ syntax facts when the variant supplies them), reading notes, displayed expressions;
+ *    token ids), reference translation, Reading Guide targets
+ *    (+ syntax facts), reading notes, displayed expressions;
  *  - internal-notation leaks (MATH_EXPR / [EQUATION_n] / the display-equation surrogate wording
  *    when the source does not contain it) in every LLM free-text field;
  *  - the Basic Skeleton kind / pattern and the rendered Tree outline (syntax-regression guard).
  *
- * Variants (flow mirrored from each variant's App.tsx + AnalysisResultPanel.tsx):
- *   phase2c : grammar track (Qwen GrammarAnalysis chain) ‖ syntax track; ReadingGuide after the
- *             syntax track settles; legacy structure calls after ReadingGuide.
- *   phase3  : the Phase 3 product flow (any stage snapshot), detected from its modules:
- *             learning-support track ‖ syntax track; ReadingGuide after the syntax track settles
- *             (no legacy structure calls); vocabulary part of speech from the variant's own
- *             presentation function.
- *   phase3-combined : Phase 3D option B -- ONE LLM call for vocabulary + translation + reading
- *             notes + expressions (adapters/phase3-combined.ts), after the syntax track settles.
+ * Flow (as App.tsx + AnalysisResultPanel.tsx): learning-support track ‖ syntax track; ReadingGuide
+ * after the syntax track settles. With PGT_TRANSLATION_URL set, the translation model (PLaMo 3
+ * Translate) runs beside Qwen exactly as App.tsx wires it.
  *
  * Each case is run COLD (in-memory caches reset). Optional --warm 1 adds a WARM rerun.
  *
- * node --no-warnings benchmark/safety-eval/learning-run.ts --variant phase2c|phase3|phase3-combined
- *   --src <src> --ids a,b|--set quality --out <file.jsonl> [--warm 0|1] [--inject <fault>]
+ * node --no-warnings benchmark/safety-eval/learning-run.ts --src <src> --set phase7-dev|phase7-final|quality|...
+ *   (or --ids a,b) --out <file.jsonl> [--model qwen2.5:7b-instruct] [--warm 0|1] [--inject <fault>]
  * faults: learning-fail | rg-fail | learning-malformed
  */
 import { appendFileSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { PHASE3_QUALITY_IDS } from './cases-phase3.ts'
-import { ALL_CASES } from './learning-run-cases.ts'
+import { ALL_CASES, QUALITY_IDS } from './learning-run-cases.ts'
 
 const arg = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : undefined }
-const variant = arg('variant') ?? (() => { throw new Error('--variant required') })()
+const variant = 'product'
 const srcRoot = arg('src') ?? (() => { throw new Error('--src required') })()
 const outFile = arg('out') ?? (() => { throw new Error('--out required') })()
 const set = arg('set')
-const ids = set === 'quality' ? PHASE3_QUALITY_IDS : set ? ALL_CASES.filter((c) => c.set === set).map((c) => c.id) : (arg('ids') ?? '').split(',').filter(Boolean)
+const ids = set === 'quality' ? QUALITY_IDS : set ? ALL_CASES.filter((c) => c.set === set).map((c) => c.id) : (arg('ids') ?? '').split(',').filter(Boolean)
 const warm = (arg('warm') ?? '0') === '1'
 const inject = arg('inject') ?? 'none'
 const model = arg('model') ?? 'qwen2.5:7b-instruct'
@@ -57,35 +50,22 @@ const ALWAYS = [
   'features/grammar/domain/vocabularyPresentation.ts', 'features/grammar/domain/expressionPresentation.ts',
   'features/grammar/domain/syntaxTrack.ts', 'features/grammar/domain/analysisSession.ts',
   'features/grammar/domain/analysisSessionController.ts',
-]
-const OPTIONAL = [
-  'features/grammar/domain/grammarTrack.ts', 'features/grammar/domain/readingSupportOrchestrator.ts', 'features/grammar/domain/sentenceCoreRecovery.ts',
-  'features/grammar/domain/whereClauseRelocation.ts', 'features/grammar/domain/predicateStructureService.ts',
-  'features/grammar/domain/focusedRelativeLinkService.ts', 'features/grammar/domain/analyzeSentenceWithSyntaxAuthority.ts',
-  // Phase 3 modules (present from the stage that introduced them)
   'features/grammar/domain/learningSupportTrack.ts', 'features/grammar/domain/learningSupportPresentation.ts',
-  'features/grammar/domain/vocabularyGrammar.ts', 'features/grammar/domain/readingTargetSyntax.ts',
-  'features/grammar/domain/llmInputProjection.ts', 'llm/abortableCache.ts',
-  // used by the Phase 3D combined-call adapter
-  'llm/prompts/learningSupportPrompt.ts', 'llm/prompts/readingGuidePrompt.ts', 'features/grammar/schemas/learningSupport.jsonSchema.ts',
-  'features/grammar/schemas/readingGuide.jsonSchema.ts', 'features/grammar/schemas/learningSupport.schema.ts', 'features/grammar/schemas/readingGuide.schema.ts',
-  'features/grammar/domain/readingGuideGrounding.ts', 'utils/jsonExtract.ts', 'utils/textNormalize.ts', 'features/grammar/domain/equationPlaceholder.ts',
+  'features/grammar/domain/readingTargetSyntax.ts',
 ]
 for (const rel of ALWAYS) Object.assign(m, await import(pathToFileURL(path.resolve(srcRoot, rel)).href))
-for (const rel of OPTIONAL) { try { Object.assign(m, await import(pathToFileURL(path.resolve(srcRoot, rel)).href)) } catch { /* not in this variant */ } }
 
 // ---- clock and LLM instrumentation ---------------------------------------------------------
 let t0 = 0
 const now = () => performance.now() - t0
 const base = new m.OllamaProvider('http://127.0.0.1:11434')
-// Phase 7: PGT_TRANSLATION_URL set = the translation model (PLaMo 3 Translate) beside Qwen, as App.tsx
-// wires it (phase7/plamo-translate src only)
+// PGT_TRANSLATION_URL set = the translation model (PLaMo 3 Translate) beside Qwen, as App.tsx wires it
 const translator = process.env.PGT_TRANSLATION_URL
   ? new (await import(pathToFileURL(path.resolve(srcRoot, 'llm/providers/ollama/PlamoTranslator.ts')).href)).PlamoTranslator(process.env.PGT_TRANSLATION_URL, 'hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M')
   : null
 type Call = { raw?: string; label: string; start: number; end: number; ok: boolean; promptTokens: number | null; outputTokens: number | null; promptEvalMs: number | null; evalMs: number | null; loadMs: number | null; error?: string }
 let calls: Call[] = []
-const isLearningCall = (label: string) => /^(grammar-analysis|learning-support|combined-learning)/.test(label)
+const isLearningCall = (label: string) => /^learning-support/.test(label)
 const isReadingGuideCall = (label: string) => /^reading-guide/.test(label)
 export const provider = {
   healthCheck: () => base.healthCheck(),
@@ -108,7 +88,7 @@ export const provider = {
 }
 
 function resetCaches() {
-  for (const fn of ['resetSentenceAnalysisCache', 'resetSyntaxAuthorityCache', 'resetSyntaxTrackCache', 'resetGrammarTrackCache', 'resetLearningSupportCache', 'resetReadingGuideCache', 'resetPredicateStructureCache', 'resetFocusedRelativeLinkCache']) m[fn]?.()
+  for (const fn of ['resetSyntaxAuthorityCache', 'resetSyntaxTrackCache', 'resetLearningSupportCache', 'resetReadingGuideCache']) m[fn]()
 }
 
 const EMPTY_CORE_SET = { subject: null, subjectHead: null, predicateCores: [] }
@@ -158,7 +138,6 @@ async function run(sourceText: string) {
   const out: any = { marks: {}, shown: {} }
   let state: any = null
   let readingSupport: Promise<void> | null = null
-  const isPhase3 = typeof m.analyzeLearningSupportTrack === 'function'
   const dispatch = (action: any) => {
     state = m.reduceAnalysisSession(state, action)
     if (action.type === 'projected') out.marks.projections = now()
@@ -172,74 +151,44 @@ async function run(sourceText: string) {
       out.marks.syntaxDisplay = now()
       out.syntax = { state: state.syntax.status === 'error' ? 'syntax-error' : d.view.state, kind: d.view.kind ?? null, patternText: d.view.clause?.patternText ?? null, tree: treeOutline(d.tree) }
       out.display = d
-      readingSupport = (async () => {
-        if (variant === 'phase3-combined') { await combinedFlow(out, state, d, sourceText); return }
-        await readingGuideFlow(out, state, d, sourceText, isPhase3)
-        if (!isPhase3 && m.usesLegacyStructureCalls && d.syntaxAuthority.source === 'stanza' && m.usesLegacyStructureCalls(d.syntaxAuthority, !m.isSentenceCoreFailure(d.core))) {
-          const { structure, relativeLink } = m.startReadingSupport({ provider, model, originalText: d.analysisText, sentenceCore: d.core, temperature })
-          try { const o = await structure; if (o.success) await m.applyFocusedWhereClauseRepair({ provider, model, temperature, sentence: d.analysisText, sentenceCore: d.core, structure: o.structure }) } catch { /* not displayed */ }
-          if (relativeLink) { try { await relativeLink } catch { /* not displayed */ } }
-          out.marks.legacyDone = now()
-        }
-      })()
+      readingSupport = readingGuideFlow(out, state, d, sourceText)
     }
   }
-  const deps = variant === 'phase3-combined'
-    ? { selectProjections: m.selectGrammarAnalysisProjections, analyzeSyntax: m.analyzeSyntaxTrack, analyzeGrammar: async () => ({ success: false, error: 'not used (combined call)' }), now }
-    : isPhase3
-      ? { selectProjections: m.selectGrammarAnalysisProjections, analyzeSyntax: m.analyzeSyntaxTrack, analyzeGrammar: translator ? (o: any) => m.analyzeLearningSupportTrack({ ...o, translator }) : m.analyzeLearningSupportTrack, now }
-      : { selectProjections: m.selectGrammarAnalysisProjections, analyzeSyntax: m.analyzeSyntaxTrack, analyzeGrammar: m.analyzeGrammarTrack, now }
+  const deps = { selectProjections: m.selectGrammarAnalysisProjections, analyzeSyntax: m.analyzeSyntaxTrack, analyzeGrammar: translator ? (o: any) => m.analyzeLearningSupportTrack({ ...o, translator }) : m.analyzeLearningSupportTrack, now }
   await m.runAnalysisSession({ requestId: 1, sourceText, provider, model, temperature, dispatch, isCurrent: () => true, deps })
   if (readingSupport) await readingSupport
   out.marks.allDone = now()
-  if (variant !== 'phase3-combined') out.learning = presentLearning(state, out.display, sourceText, isPhase3)
+  out.learning = presentLearning(state, sourceText)
   delete out.display
   return out
 }
 
-/** Vocabulary + translation as the variant's panel shows them. */
-function presentLearning(state: any, d: any, sourceText: string, isPhase3: boolean) {
+/** Vocabulary + translation as the panel shows them. */
+function presentLearning(state: any, sourceText: string) {
   if (state.grammar.status !== 'ready') return { status: state.grammar.status, vocabulary: [], translation: null }
   const g = state.grammar.value
-  if (isPhase3 && typeof m.presentVocabulary === 'function') {
-    const vocabulary = m.presentVocabulary({ learning: g, session: state, syntaxValue: state.syntax.status === 'ready' ? state.syntax.value : null, sourceText })
-    return {
-      status: 'ready', schemaValid: g.meta?.schemaValid ?? null,
-      vocabulary: vocabulary.map((v: any) => ({ word: v.word, pos: v.partOfSpeechLabel ?? v.pos ?? null, meaning: v.contextualMeaning, tokenIds: v.grammar?.tokenIds ?? null, grammar: v.grammar ?? null })),
-      translation: g.analysis.referenceTranslation,
-    }
-  }
-  const grounded = m.groundVocabularyForDisplay(g.analysis.vocabulary, g.analysis.normalizedText, state.projection, sourceText)
+  const vocabulary = m.presentVocabulary({ learning: g, session: state, syntaxValue: state.syntax.status === 'ready' ? state.syntax.value : null, sourceText })
   return {
     status: 'ready', schemaValid: g.meta?.schemaValid ?? null,
-    vocabulary: grounded.map((v: any) => ({ word: v.word, pos: m.vocabularyPartOfSpeechLabel(v.partOfSpeech), meaning: v.contextualMeaning, tokenIds: null, grammar: null })),
+    translationSource: g.meta?.translationSource ?? null,
+    vocabulary: vocabulary.map((v: any) => ({ word: v.word, pos: v.partOfSpeechLabel ?? v.pos ?? null, meaning: v.contextualMeaning, tokenIds: v.grammar?.tokenIds ?? null, grammar: v.grammar ?? null })),
     translation: g.analysis.referenceTranslation,
   }
 }
 
-async function readingGuideFlow(out: any, state: any, d: any, sourceText: string, isPhase3: boolean) {
-  const targets = isPhase3 && typeof m.deriveReadingGuideRequest === 'function'
-    ? null
-    : m.deriveTreeReadingTargets(d.tree, d.analysisText, state.projection, sourceText)
+async function readingGuideFlow(out: any, state: any, d: any, sourceText: string) {
   try {
-    let outcome: any, shownTargets: any[], rgProjection: any
-    if (isPhase3 && typeof m.deriveReadingGuideRequest === 'function') {
-      const request = m.deriveReadingGuideRequest({ session: state, tree: d.tree, sourceText })
-      shownTargets = request.targets
-      rgProjection = request.projection
-      outcome = await m.getReadingGuide({ provider, model, temperature, ...request.params })
-    } else {
-      shownTargets = targets!
-      rgProjection = state.readingGuideProjection
-      outcome = await m.getReadingGuide({ provider, model, originalText: state.readingGuideProjection.text, sentenceCore: d.core, targets: shownTargets, temperature })
-    }
+    const request = m.deriveReadingGuideRequest({ session: state, tree: d.tree, sourceText })
+    const shownTargets: any[] = request.targets
+    const rgProjection = request.projection
+    const outcome: any = await m.getReadingGuide({ provider, model, temperature, ...request.params })
     out.marks.readingGuide = now()
     out.readingGuide = {
       status: outcome.success ? 'ready' : 'error',
       targets: shownTargets.map((t: any) => ({ targetId: t.targetId, role: t.role, displayText: t.displayText, syntax: t.syntax ?? null, componentNodeKeys: t.componentNodeKeys ?? null })),
       steps: outcome.success ? outcome.readingGuide.readingSteps : [],
       rawExpressions: outcome.success ? outcome.readingGuide.expressions.map((e: any) => ({ text: e.text, pattern: e.pattern })) : [],
-      expressions: outcome.success ? (m.prepareExpressionsForDisplay(m.filterExpressionsByParse ? m.filterExpressionsByParse(outcome.readingGuide.expressions, rgProjection, state.projection, state.syntax.status === 'ready' ? state.syntax.value : null) : outcome.readingGuide.expressions, undefined, rgProjection, sourceText) as any[]) : [],
+      expressions: outcome.success ? (m.prepareExpressionsForDisplay(m.filterExpressionsByParse(outcome.readingGuide.expressions, rgProjection, state.projection, state.syntax.status === 'ready' ? state.syntax.value : null), undefined, rgProjection, sourceText) as any[]) : [],
       invalidTargetIds: outcome.success ? outcome.invalidTargetIds : [],
       error: outcome.success ? null : outcome.error,
     }
@@ -247,16 +196,6 @@ async function readingGuideFlow(out: any, state: any, d: any, sourceText: string
     out.marks.readingGuide = now()
     out.readingGuide = { status: 'error', error: String((e as Error).message), targets: [], steps: [], expressions: [] }
   }
-}
-
-let combinedAdapter: any = null
-async function combinedFlow(out: any, state: any, d: any, sourceText: string) {
-  combinedAdapter ??= await import('./adapters/phase3-combined.ts')
-  const r = await combinedAdapter.runCombined({ m, provider, model, temperature, state, tree: d.tree, sourceText })
-  out.marks.learningData = now()
-  out.marks.readingGuide = out.marks.learningData
-  out.learning = r.learning
-  out.readingGuide = r.readingGuide
 }
 
 mkdirSync(path.dirname(outFile), { recursive: true })

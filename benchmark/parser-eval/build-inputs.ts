@@ -28,7 +28,7 @@ for (const c of cases) {
   const trimmed = m.trimSentenceForAnalysis(c.text)
   const analysis = m.projectSentenceForGrammarAnalysis(trimmed).text
   caseRows.push({ ...c, trimmed, analysis })
-  const e = byText.get(analysis) ?? { analysis, trimmed, ids: [], sets: [] }
+  const e = byText.get(analysis) ?? { analysis, trimmed, ids: [] as string[], sets: [] as string[] }
   e.ids.push(c.id); if (!e.sets.includes(c.set)) e.sets.push(c.set)
   byText.set(analysis, e)
 }

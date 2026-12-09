@@ -13,10 +13,12 @@
  * node --no-warnings benchmark/safety-eval/score-phase7.ts --runs base=a.jsonl,new=b.jsonl --out summary.json [--review review.md]
  */
 import { readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { PHASE7_CASES } from './cases-phase7.ts'
-// the same detector for every run (the product's Phase 7 list); --judge-src points at it
-const judgeSrc = process.argv.includes('--judge-src') ? process.argv[process.argv.indexOf('--judge-src') + 1] : 'F:/sugimoto/pgt-wt-phase7/src'
-const { containsSimplifiedChineseCharacters } = await import(new URL(`file:///${judgeSrc}/features/grammar/domain/japaneseLanguagePurity.ts`).href)
+// the same detector for every run (the product's list); --judge-src points at another src, default: this checkout's
+const judgeSrc = process.argv.includes('--judge-src') ? process.argv[process.argv.indexOf('--judge-src') + 1]! : fileURLToPath(new URL('../../src', import.meta.url))
+const { containsSimplifiedChineseCharacters } = await import(pathToFileURL(path.join(judgeSrc, 'features/grammar/domain/japaneseLanguagePurity.ts')).href)
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined }
 const runs = arg('runs')!.split(',').map((x) => { const [name, file] = x.split('='); return { name: name!, file: file! } })

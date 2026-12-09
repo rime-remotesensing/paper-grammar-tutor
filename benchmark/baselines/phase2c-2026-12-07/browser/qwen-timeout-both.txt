@@ -1,2 +1,0 @@
-phase2b {"skeleton":"absent","kind":null,"skeletonText":null,"tree":"none","vocabulary":"absent","expressions":"absent","translation":"absent","translationText":null,"english":null,"appError":"Could not reach Ollama: Failed to fetch","button":"解析する"}
-phase2c {"skeleton":"structure","kind":"完全な文（主節あり）","skeletonText":"SThe residual pattern（pattern）VremainedCstable型SVC","tree":"interactive","vocabulary":"error","expressions":"shown","translation":"error","translationText":"参考訳を作成できませんでした。 再試行","english":"The residual pattern remained stable.","appError":null,"button":"解析する"}
