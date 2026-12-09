@@ -1,0 +1,47 @@
+{
+ "a": "dev-main.json",
+ "b": "dev-p7l.json",
+ "totals": {
+  "a": {
+   "cases": 294,
+   "states": {
+    "structure": 293,
+    "validation-failed": 1
+   },
+   "treeWithheld": 0,
+   "missingTokens": 0,
+   "casesWithMissing": 0,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "groundingRejections": 0,
+   "treeNodes": 1666,
+   "clauseNodes": 177,
+   "readingTargets": 1429,
+   "productMsMedian": 0.25,
+   "productMsMax": 17.2
+  },
+  "b": {
+   "cases": 294,
+   "states": {
+    "structure": 293,
+    "validation-failed": 1
+   },
+   "treeWithheld": 0,
+   "missingTokens": 0,
+   "casesWithMissing": 0,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "groundingRejections": 0,
+   "treeNodes": 1666,
+   "clauseNodes": 177,
+   "readingTargets": 1429,
+   "productMsMedian": 0.24,
+   "productMsMax": 17.32
+  }
+ },
+ "changedCases": {
+  "vocabRole": 37
+ },
+ "skeletonChanged": 0,
+ "changed": []
+}

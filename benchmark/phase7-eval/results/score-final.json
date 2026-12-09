@@ -1,0 +1,135 @@
+{
+ "base": {
+  "cases": 24,
+  "learningReady": 24,
+  "rgReady": 24,
+  "translation": 24,
+  "vocabItems": 187,
+  "multiword": 53,
+  "boundaryMismatch": 0,
+  "expectExpr": {
+   "hit": 15,
+   "total": 23,
+   "missed": [
+    "p7f-not-only-verbs: not only",
+    "p7f-not-only-verbs: but also",
+    "p7f-makes-it-hard: makes it",
+    "p7f-makes-it-hard: slows down",
+    "p7f-due-to: due to",
+    "p7f-based-on-where: based on",
+    "p7f-neither-nor: neither",
+    "p7f-neither-nor: nor"
+   ]
+  },
+  "expectVocab": {
+   "hit": 2,
+   "total": 2,
+   "missed": []
+  },
+  "expectCompound": {
+   "hit": 5,
+   "total": 6,
+   "missed": [
+    "p7f-near-infrared: near-infrared (split)"
+   ]
+  },
+  "expectPos": {
+   "hit": 0,
+   "total": 0,
+   "missed": []
+  },
+  "targets": 179,
+  "notes": 99,
+  "expressions": 30,
+  "casesNoExpression": 3,
+  "leaks": 0,
+  "chinese": 2,
+  "mathCases": 3,
+  "mathKept": 0,
+  "learnMs": {
+   "p50": 3403.640900000002,
+   "p95": 5877.362899999993
+  },
+  "rgMs": {
+   "p50": 5790.165000000008,
+   "p95": 8657.646799999999
+  },
+  "allMs": {
+   "p50": 6038.079300000012,
+   "p95": 8978.858999999997
+  },
+  "promptTokens": {
+   "p50": 4667,
+   "p95": 4744
+  },
+  "outputTokens": {
+   "p50": 533,
+   "p95": 799
+  }
+ },
+ "p7h": {
+  "cases": 24,
+  "learningReady": 24,
+  "rgReady": 24,
+  "translation": 24,
+  "vocabItems": 187,
+  "multiword": 57,
+  "boundaryMismatch": 0,
+  "expectExpr": {
+   "hit": 18,
+   "total": 23,
+   "missed": [
+    "p7f-such-as: in conjunction with",
+    "p7f-makes-it-hard: makes it",
+    "p7f-makes-it-hard: slows down",
+    "p7f-swir-associated: associated with",
+    "p7f-models-fire-spread: as a function of"
+   ]
+  },
+  "expectVocab": {
+   "hit": 2,
+   "total": 2,
+   "missed": []
+  },
+  "expectCompound": {
+   "hit": 5,
+   "total": 6,
+   "missed": [
+    "p7f-swir-associated: shortwave infrared bands (absent)"
+   ]
+  },
+  "expectPos": {
+   "hit": 0,
+   "total": 0,
+   "missed": []
+  },
+  "targets": 179,
+  "notes": 108,
+  "expressions": 33,
+  "casesNoExpression": 2,
+  "leaks": 0,
+  "chinese": 1,
+  "mathCases": 3,
+  "mathKept": 1,
+  "learnMs": {
+   "p50": 4973.342799999984,
+   "p95": 10543.321200000002
+  },
+  "rgMs": {
+   "p50": 6015.905799999979,
+   "p95": 9912.63089999999
+  },
+  "allMs": {
+   "p50": 6538.699800000002,
+   "p95": 11302.022
+  },
+  "promptTokens": {
+   "p50": 6319,
+   "p95": 8266
+  },
+  "outputTokens": {
+   "p50": 582,
+   "p95": 1010
+  }
+ }
+}

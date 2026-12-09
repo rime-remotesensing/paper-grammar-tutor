@@ -1,0 +1,299 @@
+[
+ {
+  "id": "t-n01",
+  "text": "Land surface temperature was retrieved at 30 m resolution with an RMSE of 1.2 K.",
+  "plamo": "地表面温度は30 mの解像度で取得され、RMSEは1.2 Kであった。",
+  "ms": 146,
+  "qwen": "地表面温度は、1.2 K. の RMSE で 30 m 解像度で推定された。",
+  "qwenMs": 13859,
+  "chinese": false,
+  "terms": [
+   {
+    "term": "Land surface temperature",
+    "technical": true,
+    "ptText": "地表面温度",
+    "ptMs": 79,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": true,
+    "aMeaning": "地表面温度"
+   },
+   {
+    "term": "RMSE",
+    "technical": true,
+    "ptText": "RMSE",
+    "ptMs": 80,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": false,
+    "aMeaning": "平均二乗誤差"
+   }
+  ]
+ },
+ {
+  "id": "t-n02",
+  "text": "The posterior mean converges almost surely to the true parameter as $n \\to \\infty$.",
+  "plamo": "事後平均は $n \\to \\infty$ で真のパラメータにほとんど確実に収束する。",
+  "ms": 171,
+  "qwen": "後验均值は、$n \\to \\text{∞}$ のとき、真のパラメータに概収束する。",
+  "qwenMs": 4064,
+  "chinese": false,
+  "terms": [
+   {
+    "term": "posterior mean",
+    "technical": true,
+    "ptText": "事後平均",
+    "ptMs": 83,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": false,
+    "aMeaningOk": false,
+    "aMeaning": "後验均值"
+   },
+   {
+    "term": "almost surely",
+    "technical": true,
+    "ptText": "ほとんど確実に",
+    "ptMs": 100,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": true,
+    "aMeaning": "概収束する"
+   }
+  ]
+ },
+ {
+  "id": "t-n03",
+  "text": "The company plans to expand its market share by 15% next year.",
+  "plamo": "同社は来年、市場シェアを15%拡大する計画だ。",
+  "ms": 127,
+  "qwen": "会社は来年、市場占有率を15%拡大する計画である。",
+  "qwenMs": 1626,
+  "chinese": false,
+  "terms": [
+   {
+    "term": "share",
+    "technical": false,
+    "ptText": "シェア",
+    "ptMs": 85,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": true,
+    "aMeaning": "市場占有率"
+   }
+  ]
+ },
+ {
+  "id": "t-n04",
+  "text": "Leaf area index (LAI) decreased by 40% after the fire.",
+  "plamo": "火災後、葉面積指数（LAI）は40%減少した。",
+  "ms": 130,
+  "qwen": "葉面積指数（LAI）は火災後40パーセント減少しました。",
+  "qwenMs": 1923,
+  "chinese": false,
+  "terms": [
+   {
+    "term": "Leaf area index",
+    "technical": true,
+    "ptText": "葉面積指数",
+    "ptMs": 83,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": true,
+    "aMeaning": "葉面積指数（LAI）"
+   }
+  ]
+ },
+ {
+  "id": "t-n05",
+  "text": "The yield strength of the steel was 355 MPa at room temperature.",
+  "plamo": "鋼の降伏強度は、室温で355 MPaであった。",
+  "ms": 131,
+  "qwen": "鋼の屈服強度は室温での値が355 MPaであった。",
+  "qwenMs": 1766,
+  "chinese": false,
+  "terms": [
+   {
+    "term": "yield strength",
+    "technical": true,
+    "ptText": "降伏強度",
+    "ptMs": 79,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": false,
+    "aMeaningOk": false,
+    "aMeaning": "屈服強度"
+   }
+  ]
+ },
+ {
+  "id": "t-n06",
+  "text": "We apply dropout with a rate of 0.5 to reduce overfitting.",
+  "plamo": "過学習を抑えるため、ドロップアウトを0.5の率で適用します。",
+  "ms": 119,
+  "qwen": "0.5の率でドロップアウトを適用して過学習を減少させます。",
+  "qwenMs": 1616,
+  "chinese": false,
+  "terms": [
+   {
+    "term": "dropout",
+    "technical": true,
+    "ptText": "ドロップアウト",
+    "ptMs": 85,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": true,
+    "aMeaning": "ドロップアウト"
+   },
+   {
+    "term": "overfitting",
+    "technical": true,
+    "ptText": "過学習",
+    "ptMs": 75,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": true,
+    "aMeaning": "過学習"
+   }
+  ]
+ },
+ {
+  "id": "t-n07",
+  "text": "The kernel of the linear map is trivial, so the map is injective.",
+  "plamo": "線形写像の核は自明であるため、この写像は単射である。",
+  "ms": 140,
+  "qwen": "線形写像の核が平凡であるから、その写像是単射である。",
+  "qwenMs": 2387,
+  "chinese": false,
+  "terms": [
+   {
+    "term": "kernel",
+    "technical": true,
+    "ptText": "核",
+    "ptMs": 67,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": true,
+    "aMeaning": "核（線形写像の核）"
+   },
+   {
+    "term": "injective",
+    "technical": true,
+    "ptText": "単射",
+    "ptMs": 81,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": true,
+    "aMeaning": "単射の"
+   }
+  ]
+ },
+ {
+  "id": "t-n08",
+  "text": "She took a seat near the window to read the report.",
+  "plamo": "彼女は報告書を読むために窓の近くに座った。",
+  "ms": 94,
+  "qwen": "彼女は窓近くに席を取り、報告書を読んだ。",
+  "qwenMs": 1501,
+  "chinese": false,
+  "terms": [
+   {
+    "term": "seat",
+    "technical": false,
+    "ptText": "席",
+    "ptMs": 66,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": true,
+    "aMeaning": "席"
+   }
+  ]
+ },
+ {
+  "id": "t-n09",
+  "text": "Soil moisture observations were assimilated into the land surface model every 6 h.",
+  "plamo": "土壌水分観測値は、6時間ごとに地表面モデルに同化された。",
+  "ms": 113,
+  "qwen": "土壌水分観測は、地表面モデルに6時間ごとに吸収される。",
+  "qwenMs": 1981,
+  "chinese": false,
+  "terms": [
+   {
+    "term": "Soil moisture",
+    "technical": true,
+    "ptText": "土壌水分",
+    "ptMs": 59,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": true,
+    "aMeaning": "土壌水分観測"
+   },
+   {
+    "term": "assimilated",
+    "technical": true,
+    "ptText": "同化された",
+    "ptMs": 61,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": false,
+    "aMeaningOk": false,
+    "aMeaning": "吸収される（モデルに取り込む）"
+   },
+   {
+    "term": "land surface model",
+    "technical": true,
+    "ptText": "地表面モデル",
+    "ptMs": 64,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": true,
+    "aMeaning": "地表面モデル"
+   }
+  ]
+ },
+ {
+  "id": "t-n10",
+  "text": "The confidence interval does not contain zero, so the effect is significant at the 5% level.",
+  "plamo": "信頼区間に0が含まれていないため、効果は5%水準で有意である。",
+  "ms": 113,
+  "qwen": "信頼区間にゼロが含まれていないので、効果は5％のレベルで有意です。",
+  "qwenMs": 2352,
+  "chinese": false,
+  "terms": [
+   {
+    "term": "confidence interval",
+    "technical": true,
+    "ptText": "信頼区間",
+    "ptMs": 60,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": true,
+    "aMeaning": "信頼区間"
+   },
+   {
+    "term": "significant",
+    "technical": true,
+    "ptText": "有意",
+    "ptMs": 50,
+    "translationOk": true,
+    "ptOk": true,
+    "aTranslationOk": true,
+    "aMeaningOk": true,
+    "aMeaning": "有意な"
+   }
+  ]
+ }
+]

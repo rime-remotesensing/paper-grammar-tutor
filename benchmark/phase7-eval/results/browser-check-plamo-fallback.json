@@ -1,0 +1,59 @@
+[
+ {
+  "id": "regret-bounded",
+  "readyMs": 5184,
+  "normal": {
+   "vocabulary": [
+    "mild assumptions 名詞句・専門用語 やさしい仮定 文中の働き：前置詞の目的語（動詞・文を修飾）",
+    "cumulative regret 名詞句・専門用語 累積後悔 文中の働き：主語",
+    "proposed algorithm 名詞句・専門用語 提案されたアルゴリズム 文中の働き：前置詞の目的語（名詞を修飾）",
+    "bounded 過去分詞・受動態 制限される 文中の働き：述語（文の中心）"
+   ],
+   "translation": "やさしい仮定の下では、提案されたアルゴリズムの累積後悔は \n𝑂\n(\n𝑇\n)\nO(\nT\n\t​\n\n) で制限される。\n\n翻訳モデル: qwen2.5:7b-instruct（PLaMo 3 Translateを利用できなかったため自動で切り替えました）",
+   "expressions": "表現・語法 この文には特に取り上げる表現・語法はありません。",
+   "footerLinks": [
+    "Source -> https://github.com/rime-remotesensing/paper-grammar-tutor",
+    "License -> https://github.com/rime-remotesensing/paper-grammar-tutor/blob/main/LICENSE",
+    "Built with PLaMo -> https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF",
+    "PLaMo License -> https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF/blob/main/LICENSE/ja"
+   ],
+   "rowFound": true,
+   "readingNote": "選択した部分の読み方 Under mild assumptions 前提条件がやや緩和されている下で、この表現は全体として「前提条件の下」を意味します。",
+   "noteHtml": "前提条件がやや緩和されている下で、この表現は全体として「前提条件の下」を意味します。",
+   "noteProp": "\"前提条件がやや緩和されている下で、この表現は全体として「前提条件の下」を意味します。\"",
+   "noteFiber": {
+    "keyFound": true,
+    "childrenType": "object",
+    "childType": "Rv"
+   },
+   "cardHtml": "<div class=\"tree-reading-context\" aria-live=\"polite\"><h3>選択した部分の読み方</h3><ol class=\"reading-steps contextual-cards\"><li class=\"is-active\"><p class=\"card-title\">Under mild assumptions</p><p>前提条件がやや緩和されている下で、この表現は全体として「前提条件の下」を意味します。</p></li></ol></div>",
+   "rawLatexInNote": false,
+   "rawLatexVisible": false,
+   "chineseVisible": false
+  },
+  "floating": {
+   "vocabulary": [
+    "mild assumptions 名詞句・専門用語 やさしい仮定 文中の働き：前置詞の目的語（動詞・文を修飾）",
+    "cumulative regret 名詞句・専門用語 累積後悔 文中の働き：主語",
+    "proposed algorithm 名詞句・専門用語 提案されたアルゴリズム 文中の働き：前置詞の目的語（名詞を修飾）",
+    "bounded 過去分詞・受動態 制限される 文中の働き：述語（文の中心）"
+   ],
+   "translation": "やさしい仮定の下では、提案されたアルゴリズムの累積後悔は \n𝑂\n(\n𝑇\n)\nO(\nT\n\t​\n\n) で制限される。\n\n翻訳モデル: qwen2.5:7b-instruct（PLaMo 3 Translateを利用できなかったため自動で切り替えました）",
+   "expressions": "表現・語法 この文には特に取り上げる表現・語法はありません。",
+   "footerLinks": [],
+   "rowFound": true,
+   "readingNote": "選択した部分の読み方 Under mild assumptions 前提条件がやや緩和されている下で、この表現は全体として「前提条件の下」を意味します。",
+   "noteHtml": "前提条件がやや緩和されている下で、この表現は全体として「前提条件の下」を意味します。",
+   "noteProp": "\"前提条件がやや緩和されている下で、この表現は全体として「前提条件の下」を意味します。\"",
+   "noteFiber": {
+    "keyFound": true,
+    "childrenType": "object",
+    "childType": "Rv"
+   },
+   "cardHtml": "<div class=\"tree-reading-context\" aria-live=\"polite\"><h3>選択した部分の読み方</h3><ol class=\"reading-steps contextual-cards\"><li class=\"is-active\"><p class=\"card-title\">Under mild assumptions</p><p>前提条件がやや緩和されている下で、この表現は全体として「前提条件の下」を意味します。</p></li></ol></div>",
+   "rawLatexInNote": false,
+   "rawLatexVisible": false,
+   "chineseVisible": false
+  }
+ }
+]

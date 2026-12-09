@@ -1,0 +1,288 @@
+[
+ {
+  "id": "associated-with",
+  "readyMs": 6961,
+  "normal": {
+   "vocabulary": [
+    "However 副詞 しかし 文中の働き：修飾語",
+    "uncertainty 名詞・専門用語 不確実性 文中の働き：主語",
+    "associated 過去分詞・名詞を後ろから修飾 関連する 文中の働き：述語 節の働き：過去分詞句（名詞を修飾）の述語。節全体で名詞「uncertainty」を修飾",
+    "burned area estimation 名詞句・専門用語 焼失面積の推定 文中の働き：前置詞の目的語（動詞・文を修飾）（過去分詞句の中）",
+    "remains 動詞 依然として存在する 文中の働き：述語（文の中心）",
+    "large 形容詞 大きい 文中の働き：補語",
+    "tropical regions 名詞句・専門用語 熱帯地域 文中の働き：前置詞の目的語（動詞・文を修飾）"
+   ],
+   "translation": "しかしながら、熱帯地域においては、焼失面積の推定に伴う不確実性が依然として大きい。",
+   "expressions": "表現・語法 be associated with ~ 〜に関連している burned area estimationと不確実性を結びつける。 associated with",
+   "rowFound": true,
+   "readingNote": "選択した部分の読み方 associated with burned area estimation burned area estimationと関連付けられたという過去分詞の句が、uncertaintyを修飾します。この部分は「burned area estimationに関連付けられている」と読みます。",
+   "noteHtml": "burned area estimationと関連付けられたという過去分詞の句が、uncertaintyを修飾します。この部分は「burned area estimationに関連付けられている」と読みます。",
+   "noteProp": "\"burned area estimationと関連付けられたという過去分詞の句が、uncertaintyを修飾します。この部分は「burned area estimationに関連付けられている」と読みます。\"",
+   "noteFiber": {
+    "keyFound": true,
+    "childrenType": "object",
+    "childType": "Rv"
+   },
+   "cardHtml": "<div class=\"tree-reading-context\" aria-live=\"polite\"><h3>選択した部分の読み方</h3><ol class=\"reading-steps contextual-cards\"><li class=\"is-active\"><p class=\"card-title\">associated with burned area estimation</p><p>burned area estimationと関連付けられたという過去分詞の句が、uncertaintyを修飾します。この部分は「burned area estimationに関連付けられている」と読みます。</p></li></ol></div>",
+   "rawLatexInNote": false,
+   "rawLatexVisible": false,
+   "chineseVisible": false
+  },
+  "floating": {
+   "vocabulary": [
+    "However 副詞 しかし 文中の働き：修飾語",
+    "uncertainty 名詞・専門用語 不確実性 文中の働き：主語",
+    "associated 過去分詞・名詞を後ろから修飾 関連する 文中の働き：述語 節の働き：過去分詞句（名詞を修飾）の述語。節全体で名詞「uncertainty」を修飾",
+    "burned area estimation 名詞句・専門用語 焼失面積の推定 文中の働き：前置詞の目的語（動詞・文を修飾）（過去分詞句の中）",
+    "remains 動詞 依然として存在する 文中の働き：述語（文の中心）",
+    "large 形容詞 大きい 文中の働き：補語",
+    "tropical regions 名詞句・専門用語 熱帯地域 文中の働き：前置詞の目的語（動詞・文を修飾）"
+   ],
+   "translation": "しかしながら、熱帯地域においては、焼失面積の推定に伴う不確実性が依然として大きい。",
+   "expressions": "表現・語法 be associated with ~ 〜に関連している burned area estimationと不確実性を結びつける。 associated with",
+   "rowFound": true,
+   "readingNote": "選択した部分の読み方 associated with burned area estimation burned area estimationと関連付けられたという過去分詞の句が、uncertaintyを修飾します。この部分は「burned area estimationに関連付けられている」と読みます。",
+   "noteHtml": "burned area estimationと関連付けられたという過去分詞の句が、uncertaintyを修飾します。この部分は「burned area estimationに関連付けられている」と読みます。",
+   "noteProp": "\"burned area estimationと関連付けられたという過去分詞の句が、uncertaintyを修飾します。この部分は「burned area estimationに関連付けられている」と読みます。\"",
+   "noteFiber": {
+    "keyFound": true,
+    "childrenType": "object",
+    "childType": "Rv"
+   },
+   "cardHtml": "<div class=\"tree-reading-context\" aria-live=\"polite\"><h3>選択した部分の読み方</h3><ol class=\"reading-steps contextual-cards\"><li class=\"is-active\"><p class=\"card-title\">associated with burned area estimation</p><p>burned area estimationと関連付けられたという過去分詞の句が、uncertaintyを修飾します。この部分は「burned area estimationに関連付けられている」と読みます。</p></li></ol></div>",
+   "rawLatexInNote": false,
+   "rawLatexVisible": false,
+   "chineseVisible": false
+  }
+ },
+ {
+  "id": "models-verb",
+  "readyMs": 10469,
+  "normal": {
+   "vocabulary": [
+    "proposed framework 名詞句・専門用語 提案フレームワーク 文中の働き：主語",
+    "models 動詞 モデル化する 文中の働き：述語（文の中心）",
+    "temporal dynamics 名詞句・専門用語 時間的ダイナミクス 文中の働き：目的語",
+    "burned area 名詞句・専門用語 焼失面積 文中の働き：前置詞の目的語（名詞を修飾）",
+    "using 現在分詞・分詞構文 を用いて 文中の働き：述語 節の働き：分詞構文（副詞的）の述語。節全体で「models」を修飾",
+    "recurrent network 名詞句・専門用語 リカレントネットワーク 文中の働き：目的語（現在分詞句の中）"
+   ],
+   "translation": "提案するフレームワークでは、リカレントネットワークを用いて焼失面積の時間的動態をモデル化する。",
+   "expressions": "表現・語法 be used in + network 〜を使用して フレームワークが特定のネットワークを用いて動作することを示す定型表現。 using a recurrent network",
+   "rowFound": true,
+   "readingNote": "選択した部分の読み方 the temporal dynamics 「the temporal dynamics of burned area」という名詞句は、目的語として読みます。この部分は「burned area」を修飾します。",
+   "noteHtml": "「the temporal dynamics of burned area」という名詞句は、目的語として読みます。この部分は「burned area」を修飾します。",
+   "noteProp": "\"「the temporal dynamics of burned area」という名詞句は、目的語として読みます。この部分は「burned area」を修飾します。\"",
+   "noteFiber": {
+    "keyFound": true,
+    "childrenType": "object",
+    "childType": "Rv"
+   },
+   "cardHtml": "<div class=\"tree-reading-context\" aria-live=\"polite\"><h3>選択した部分の読み方</h3><ol class=\"reading-steps contextual-cards\"><li class=\"is-active\"><p class=\"card-title\">the temporal dynamics</p><p>「the temporal dynamics of burned area」という名詞句は、目的語として読みます。この部分は「burned area」を修飾します。</p></li></ol></div>",
+   "rawLatexInNote": false,
+   "rawLatexVisible": false,
+   "chineseVisible": false
+  },
+  "floating": {
+   "vocabulary": [
+    "proposed framework 名詞句・専門用語 提案フレームワーク 文中の働き：主語",
+    "models 動詞 モデル化する 文中の働き：述語（文の中心）",
+    "temporal dynamics 名詞句・専門用語 時間的ダイナミクス 文中の働き：目的語",
+    "burned area 名詞句・専門用語 焼失面積 文中の働き：前置詞の目的語（名詞を修飾）",
+    "using 現在分詞・分詞構文 を用いて 文中の働き：述語 節の働き：分詞構文（副詞的）の述語。節全体で「models」を修飾",
+    "recurrent network 名詞句・専門用語 リカレントネットワーク 文中の働き：目的語（現在分詞句の中）"
+   ],
+   "translation": "提案するフレームワークでは、リカレントネットワークを用いて焼失面積の時間的動態をモデル化する。",
+   "expressions": "表現・語法 be used in + network 〜を使用して フレームワークが特定のネットワークを用いて動作することを示す定型表現。 using a recurrent network",
+   "rowFound": true,
+   "readingNote": "選択した部分の読み方 the temporal dynamics 「the temporal dynamics of burned area」という名詞句は、目的語として読みます。この部分は「burned area」を修飾します。",
+   "noteHtml": "「the temporal dynamics of burned area」という名詞句は、目的語として読みます。この部分は「burned area」を修飾します。",
+   "noteProp": "\"「the temporal dynamics of burned area」という名詞句は、目的語として読みます。この部分は「burned area」を修飾します。\"",
+   "noteFiber": {
+    "keyFound": true,
+    "childrenType": "object",
+    "childType": "Rv"
+   },
+   "cardHtml": "<div class=\"tree-reading-context\" aria-live=\"polite\"><h3>選択した部分の読み方</h3><ol class=\"reading-steps contextual-cards\"><li class=\"is-active\"><p class=\"card-title\">the temporal dynamics</p><p>「the temporal dynamics of burned area」という名詞句は、目的語として読みます。この部分は「burned area」を修飾します。</p></li></ol></div>",
+   "rawLatexInNote": false,
+   "rawLatexVisible": false,
+   "chineseVisible": false
+  }
+ },
+ {
+  "id": "ndvi-math",
+  "readyMs": 9654,
+  "normal": {
+   "vocabulary": [
+    "normalized difference vegetation index (NDVI) 名詞句・専門用語 正規化差分植生指数（NDVI） 文中の働き：主語",
+    "calculated 過去分詞・受動態 計算される 文中の働き：述語（文の中心）",
+    "where 副詞 ここで、…を表す 文中の働き：修飾語（関係節の中）",
+    "represent 動詞 表す 文中の働き：述語 節の働き：関係節の述語。節全体で名詞「数式」を修飾",
+    "reflectance 名詞・専門用語 反射率 文中の働き：目的語（関係節の中）",
+    "near-infrared 形容詞句・専門用語 近赤外 文中の働き：名詞を前から修飾（関係節の中）",
+    "red 形容詞 赤色の 文中の働き：名詞を前から修飾（「infrared」と並列）（関係節の中）",
+    "bands 名詞・専門用語 バンド 文中の働き：前置詞の目的語（名詞を修飾）（関係節の中）",
+    "respectively 副詞 それぞれ 文中の働き：修飾語（関係節の中）"
+   ],
+   "translation": "正規化差分植生指数（NDVI）は[式]として算出され、ここで\n𝜌\nN\nI\nR\nρ\nNIR\n\t​\n\nおよび\n𝜌\nR\ne\nd\nρ\nRed\n\t​\n\nはそれぞれ近赤外帯および赤外帯における反射率を表す。",
+   "expressions": "表現・語法 be calculated as ~ 〜として計算される 公式や方法を説明する。 is calculated as where X is Y X は Y を表す 符号の意味を説明する。 where 𝜌 N I R ρ NIR ​ and 𝜌 R e d ρ Red ​ represent",
+   "rowFound": true,
+   "readingNote": "選択した部分の読み方 where 𝜌 N I R ρ NIR ​ and 𝜌 R e d ρ Red ​ represent the reflectance in the near-infrared and red bands, respectively 「where 𝜌 N I R ρ NIR ​ and 𝜌 R e d ρ Red ​ represent」と読む。この並列句は、 𝜌 N I R ρ NIR ​ と 𝜌 R e d ρ Red ​ の両方を一つの文で結びつける。",
+   "noteHtml": "「where <span class=\"math-inline\">[K]<span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:0.625em;vertical-align:-0.1944em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">ρ</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\"><span class=\"mord mathrm mtight\">NIR</span></span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span></span> and <span class=\"math-inline\">[K]<span class=\"katex-html\" aria",
+   "noteProp": "\"「where $\\\\rho_{\\\\mathrm{NIR}}$ and $\\\\rho_{\\\\mathrm{Red}}$ represent」と読む。この並列句は、$\\\\rho_{\\\\mathrm{NIR}}$ と $\\\\rho_{\\\\mathrm{Red}}$ の両方を一つの文で結びつける。\"",
+   "noteFiber": {
+    "keyFound": true,
+    "childrenType": "object",
+    "childType": "Rv"
+   },
+   "cardHtml": "<div class=\"tree-reading-context\" aria-live=\"polite\"><h3>選択した部分の読み方</h3><ol class=\"reading-steps contextual-cards\"><li class=\"is-active\"><p class=\"card-title\">where <span class=\"math-inline\">[K][H]</span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span></span> and <span class=\"math-inline\">[K][H]</span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span></span> represent the reflectance in the near-infrared and red bands, respectively</p><p>「where <span class=\"math-inline\">[K][H]</span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span></span> and <span class=\"math-inline\">[K][H]</span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span></span> represent」と読む。この並列句は、<span class=\"math-inline\">[K][H]</span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span></span> と <span class=\"math-inline\">[K][H]</span></span></span><sp",
+   "rawLatexInNote": false,
+   "rawLatexVisible": false,
+   "chineseVisible": false
+  },
+  "floating": {
+   "vocabulary": [
+    "normalized difference vegetation index (NDVI) 名詞句・専門用語 正規化差分植生指数（NDVI） 文中の働き：主語",
+    "calculated 過去分詞・受動態 計算される 文中の働き：述語（文の中心）",
+    "where 副詞 ここで、…を表す 文中の働き：修飾語（関係節の中）",
+    "represent 動詞 表す 文中の働き：述語 節の働き：関係節の述語。節全体で名詞「数式」を修飾",
+    "reflectance 名詞・専門用語 反射率 文中の働き：目的語（関係節の中）",
+    "near-infrared 形容詞句・専門用語 近赤外 文中の働き：名詞を前から修飾（関係節の中）",
+    "red 形容詞 赤色の 文中の働き：名詞を前から修飾（「infrared」と並列）（関係節の中）",
+    "bands 名詞・専門用語 バンド 文中の働き：前置詞の目的語（名詞を修飾）（関係節の中）",
+    "respectively 副詞 それぞれ 文中の働き：修飾語（関係節の中）"
+   ],
+   "translation": "正規化差分植生指数（NDVI）は[式]として算出され、ここで\n𝜌\nN\nI\nR\nρ\nNIR\n\t​\n\nおよび\n𝜌\nR\ne\nd\nρ\nRed\n\t​\n\nはそれぞれ近赤外帯および赤外帯における反射率を表す。",
+   "expressions": "表現・語法 be calculated as ~ 〜として計算される 公式や方法を説明する。 is calculated as where X is Y X は Y を表す 符号の意味を説明する。 where 𝜌 N I R ρ NIR ​ and 𝜌 R e d ρ Red ​ represent",
+   "rowFound": true,
+   "readingNote": "選択した部分の読み方 where 𝜌 N I R ρ NIR ​ and 𝜌 R e d ρ Red ​ represent the reflectance in the near-infrared and red bands, respectively 「where 𝜌 N I R ρ NIR ​ and 𝜌 R e d ρ Red ​ represent」と読む。この並列句は、 𝜌 N I R ρ NIR ​ と 𝜌 R e d ρ Red ​ の両方を一つの文で結びつける。",
+   "noteHtml": "「where <span class=\"math-inline\">[K]<span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:0.625em;vertical-align:-0.1944em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">ρ</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\"><span class=\"mord mathrm mtight\">NIR</span></span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span></span> and <span class=\"math-inline\">[K]<span class=\"katex-html\" aria",
+   "noteProp": "\"「where $\\\\rho_{\\\\mathrm{NIR}}$ and $\\\\rho_{\\\\mathrm{Red}}$ represent」と読む。この並列句は、$\\\\rho_{\\\\mathrm{NIR}}$ と $\\\\rho_{\\\\mathrm{Red}}$ の両方を一つの文で結びつける。\"",
+   "noteFiber": {
+    "keyFound": true,
+    "childrenType": "object",
+    "childType": "Rv"
+   },
+   "cardHtml": "<div class=\"tree-reading-context\" aria-live=\"polite\"><h3>選択した部分の読み方</h3><ol class=\"reading-steps contextual-cards\"><li class=\"is-active\"><p class=\"card-title\">where <span class=\"math-inline\">[K][H]</span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span></span> and <span class=\"math-inline\">[K][H]</span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span></span> represent the reflectance in the near-infrared and red bands, respectively</p><p>「where <span class=\"math-inline\">[K][H]</span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span></span> and <span class=\"math-inline\">[K][H]</span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span></span> represent」と読む。この並列句は、<span class=\"math-inline\">[K][H]</span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span></span> と <span class=\"math-inline\">[K][H]</span></span></span><sp",
+   "rawLatexInNote": false,
+   "rawLatexVisible": false,
+   "chineseVisible": false
+  }
+ },
+ {
+  "id": "although-short-lived",
+  "readyMs": 14807,
+  "normal": {
+   "vocabulary": [
+    "biomass burning 複合名詞・専門用語 バイオマス燃焼 文中の働き：主語（副詞節の中）",
+    "contributes 動詞 寄与する 文中の働き：述語 節の働き：副詞節（従属節）の述語。節全体で「overlooked」を修飾",
+    "substantially 副詞 著しく 文中の働き：修飾語（副詞節の中）",
+    "global carbon emissions 名詞句・専門用語 世界の炭素排出量 文中の働き：前置詞の目的語（動詞・文を修飾）（副詞節の中）",
+    "small 形容詞 小さな 文中の働き：名詞を前から修飾",
+    "short-lived 複合形容詞 短命な 文中の働き：名詞を前から修飾（「small」と並列）",
+    "fires 名詞・専門用語 火災 文中の働き：主語",
+    "often 副詞 しばしば 文中の働き：修飾語",
+    "overlooked 過去分詞・受動態 見落とされる 文中の働き：述語（文の中心）",
+    "limited 形容詞 限られた 文中の働き：名詞を前から修飾",
+    "spatial 形容詞 空間的な 文中の働き：名詞を前から修飾",
+    "temporal 形容詞 時間的な 文中の働き：名詞を前から修飾（「spatial」と並列）"
+   ],
+   "translation": "バイオマス燃焼は地球規模の炭素排出量に大きく寄与しているものの、衛星観測の空間的・時間的分解能が限られているため、小規模で短期間の火災は見落とされがちである。",
+   "expressions": "表現・語法 although ~ 〜にもかかわらず 譲歩の観点から始まる節を結びつける。 Although because of ~ 〜のために 述語の理由を示す固定表現。 because of",
+   "rowFound": true,
+   "readingNote": "選択した部分の読み方 small and short-lived fires 「small and short-lived fires」と「are often overlooked」は協調関係にある。短命で小さな火災と見落とされることが協調関係で結ばれている。",
+   "noteHtml": "「small and short-lived fires」と「are often overlooked」は協調関係にある。短命で小さな火災と見落とされることが協調関係で結ばれている。",
+   "noteProp": "\"「small and short-lived fires」と「are often overlooked」は協調関係にある。短命で小さな火災と見落とされることが協調関係で結ばれている。\"",
+   "noteFiber": {
+    "keyFound": true,
+    "childrenType": "object",
+    "childType": "Rv"
+   },
+   "cardHtml": "<div class=\"tree-reading-context\" aria-live=\"polite\"><h3>選択した部分の読み方</h3><ol class=\"reading-steps contextual-cards\"><li class=\"is-active\"><p class=\"card-title\">small and short-lived fires</p><p>「small and short-lived fires」と「are often overlooked」は協調関係にある。短命で小さな火災と見落とされることが協調関係で結ばれている。</p></li></ol></div>",
+   "rawLatexInNote": false,
+   "rawLatexVisible": false,
+   "chineseVisible": false
+  },
+  "floating": {
+   "vocabulary": [
+    "biomass burning 複合名詞・専門用語 バイオマス燃焼 文中の働き：主語（副詞節の中）",
+    "contributes 動詞 寄与する 文中の働き：述語 節の働き：副詞節（従属節）の述語。節全体で「overlooked」を修飾",
+    "substantially 副詞 著しく 文中の働き：修飾語（副詞節の中）",
+    "global carbon emissions 名詞句・専門用語 世界の炭素排出量 文中の働き：前置詞の目的語（動詞・文を修飾）（副詞節の中）",
+    "small 形容詞 小さな 文中の働き：名詞を前から修飾",
+    "short-lived 複合形容詞 短命な 文中の働き：名詞を前から修飾（「small」と並列）",
+    "fires 名詞・専門用語 火災 文中の働き：主語",
+    "often 副詞 しばしば 文中の働き：修飾語",
+    "overlooked 過去分詞・受動態 見落とされる 文中の働き：述語（文の中心）",
+    "limited 形容詞 限られた 文中の働き：名詞を前から修飾",
+    "spatial 形容詞 空間的な 文中の働き：名詞を前から修飾",
+    "temporal 形容詞 時間的な 文中の働き：名詞を前から修飾（「spatial」と並列）"
+   ],
+   "translation": "バイオマス燃焼は地球規模の炭素排出量に大きく寄与しているものの、衛星観測の空間的・時間的分解能が限られているため、小規模で短期間の火災は見落とされがちである。",
+   "expressions": "表現・語法 although ~ 〜にもかかわらず 譲歩の観点から始まる節を結びつける。 Although because of ~ 〜のために 述語の理由を示す固定表現。 because of",
+   "rowFound": true,
+   "readingNote": "選択した部分の読み方 small and short-lived fires 「small and short-lived fires」と「are often overlooked」は協調関係にある。短命で小さな火災と見落とされることが協調関係で結ばれている。",
+   "noteHtml": "「small and short-lived fires」と「are often overlooked」は協調関係にある。短命で小さな火災と見落とされることが協調関係で結ばれている。",
+   "noteProp": "\"「small and short-lived fires」と「are often overlooked」は協調関係にある。短命で小さな火災と見落とされることが協調関係で結ばれている。\"",
+   "noteFiber": {
+    "keyFound": true,
+    "childrenType": "object",
+    "childType": "Rv"
+   },
+   "cardHtml": "<div class=\"tree-reading-context\" aria-live=\"polite\"><h3>選択した部分の読み方</h3><ol class=\"reading-steps contextual-cards\"><li class=\"is-active\"><p class=\"card-title\">small and short-lived fires</p><p>「small and short-lived fires」と「are often overlooked」は協調関係にある。短命で小さな火災と見落とされることが協調関係で結ばれている。</p></li></ol></div>",
+   "rawLatexInNote": false,
+   "rawLatexVisible": false,
+   "chineseVisible": false
+  }
+ },
+ {
+  "id": "regret-bounded",
+  "readyMs": 5801,
+  "normal": {
+   "vocabulary": [
+    "mild assumptions 名詞句・専門用語 緩やかな仮定 文中の働き：前置詞の目的語（動詞・文を修飾）",
+    "cumulative regret 名詞句・専門用語 累積リグレット 文中の働き：主語",
+    "proposed algorithm 名詞句・専門用語 提案アルゴリズム 文中の働き：前置詞の目的語（名詞を修飾）",
+    "bounded 過去分詞・受動態 制限される 文中の働き：述語（文の中心）"
+   ],
+   "translation": "緩やかな仮定の下では、提案アルゴリズムの累積リグレットは \n𝑂\n(\n𝑇\n)\nO(\nT\n\t​\n\n) で抑えられる。",
+   "expressions": "表現・語法 be bounded by ~ 〜によって制限される 述語「は制限される」の右側に付属する定型表現。 is bounded by",
+   "rowFound": true,
+   "readingNote": "選択した部分の読み方 Under mild assumptions 前提条件が緩和されているという状況を示す前置詞句。この文では「緩和された前提条件の下で」と読みます。",
+   "noteHtml": "前提条件が緩和されているという状況を示す前置詞句。この文では「緩和された前提条件の下で」と読みます。",
+   "noteProp": "\"前提条件が緩和されているという状況を示す前置詞句。この文では「緩和された前提条件の下で」と読みます。\"",
+   "noteFiber": {
+    "keyFound": true,
+    "childrenType": "object",
+    "childType": "Rv"
+   },
+   "cardHtml": "<div class=\"tree-reading-context\" aria-live=\"polite\"><h3>選択した部分の読み方</h3><ol class=\"reading-steps contextual-cards\"><li class=\"is-active\"><p class=\"card-title\">Under mild assumptions</p><p>前提条件が緩和されているという状況を示す前置詞句。この文では「緩和された前提条件の下で」と読みます。</p></li></ol></div>",
+   "rawLatexInNote": false,
+   "rawLatexVisible": false,
+   "chineseVisible": false
+  },
+  "floating": {
+   "vocabulary": [
+    "mild assumptions 名詞句・専門用語 緩やかな仮定 文中の働き：前置詞の目的語（動詞・文を修飾）",
+    "cumulative regret 名詞句・専門用語 累積リグレット 文中の働き：主語",
+    "proposed algorithm 名詞句・専門用語 提案アルゴリズム 文中の働き：前置詞の目的語（名詞を修飾）",
+    "bounded 過去分詞・受動態 制限される 文中の働き：述語（文の中心）"
+   ],
+   "translation": "緩やかな仮定の下では、提案アルゴリズムの累積リグレットは \n𝑂\n(\n𝑇\n)\nO(\nT\n\t​\n\n) で抑えられる。",
+   "expressions": "表現・語法 be bounded by ~ 〜によって制限される 述語「は制限される」の右側に付属する定型表現。 is bounded by",
+   "rowFound": true,
+   "readingNote": "選択した部分の読み方 Under mild assumptions 前提条件が緩和されているという状況を示す前置詞句。この文では「緩和された前提条件の下で」と読みます。",
+   "noteHtml": "前提条件が緩和されているという状況を示す前置詞句。この文では「緩和された前提条件の下で」と読みます。",
+   "noteProp": "\"前提条件が緩和されているという状況を示す前置詞句。この文では「緩和された前提条件の下で」と読みます。\"",
+   "noteFiber": {
+    "keyFound": true,
+    "childrenType": "object",
+    "childType": "Rv"
+   },
+   "cardHtml": "<div class=\"tree-reading-context\" aria-live=\"polite\"><h3>選択した部分の読み方</h3><ol class=\"reading-steps contextual-cards\"><li class=\"is-active\"><p class=\"card-title\">Under mild assumptions</p><p>前提条件が緩和されているという状況を示す前置詞句。この文では「緩和された前提条件の下で」と読みます。</p></li></ol></div>",
+   "rawLatexInNote": false,
+   "rawLatexVisible": false,
+   "chineseVisible": false
+  }
+ }
+]

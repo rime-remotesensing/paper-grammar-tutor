@@ -1,0 +1,40 @@
+[
+ {
+  "step": "1: translation service stopped",
+  "ms": 28198,
+  "source": "翻訳モデル: qwen2.5:7b-instruct（PLaMo 3 Translateを利用できなかったため自動で切り替えました）",
+  "translation": "下でやさしい仮定のもと、提案されたアルゴリズムの累積後悔はO(√T)で制限される。",
+  "vocabulary": [
+   "Under 前置詞 下で",
+   "mild 形容詞 やさしい",
+   "assumptions 名詞・専門用語 仮定",
+   "cumulative 形容詞 累積の",
+   "regret 名詞 後悔",
+   "proposed 過去分詞・名詞を前から修飾 提案された"
+  ]
+ },
+ {
+  "step": "2: service back, same sentence, same page",
+  "ms": 4439,
+  "source": "翻訳モデル: PLaMo 3 Translate（hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M、Built with PLaMo）",
+  "translation": "緩やかな仮定の下では、提案アルゴリズムの累積リグレットは 𝑂 ( 𝑇 ) O( T ​ ) で抑えられる。",
+  "vocabulary": [
+   "mild assumptions 名詞句・専門用語 緩やかな仮定",
+   "cumulative regret 名詞句・専門用語 累積リグレット",
+   "proposed algorithm 名詞句・専門用語 提案アルゴリズム",
+   "bounded 過去分詞・受動態 制限される"
+  ]
+ },
+ {
+  "step": "3: same sentence again (PLaMo result cached)",
+  "ms": 1028,
+  "source": "翻訳モデル: PLaMo 3 Translate（hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M、Built with PLaMo）",
+  "translation": "緩やかな仮定の下では、提案アルゴリズムの累積リグレットは 𝑂 ( 𝑇 ) O( T ​ ) で抑えられる。",
+  "vocabulary": [
+   "mild assumptions 名詞句・専門用語 緩やかな仮定",
+   "cumulative regret 名詞句・専門用語 累積リグレット",
+   "proposed algorithm 名詞句・専門用語 提案アルゴリズム",
+   "bounded 過去分詞・受動態 制限される"
+  ]
+ }
+]

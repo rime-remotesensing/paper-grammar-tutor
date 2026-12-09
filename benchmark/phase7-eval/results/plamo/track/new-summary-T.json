@@ -1,0 +1,16 @@
+{
+ "T": {
+  "technicalMeaning": "13/15",
+  "technicalTranslation": "13/15",
+  "technicalConsistent": "11/15",
+  "recognition": "11/15",
+  "falseTechnical": "2/2",
+  "generalMeaning": "2/2",
+  "notOffered": 0,
+  "mathKept": "1/1",
+  "msP50": 3266,
+  "msP95": 6687,
+  "repairs": 1,
+  "failedCalls": 0
+ }
+}

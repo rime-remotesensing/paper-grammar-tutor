@@ -1,0 +1,128 @@
+{
+ "p7h": {
+  "cases": 24,
+  "learningReady": 24,
+  "rgReady": 24,
+  "translation": 24,
+  "vocabItems": 187,
+  "multiword": 57,
+  "boundaryMismatch": 0,
+  "expectExpr": {
+   "hit": 18,
+   "total": 23,
+   "missed": [
+    "p7f-such-as: in conjunction with",
+    "p7f-makes-it-hard: makes it",
+    "p7f-makes-it-hard: slows down",
+    "p7f-swir-associated: associated with",
+    "p7f-models-fire-spread: as a function of"
+   ]
+  },
+  "expectVocab": {
+   "hit": 2,
+   "total": 2,
+   "missed": []
+  },
+  "expectCompound": {
+   "hit": 5,
+   "total": 6,
+   "missed": [
+    "p7f-swir-associated: shortwave infrared bands (absent)"
+   ]
+  },
+  "expectPos": {
+   "hit": 0,
+   "total": 0,
+   "missed": []
+  },
+  "targets": 179,
+  "notes": 108,
+  "expressions": 33,
+  "casesNoExpression": 2,
+  "leaks": 0,
+  "chinese": 1,
+  "mathCases": 3,
+  "mathKept": 1,
+  "learnMs": {
+   "p50": 4973.342799999984,
+   "p95": 10543.321200000002
+  },
+  "rgMs": {
+   "p50": 6015.905799999979,
+   "p95": 9912.63089999999
+  },
+  "allMs": {
+   "p50": 6538.699800000002,
+   "p95": 11302.022
+  },
+  "promptTokens": {
+   "p50": 6319,
+   "p95": 8266
+  },
+  "outputTokens": {
+   "p50": 582,
+   "p95": 1010
+  }
+ },
+ "q3": {
+  "cases": 24,
+  "learningReady": 24,
+  "rgReady": 24,
+  "translation": 24,
+  "vocabItems": 183,
+  "multiword": 58,
+  "boundaryMismatch": 0,
+  "expectExpr": {
+   "hit": 20,
+   "total": 23,
+   "missed": [
+    "p7f-such-as: in conjunction with",
+    "p7f-makes-it-hard: slows down",
+    "p7f-limited-due-to: due to"
+   ]
+  },
+  "expectVocab": {
+   "hit": 2,
+   "total": 2,
+   "missed": []
+  },
+  "expectCompound": {
+   "hit": 6,
+   "total": 6,
+   "missed": []
+  },
+  "expectPos": {
+   "hit": 0,
+   "total": 0,
+   "missed": []
+  },
+  "targets": 179,
+  "notes": 83,
+  "expressions": 48,
+  "casesNoExpression": 1,
+  "leaks": 0,
+  "chinese": 0,
+  "mathCases": 3,
+  "mathKept": 1,
+  "learnMs": {
+   "p50": 4161.657399999996,
+   "p95": 13299.839699999997
+  },
+  "rgMs": {
+   "p50": 8737.220100000006,
+   "p95": 11110.904999999999
+  },
+  "allMs": {
+   "p50": 8884.401000000002,
+   "p95": 13299.848199999993
+  },
+  "promptTokens": {
+   "p50": 6335,
+   "p95": 8958
+  },
+  "outputTokens": {
+   "p50": 702,
+   "p95": 1025
+  }
+ }
+}

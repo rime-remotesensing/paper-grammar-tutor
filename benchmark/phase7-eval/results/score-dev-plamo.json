@@ -1,0 +1,184 @@
+{
+ "base": {
+  "cases": 22,
+  "learningReady": 22,
+  "rgReady": 22,
+  "translation": 22,
+  "vocabItems": 170,
+  "multiword": 51,
+  "boundaryMismatch": 0,
+  "expectExpr": {
+   "hit": 19,
+   "total": 20,
+   "missed": [
+    "p7d-makes-it-possible: prevent"
+   ]
+  },
+  "expectVocab": {
+   "hit": 4,
+   "total": 4,
+   "missed": []
+  },
+  "expectCompound": {
+   "hit": 5,
+   "total": 5,
+   "missed": []
+  },
+  "expectPos": {
+   "hit": 4,
+   "total": 4,
+   "missed": []
+  },
+  "targets": 171,
+  "notes": 109,
+  "expressions": 38,
+  "casesNoExpression": 0,
+  "leaks": 0,
+  "chinese": 1,
+  "mathCases": 4,
+  "mathKept": 4,
+  "learnMs": {
+   "p50": 3662.2734999999957,
+   "p95": 5485.988799999999
+  },
+  "rgMs": {
+   "p50": 7122.225700000003,
+   "p95": 12504.302599999999
+  },
+  "allMs": {
+   "p50": 7122.2742,
+   "p95": 12504.365699999998
+  },
+  "promptTokens": {
+   "p50": 6311,
+   "p95": 10697
+  },
+  "outputTokens": {
+   "p50": 606,
+   "p95": 1083
+  }
+ },
+ "qwenNow": {
+  "cases": 22,
+  "learningReady": 22,
+  "rgReady": 22,
+  "translation": 22,
+  "vocabItems": 171,
+  "multiword": 52,
+  "boundaryMismatch": 0,
+  "expectExpr": {
+   "hit": 17,
+   "total": 20,
+   "missed": [
+    "p7d-ndvi: respectively",
+    "p7d-both-and: both",
+    "p7d-makes-it-possible: prevent"
+   ]
+  },
+  "expectVocab": {
+   "hit": 4,
+   "total": 4,
+   "missed": []
+  },
+  "expectCompound": {
+   "hit": 5,
+   "total": 5,
+   "missed": []
+  },
+  "expectPos": {
+   "hit": 4,
+   "total": 4,
+   "missed": []
+  },
+  "targets": 171,
+  "notes": 113,
+  "expressions": 38,
+  "casesNoExpression": 0,
+  "leaks": 0,
+  "chinese": 1,
+  "mathCases": 4,
+  "mathKept": 4,
+  "learnMs": {
+   "p50": 4499.346300000001,
+   "p95": 10179.330499999996
+  },
+  "rgMs": {
+   "p50": 6957.930899999999,
+   "p95": 11643.6099
+  },
+  "allMs": {
+   "p50": 7091.156000000003,
+   "p95": 11643.708600000002
+  },
+  "promptTokens": {
+   "p50": 6311,
+   "p95": 9841
+  },
+  "outputTokens": {
+   "p50": 596,
+   "p95": 962
+  }
+ },
+ "plamo": {
+  "cases": 22,
+  "learningReady": 22,
+  "rgReady": 22,
+  "translation": 22,
+  "vocabItems": 172,
+  "multiword": 51,
+  "boundaryMismatch": 0,
+  "expectExpr": {
+   "hit": 16,
+   "total": 20,
+   "missed": [
+    "p7d-ndvi: respectively",
+    "p7d-both-and: both",
+    "p7d-compared-to: due to",
+    "p7d-makes-it-possible: prevent"
+   ]
+  },
+  "expectVocab": {
+   "hit": 4,
+   "total": 4,
+   "missed": []
+  },
+  "expectCompound": {
+   "hit": 5,
+   "total": 5,
+   "missed": []
+  },
+  "expectPos": {
+   "hit": 4,
+   "total": 4,
+   "missed": []
+  },
+  "targets": 171,
+  "notes": 123,
+  "expressions": 36,
+  "casesNoExpression": 1,
+  "leaks": 0,
+  "chinese": 1,
+  "mathCases": 4,
+  "mathKept": 4,
+  "learnMs": {
+   "p50": 7046.422099999996,
+   "p95": 11146.740400000002
+  },
+  "rgMs": {
+   "p50": 6447.299699999996,
+   "p95": 11593.152000000002
+  },
+  "allMs": {
+   "p50": 8185.091000000015,
+   "p95": 12710.599400000006
+  },
+  "promptTokens": {
+   "p50": 6311,
+   "p95": 7383
+  },
+  "outputTokens": {
+   "p50": 651,
+   "p95": 1025
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "a": "ho-main.json",
+ "b": "ho-p7f.json",
+ "totals": {
+  "a": {
+   "cases": 40,
+   "states": {
+    "structure": 40
+   },
+   "treeWithheld": 0,
+   "missingTokens": 0,
+   "casesWithMissing": 0,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "groundingRejections": 0,
+   "treeNodes": 280,
+   "clauseNodes": 32,
+   "readingTargets": 238,
+   "productMsMedian": 0.45,
+   "productMsMax": 19.21
+  },
+  "b": {
+   "cases": 40,
+   "states": {
+    "structure": 40
+   },
+   "treeWithheld": 0,
+   "missingTokens": 0,
+   "casesWithMissing": 0,
+   "duplicatedTokens": 0,
+   "skeletonMismatches": 0,
+   "groundingRejections": 0,
+   "treeNodes": 280,
+   "clauseNodes": 32,
+   "readingTargets": 238,
+   "productMsMedian": 0.44,
+   "productMsMax": 19.88
+  }
+ },
+ "changedCases": {},
+ "skeletonChanged": 0,
+ "changed": []
+}

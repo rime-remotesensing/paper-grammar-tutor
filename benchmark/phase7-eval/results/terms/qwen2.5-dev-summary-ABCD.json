@@ -1,0 +1,54 @@
+{
+ "A": {
+  "technicalMeaning": "15/22",
+  "technicalTranslation": "15/22",
+  "technicalConsistent": "15/22",
+  "recognition": "20/22",
+  "falseTechnical": "3/5",
+  "generalMeaning": "5/5",
+  "notOffered": 0,
+  "mathKept": "0/0",
+  "msP50": 2059,
+  "msP95": 3081,
+  "repairs": 0
+ },
+ "B": {
+  "technicalMeaning": "14/22",
+  "technicalTranslation": "14/22",
+  "technicalConsistent": "14/22",
+  "recognition": "20/22",
+  "falseTechnical": "3/5",
+  "generalMeaning": "5/5",
+  "notOffered": 0,
+  "mathKept": "0/0",
+  "msP50": 4685,
+  "msP95": 5960,
+  "repairs": 0
+ },
+ "C": {
+  "technicalMeaning": "13/22",
+  "technicalTranslation": "13/22",
+  "technicalConsistent": "13/22",
+  "recognition": "20/22",
+  "falseTechnical": "3/5",
+  "generalMeaning": "4/5",
+  "notOffered": 0,
+  "mathKept": "0/0",
+  "msP50": 2179,
+  "msP95": 2963,
+  "repairs": 1
+ },
+ "D": {
+  "technicalMeaning": "14/22",
+  "technicalTranslation": "15/22",
+  "technicalConsistent": "14/22",
+  "recognition": "17/22",
+  "falseTechnical": "3/5",
+  "generalMeaning": "5/5",
+  "notOffered": 2,
+  "mathKept": "0/0",
+  "msP50": 4810,
+  "msP95": 5387,
+  "repairs": 0
+ }
+}

@@ -38,7 +38,7 @@ const variant = arg('variant') ?? (() => { throw new Error('--variant required')
 const srcRoot = arg('src') ?? (() => { throw new Error('--src required') })()
 const outFile = arg('out') ?? (() => { throw new Error('--out required') })()
 const set = arg('set')
-const ids = set === 'quality' ? PHASE3_QUALITY_IDS : (arg('ids') ?? '').split(',').filter(Boolean)
+const ids = set === 'quality' ? PHASE3_QUALITY_IDS : set ? ALL_CASES.filter((c) => c.set === set).map((c) => c.id) : (arg('ids') ?? '').split(',').filter(Boolean)
 const warm = (arg('warm') ?? '0') === '1'
 const inject = arg('inject') ?? 'none'
 const model = arg('model') ?? 'qwen2.5:7b-instruct'
@@ -78,7 +78,12 @@ for (const rel of OPTIONAL) { try { Object.assign(m, await import(pathToFileURL(
 let t0 = 0
 const now = () => performance.now() - t0
 const base = new m.OllamaProvider('http://127.0.0.1:11434')
-type Call = { label: string; start: number; end: number; ok: boolean; promptTokens: number | null; outputTokens: number | null; promptEvalMs: number | null; evalMs: number | null; loadMs: number | null; error?: string }
+// Phase 7: PGT_TRANSLATION_URL set = the translation model (PLaMo 3 Translate) beside Qwen, as App.tsx
+// wires it (phase7/plamo-translate src only)
+const translator = process.env.PGT_TRANSLATION_URL
+  ? new (await import(pathToFileURL(path.resolve(srcRoot, 'llm/providers/ollama/PlamoTranslator.ts')).href)).PlamoTranslator(process.env.PGT_TRANSLATION_URL, 'hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M')
+  : null
+type Call = { raw?: string; label: string; start: number; end: number; ok: boolean; promptTokens: number | null; outputTokens: number | null; promptEvalMs: number | null; evalMs: number | null; loadMs: number | null; error?: string }
 let calls: Call[] = []
 const isLearningCall = (label: string) => /^(grammar-analysis|learning-support|combined-learning)/.test(label)
 const isReadingGuideCall = (label: string) => /^reading-guide/.test(label)
@@ -93,7 +98,7 @@ export const provider = {
       if (inject === 'rg-fail' && isReadingGuideCall(label)) throw new m.LLMProviderError('injected: ReadingGuide failure')
       const r = await base.generateStructured(req)
       const rawText = inject === 'learning-malformed' && isLearningCall(label) ? '{"vocabulary": [' : r.rawText
-      calls.push({ label, start, end: now(), ok: true, promptTokens: r.promptTokens ?? null, outputTokens: r.outputTokens ?? null, promptEvalMs: r.promptEvalDurationMs ?? null, evalMs: r.evalDurationMs ?? null, loadMs: r.loadDurationMs ?? null })
+      calls.push({ label, start, end: now(), ok: true, promptTokens: r.promptTokens ?? null, outputTokens: r.outputTokens ?? null, promptEvalMs: r.promptEvalDurationMs ?? null, evalMs: r.evalDurationMs ?? null, loadMs: r.loadDurationMs ?? null, ...(process.env.PGT_RECORD_RAW ? { raw: String(r.rawText).slice(0, 6000) } : {}) })
       return { ...r, rawText }
     } catch (e) {
       calls.push({ label, start, end: now(), ok: false, promptTokens: null, outputTokens: null, promptEvalMs: null, evalMs: null, loadMs: null, error: String((e as Error).message).slice(0, 200) })
@@ -182,7 +187,7 @@ async function run(sourceText: string) {
   const deps = variant === 'phase3-combined'
     ? { selectProjections: m.selectGrammarAnalysisProjections, analyzeSyntax: m.analyzeSyntaxTrack, analyzeGrammar: async () => ({ success: false, error: 'not used (combined call)' }), now }
     : isPhase3
-      ? { selectProjections: m.selectGrammarAnalysisProjections, analyzeSyntax: m.analyzeSyntaxTrack, analyzeGrammar: m.analyzeLearningSupportTrack, now }
+      ? { selectProjections: m.selectGrammarAnalysisProjections, analyzeSyntax: m.analyzeSyntaxTrack, analyzeGrammar: translator ? (o: any) => m.analyzeLearningSupportTrack({ ...o, translator }) : m.analyzeLearningSupportTrack, now }
       : { selectProjections: m.selectGrammarAnalysisProjections, analyzeSyntax: m.analyzeSyntaxTrack, analyzeGrammar: m.analyzeGrammarTrack, now }
   await m.runAnalysisSession({ requestId: 1, sourceText, provider, model, temperature, dispatch, isCurrent: () => true, deps })
   if (readingSupport) await readingSupport

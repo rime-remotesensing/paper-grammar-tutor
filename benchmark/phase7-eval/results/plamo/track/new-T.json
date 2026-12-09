@@ -1,0 +1,589 @@
+[
+ {
+  "id": "t-n01",
+  "ms": 4373,
+  "regenerated": false,
+  "schemaValid": true,
+  "translationSource": "translation-model",
+  "translatedTermCount": 2,
+  "error": null,
+  "translation": "地表面温度は30 m解像度で取得され、RMSEは1.2 Kであった。",
+  "vocab": [
+   {
+    "word": "Land surface temperature",
+    "contextualMeaning": "地表面温度",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "retrieved",
+    "contextualMeaning": "推定された（観測値から導出された）",
+    "kind": "general"
+   },
+   {
+    "word": "m resolution",
+    "contextualMeaning": "m解像度",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "RMSE",
+    "contextualMeaning": "平均二乗誤差",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "K.",
+    "contextualMeaning": "ケルビン（温度単位）",
+    "kind": "general"
+   }
+  ],
+  "modelTerms": null,
+  "terms": [
+   {
+    "term": "Land surface temperature",
+    "technical": true,
+    "offered": true,
+    "item": "Land surface temperature",
+    "kind": "technicalTerm",
+    "meaning": "地表面温度",
+    "meaningOk": true,
+    "translationOk": true,
+    "recognized": true
+   },
+   {
+    "term": "RMSE",
+    "technical": true,
+    "offered": true,
+    "item": "RMSE",
+    "kind": "technicalTerm",
+    "meaning": "平均二乗誤差",
+    "meaningOk": false,
+    "translationOk": true,
+    "recognized": true
+   }
+  ],
+  "mathKept": null
+ },
+ {
+  "id": "t-n02",
+  "ms": 5508,
+  "regenerated": true,
+  "schemaValid": true,
+  "translationSource": "translation-model",
+  "translatedTermCount": 2,
+  "error": null,
+  "translation": "後方平均は $n \\to \\infty$ で真のパラメータにほぼ確実に収束する。",
+  "vocab": [
+   {
+    "word": "posterior mean",
+    "contextualMeaning": "事後平均",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "converges",
+    "contextualMeaning": "収束する",
+    "kind": "general"
+   },
+   {
+    "word": "almost surely",
+    "contextualMeaning": "概収束する",
+    "kind": "general"
+   },
+   {
+    "word": "true parameter",
+    "contextualMeaning": "真のパラメータ",
+    "kind": "technicalTerm"
+   }
+  ],
+  "modelTerms": null,
+  "terms": [
+   {
+    "term": "posterior mean",
+    "technical": true,
+    "offered": true,
+    "item": "posterior mean",
+    "kind": "technicalTerm",
+    "meaning": "事後平均",
+    "meaningOk": true,
+    "translationOk": false,
+    "recognized": true
+   },
+   {
+    "term": "almost surely",
+    "technical": true,
+    "offered": true,
+    "item": "almost surely",
+    "kind": "general",
+    "meaning": "概収束する",
+    "meaningOk": true,
+    "translationOk": false,
+    "recognized": false
+   }
+  ],
+  "mathKept": true
+ },
+ {
+  "id": "t-n03",
+  "ms": 5764,
+  "regenerated": false,
+  "schemaValid": true,
+  "translationSource": "translation-model",
+  "translatedTermCount": 1,
+  "error": null,
+  "translation": "同社は来年、市場シェアを15%拡大する計画だ。",
+  "vocab": [
+   {
+    "word": "company",
+    "contextualMeaning": "会社",
+    "kind": "general"
+   },
+   {
+    "word": "plans",
+    "contextualMeaning": "計画する",
+    "kind": "general"
+   },
+   {
+    "word": "expand",
+    "contextualMeaning": "拡大させる",
+    "kind": "general"
+   },
+   {
+    "word": "market share",
+    "contextualMeaning": "市場シェア",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "next year",
+    "contextualMeaning": "来年",
+    "kind": "general"
+   }
+  ],
+  "modelTerms": null,
+  "terms": [
+   {
+    "term": "share",
+    "technical": false,
+    "offered": true,
+    "item": "market share",
+    "kind": "technicalTerm",
+    "meaning": "市場シェア",
+    "meaningOk": true,
+    "translationOk": true,
+    "recognized": true
+   }
+  ],
+  "mathKept": null
+ },
+ {
+  "id": "t-n04",
+  "ms": 3174,
+  "regenerated": false,
+  "schemaValid": true,
+  "translationSource": "translation-model",
+  "translatedTermCount": 1,
+  "error": null,
+  "translation": "火災後、葉面積指数（LAI）は40%減少した。",
+  "vocab": [
+   {
+    "word": "Leaf area index (LAI)",
+    "contextualMeaning": "葉面積指数（LAI）",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "decreased",
+    "contextualMeaning": "減少した",
+    "kind": "general"
+   },
+   {
+    "word": "by 40%",
+    "contextualMeaning": "40パーセントの程度で",
+    "kind": "general"
+   },
+   {
+    "word": "after the fire",
+    "contextualMeaning": "火災後",
+    "kind": "general"
+   }
+  ],
+  "modelTerms": null,
+  "terms": [
+   {
+    "term": "Leaf area index",
+    "technical": true,
+    "offered": true,
+    "item": "Leaf area index (LAI)",
+    "kind": "technicalTerm",
+    "meaning": "葉面積指数（LAI）",
+    "meaningOk": true,
+    "translationOk": true,
+    "recognized": true
+   }
+  ],
+  "mathKept": null
+ },
+ {
+  "id": "t-n05",
+  "ms": 2931,
+  "regenerated": false,
+  "schemaValid": true,
+  "translationSource": "translation-model",
+  "translatedTermCount": 2,
+  "error": null,
+  "translation": "鋼の降伏強度は、室温で355 MPaであった。",
+  "vocab": [
+   {
+    "word": "yield strength",
+    "contextualMeaning": "耐力",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "steel",
+    "contextualMeaning": "鋼",
+    "kind": "general"
+   },
+   {
+    "word": "MPa",
+    "contextualMeaning": "メガパascal",
+    "kind": "general"
+   },
+   {
+    "word": "room temperature",
+    "contextualMeaning": "室温",
+    "kind": "technicalTerm"
+   }
+  ],
+  "modelTerms": null,
+  "terms": [
+   {
+    "term": "yield strength",
+    "technical": true,
+    "offered": true,
+    "item": "yield strength",
+    "kind": "technicalTerm",
+    "meaning": "耐力",
+    "meaningOk": true,
+    "translationOk": true,
+    "recognized": true
+   }
+  ],
+  "mathKept": null
+ },
+ {
+  "id": "t-n06",
+  "ms": 3212,
+  "regenerated": false,
+  "schemaValid": true,
+  "translationSource": "translation-model",
+  "translatedTermCount": 2,
+  "error": null,
+  "translation": "過学習を抑えるため、ドロップアウトを0.5の率で適用します。",
+  "vocab": [
+   {
+    "word": "apply",
+    "contextualMeaning": "適用する",
+    "kind": "general"
+   },
+   {
+    "word": "dropout",
+    "contextualMeaning": "ドロップアウト",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "rate",
+    "contextualMeaning": "率",
+    "kind": "general"
+   },
+   {
+    "word": "reduce",
+    "contextualMeaning": "減少させる",
+    "kind": "general"
+   },
+   {
+    "word": "overfitting",
+    "contextualMeaning": "過学習",
+    "kind": "technicalTerm"
+   }
+  ],
+  "modelTerms": null,
+  "terms": [
+   {
+    "term": "dropout",
+    "technical": true,
+    "offered": true,
+    "item": "dropout",
+    "kind": "technicalTerm",
+    "meaning": "ドロップアウト",
+    "meaningOk": true,
+    "translationOk": true,
+    "recognized": true
+   },
+   {
+    "term": "overfitting",
+    "technical": true,
+    "offered": true,
+    "item": "overfitting",
+    "kind": "technicalTerm",
+    "meaning": "過学習",
+    "meaningOk": true,
+    "translationOk": true,
+    "recognized": true
+   }
+  ],
+  "mathKept": null
+ },
+ {
+  "id": "t-n07",
+  "ms": 3266,
+  "regenerated": false,
+  "schemaValid": true,
+  "translationSource": "translation-model",
+  "translatedTermCount": 3,
+  "error": null,
+  "translation": "線形写像の核は自明であるため、この写像は単射である。",
+  "vocab": [
+   {
+    "word": "kernel",
+    "contextualMeaning": "核",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "linear map",
+    "contextualMeaning": "線形写像",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "trivial",
+    "contextualMeaning": "平凡な",
+    "kind": "general"
+   },
+   {
+    "word": "so",
+    "contextualMeaning": "したがって",
+    "kind": "general"
+   },
+   {
+    "word": "map",
+    "contextualMeaning": "写像",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "injective",
+    "contextualMeaning": "単射の",
+    "kind": "general"
+   }
+  ],
+  "modelTerms": null,
+  "terms": [
+   {
+    "term": "kernel",
+    "technical": true,
+    "offered": true,
+    "item": "kernel",
+    "kind": "technicalTerm",
+    "meaning": "核",
+    "meaningOk": true,
+    "translationOk": true,
+    "recognized": true
+   },
+   {
+    "term": "injective",
+    "technical": true,
+    "offered": true,
+    "item": "injective",
+    "kind": "general",
+    "meaning": "単射の",
+    "meaningOk": true,
+    "translationOk": true,
+    "recognized": false
+   }
+  ],
+  "mathKept": null
+ },
+ {
+  "id": "t-n08",
+  "ms": 2400,
+  "regenerated": false,
+  "schemaValid": true,
+  "translationSource": "translation-model",
+  "translatedTermCount": 2,
+  "error": null,
+  "translation": "彼女は報告書を読むために窓の近くに座った。",
+  "vocab": [
+   {
+    "word": "took",
+    "contextualMeaning": "取り、座った",
+    "kind": "general"
+   },
+   {
+    "word": "seat",
+    "contextualMeaning": "席",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "window",
+    "contextualMeaning": "窓",
+    "kind": "general"
+   },
+   {
+    "word": "read",
+    "contextualMeaning": "読む",
+    "kind": "general"
+   },
+   {
+    "word": "report",
+    "contextualMeaning": "報告書",
+    "kind": "technicalTerm"
+   }
+  ],
+  "modelTerms": null,
+  "terms": [
+   {
+    "term": "seat",
+    "technical": false,
+    "offered": true,
+    "item": "seat",
+    "kind": "technicalTerm",
+    "meaning": "席",
+    "meaningOk": true,
+    "translationOk": true,
+    "recognized": true
+   }
+  ],
+  "mathKept": null
+ },
+ {
+  "id": "t-n09",
+  "ms": 3146,
+  "regenerated": false,
+  "schemaValid": true,
+  "translationSource": "translation-model",
+  "translatedTermCount": 2,
+  "error": null,
+  "translation": "土壌水分観測値は、6時間ごとに地表面モデルに同化された。",
+  "vocab": [
+   {
+    "word": "Soil moisture observations",
+    "contextualMeaning": "土壌水分観測値",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "assimilated",
+    "contextualMeaning": "吸収される（モデルに取り込む）",
+    "kind": "general"
+   },
+   {
+    "word": "land surface model",
+    "contextualMeaning": "地表面モデル",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "every 6 h",
+    "contextualMeaning": "毎6時間",
+    "kind": "general"
+   }
+  ],
+  "modelTerms": null,
+  "terms": [
+   {
+    "term": "Soil moisture",
+    "technical": true,
+    "offered": true,
+    "item": "Soil moisture observations",
+    "kind": "technicalTerm",
+    "meaning": "土壌水分観測値",
+    "meaningOk": true,
+    "translationOk": true,
+    "recognized": true
+   },
+   {
+    "term": "assimilated",
+    "technical": true,
+    "offered": true,
+    "item": "assimilated",
+    "kind": "general",
+    "meaning": "吸収される（モデルに取り込む）",
+    "meaningOk": false,
+    "translationOk": true,
+    "recognized": false
+   },
+   {
+    "term": "land surface model",
+    "technical": true,
+    "offered": true,
+    "item": "land surface model",
+    "kind": "technicalTerm",
+    "meaning": "地表面モデル",
+    "meaningOk": true,
+    "translationOk": true,
+    "recognized": true
+   }
+  ],
+  "mathKept": null
+ },
+ {
+  "id": "t-n10",
+  "ms": 6687,
+  "regenerated": false,
+  "schemaValid": true,
+  "translationSource": "translation-model",
+  "translatedTermCount": 2,
+  "error": null,
+  "translation": "信頼区間に0が含まれていないため、効果は5%水準で有意である。",
+  "vocab": [
+   {
+    "word": "confidence interval",
+    "contextualMeaning": "信頼区間",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "contain",
+    "contextualMeaning": "含む",
+    "kind": "general"
+   },
+   {
+    "word": "so",
+    "contextualMeaning": "したがって",
+    "kind": "general"
+   },
+   {
+    "word": "effect",
+    "contextualMeaning": "効果",
+    "kind": "technicalTerm"
+   },
+   {
+    "word": "significant",
+    "contextualMeaning": "有意な",
+    "kind": "general"
+   },
+   {
+    "word": "% level",
+    "contextualMeaning": "％の水準",
+    "kind": "general"
+   }
+  ],
+  "modelTerms": null,
+  "terms": [
+   {
+    "term": "confidence interval",
+    "technical": true,
+    "offered": true,
+    "item": "confidence interval",
+    "kind": "technicalTerm",
+    "meaning": "信頼区間",
+    "meaningOk": true,
+    "translationOk": true,
+    "recognized": true
+   },
+   {
+    "term": "significant",
+    "technical": true,
+    "offered": true,
+    "item": "significant",
+    "kind": "general",
+    "meaning": "有意な",
+    "meaningOk": true,
+    "translationOk": true,
+    "recognized": false
+   }
+  ],
+  "mathKept": null
+ }
+]

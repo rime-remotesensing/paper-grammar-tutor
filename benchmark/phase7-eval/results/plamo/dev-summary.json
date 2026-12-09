@@ -1,0 +1,59 @@
+{
+ "model": "hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M",
+ "loadMs": 265,
+ "terms": {
+  "technicalTranslation": {
+   "plamo": "20/22",
+   "qwenA": "15/22"
+  },
+  "generalTranslation": {
+   "plamo": "4/5",
+   "qwenA": "4/5"
+  },
+  "termMeaning": {
+   "plamoPT": "22/22",
+   "qwenA": "15/22"
+  },
+  "generalMeaning": {
+   "plamoPT": "4/5",
+   "qwenA": "5/5"
+  },
+  "consistent": {
+   "plamo": "20/22",
+   "qwenA": "15/22"
+  },
+  "chinese": {
+   "plamo": 0,
+   "qwenA": 0
+  },
+  "ms": {
+   "plamoP50": 123,
+   "plamoP95": 174,
+   "ptP50": 67,
+   "qwenAP50": 2059,
+   "qwenAP95": 3081
+  }
+ },
+ "phase7dev": {
+  "mathKept": {
+   "plamo": "10/10",
+   "qwenA": "7/10"
+  },
+  "numbersKept": {
+   "plamo": "5/5",
+   "qwenA": "5/5"
+  },
+  "unitsKept": {
+   "plamo": "0/0",
+   "qwenA": "0/0"
+  },
+  "chinese": {
+   "plamo": 0,
+   "qwenA": 0
+  },
+  "ms": {
+   "plamoP50": 162,
+   "plamoP95": 424
+  }
+ }
+}
