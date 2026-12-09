@@ -48,8 +48,8 @@
  *     without matching any specific word or sentence.
  *
  * Phase 2A — revised policy, superseding the drop rule of item 1 and the non-letter abstention
- * of item 2 above (evidence: benchmark/safety-eval/math-representation-probe.ts on
- * the develop branch; 20 role templates × 6 representations against the running Stanza service):
+ * of item 2 above (evidence: a Phase 2A probe of 20 role templates × 6 representations against
+ * the running Stanza service):
  *
  *  A. EVERY display equation becomes one analysis-only noun phrase ("the formula"), wherever it
  *     sits -- subject, object, complement, object of a preposition, apposition. Dropping it

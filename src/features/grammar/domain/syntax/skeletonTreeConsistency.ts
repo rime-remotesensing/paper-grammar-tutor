@@ -1,8 +1,7 @@
 /**
- * Phase 2B — invariant between the Basic Skeleton and the Structure Tree during the migration
- * period, while the clause Tree is still built by the existing stanzaStructureTree.ts rather than
- * projected from the CSR: every element the Basic Skeleton shows (S, V, IO, O, C of the primary
- * predicate) must appear in the Tree as a node with the SAME analysis span and a compatible role.
+ * Phase 2B — invariant between the Basic Skeleton and the Structure Tree: every element the
+ * Basic Skeleton shows (S, V, IO, O, C of the primary predicate) must appear in the Tree as a node
+ * with the SAME analysis span and a compatible role.
  * (Measured on the 176 recorded evaluation parses before this check existed: 418/418 agree.)
  * A mismatch is reported, never silently repaired.
  */

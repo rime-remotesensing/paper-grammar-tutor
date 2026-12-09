@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { buildPlamoTranslationPrompt } from '../../src/llm/providers/ollama/PlamoTranslator.ts'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { buildPlamoTranslationPrompt, PlamoTranslator } from '../../src/llm/providers/ollama/PlamoTranslator.ts'
 import { acceptSentenceTranslation, acceptTermTranslation, applyTranslationModel, startSentenceTranslation, translationSourceLabel } from '../../src/features/grammar/domain/translationModel.ts'
 import { analyzeLearningSupportTrack, learningSupportCacheKey, resetLearningSupportCache } from '../../src/features/grammar/domain/learningSupportTrack.ts'
 import type { LearningSupportResult } from '../../src/features/grammar/domain/LearningSupportAnalyzer.ts'
@@ -180,5 +180,40 @@ describe('Phase 7 translation model (PLaMo 3 Translate)', () => {
       await analyzeLearningSupportTrack(qwenOnly)
       expect(calls.n).toBe(2)
     })
+  })
+})
+
+describe('PlamoTranslator reachability check', () => {
+  const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('falls back at once, without a translation request, when the service is not reachable', async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.endsWith('/api/version')) throw new TypeError('fetch failed')
+      return ok({ response: '訳' })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const t = new PlamoTranslator('http://translator.test', 'plamo')
+    const attempt = await startSentenceTranslation(t, SENTENCE)
+    expect(attempt).toEqual({ text: null, temporaryFailure: true })
+    expect(fetchMock.mock.calls.map((c) => String(c[0]))).toEqual(['http://translator.test/api/version'])
+  })
+
+  it('checks once for the calls of one analysis and again after a failure (service back without reload)', async () => {
+    let up = false
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.endsWith('/api/version')) { if (!up) throw new TypeError('fetch failed'); return ok({ version: '0.40.21' }) }
+      return ok({ response: '有界' })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const t = new PlamoTranslator('http://translator.test', 'plamo')
+    await expect(t.translate({ input: 'bounded' })).rejects.toThrow('Could not reach the translation model')
+
+    up = true
+    expect(await t.translate({ input: 'bounded', context: SENTENCE })).toBe('有界')
+    expect(await t.translate({ input: 'regret', context: SENTENCE })).toBe('有界')
+    const versions = fetchMock.mock.calls.filter((c) => String(c[0]).endsWith('/api/version')).length
+    // one failed check, then one successful check shared by the two translations
+    expect(versions).toBe(2)
   })
 })

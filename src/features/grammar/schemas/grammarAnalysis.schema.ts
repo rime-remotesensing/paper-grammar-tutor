@@ -47,7 +47,6 @@ export const llmPredicateCoreSchema = z.object({
   object: spanSchema.nullable(),
   complement: spanSchema.nullable(),
 })
-export type LlmPredicateCore = z.infer<typeof llmPredicateCoreSchema>
 
 /**
  * Prototype 2.6G2.5C4.2 -- additive, canonical-authority-specific presentation metadata.
@@ -70,12 +69,6 @@ export const predicateCoreSchema = llmPredicateCoreSchema.extend({
 })
 export type PredicateCore = z.infer<typeof predicateCoreSchema>
 
-export const llmSentenceCoreSetSchema = z.object({
-  subject: spanSchema.nullable(),
-  subjectHead: spanSchema.nullable(),
-  predicateCores: z.array(llmPredicateCoreSchema).min(1),
-})
-export type LlmSentenceCoreSet = z.infer<typeof llmSentenceCoreSetSchema>
 
 export const sentenceCoreSetSchema = z.object({
   subject: spanSchema.nullable(),

@@ -12,10 +12,8 @@ import {
 import { hasExtractableText } from '../domain/detectTextLayer'
 import {
   computeNormalizedSelectionRects,
-  findDigitMiddotMatches,
   resetForNewDocument,
   sliceBetweenCaretOffsets,
-  type EmbeddedScientificToken,
   type PdfSelectionResult,
   type PointerPoint,
 } from '../domain/pdfViewerState'
@@ -92,34 +90,6 @@ function pageContainerOf(pageNumber: number, root: HTMLElement): HTMLElement | n
 
 function textLayerOf(pageContainer: Element): HTMLElement | null {
   return pageContainer.querySelector('.textLayer')
-}
-
-/**
- * Prototype 2.4A's `extractScientificTokens`, generalized to take an explicit `range`
- * parameter (unchanged logic otherwise) so it can be scoped to a single page's sub-range of
- * a cross-page/cross-column selection, not just "the one and only page's whole selection".
- */
-function extractScientificTokens(range: Range, layer: HTMLElement, canvasRect: DOMRect): EmbeddedScientificToken[] {
-  const tokens: EmbeddedScientificToken[] = []
-  const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT)
-  let node = walker.nextNode()
-  while (node) {
-    if (range.intersectsNode(node)) {
-      const text = node.textContent ?? ''
-      const localStart = node === range.startContainer ? range.startOffset : 0
-      const localEnd = node === range.endContainer ? range.endOffset : text.length
-      const selectedSlice = sliceBetweenCaretOffsets(text, localStart, localEnd)
-      for (const m of findDigitMiddotMatches(selectedSlice)) {
-        const subRange = document.createRange()
-        subRange.setStart(node, localStart + m.start)
-        subRange.setEnd(node, localStart + m.end)
-        const rects = computeNormalizedSelectionRects(Array.from(subRange.getClientRects()), canvasRect)
-        if (rects.length > 0) tokens.push({ text: m.text, rects })
-      }
-    }
-    node = walker.nextNode()
-  }
-  return tokens
 }
 
 /** Viewport rect of the character `node.data[i]`, or null when it renders nothing. */
@@ -324,8 +294,8 @@ function segmentGeometry(node: Text): { left: number; right: number; top: number
  * Prototype 2.6G2.5A item 4: reconstructs the text of a Range from its own intersected DOM
  * text nodes' geometry, rather than trusting `Range.toString()` (which concatenates text-node
  * data with no separator at all between adjacent nodes/spans, exactly the same failure mode
- * `extractWithinLine` below already has to defend against). Mirrors `extractScientificTokens`'
- * existing `range.intersectsNode` walking pattern in this same file. Returns '' if the range
+ * `extractWithinLine` below already has to defend against), walking the text nodes the range
+ * intersects (`range.intersectsNode`). Returns '' if the range
  * doesn't intersect any text node in `layer` (caller falls back to `range.toString()` then --
  * never worse than the pre-2.6G2.5A behavior).
  */
@@ -977,7 +947,6 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       // `range.toString()` whenever the reconstruction finds nothing (never a regression).
       const nativeText = reconstructRangeText(range, startLayer) || range.toString()
       const nativeOcrRects = computeNormalizedSelectionRects(Array.from(range.getClientRects()), startCanvasRect)
-      const nativeScientificTokens = extractScientificTokens(range, startLayer, startCanvasRect)
 
       const runNativePath = () => {
         if (nativeText.trim().length === 0) return
@@ -993,7 +962,6 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
             normalizedText,
             pageNumber: startPage,
             ocrRects: nativeOcrRects,
-            scientificTokens: nativeScientificTokens,
           }
           const fragment = { pageNumber: startPage, selection: selectionResult, filteredText }
           onSelection([fragment], combineFragments([fragment], lexicon))
@@ -1083,7 +1051,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
           // Item 41/42: OCR stays single-region/native-Range-only -- a service-reconstructed
           // fragment's rects/tokens are never used (the OCR panel gates on fragment count in
           // the host app), so they are left empty here, same as the retired custom path did.
-          const selectionResult: PdfSelectionResult = { rawText: frag.text, normalizedText, pageNumber: frag.pageNumber, ocrRects: [], scientificTokens: [] }
+          const selectionResult: PdfSelectionResult = { rawText: frag.text, normalizedText, pageNumber: frag.pageNumber, ocrRects: [] }
           fragments.push({ pageNumber: frag.pageNumber, selection: selectionResult, filteredText })
         }
 

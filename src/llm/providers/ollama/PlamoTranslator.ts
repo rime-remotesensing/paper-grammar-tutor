@@ -1,4 +1,10 @@
-import { TRANSLATION_CPU_THREADS, TRANSLATION_KEEP_ALIVE, TRANSLATION_TIMEOUT_MS } from '../../../config/settings.ts'
+import {
+  TRANSLATION_CONNECT_TIMEOUT_MS,
+  TRANSLATION_CPU_THREADS,
+  TRANSLATION_KEEP_ALIVE,
+  TRANSLATION_REACHABLE_TTL_MS,
+  TRANSLATION_TIMEOUT_MS,
+} from '../../../config/settings.ts'
 import { CancelledError } from '../../abortableCache.ts'
 import { recordOllamaCall } from '../../timing.ts'
 import { LLMProviderError, TranslationModelMissingError, type TranslationRequest, type Translator } from '../../types.ts'
@@ -32,14 +38,38 @@ interface OllamaGenerateResponse {
 export class PlamoTranslator implements Translator {
   readonly model: string
   private readonly baseUrl: string
+  /** When the last successful reachability check ended (performance.now()); 0 = none valid. */
+  private reachableAt = 0
+  /** The reachability check in flight, shared by the calls of one analysis. */
+  private reachability: Promise<boolean> | null = null
 
   constructor(baseUrl: string, model: string) {
     this.baseUrl = baseUrl
     this.model = model
   }
 
+  /** Whether the translation service answers, checked with a short timeout (a stopped service, or a
+   * connection that hangs, must not hold the translation for the full inference timeout). A success
+   * is reused for TRANSLATION_REACHABLE_TTL_MS; a failure is never remembered, so the next analysis
+   * checks again (the service may be back). */
+  private isReachable(): Promise<boolean> {
+    if (this.reachableAt > 0 && performance.now() - this.reachableAt < TRANSLATION_REACHABLE_TTL_MS) return Promise.resolve(true)
+    this.reachability ??= fetch(`${this.baseUrl}/api/version`, { signal: AbortSignal.timeout(TRANSLATION_CONNECT_TIMEOUT_MS) })
+      .then((res) => res.ok, () => false)
+      .then((ok) => {
+        this.reachableAt = ok ? performance.now() : 0
+        this.reachability = null
+        return ok
+      })
+    return this.reachability
+  }
+
   async translate(request: TranslationRequest): Promise<string> {
     const startedAt = performance.now()
+    if (!(await this.isReachable())) {
+      if (request.signal?.aborted) throw new CancelledError()
+      throw new LLMProviderError('Could not reach the translation model')
+    }
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), TRANSLATION_TIMEOUT_MS)
     const onAbort = () => controller.abort()
@@ -68,6 +98,8 @@ export class PlamoTranslator implements Translator {
       data = (await res.json()) as OllamaGenerateResponse
     } catch (err) {
       if (request.signal?.aborted) throw new CancelledError()
+      // a failed connection: check reachability again before the next call
+      this.reachableAt = 0
       if (err instanceof LLMProviderError) throw err
       throw new LLMProviderError(err instanceof DOMException && err.name === 'AbortError' ? 'Translation model did not respond in time (timeout)' : 'Could not reach the translation model', err)
     } finally {

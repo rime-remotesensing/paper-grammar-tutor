@@ -263,16 +263,6 @@ export function replaceMatchesWithComputed(
   return b.build()
 }
 
-/** Truncates the projection to its first `end` characters (used when a downstream policy
- * decides the analysis text ends before the source text does — e.g. a display-equation
- * sentence boundary). With `removedKind`, the cut-off source characters are recorded. */
-export function truncateProjection(input: Projection, end: number, removedKind?: RemovedSourceKind): Projection {
-  const bounded = Math.max(0, Math.min(end, input.text.length))
-  const b = new ProjectionBuilder(input)
-  b.copy(0, bounded)
-  if (removedKind) b.recordRemoved(bounded, input.text.length, removedKind)
-  return b.build()
-}
 
 /** Appends synthetic (source-less) text to the end of the projection -- e.g. a closing
  * period scientificTextShielding.ts adds to a truncated sentence. */

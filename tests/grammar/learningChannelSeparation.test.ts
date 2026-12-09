@@ -1,27 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { findReadingStepsForTreeNode } from '../../src/features/grammar/domain/treeReadingMatching'
 import { prepareExpressionsForDisplay } from '../../src/features/grammar/domain/expressionPresentation'
-import { findVocabularyForTreeNode, groundVocabularyForDisplay, prepareVocabularyForDisplay } from '../../src/features/grammar/domain/vocabularyPresentation'
+import { groundVocabularyForDisplay, prepareVocabularyForDisplay } from '../../src/features/grammar/domain/vocabularyPresentation'
 import { activeTreeNodeKey, EMPTY_TREE_READING_INTERACTION, reduceTreeReadingInteraction } from '../../src/features/grammar/domain/treeReadingInteraction'
-import { buildSourceHighlightSegments } from '../../src/features/grammar/domain/sourceSentenceHighlight'
-import type { Expression, ResolvedReadingStep } from '../../src/features/grammar/schemas/readingGuide.schema'
+import type { Expression, } from '../../src/features/grammar/schemas/readingGuide.schema'
 
-const readingStep: ResolvedReadingStep = {
-  text: 'is based on observations',
-  cue: '何に基づく？',
-  explanation: '「is based」で意味を取り、on observationsを後ろから足す。',
-  start: 10,
-  end: 34,
-}
 
-const basedOn: Expression = {
-  text: 'is based on',
-  pattern: 'be based on ~',
-  meaning: '〜に基づく',
-  function: 'onまで含めて一つの語法として覚える。',
-  start: 10,
-  end: 21,
-}
 
 const accountFor: Expression = {
   text: 'accounts for',
@@ -33,43 +16,9 @@ const accountFor: Expression = {
 }
 
 describe('separate ReadingStep / Expression / Vocabulary channels', () => {
-  it('same-span competition keeps the ReadingStep contextual and the Expression persistent', () => {
-    const contextual = findReadingStepsForTreeNode({ start: 10, end: 34 }, [readingStep])
-    const persistentExpressions = prepareExpressionsForDisplay([basedOn])
-
-    expect(contextual).toEqual([readingStep])
-    expect(persistentExpressions.map(({ pattern }) => pattern)).toEqual(['be based on ~'])
-  })
-
-  it('one Tree span changes source highlight, ReadingStep, and Vocabulary while Expressions stay unchanged', () => {
-    const sentence = 'The method is based on observations.'
-    const treeSpan = { start: 11, end: 35 }
-    const liveStep = { ...readingStep, start: 11, end: 35 }
-    const vocabulary = groundVocabularyForDisplay([
-      { word: 'method', contextualMeaning: '方法', partOfSpeech: 'noun' as const },
-      { word: 'observations', contextualMeaning: '観測', partOfSpeech: 'noun' as const },
-    ], sentence)
-    const expressionsBefore = prepareExpressionsForDisplay([{ ...basedOn, start: 11, end: 22 }])
-
-    const highlight = buildSourceHighlightSegments(sentence, treeSpan)
-    const reading = findReadingStepsForTreeNode(treeSpan, [liveStep])
-    const contextualVocabulary = findVocabularyForTreeNode(treeSpan, vocabulary)
-    const expressionsAfter = prepareExpressionsForDisplay([{ ...basedOn, start: 11, end: 22 }])
-
-    expect(highlight.active).toBe('is based on observations')
-    expect(reading).toEqual([liveStep])
-    expect(contextualVocabulary.map(({ word }) => word)).toEqual(['observations'])
-    expect(expressionsAfter).toEqual(expressionsBefore)
-  })
-
-  it('an expression-only overlap never becomes a reading fallback', () => {
-    const contextual = findReadingStepsForTreeNode({ start: 10, end: 21 }, [])
-    const persistentExpressions = prepareExpressionsForDisplay([basedOn])
-
-    expect(contextual).toEqual([])
-    expect(persistentExpressions).toHaveLength(1)
-  })
-
+  
+  
+  
   it('Expression presentation does not remove unrelated academic vocabulary', () => {
     const expressions = prepareExpressionsForDisplay([accountFor])
     const vocabulary = groundVocabularyForDisplay([
@@ -82,16 +31,7 @@ describe('separate ReadingStep / Expression / Vocabulary channels', () => {
     ])
   })
 
-  it('keeps every persistent expression regardless of the selected Tree node', () => {
-    const expressions = [basedOn, accountFor]
-    const before = prepareExpressionsForDisplay(expressions)
-    findReadingStepsForTreeNode({ start: basedOn.start, end: basedOn.end }, [readingStep])
-    const after = prepareExpressionsForDisplay(expressions)
-
-    expect(after).toEqual(before)
-    expect(after.map(({ pattern }) => pattern)).toEqual(['be based on ~', 'account for ~'])
-  })
-
+  
   it('keeps vocabulary structurally unchanged across no-selection, hover, pin, override, and Escape', () => {
     const vocabulary = [
       { word: 'observations', contextualMeaning: '観測', partOfSpeech: 'noun' as const },

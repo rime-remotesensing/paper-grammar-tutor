@@ -6,8 +6,8 @@
  *
  * This is a HINT layer, not a dictionary: matching a phrase here never forces a translation
  * by string-replacement, and a phrase NOT listed here is still handled entirely by the LLM's
- * own contextual judgment (see the general "technical compound" principle in
- * grammarAnalysisPrompt.ts). Lookup is a plain local substring scan -- no network/LLM call.
+ * own contextual judgment (see the field-term rules in learningSupportPrompt.ts). Lookup is a
+ * plain local substring scan -- no network/LLM call.
  */
 export interface TechnicalTermHint {
   /** Case-insensitive phrase to match against the sentence, at word boundaries. */

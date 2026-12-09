@@ -1,8 +1,8 @@
 # Paper Grammar Tutor
 
-## Quick start（推奨: Docker）
+## Quick start（Docker）
 
-最初に対応する配布環境は、Windows 10/11、Docker Desktop（WSL2 backend）、NVIDIA GPUです。Node.js、Python、Ollamaを個別にインストールする必要はありません。
+Paper Grammar Tutorの実行環境はDockerです。対応環境はWindows 10/11、Docker Desktop（WSL2 backend）、NVIDIA GPUです。Node.js、Python、Ollamaを個別にインストールする必要はありません。Dockerを使わないネイティブ実行の手順は提供していません。
 
 1. [Docker Desktop](https://www.docker.com/products/docker-desktop/) をインストールし、WSL2 backend と NVIDIA GPU support を利用できる状態にします。
 2. このrepositoryをcloneするか、GitHubのZIPを展開します。
@@ -37,7 +37,7 @@
 
 通常の停止ではmodel cacheを削除しません。状態確認には`.\scripts\status.ps1`を使用できます。
 
-通常の起動（`.\scripts\start.ps1`）は既存のDocker imageを使い、再buildしません（未作成のimageだけbuildします）。sourceを更新した後は`.\scripts\start.ps1 -Rebuild`（一部だけなら`-Rebuild -Service web,stanza-syntax`）で再buildします。変更のないlayer（install済みpackage、Stanza model）はcacheを再利用します。Docker非対応環境または開発作業向けの手動setupも[インストールと起動](docs/GETTING_STARTED.md)に残しています。
+通常の起動（`.\scripts\start.ps1`）は既存のDocker imageを使い、再buildしません（未作成のimageだけbuildします）。sourceを更新した後は`.\scripts\start.ps1 -Rebuild`（一部だけなら`-Rebuild -Service web,stanza-syntax`）で再buildします。変更のないlayer（install済みpackage、Stanza model）はcacheを再利用します。詳細は[インストールと起動](docs/GETTING_STARTED.md)を参照してください。
 
 Paper Grammar Tutorは、日本語話者が英語論文を英語のまま読み進めるための、local-firstな学術英語リーディング支援ツールです。全文を日本語へ置き換えるのではなく、英文の構造、英語の語順、学術語彙、再利用できる語法を理解することを助けます。全文翻訳ツールではありません。
 
@@ -60,7 +60,7 @@ Paper Grammar Tutorは、日本語話者が英語論文を英語のまま読み�
 - 単段・多段組み、ページをまたぐ英文選択
 - 画面幅に応じて調整できるPDF/解析paneのresponsive workspace
 - ローカルPyMuPDFサービスによるreading-order reconstruction
-- 必要箇所だけを補うPaddleOCRと、明示操作によるブラウザTesseract OCR
+- 必要箇所だけを補うPaddleOCR
 - ローカルOllama（`qwen2.5:7b-instruct`）とローカルStanza依存構造解析による英文解析
 - 文の基本骨格（S / V / IO / O / C）
 - 節の並列関係・列挙・非定形修飾（分詞構文など）を反映した階層的なStructure Tree
@@ -85,7 +85,7 @@ Paper Grammar Tutorは、日本語話者が英語論文を英語のまま読み�
 - ヘッダー・フッター・ページ番号・欄外の縦書き表記を本文から除外
 - 数式はPDFのフォント情報から位置を特定して画像として切り出し、LaTeXへ変換。認識できない数式も脱落させず「未認識」として残す
 - 数式は解析内部で安全なplaceholderとして扱い、本文の英文解析を妨げない
-- ネイティブPDF text layerが不完全・欠落している箇所だけ、ローカルOCR（PaddleOCR、必要に応じてブラウザTesseract OCR）で補完
+- ネイティブPDF text layerが不完全・欠落している箇所だけ、ローカルOCR（PaddleOCR）で補完
 
 いずれもクラウドへ送信せず、ローカルサービス上で完結します。
 
@@ -152,7 +152,7 @@ npm test
 npm run build
 ```
 
-各Python service（`services/pymupdf_layout`、`services/stanza_syntax`、`services/paddle_ocr`）は、それぞれの`.venv`から`pytest`を実行します。手順は[インストールと起動](docs/GETTING_STARTED.md)の「開発時の検証」を参照してください。
+FrontendはhostのNode.jsで実行します（開発用）。各Python service（`services/pymupdf_layout`、`services/stanza_syntax`、`services/paddle_ocr`）の`pytest`は、そのserviceの製品Docker imageの中で実行します。hostにPythonやvenvは不要です。手順は[インストールと起動](docs/GETTING_STARTED.md)の「開発時の検証」を参照してください。開発の進め方は[CONTRIBUTING.md](CONTRIBUTING.md)にあります。
 
 ## 現在の主な制約
 

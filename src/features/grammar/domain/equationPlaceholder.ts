@@ -2,8 +2,8 @@
  * Prototype 2.5G — deterministic conversion between the PDF-selection display form of a
  * display-equation placeholder ("[式 (5)]", produced by services/pymupdf_layout when a
  * selection crosses from prose into a numbered display equation — see
- * docs/design-notes.md) and the analysis-facing form ("[EQUATION_5]") the grammar prompt
- * is instructed to treat as one opaque unit (see src/llm/prompts/grammarAnalysisPrompt.ts).
+ * docs/design-notes.md) and the analysis-facing form ("[EQUATION_5]") the LLM prompts
+ * (src/llm/prompts/) treat as one opaque unit.
  *
  * This is a language-analysis representation concern, not PDF geometry — kept in
  * src/features/grammar (item 49), separate from src/features/pdf. Exact syntax only

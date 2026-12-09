@@ -28,35 +28,6 @@ Individual notices:
 - QuickJS engine: MIT; Copyright (c) 2017-2021 Fabrice Bellard and Charlie Gordon, `LICENSE_QUICKJS`
 - PDF.js QuickJS build/integration: MIT; Copyright (c) 2026 Mozilla Foundation, `LICENSE_PDFJS_QUICKJS`
 
-## Tesseract.js worker
-
-- Component: Tesseract.js 7.0.0
-- Upstream: <https://github.com/naptha/tesseract.js/tree/v7.0.0>
-- License: Apache License 2.0
-- Included file: `public/tesseract/worker/worker.min.js`
-- License: `public/tesseract/licenses/LICENSE_TESSERACT_JS`
-- Bundled-code notices required by the minified worker: `public/tesseract/worker/worker.min.js.LICENSE.txt`
-
-`worker.min.js`は、lockfileで固定された`tesseract.js` 7.0.0の`dist/worker.min.js`と同一です。参照先の`worker.min.js.LICENSE.txt`も同じパッケージから改変せず配置しています。同ファイルには、workerへ含まれるBuffer、ieee754、regenerator-runtime、zlib.jsのMITまたはBSD通知があります。
-
-## Tesseract Core WebAssembly assets
-
-- Component: Tesseract.js Core 7.0.0
-- Upstream: <https://github.com/naptha/tesseract.js-core/tree/v7.0.0>
-- License: Apache License 2.0
-- Included files: `public/tesseract/core/`にあるLSTM用JavaScript/WASMの通常版、SIMD版、relaxed-SIMD版
-- License: `public/tesseract/licenses/LICENSE_TESSERACT_CORE`
-
-## English Tesseract trained data
-
-- Component: `@tesseract.js-data/eng` 1.0.0, `4.0.0_best_int`
-- Upstream: <https://github.com/naptha/tessdata>
-- Published asset: <https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz>
-- License: Apache License 2.0
-- Included file: `public/tesseract/lang/eng.traineddata.gz`
-- SHA-256: `143C5B0C5821573BA720B5C02BA5600D5C6CED935750F44633C44C23EC56A9A9`
-- License: `public/tesseract/licenses/LICENSE_TESSDATA`
-
 ## KaTeX
 
 - Component: KaTeX 0.19.1（`katex`）

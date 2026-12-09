@@ -13,11 +13,7 @@ export async function checkPaddleAvailability(): Promise<PaddleAvailability> {
 }
 
 /**
- * In-memory page-wide OCR cache, entirely separate from the Tesseract path's own cache
- * (ocrService.ts) — a different module-level Map, not just a differently-prefixed key in
- * a shared one, so the two engines' cached results can never collide or be confused with
- * each other (see docs/design-notes.md, Prototype 1.4B, "cache engine separation").
- * Keyed by document+page+scale, same shape as the Tesseract cache key. Values are
+ * In-memory page-wide OCR cache, keyed by document+page+scale. Values are
  * promises so concurrent requests for the same not-yet-finished page share one HTTP call.
  */
 let pageCache = new Map<string, Promise<PaddlePageResult>>()

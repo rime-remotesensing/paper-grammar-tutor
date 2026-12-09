@@ -20,30 +20,6 @@ import { replaceRangeWithSynthetic, type Projection } from './textProjection.ts'
 
 const MATH_EXPR_TOKEN = 'MATH_EXPR'
 
-/**
- * String-based twin of `shieldRelationalMathRuns`. Detection always runs against
- * `sourceText` (matching the Projection twin's own semantics — detection is independent of
- * how many other steps already transformed the text), but `sourceText` and `currentText`
- * (the already citation/equation/display-shielded string) are different strings with
- * possibly different offsets — since a plain string carries no positional index the way a
- * `Projection` does, each run's own literal TEXT is located in `currentText` via a
- * monotonically-advancing forward scan (mirroring `resolveSpanAfter`'s own established
- * "search after the previous match" discipline elsewhere in this codebase), never an
- * unscoped/first-occurrence search. Abstains (leaves that one run untouched) if a run's text
- * can't be found at or after the current cursor — never guesses.
- */
-export function shieldRelationalMathRunsForAnalysis(sourceText: string, currentText: string): string {
-  const relationalRuns = detectMathRuns(sourceText).filter((run) => containsRelationalOperator(run.text))
-  let result = currentText
-  let cursor = 0
-  for (const run of relationalRuns) {
-    const idx = result.indexOf(run.text, cursor)
-    if (idx === -1) continue
-    result = result.slice(0, idx) + MATH_EXPR_TOKEN + result.slice(idx + run.text.length)
-    cursor = idx + MATH_EXPR_TOKEN.length
-  }
-  return result
-}
 
 /**
  * Prototype 2.6G2.8M2 — `Projection`-carrying twin. Detects math runs directly against

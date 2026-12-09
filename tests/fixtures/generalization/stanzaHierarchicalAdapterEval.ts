@@ -8,18 +8,11 @@ import type { GeneralizationCase } from './dataset.ts'
 // Pipeline: Stanza dependency tokens -> ClauseFrame tree -> PredicateFrame
 // per clause -> Paper Grammar Tutor SentenceCoreSet (S/V/O/C).
 //
-// This is the pure `buildHierarchical` logic ONLY -- a trimmed copy of the file
-// of the same name under develop's benchmark/generalization/, kept in sync by
-// hand. The original also carries CLI/report-generation code (`runSplit`,
-// `main()`, filesystem reads of benchmark/results/generalization/*.json) that
-// exists solely to run and report the full corpus from the command line --
-// never needed by `buildHierarchical` itself, and never safe to import as a
-// side effect of a product test (a bare top-level `main()` call executed on
-// import, reading a benchmark-generated file that does not exist on this
-// branch, producing an unhandled ENOENT the moment this module loads).
-// Product regression tests only ever need `buildHierarchical`'s own pure
-// conversion logic, so this copy keeps exactly that and nothing else: no
-// top-level execution, no filesystem access, no benchmark/results/ dependency.
+// This is the pure `buildHierarchical` logic ONLY, frozen at Prototype 2.6F: the
+// reference the production conversion (stanzaSyntaxAuthority.ts) must stay in parity
+// with (tests/grammar/stanzaSyntaxAuthorityParity.test.ts). The benchmark it was
+// trimmed from (CLI and report generation) has been removed; this copy has no
+// top-level execution and no filesystem access.
 // ============================================================================
 
 interface ParsedCase {

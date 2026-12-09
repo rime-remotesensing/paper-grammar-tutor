@@ -2,10 +2,8 @@ import type { OcrPageCacheKey } from './ocrTypes'
 
 /**
  * In-memory cache of the *rendered canvas* for the high-resolution second-pass
- * (Prototype 1.5D) — deliberately a separate `Map` from both the 2x Paddle OCR result
- * cache (paddleOcrService.ts) and the Tesseract page cache (ocrService.ts), matching the
- * project's "cache engine/purpose separation" principle (see docs/design-notes.md,
- * Prototype 1.4B). This cache stores the *render*, not an OCR result — a page is
+ * (Prototype 1.5D) — deliberately a separate `Map` from the 2x Paddle OCR result cache
+ * (paddleOcrService.ts): one cache per purpose. This cache stores the *render*, not an OCR result — a page is
  * rendered once at PADDLE_HIGH_RES_SCALE and then cropped from repeatedly as the user
  * makes further selections on the same page, instead of re-rendering from the PDF each
  * time (Prototype 1.5B measured the 6x render itself, not recognition, as the dominant
@@ -26,8 +24,7 @@ function cacheKeyOf({ documentToken, pageNumber, scale }: OcrPageCacheKey): stri
  * miss and caches the resulting promise (so concurrent requests for the same not-yet-
  * rendered page share one render instead of racing). `render` is expected to be
  * `PdfViewerHandle.renderPageForOcr` bound to `(pageNumber, scale)` — this module has no
- * direct dependency on the PDF viewer, matching how `ocrService.recognizePage` takes an
- * injectable engine rather than importing Tesseract directly.
+ * direct dependency on the PDF viewer.
  */
 export async function getOrRenderHighRes(key: OcrPageCacheKey, render: () => Promise<HTMLCanvasElement>): Promise<HTMLCanvasElement> {
   const cacheKey = cacheKeyOf(key)

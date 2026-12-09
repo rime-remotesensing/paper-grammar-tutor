@@ -11,7 +11,6 @@ function selection(overrides: Partial<PdfSelectionResult> = {}): PdfSelectionRes
     normalizedText: '',
     pageNumber: 2,
     ocrRects: [],
-    scientificTokens: [],
     ...overrides,
   }
 }

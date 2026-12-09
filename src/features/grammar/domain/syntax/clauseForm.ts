@@ -209,9 +209,3 @@ export function clauseShortName(fn: ClauseFunction, form: ClauseForm): string {
   }
 }
 
-/** Short Japanese description of the clause's role for the vocabulary card of its predicate head
- * ("the predicate of a subordinate adverbial clause"), or null for the main clause. */
-export function predicateClauseRole(fn: ClauseFunction, form: ClauseForm, hasMarker: boolean): string | null {
-  if (fn === 'main') return null
-  return `${clauseLabel(fn, form, hasMarker)}の述語`
-}

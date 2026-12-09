@@ -64,19 +64,19 @@ features, heads, relations; both models), service tests 14/14 per model.
 Docker layers go from the least to the most frequently changed (PyTorch, packages, models, code): a
 rebuild after a code change reuses the installed packages and the downloaded models.
 
-## Running locally (outside Docker)
+## Tests
 
+Tests run inside the product image, against the working copy mounted read-only (no host Python
+or venv), from the repository root:
+
+```powershell
+docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/services/stanza_syntax:/app:ro" -w /app stanza-syntax python -m pytest -q -p no:cacheprovider tests
 ```
-pip install -r requirements-torch-cpu.txt
-pip install -r requirements.txt -r requirements-accurate.txt
-python provision_models.py default,accurate-dep
-python main.py          # PGT_STANZA_MODEL=default for the fall-back model
-pytest
-```
+
+After a change, rebuild and restart the service with `.\scripts\start.ps1 -Rebuild -Service stanza-syntax`.
 
 ## Local-only / security
 
-Binds `127.0.0.1` outside Docker, `0.0.0.0` inside the container (only reachable via the
-compose network / the published loopback port, same as every other local service in this
-project). CORS restricted to the Vite dev origins. Sentence text is never sent anywhere
+Listens on the compose network inside its container and is published by compose on `127.0.0.1`
+only, like every other service of this project. CORS restricted to the app's origins. Sentence text is never sent anywhere
 except this local process.

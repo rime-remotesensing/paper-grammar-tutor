@@ -254,12 +254,3 @@ export function buildSyntaxView(input: BuildSyntaxViewInput): SyntaxView {
   return { state: 'structure', kind: unit.kind, kindLabel: kindLabelOf(unit, csr), notices, clause, phrase, unitCount: csr.units.length }
 }
 
-/**
- * Whether the pre-Phase-2B reading-support chain (PredicateStructure / where-clause / relative-
- * link LLM calls, then ReadingGuide) is used. Kept EXACTLY for the inputs that used it before
- * (a Stanza 'ok' core with S and V), so complete sentences keep their behaviour and LLM call
- * count; every other displayable input gets ReadingGuide alone, with Tree targets.
- */
-export function usesLegacyStructureCalls(syntaxAuthority: SyntaxAuthorityMeta, coreHasSubjectAndVerb: boolean): boolean {
-  return syntaxAuthority.status === 'ok' && coreHasSubjectAndVerb
-}

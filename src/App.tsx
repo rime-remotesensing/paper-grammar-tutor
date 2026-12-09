@@ -22,15 +22,13 @@ import { canStartAnalysis, trimSentenceForAnalysis } from './features/grammar/do
 import { analyzeLearningSupportTrack } from './features/grammar/domain/learningSupportTrack'
 import { getModelSizeAdvisory } from './features/grammar/domain/modelSizeAdvisory'
 import { analyzeSyntaxTrack } from './features/grammar/domain/syntaxTrack'
-import { OcrFallbackPanel, type OcrStatus, type PaddleStatus, type HighResStatus } from './features/ocr/components/OcrFallbackPanel'
-import { matchWordsToRects, toPixelRect, joinOcrWords } from './features/ocr/domain/ocrGeometry'
+import { OcrFallbackPanel, type PaddleStatus, type HighResStatus } from './features/ocr/components/OcrFallbackPanel'
+import { toPixelRect } from './features/ocr/domain/ocrGeometry'
 import { extractPaddleCandidate } from './features/ocr/domain/paddleAdapter'
 import { checkPaddleAvailability, recognizePageWithPaddle, resetPaddleCache } from './features/ocr/domain/paddleOcrService'
 import { recognizeSelectedLinesHighRes } from './features/ocr/domain/paddleHighResService'
 import { resetHighResRenderCache } from './features/ocr/domain/highResPageCache'
-import { recognizePage, resetOcrCache } from './features/ocr/domain/ocrService'
 import { createRequestGuard } from './features/ocr/domain/requestGuard'
-import { applyRuleA, applyRuleB } from './features/ocr/domain/scientificNormalization'
 import { PdfViewer, type PdfViewerHandle } from './features/pdf/components/PdfViewer'
 import type { PdfSelectionResult } from './features/pdf/domain/pdfViewerState'
 import { combineFragments, type SelectionFragment } from './features/pdf/domain/crossPageSelection'
@@ -126,9 +124,8 @@ export default function App() {
   // single-page selections only) — App.tsx no longer builds fragments itself.
   const [crossPageFragments, setCrossPageFragments] = useState<SelectionFragment[]>([])
 
-  // Paddle is the primary OCR engine (Prototype 1.4B). "unavailable"/"alignmentFailed" are
-  // distinct terminal states, not folded into "error" — the UI needs to tell them apart
-  // (unavailable offers the explicit Tesseract-fallback buttons; alignmentFailed doesn't).
+  // PaddleOCR is the OCR engine. "unavailable"/"alignmentFailed" are distinct terminal states,
+  // not folded into "error" — the UI needs to tell them apart (unavailable offers "再確認").
   const [paddleStatus, setPaddleStatus] = useState<PaddleStatus>('idle')
   const [paddleCandidate, setPaddleCandidate] = useState<string | null>(null)
   const [paddleUnavailableReason, setPaddleUnavailableReason] = useState<string | null>(null)
@@ -140,15 +137,6 @@ export default function App() {
   // for why an automatic m/µm merge is not safe).
   const [highResStatus, setHighResStatus] = useState<HighResStatus>('idle')
   const [highResCandidate, setHighResCandidate] = useState<string | null>(null)
-
-  // Tesseract only ever runs when the user explicitly clicks "ブラウザOCRを使う" after
-  // Paddle is reported unavailable — never as an automatic fallback (see docs/design-notes.md,
-  // Prototype 1.4B). Rule A/B are Tesseract-only extras (they were cross-validated against
-  // Tesseract's own failure patterns, not Paddle's — see scientificNormalization.ts).
-  const [tesseractStatus, setTesseractStatus] = useState<OcrStatus>('idle')
-  const [tesseractCandidate, setTesseractCandidate] = useState<string | null>(null)
-  const [ruleACandidate, setRuleACandidate] = useState<string | null>(null)
-  const [ruleBCandidate, setRuleBCandidate] = useState<string | null>(null)
 
   // Shared by both engines: guards against a slow OCR request's result landing after the
   // user has already made a newer selection or loaded a different PDF.
@@ -270,10 +258,6 @@ export default function App() {
     setPaddleUnavailableReason(null)
     setHighResStatus('idle')
     setHighResCandidate(null)
-    setTesseractStatus('idle')
-    setTesseractCandidate(null)
-    setRuleACandidate(null)
-    setRuleBCandidate(null)
   }
 
   // Prototype 2.4B: PdfViewer now reconstructs reading order itself (continuous scroll +
@@ -346,15 +330,11 @@ export default function App() {
     clearOcrState()
     ocrRequestGuardRef.current.next()
     invalidateAnalysis()
-    resetOcrCache()
     resetPaddleCache()
     resetHighResRenderCache()
   }
 
-  // Bound to "OCRで読み直す" — the Paddle-primary flow. Never falls through to Tesseract on
-  // its own; that only happens via handleUseBrowserOcr, triggered by the user clicking
-  // "ブラウザOCRを使う" in the "unavailable" state (see docs/design-notes.md, Prototype 1.4B,
-  // "explicit fallback, never automatic").
+  // Bound to "OCRで読み直す": PaddleOCR on the selected page.
   const handleRequestPaddleOcr = async () => {
     const selection = selectionMetadata
     const viewer = pdfViewerRef.current
@@ -364,11 +344,6 @@ export default function App() {
     setPaddleStatus('checking')
     setPaddleCandidate(null)
     setPaddleUnavailableReason(null)
-    // A fresh Paddle attempt supersedes any previously-shown explicit Tesseract fallback.
-    setTesseractStatus('idle')
-    setTesseractCandidate(null)
-    setRuleACandidate(null)
-    setRuleBCandidate(null)
 
     const availability = await checkPaddleAvailability()
     if (!ocrRequestGuardRef.current.isCurrent(requestId)) return
@@ -399,8 +374,6 @@ export default function App() {
       }
       setPaddleCandidate(extraction.text)
       setPaddleStatus('success')
-      // Rule A/B never apply to Paddle candidates — they were cross-validated specifically
-      // against Tesseract's own failure patterns (see scientificNormalization.ts).
     } catch {
       if (!ocrRequestGuardRef.current.isCurrent(requestId)) return
       setPaddleStatus('error')
@@ -440,52 +413,6 @@ export default function App() {
 
   const handleRecheckPaddle = () => void handleRequestPaddleOcr()
 
-  // Bound to "ブラウザOCRを使う", shown only while paddleStatus === 'unavailable'. This is
-  // the full Tesseract + Rule A/B flow from Prototype 1.2, run only on explicit user action.
-  const handleUseBrowserOcr = async () => {
-    const selection = selectionMetadata
-    const viewer = pdfViewerRef.current
-    if (!selection || !viewer) return
-
-    const requestId = ocrRequestGuardRef.current.next()
-    setTesseractStatus('loading')
-    setTesseractCandidate(null)
-    setRuleACandidate(null)
-    setRuleBCandidate(null)
-
-    try {
-      const canvas = await viewer.renderPageForOcr(selection.pageNumber, OCR_RENDER_SCALE)
-      const words = await recognizePage(
-        { documentToken: String(documentToken), pageNumber: selection.pageNumber, scale: OCR_RENDER_SCALE },
-        canvas,
-      )
-      const pixelRects = selection.ocrRects.map((rect) => toPixelRect(rect, canvas.width, canvas.height))
-      const matched = matchWordsToRects(pixelRects, words, OCR_MATCH_TOLERANCE_PX)
-
-      if (!ocrRequestGuardRef.current.isCurrent(requestId)) return // superseded by a newer selection/document
-
-      if (matched.length === 0) {
-        setTesseractStatus('error')
-        return
-      }
-      setTesseractCandidate(joinOcrWords(matched))
-      setTesseractStatus('success')
-
-      // Rule A/B are independent, best-effort extras layered on top of a successful OCR
-      // pass — cross-validated against `words` (the full page, not just `matched`) since
-      // each embedded scientific token has its own tight geometry, not the selection's
-      // overall rect. Never generated on OCR failure (see docs/design-notes.md).
-      const ruleA = applyRuleA(selection.normalizedText, selection.scientificTokens, words, OCR_MATCH_TOLERANCE_PX, canvas.width, canvas.height)
-      setRuleACandidate(ruleA.text)
-
-      const ruleB = applyRuleB(matched)
-      setRuleBCandidate(ruleB.changed ? joinOcrWords(ruleB.words) : null)
-    } catch {
-      if (!ocrRequestGuardRef.current.isCurrent(requestId)) return
-      setTesseractStatus('error')
-    }
-  }
-
   const handleAcceptPaddleCandidate = () => {
     if (paddleCandidate === null) return
     setSentence(paddleCandidate)
@@ -497,30 +424,6 @@ export default function App() {
   const handleAcceptHighResCandidate = () => {
     if (highResCandidate === null) return
     setSentence(highResCandidate)
-    dispatchSession({ type: 'clear' })
-    invalidateAnalysis()
-    setAnalyzeError(null)
-  }
-
-  const handleAcceptTesseractCandidate = () => {
-    if (tesseractCandidate === null) return
-    setSentence(tesseractCandidate)
-    dispatchSession({ type: 'clear' })
-    invalidateAnalysis()
-    setAnalyzeError(null)
-  }
-
-  const handleAcceptRuleACandidate = () => {
-    if (ruleACandidate === null) return
-    setSentence(ruleACandidate)
-    dispatchSession({ type: 'clear' })
-    invalidateAnalysis()
-    setAnalyzeError(null)
-  }
-
-  const handleAcceptRuleBCandidate = () => {
-    if (ruleBCandidate === null) return
-    setSentence(ruleBCandidate)
     dispatchSession({ type: 'clear' })
     invalidateAnalysis()
     setAnalyzeError(null)
@@ -570,17 +473,9 @@ export default function App() {
           onRequestPaddleOcr={() => void handleRequestPaddleOcr()}
           onRecheckPaddle={handleRecheckPaddle}
           onAcceptPaddleCandidate={handleAcceptPaddleCandidate}
-          onUseBrowserOcr={() => void handleUseBrowserOcr()}
           highResStatus={highResStatus}
           highResCandidateText={highResCandidate}
           onAcceptHighResCandidate={handleAcceptHighResCandidate}
-          tesseractStatus={tesseractStatus}
-          tesseractCandidateText={tesseractCandidate}
-          ruleACandidateText={ruleACandidate}
-          ruleBCandidateText={ruleBCandidate}
-          onAcceptTesseractCandidate={handleAcceptTesseractCandidate}
-          onAcceptRuleACandidate={handleAcceptRuleACandidate}
-          onAcceptRuleBCandidate={handleAcceptRuleBCandidate}
         />
 
         {analyzeError && (
