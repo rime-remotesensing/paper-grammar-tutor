@@ -20,7 +20,76 @@ import { removeCitationMarkersFromProjection } from './citationNormalization.ts'
 import { normalizeEquationPlaceholdersInProjection } from './equationPlaceholder.ts'
 import { shieldRelationalMathRuns } from './mathRunProjection.ts'
 import { shieldDisplayEquationsInProjection } from './scientificTextShielding.ts'
-import { projectionFromSource, type Projection } from './textProjection.ts'
+import { ProjectionBuilder, projectionFromSource, replaceRangeWithSynthetic, type Projection } from './textProjection.ts'
+import { mathRanges } from '../../math/latexText.ts'
+
+/** Punctuation the author wrote at the end of a display formula (`... + x ,$$`, `... y .\tag{2}$$`). */
+const FORMULA_FINAL_PUNCTUATION = /([.,;:])\s*(?:\\tag\{[^}]*\}\s*)?(?:\\[,;:!> ]|\\q?quad|~|\s)*$/
+
+/**
+ * Phase 6.2 — a display formula is part of the sentence around it: the blank lines / line breaks
+ * the user typed around `$$...$$` become one space (Stanza reads a blank line as a paragraph -- a
+ * sentence -- break, which cut "... is calculated as" off from its formula and the "where" clause
+ * after it), and the punctuation the author put at the formula's end ("..., where", "... . This")
+ * follows the formula's stand-in, so the sentence continues or ends exactly as written. A
+ * capitalised word right after a formula without such punctuation starts a new sentence.
+ */
+function joinDisplayFormulasToSentence(input: Projection, sourceText: string): Projection {
+  const placeholders = mathRanges(sourceText)
+    .filter((r) => r.display)
+    .map((r) => {
+      const range = (input.syntheticRunSourceRanges ?? []).find((s) => s.sourceStart === r.start && s.sourceEnd === r.end && s.kind === 'equation-placeholder')
+      const latex = sourceText.slice(r.start + 2, r.end - 2)
+      return range ? { start: range.analysisStart, end: range.analysisEnd, punctuation: FORMULA_FINAL_PUNCTUATION.exec(latex)?.[1] ?? null } : null
+    })
+    .filter((p): p is { start: number; end: number; punctuation: string | null } => p !== null)
+    .sort((a, b) => a.start - b.start)
+  if (placeholders.length === 0) return input
+  const text = input.text
+  const b = new ProjectionBuilder(input)
+  let cursor = 0
+  for (const p of placeholders) {
+    if (p.start < cursor) continue
+    let before = p.start
+    while (before > cursor && /\s/.test(text[before - 1]!)) before--
+    b.copy(cursor, before)
+    const leading = text.slice(before, p.start)
+    if (leading.includes('\n')) { if (before > 0) b.synthetic(' ') } else b.copy(before, p.start)
+    b.copy(p.start, p.end)
+    let after = p.end
+    while (after < text.length && /\s/.test(text[after]!)) after++
+    const next = text[after]
+    if (p.punctuation && next !== undefined && !/[.,;:!?]/.test(next)) b.synthetic(p.punctuation)
+    else if (p.punctuation && next === undefined) b.synthetic(p.punctuation)
+    else if (!p.punctuation && next !== undefined && /\p{Lu}/u.test(next)) b.synthetic('.')
+    const trailing = text.slice(p.end, after)
+    if (trailing.includes('\n')) { if (next !== undefined) b.synthetic(' ') } else b.copy(p.end, after)
+    cursor = after
+  }
+  b.copy(cursor, text.length)
+  return b.build()
+}
+
+/**
+ * Phase 6.2 — LaTeX formulas of the English editor text in the analysis input. A display formula
+ * (`$$...$$`) becomes the existing display-equation placeholder ("[EQUATION_N]" with its \tag
+ * number), so it is shielded and treated exactly like a "[式 (N)]" display equation; an inline
+ * formula (`$...$`) becomes the existing MATH_EXPR token for Stanza (a noun-like stand-in: the
+ * formula keeps its grammatical role -- subject, object, part of a noun phrase). Both are recorded
+ * synthetic ranges, so every display maps them back to the source formula, which is rendered.
+ */
+function shieldLatexFormulas(input: Projection, sourceText: string, inline: boolean): Projection {
+  let result = input
+  for (const range of mathRanges(sourceText)) {
+    if (range.display) {
+      const tag = /\\tag\{(\d{1,3})\}/.exec(sourceText.slice(range.start, range.end))?.[1]
+      result = replaceRangeWithSynthetic(result, range.start, range.end, tag ? `[EQUATION_${tag}]` : '[EQUATION]', 'equation-placeholder')
+    } else if (inline) {
+      result = replaceRangeWithSynthetic(result, range.start, range.end, 'MATH_EXPR', 'math-run')
+    }
+  }
+  return result
+}
 
 /**
  * Prototype 2.6G2.8M2: math-run DETECTION always runs against the raw source text (item 8's
@@ -45,7 +114,9 @@ export function normalizeSentenceForGrammarAnalysis(sourceText: string): string 
  * detection works on the raw source and needs the run's characters intact in the analysis text.
  */
 export function projectSentenceForGrammarAnalysis(sourceText: string): Projection {
-  return shieldRelationalMathRuns(projectSentenceForReadingGuide(sourceText), sourceText)
+  // Phase 6.2: inline LaTeX formulas -> MATH_EXPR first; relational-run detection then abstains
+  // inside them (their source characters are no longer contiguous in the analysis text)
+  return shieldRelationalMathRuns(shieldLatexFormulas(projectSentenceForReadingGuide(sourceText), sourceText, true), sourceText)
 }
 
 /**
@@ -64,9 +135,12 @@ export function projectSentenceForGrammarAnalysis(sourceText: string): Projectio
  * equation instead of the surrogate wording.
  */
 export function projectSentenceForReadingGuide(sourceText: string): Projection {
-  const citationsRemoved = removeCitationMarkersFromProjection(projectionFromSource(sourceText))
+  // Phase 6.2: display LaTeX formulas -> display-equation placeholders before anything else (a
+  // citation pattern never reads inside a formula); inline LaTeX stays as written for the LLM
+  const latexDisplay = joinDisplayFormulasToSentence(shieldLatexFormulas(projectionFromSource(sourceText), sourceText, false), sourceText)
+  const citationsRemoved = removeCitationMarkersFromProjection(latexDisplay)
   const equationsNamed = normalizeEquationPlaceholdersInProjection(citationsRemoved)
-  return shieldDisplayEquationsInProjection(equationsNamed)
+  return shieldDisplayEquationsInProjection(equationsNamed, { keepFollowingSentences: mathRanges(sourceText).some((r) => r.display) })
 }
 
 export function normalizeSentenceForReadingGuide(sourceText: string): string {

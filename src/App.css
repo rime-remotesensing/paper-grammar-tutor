@@ -1023,7 +1023,10 @@
   --min-font-size-inv: calc(1 / var(--min-font-size, 1));
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  /* clip (as pdf.js's own viewer CSS), never hidden: a hidden overflow is still a scroll container,
+     and scrolling it (scrollIntoView of a span, selection auto-scroll) shifts the text away from the
+     canvas -- the selection then lands on, and is reported at, the wrong place */
+  overflow: clip;
   line-height: 1;
   text-align: initial;
   transform-origin: 0 0;
@@ -1053,4 +1056,45 @@
 
 .textLayer ::selection {
   background: rgba(41, 128, 255, 0.35);
+}
+
+/* Phase 6.2: rendered formulas -- the preview under the English editor and every display */
+.math-preview {
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  line-height: 1.9;
+  overflow-x: auto;
+}
+.math-preview-heading {
+  margin: 0 0 0.25rem;
+  font-size: var(--fs-label);
+  color: var(--text-muted);
+}
+.math-preview-body .math-display {
+  display: block;
+  margin: 0.3rem 0;
+  overflow-x: auto;
+}
+.math-preview-notices {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  font-size: var(--fs-control);
+  color: #b00020;
+}
+.math-error {
+  color: #b00020;
+  background: #fde8e8;
+  border-radius: 3px;
+  padding: 0 0.15em;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+}
+.math-unrecognized {
+  color: #b00020;
+}
+.math-inline .katex {
+  font-size: 1.05em;
 }

@@ -78,6 +78,25 @@ export class SelectionResolutionError extends Error {
   }
 }
 
+/** Phase 6.2: LaTeX of formula regions of a registered document (`/layout/formula`). */
+export async function requestFormulaRecognition(
+  baseUrl: string,
+  documentId: string,
+  regions: ReadonlyArray<{ pageNumber: number; bbox: readonly [number, number, number, number]; display: boolean }>,
+  timeoutMs: number,
+): Promise<unknown> {
+  return withTimeout(undefined, timeoutMs, async (innerSignal) => {
+    const response = await fetch(`${baseUrl}/layout/formula`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ documentId, regions: regions.map((r) => ({ pageNumber: r.pageNumber, bbox: r.bbox, display: r.display })) }),
+      signal: innerSignal,
+    })
+    if (!response.ok) throw new Error(`formula recognition returned HTTP ${response.status}`)
+    return await response.json()
+  })
+}
+
 export async function requestSelectionResolution(
   baseUrl: string,
   documentId: string,
@@ -90,7 +109,8 @@ export async function requestSelectionResolution(
     const response = await fetch(`${baseUrl}/layout/selection`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ documentId, start, end }),
+      // Phase 6.2: every formula of the selection comes back as a placeholder + region (mathRegions)
+      body: JSON.stringify({ documentId, start, end, mathRegions: true }),
       signal: innerSignal,
     })
     if (!response.ok) {

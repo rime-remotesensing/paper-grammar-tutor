@@ -9,6 +9,8 @@ import type { StructureTreeNode } from '../../src/features/grammar/domain/struct
 import { buildDisplayedStructureTree } from '../../src/features/grammar/domain/syntaxDisplay.ts'
 import { buildCanonicalSyntax } from '../../src/features/grammar/domain/syntax/buildCanonicalSyntax.ts'
 import { projectCanonicalSyntaxToCoreSet } from '../../src/features/grammar/domain/syntax/legacyProjection.ts'
+import { restoreMathRunsInStructureTree } from '../../src/features/grammar/domain/mathRunPresentation.ts'
+import { underlineRange } from '../../src/features/grammar/domain/antecedentUnderline.ts'
 
 type Tuple = [number, string, string | null, string | null, string | null, string | null, number, string, number, number]
 const FIXTURE: { cases: Array<{ id: string; source: string; A: Tuple[]; Bt: Tuple[] }> } = JSON.parse(readFileSync(new URL('../fixtures/phase5DevParses.json', import.meta.url), 'utf8'))
@@ -91,5 +93,47 @@ describe('StructureTreeView (Phase 5)', () => {
     const html = render([pp])
     expect(html).toContain('<span class="structure-tree-text">of <span class="relative-antecedent">cloud-free observations</span></span>')
     expect(html).toContain('修飾先: cloud-free observations')
+  })
+})
+
+/** Phase 6 — a display formula that is the antecedent of a "where" clause (the NDVI example of the
+ * confirmation report): the formula is rendered, underlined, and the where clause stays. */
+describe('StructureTreeView with a formula antecedent (Phase 6)', () => {
+  const ndvi: { source: string; analysis: string; tokens: StanzaToken[] } = JSON.parse(readFileSync(new URL('../fixtures/phase6NdviParse.json', import.meta.url), 'utf8'))
+  function ndviTree(): StructureTreeNode[] {
+    const projection = projectSentenceForGrammarAnalysis(ndvi.source)
+    expect(projection.text).toBe(ndvi.analysis)
+    const csr = buildCanonicalSyntax(projection.text, ndvi.tokens, { projection })
+    const ok = { source: 'stanza' as const, status: 'ok' as const, unavailableReason: null, rejectedElements: [] }
+    const nodes = buildDisplayedStructureTree(projection.text, ok, ndvi.tokens, projection, csr, projectCanonicalSyntaxToCoreSet(csr)).nodes
+    return restoreMathRunsInStructureTree(nodes, projection, ndvi.source)
+  }
+
+  it('renders the underlined formula with KaTeX, never as LaTeX source', () => {
+    const html = render(ndviTree())
+    // the antecedent underline holds the whole rendered formula
+    expect(html).toMatch(/<span class="relative-antecedent"><span class="math-inline"><span class="katex">/)
+    // no LaTeX left as visible text (KaTeX keeps the source only in its MathML annotation)
+    // (title / aria-label are plain-text attributes: the hover tooltip and the screen-reader label)
+    const visible = html.replace(/<annotation[^>]*>[\s\S]*?<\/annotation>/g, '').replace(/ (?:title|aria-label)="[^"]*"/g, '')
+    expect(visible).not.toContain('\\frac')
+    expect(visible).not.toContain('$$')
+    expect(html).not.toContain('math-error')
+  })
+
+  it('keeps the where clause, its relative word and the inline formulas of the clause', () => {
+    const html = render(ndviTree())
+    expect(html).toContain('<span class="relative-marker">where</span>')
+    expect(html).toContain('represent')
+    expect(html).toContain('respectively')
+    expect(count(html, 'class="katex"')).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe('underlineRange', () => {
+  it('finds the antecedent by its source text, nearest the expected place, never cutting a formula', () => {
+    expect(underlineRange('as $$x+y$$ where', '$$x+y$$', 3)).toEqual({ from: 3, to: 10 })
+    expect(underlineRange('of a model and a model', 'a model', 15)).toEqual({ from: 15, to: 22 })
+    expect(underlineRange('as $$x$$', 'the formula', 3)).toBeNull()
   })
 })

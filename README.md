@@ -56,7 +56,9 @@ Paper Grammar Tutorは、日本語話者が英語論文を英語のまま読み�
 - 名詞・動詞・形容詞・副詞・句などの品詞表示
 - `respectively`のような、論文読解に重要な関係語彙
 - Tree選択に左右されず残る「表現・語法」
-- 数式をopaqueなplaceholderとして扱う、数式周辺英文の安全な処理
+- PDFから選択した数式のLaTeX変換（PP-FormulaNet_plus-M、GPU）と、英文入力欄でのLaTeX（`$...$` / `$$...$$`）編集
+- 入力欄直下のKaTeXプレビュー、骨格・Tree・読み方・Floating Analysisでの数式表示（ローカルbundle、CDN不要）
+- 数式を解析内部ではplaceholderとして扱う、数式周辺英文の安全な処理
 
 ## 学術論文PDFへの対応
 
@@ -64,7 +66,10 @@ Paper Grammar Tutorは、日本語話者が英語論文を英語のまま読み�
 
 - 複数のtext blockに分割された本文を、reading orderに沿って一つの英文へ再構成
 - 度記号・上付き文字・単位などの科学表記を、周辺の英文と整合する形で復元
-- 数式やinline notationを安全なplaceholderとして扱い、本文の英文解析を妨げない
+- 行末・ページ末のハイフンを文書内の語と英語辞書で判定し、分割語は結合、`mini-batch`のような複合語は保持
+- ヘッダー・フッター・ページ番号・欄外の縦書き表記を本文から除外
+- 数式はPDFのフォント情報から位置を特定して画像として切り出し、LaTeXへ変換。認識できない数式も脱落させず「未認識」として残す
+- 数式は解析内部で安全なplaceholderとして扱い、本文の英文解析を妨げない
 - ネイティブPDF text layerが不完全・欠落している箇所だけ、ローカルOCR（PaddleOCR、必要に応じてブラウザTesseract OCR）で補完
 
 いずれもクラウドへ送信せず、ローカルサービス上で完結します。
@@ -110,7 +115,7 @@ Structure Tree
 | Web frontend | React + Vite製のSPA。PDF viewer、Structure Tree、解析結果表示 |
 | PyMuPDF layout service | PDFのtext block抽出とreading-order再構成、断片化した英文・科学表記の復元 |
 | Stanza syntax service | 英文の依存構造解析。Structure Tree・基本骨格（S/V/IO/O/C）の元になる解析authority |
-| PaddleOCR service | ネイティブPDF text layerが不完全な箇所を補う高精度OCR（GPU） |
+| PaddleOCR service | ネイティブPDF text layerが不完全な箇所を補う高精度OCRと、数式画像のLaTeX認識（GPU） |
 | Ollama（`qwen2.5:7b-instruct`） | 読解説明・語彙・表現/語法の生成 |
 
 frontendは各local serviceへHTTPで接続します。

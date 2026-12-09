@@ -6,6 +6,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 COPY services/paddle_ocr/requirements.txt ./requirements.txt
 RUN python -m pip install --no-cache-dir -r requirements.txt
+# Phase 6.2: formula recognition (PP-FormulaNet_plus) decoder dependencies -- a layer of its own, so
+# the large OCR layers above stay cached. The formula model itself is downloaded on first use into
+# the paddle-models volume (/root/.paddlex), like the OCR models.
+COPY services/paddle_ocr/requirements-formula.txt ./requirements-formula.txt
+RUN python -m pip install --no-cache-dir -r requirements-formula.txt
 COPY services/paddle_ocr/main.py ./main.py
 
 EXPOSE 8008

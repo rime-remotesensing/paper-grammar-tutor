@@ -159,6 +159,10 @@ export const PYMUPDF_HEALTH_TIMEOUT_MS = 3_000
  * indefinitely if the service becomes unresponsive mid-session. */
 export const PYMUPDF_SELECTION_TIMEOUT_MS = 5_000
 
+/** Phase 6.2: `/layout/formula` -- ~0.5 s per formula once the formula model is loaded; the
+ * first request of a session loads it (~10 s), the very first one also downloads it once. */
+export const PYMUPDF_FORMULA_TIMEOUT_MS = 180_000
+
 /**
  * Padding added around each selected line's bbox before cropping for the high-res
  * second-pass, as a fraction of that line's own character height. Validated at 10% in

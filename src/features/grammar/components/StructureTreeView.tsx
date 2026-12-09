@@ -1,4 +1,6 @@
 import { Fragment, useState } from 'react'
+import { MathText } from '../../math/MathText'
+import { underlineRange } from '../domain/antecedentUnderline'
 import { layoutSiblingsWithCoordinationGroups } from '../domain/coordinationGroupPresentation'
 import type { StructureDisplayRole, StructureTreeNode } from '../domain/structureTree'
 import { structureTreeNodeKey } from '../domain/treeReadingMatching'
@@ -113,7 +115,7 @@ function RelativeClauseText({ text }: { text: string }) {
   return (
     <span className="structure-tree-text">
       <span className="relative-marker">{word}</span>
-      {rest.join('')}
+      <MathText text={rest.join('')} inlineDisplay />
     </span>
   )
 }
@@ -138,7 +140,7 @@ function TreeRow({ node, parent, interaction }: { node: StructureTreeNode; paren
     ? antecedent.start <= shownSpan.start && shownSpan.end <= antecedent.end
       ? { from: 0, to: text.length }
       : antecedent.start >= shownSpan.start && antecedent.end <= shownSpan.end
-        ? { from: antecedent.start - shownSpan.start, to: antecedent.end - shownSpan.start }
+        ? underlineRange(text, antecedent.text, antecedent.start - shownSpan.start)
         : null
     : null
   const parentText = parent ? deriveStructureNodePresentation(parent).text || parent.text : null
@@ -186,16 +188,16 @@ function TreeRow({ node, parent, interaction }: { node: StructureTreeNode; paren
           node.role === 'relativeClause'
             ? <RelativeClauseText text={text} />
             : underline && underline.from === 0 && underline.to === text.length
-              ? <span className="structure-tree-text relative-antecedent">{text}</span>
+              ? <span className="structure-tree-text relative-antecedent"><MathText text={text} inlineDisplay /></span>
               : underline
                 ? (
                     <span className="structure-tree-text">
-                      {text.slice(0, underline.from)}
-                      <span className="relative-antecedent">{text.slice(underline.from, underline.to)}</span>
-                      {text.slice(underline.to)}
+                      <MathText text={text.slice(0, underline.from)} inlineDisplay />
+                      <span className="relative-antecedent"><MathText text={text.slice(underline.from, underline.to)} inlineDisplay /></span>
+                      <MathText text={text.slice(underline.to)} inlineDisplay />
                     </span>
                   )
-                : <span className="structure-tree-text">{text}</span>
+                : <span className="structure-tree-text"><MathText text={text} inlineDisplay /></span>
         )}
         <span className={header ? 'structure-tree-role structure-tree-clause-label' : 'structure-tree-role'}>{label}</span>
       </button>

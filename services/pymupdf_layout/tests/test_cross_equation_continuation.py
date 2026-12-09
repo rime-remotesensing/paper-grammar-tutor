@@ -185,11 +185,19 @@ def test_cross_equation_ordinary_no_equation_cross_block_includes_intermediate_p
     )
 
 
-def test_cross_corridor_selection_never_enters_new_path(client, registered_doc, monkeypatch):
-    def _fail_if_called(_png_bytes):
-        raise AssertionError("a cross-corridor (Failure-A-shaped) selection must never reach OCR")
+def test_cross_corridor_selection_reads_left_then_right_column(client, registered_doc, monkeypatch):
+    """Phase 6.1 -- replaces the pre-6.1 expectation that a left-column -> right-column selection
+    yields only its two endpoint lines. That dropped every line read between them (the rest of
+    the left column, the right column above the end), which is the cross-column loss Phase 6.1
+    fixes. The selection now follows the reading order and still never enters the equation-aware
+    walk: no "[式" placeholder, no stray equation number (set smaller than the body text, so
+    not main-text flow), nothing after the selection end. The "leftpart"/"rightpart" row it
+    now passes through carries a real missing glyph, recovered exactly as in the primary case."""
 
-    monkeypatch.setattr(main, "_call_paddle_ocr", _fail_if_called)
+    def _fake_ocr(_png_bytes):
+        return [{"text": "leftpart X rightpart continues the sentence.", "confidence": 0.99}]
+
+    monkeypatch.setattr(main, "_call_paddle_ocr", _fake_ocr)
     x1, y1 = _norm(55, 95)
     x2, y2 = _norm(360, 185)
     res = _select(
@@ -199,13 +207,14 @@ def test_cross_corridor_selection_never_enters_new_path(client, registered_doc, 
         end={"pageNumber": 1, "xNorm": x2, "yNorm": y2, "boundaryText": "and finally after the equation.", "direction": "backward"},
     )
     assert res.status_code == 200
-    body = res.json()
-    # Item 5/46: different corridor -- even though an equation-number-like block ("(11)" or
-    # "(12)") sits block-index-between the two endpoints, the new path must never be entered;
-    # this must reconstruct EXACTLY like the existing (pre-2.5J) ordinary cross-block path.
-    assert body["reconstructedText"] == "Left column prose that starts here\nand finally after the equation."
+    text = res.json()["reconstructedText"]
+    assert text.startswith(
+        "Left column prose that starts here\nLeft column continues with more text.\n"
+        "Content strictly before the selection start.\nBefore prose leading into the equation using the value\n"
+    )
+    assert text.endswith("and finally after the equation.")
     for polluted in ["[式", "(11)", "(12)", "This unrelated sentence"]:
-        assert polluted not in body["reconstructedText"]
+        assert polluted not in text
 
 
 def test_multiple_intermediate_equations_synthetic(client, registered_doc, monkeypatch):

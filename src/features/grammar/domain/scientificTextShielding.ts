@@ -143,8 +143,12 @@ function finalizeShieldedProjection(input: Projection): Projection {
  * Replaces every display-equation placeholder ("[EQUATION_N]") with the analysis surrogate,
  * recording its source range, and ends the analysis text at an equation that ends the sentence
  * (see the module doc comment). A no-op apart from finalization when no placeholder is present.
+ *
+ * Phase 6.2: `keepFollowingSentences` -- the text is the user's own English + LaTeX (a display
+ * formula written as `$$...$$`), so a sentence after the formula is the user's text, analysed as a
+ * sentence of its own (like any multi-sentence input), never cut off.
  */
-export function shieldDisplayEquationsInProjection(input: Projection): Projection {
+export function shieldDisplayEquationsInProjection(input: Projection, options: { keepFollowingSentences?: boolean } = {}): Projection {
   const b = new ProjectionBuilder(input)
   let cursor = 0
   for (const group of equationGroups(input.text)) {
@@ -159,7 +163,7 @@ export function shieldDisplayEquationsInProjection(input: Projection): Projectio
     if (next !== undefined && !/[\s.,;:!?)\]}"'”’]/u.test(next)) b.synthetic(' ')
     cursor = group.end
 
-    if (!continuesAfterEquation(after)) {
+    if (!options.keepFollowingSentences && !continuesAfterEquation(after)) {
       const terminal = /^[ \t]*[.!?]/.exec(after)
       if (terminal) {
         b.copy(cursor, cursor + terminal[0].length)

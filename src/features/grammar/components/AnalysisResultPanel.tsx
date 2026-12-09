@@ -8,6 +8,7 @@ import { getReadingGuide } from '../domain/readingGuideService'
 import { buildDisplayedStructureTree } from '../domain/syntaxDisplay'
 import { buildSyntaxView, STATE_NOTICE } from '../domain/syntax/syntaxView'
 import { StructureTreeView } from './StructureTreeView'
+import { MathText } from '../../math/MathText'
 import { TreeContextualReadingPanel } from './TreeContextualReadingPanel'
 import type { ReadingGuide } from '../schemas/readingGuide.schema'
 import { projectPrimaryCore } from '../domain/sentenceCoreSet'
@@ -61,7 +62,7 @@ function PhraseDependentRow({ label, text, connector }: { label: string; text: s
       <dt>{label}</dt>
       <dd>
         {connector && <span className="core-subject-head">{connector} </span>}
-        {text}
+        <MathText text={text} inlineDisplay />
       </dd>
     </>
   )
@@ -247,7 +248,7 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
                       <dd>
                         {syntaxView.clause.subject.mode === 'overt' ? (
                           <>
-                            {syntaxView.clause.subject.text}
+                            <MathText text={syntaxView.clause.subject.text} inlineDisplay />
                             {syntaxView.clause.subject.head !== null && <span className="core-subject-head">（{syntaxView.clause.subject.head}）</span>}
                           </>
                         ) : (
@@ -259,24 +260,24 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
                   <dt>V</dt>
                   <dd>
                     {syntaxView.clause.correlativeLead && <><span className="core-connector">{syntaxView.clause.correlativeLead}</span>{' '}</>}
-                    {syntaxView.clause.verb ?? spanText(core.verb)}
+                    <MathText text={syntaxView.clause.verb ?? spanText(core.verb)} inlineDisplay />
                   </dd>
                   {syntaxView.clause.indirectObject && (
                     <>
                       <dt>IO</dt>
-                      <dd>{syntaxView.clause.indirectObject}</dd>
+                      <dd><MathText text={syntaxView.clause.indirectObject} inlineDisplay /></dd>
                     </>
                   )}
                   {syntaxView.clause.object && (
                     <>
                       <dt>O</dt>
-                      <dd>{syntaxView.clause.object}</dd>
+                      <dd><MathText text={syntaxView.clause.object} inlineDisplay /></dd>
                     </>
                   )}
                   {syntaxView.clause.complement && (
                     <>
                       <dt>C</dt>
-                      <dd>{syntaxView.clause.complement}</dd>
+                      <dd><MathText text={syntaxView.clause.complement} inlineDisplay /></dd>
                     </>
                   )}
                   {/* Phase 5: predicates coordinated with the first under the same subject */}
@@ -285,25 +286,25 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
                       <dt>V</dt>
                       <dd>
                         {p.connector && <><span className="core-connector">{p.connector}</span>{' '}</>}
-                        {p.verb}
+                        <MathText text={p.verb} inlineDisplay />
                         <span className="core-subject-head">（並列述語）</span>
                       </dd>
                       {p.indirectObject && (
                         <>
                           <dt>IO</dt>
-                          <dd>{p.indirectObject}</dd>
+                          <dd><MathText text={p.indirectObject} inlineDisplay /></dd>
                         </>
                       )}
                       {p.object && (
                         <>
                           <dt>O</dt>
-                          <dd>{p.object}</dd>
+                          <dd><MathText text={p.object} inlineDisplay /></dd>
                         </>
                       )}
                       {p.complement && (
                         <>
                           <dt>C</dt>
-                          <dd>{p.complement}</dd>
+                          <dd><MathText text={p.complement} inlineDisplay /></dd>
                         </>
                       )}
                     </Fragment>
@@ -344,19 +345,19 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
             <h2>英文</h2>
             <p className="source-reference-text">
               {sourceHighlight.activeRuns.length === 0 ? (
-                sourceHighlight.sourceText
+                <MathText text={sourceHighlight.sourceText} />
               ) : (
                 <>
                   {sourceHighlight.activeRuns.map((run, index) => {
                     const previousEnd = index === 0 ? 0 : sourceHighlight.activeRuns[index - 1].end
                     return (
                       <span key={`${run.start}-${run.end}`}>
-                        {sourceHighlight.sourceText.slice(previousEnd, run.start)}
-                        <mark className="source-active-span">{sourceHighlight.sourceText.slice(run.start, run.end)}</mark>
+                        <MathText text={sourceHighlight.sourceText.slice(previousEnd, run.start)} />
+                        <mark className="source-active-span"><MathText text={sourceHighlight.sourceText.slice(run.start, run.end)} /></mark>
                       </span>
                     )
                   })}
-                  {sourceHighlight.sourceText.slice(sourceHighlight.activeRuns[sourceHighlight.activeRuns.length - 1].end)}
+                  <MathText text={sourceHighlight.sourceText.slice(sourceHighlight.activeRuns[sourceHighlight.activeRuns.length - 1].end)} />
                 </>
               )}
             </p>
@@ -444,7 +445,7 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
           <ul className="card-list expression-cards">
             {displayedExpressions.map((expression) => (
               <li key={expression.pattern}>
-                <p className="card-title">{expression.pattern}</p>
+                <p className="card-title"><MathText text={expression.pattern} inlineDisplay /></p>
                 <p>{expression.meaning}</p>
                 <p className="empty-note">{expression.function}</p>
                 <p className="expression-examples">{expression.examples.join(' / ')}</p>

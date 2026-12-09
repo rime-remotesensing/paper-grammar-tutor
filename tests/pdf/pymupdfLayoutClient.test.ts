@@ -93,7 +93,8 @@ describe('requestSelectionResolution', () => {
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe('http://127.0.0.1:8009/layout/selection')
     const sentBody = JSON.parse(init?.body as string)
-    expect(sentBody).toEqual({ documentId: 'doc-1', start: endpoint, end: endpoint })
+    // Phase 6.2: formulas come back as placeholders + regions
+    expect(sentBody).toEqual({ documentId: 'doc-1', start: endpoint, end: endpoint, mathRegions: true })
   })
 
   it('throws on a non-2xx HTTP response', async () => {

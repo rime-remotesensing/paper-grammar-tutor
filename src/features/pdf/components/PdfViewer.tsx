@@ -13,7 +13,6 @@ import { hasExtractableText } from '../domain/detectTextLayer'
 import {
   computeNormalizedSelectionRects,
   findDigitMiddotMatches,
-  isReadingOrderBefore,
   resetForNewDocument,
   sliceBetweenCaretOffsets,
   type EmbeddedScientificToken,
@@ -27,6 +26,7 @@ import { buildFilteredFragmentText, buildNuisancePredicate, combineFragments, ty
 import {
   closeLayoutDocument,
   registerDocumentWithLayoutService,
+  recognizeFormulas,
   resolveSelectionWithLayoutService,
   SelectionResolutionError,
   type SelectionEndpointInput,
@@ -41,6 +41,8 @@ import {
   writeStoredPdfViewportHeight,
 } from '../domain/pdfViewportHeight.ts'
 import { PdfPageView } from './PdfPageView'
+import { substituteFormulas } from '../domain/formulaSubstitution'
+import { documentWordsOf, loadEnglishDictionary, type HyphenationLexicon } from '../domain/dehyphenation'
 
 /**
  * Prototype 2.4B-R2 item 3-4 (kept through R5B item 29): dev-only (never present in a
@@ -120,6 +122,85 @@ function extractScientificTokens(range: Range, layer: HTMLElement, canvasRect: D
   return tokens
 }
 
+/** Viewport rect of the character `node.data[i]`, or null when it renders nothing. */
+function charRect(node: Text, i: number): DOMRect | null {
+  if (i < 0 || i >= node.data.length) return null
+  const r = document.createRange()
+  r.setStart(node, i)
+  r.setEnd(node, i + 1)
+  const rect = r.getBoundingClientRect()
+  return rect.width > 0 || rect.height > 0 ? rect : null
+}
+
+/**
+ * Phase 6.1 — the caret on the pointer's side of every character of its visual line.
+ * `caretPositionFromPoint` can stop one glyph short when the pointer is just past the last glyph
+ * of a line or span (the final "." of "layers)." was dropped at some zoom levels): the caret is
+ * moved over following characters of the same line whose centre lies left of the pointer, and
+ * back over preceding ones whose centre lies right of it. Text nodes of the same line are
+ * followed through the text layer's own order.
+ */
+function snapCaretToPoint(caret: { node: Text; offset: number }, point: PointerPoint, layer: HTMLElement): { node: Text; offset: number } {
+  const onLine = (rect: DOMRect | null) => rect !== null && rect.top - 2 <= point.y && point.y <= rect.bottom + 2
+  const nodes: Text[] = []
+  const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT)
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n as Text)
+  let k = nodes.indexOf(caret.node)
+  if (k < 0) return caret
+  let { node, offset } = caret
+  // forward: characters at / after the caret whose centre is left of the pointer
+  for (;;) {
+    if (offset >= node.data.length) {
+      const next = nodes[k + 1]
+      if (!next || !onLine(charRect(next, 0))) break
+      k += 1
+      node = next
+      offset = 0
+      continue
+    }
+    const rect = charRect(node, offset)
+    if (!onLine(rect) || rect!.left + rect!.width / 2 >= point.x) break
+    offset += 1
+  }
+  if (offset !== caret.offset || node !== caret.node) return { node, offset }
+  // backward: characters before the caret whose centre is right of the pointer
+  for (;;) {
+    if (offset === 0) break
+    const rect = charRect(node, offset - 1)
+    if (!onLine(rect) || rect!.left + rect!.width / 2 <= point.x) break
+    offset -= 1
+  }
+  return { node, offset }
+}
+
+/** The text position nearest to `point` on its own visual line, within `maxDistancePx`: the end of
+ * a text node ending left of the point, or the start of one beginning right of it. Used when the
+ * browser reports no text position for the point (past the last glyph of a line: an element and a
+ * child index that, with pdf.js's absolutely positioned spans, does not follow screen position). */
+function caretNearestOnLine(point: PointerPoint, layer: Element, maxDistancePx = 20): { node: Text; offset: number } | null {
+  let best: { node: Text; offset: number; d: number } | null = null
+  const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT)
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const t = n as Text
+    if (t.data.length === 0) continue
+    const first = charRect(t, 0)
+    const last = charRect(t, t.data.length - 1)
+    if (!first || !last || last.top - 2 > point.y || point.y > last.bottom + 2) continue
+    const candidates: Array<[number, number]> = []
+    if (last.right <= point.x) candidates.push([t.data.length, point.x - last.right])
+    if (first.left >= point.x) candidates.push([0, first.left - point.x])
+    if (first.left < point.x && point.x < last.right) {
+      // inside the node: the side of the character under the point that the point is nearer to
+      for (let i = 0; i < t.data.length; i++) {
+        const r = charRect(t, i)
+        if (r && r.left <= point.x && point.x <= r.right) { candidates.push([point.x >= r.left + r.width / 2 ? i + 1 : i, 0]); break }
+      }
+    }
+    for (const [offset, d] of candidates) if (d <= maxDistancePx && (!best || d < best.d)) best = { node: t, offset, d }
+  }
+  return best ? { node: best.node, offset: best.offset } : null
+}
+
 function resolveCaretAtExactPoint(point: PointerPoint, layer: HTMLElement | null): { node: Text; offset: number } | null {
   let node: Node | null = null
   let offset = 0
@@ -136,8 +217,33 @@ function resolveCaretAtExactPoint(point: PointerPoint, layer: HTMLElement | null
       offset = range.startOffset
     }
   }
+  // Phase 6.1: just past the last glyph of a line the browser reports an element and a child
+  // index instead of a text position (formerly no caret at all, and the line's last character
+  // could be lost): take the nearest text position on the pointer's own line
+  if (node !== null && node.nodeType === Node.ELEMENT_NODE && (node as Element).closest('.textLayer')) {
+    const between = caretNearestOnLine(point, (node as Element).closest('.textLayer')!)
+    if (between) ({ node, offset } = between)
+  }
   if (!isTextNodeInsideAnyTextLayer(node) || (layer && !layer.contains(node))) return null
-  return { node, offset }
+  const textLayer = layer ?? node.parentElement?.closest<HTMLElement>(".textLayer") ?? null
+  return textLayer ? snapCaretToPoint({ node, offset }, point, textLayer) : { node, offset }
+}
+
+type Caret = { node: Text; offset: number }
+
+/**
+ * Phase 6.1 — reading order of two selection boundaries: page number across pages, the text
+ * layer's own DOM order within a page. pdf.js appends the text layer in the PDF's content order,
+ * which is the reading order of a multi-column page (left column, then right column); a viewport
+ * Y comparison (the former rule) put a right-column point above a left-column point first and
+ * collapsed every left-to-right-column drag.
+ */
+function isCaretBefore(a: Caret, b: Caret): boolean {
+  const pa = pageNumberOfNode(a.node)
+  const pb = pageNumberOfNode(b.node)
+  if (pa !== null && pb !== null && pa !== pb) return pa < pb
+  if (a.node === b.node) return a.offset <= b.offset
+  return (a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 }
 
 /**
@@ -303,6 +409,30 @@ function extractWithinLine(layer: HTMLElement, node: Text, offset: number, direc
   return joinTextSegments(segments)
 }
 
+/**
+ * Phase 6.1 — the evidence for resolving line-end hyphens of this document (dehyphenation.ts):
+ * every word printed inside a line on any page, plus the English word list. Built once per
+ * document in the background; a selection waits for it at most LEXICON_WAIT_MS and otherwise
+ * falls back to the pre-6.1 joining rule.
+ */
+async function buildHyphenationLexicon(pdf: PDFDocumentProxy): Promise<HyphenationLexicon> {
+  const dictionary = loadEnglishDictionary()
+  const lines: string[] = []
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const content = await (await pdf.getPage(p)).getTextContent()
+    let current = ''
+    for (const item of content.items) {
+      if (!('str' in item)) continue
+      current += item.str
+      if (item.hasEOL) { lines.push(current); current = '' }
+    }
+    if (current) lines.push(current)
+  }
+  return { documentWords: documentWordsOf(lines), dictionary: await dictionary }
+}
+
+const LEXICON_WAIT_MS = 3000
+
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error'
 
 interface PdfViewerProps {
@@ -310,7 +440,9 @@ interface PdfViewerProps {
    * same-page — including cross-column, item 24-26 — selection; length > 1 only when the
    * drag genuinely crosses a page boundary). The host app combines them (crossPageSelection.ts,
    * unchanged from 2.4A) — this file never joins text itself. */
-  onSelection: (fragments: SelectionFragment[]) => void
+  /** Phase 6.1: `combinedText` is the fragments joined with this document's hyphenation
+   * lexicon (the host app's own `combineFragments` has no lexicon). */
+  onSelection: (fragments: SelectionFragment[], combinedText?: string) => void
   /** Fired once, synchronously, whenever the user picks a (new) PDF file — before it's read or parsed — so the host app can clear any selection/analysis state tied to the previous document. */
   onDocumentChange: () => void
   /** Prototype 2.4B-R8 item 37: fired when a cross-block/cross-page selection could not be
@@ -349,6 +481,8 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
   const [scale, setScale] = useState(PDF_DEFAULT_SCALE)
   const [status, setStatus] = useState<LoadStatus>('idle')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  // Phase 6.2: shown while the formulas of a selection are being recognised
+  const [formulaStatus, setFormulaStatus] = useState<string | null>(null)
   const [currentPageNumber, setCurrentPageNumber] = useState(1)
   // First page's own measured size, reused as every other page's placeholder estimate
   // (item 9's continuous layout needs SOME height before a page has been lazily rendered;
@@ -381,6 +515,19 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const scrollViewportRef = useRef<HTMLDivElement>(null)
   const dragStartPointRef = useRef<PointerPoint | null>(null)
+  // Phase 6.1: the drag's start as a DOM caret, resolved at mousedown. The start POINT is in
+  // viewport coordinates, which no longer address the same text once the PDF scrolled during
+  // the drag (every cross-page selection, every auto-scroll): resolving it at mouseup picked
+  // whatever text had scrolled under it.
+  const dragStartCaretRef = useRef<{ exact: Caret | null; near: Caret | null } | null>(null)
+  const dragActiveRef = useRef(false)
+  const lexiconPromiseRef = useRef<Promise<HyphenationLexicon> | null>(null)
+  /** The current document's hyphenation lexicon, or null when it is not ready in time. */
+  const awaitLexicon = useCallback(async (): Promise<HyphenationLexicon | null> => {
+    const pending = lexiconPromiseRef.current
+    if (!pending) return null
+    return Promise.race([pending.catch(() => null), new Promise<null>((resolve) => setTimeout(() => resolve(null), LEXICON_WAIT_MS))])
+  }, [])
 
   // Prototype 2.6G2.10 -- user-adjustable PDF viewport height. `.pdf-canvas-area`'s own
   // `height` (never `max-height`, and never the PDF's own zoom/render scale -- unrelated to
@@ -514,6 +661,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       setErrorMessage(null)
       setStatus('loading')
       pageLinesCacheRef.current = new Map()
+      lexiconPromiseRef.current = null
       // B2: every newly-loaded document starts in FIT_WIDTH -- never carries over a
       // previous document's MANUAL choice.
       setZoomMode('fit-width')
@@ -569,6 +717,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         basePageSizeRef.current = { width: baseViewport.width, height: baseViewport.height }
 
         setDoc(pdf)
+        lexiconPromiseRef.current = buildHyphenationLexicon(pdf)
         setNumPages(pdf.numPages)
         setStatus('ready')
       } catch (err) {
@@ -691,42 +840,52 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
   }, [])
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    dragStartPointRef.current = { x: e.clientX, y: e.clientY }
+    const point = { x: e.clientX, y: e.clientY }
+    dragStartPointRef.current = point
+    dragActiveRef.current = true
+    const pageEl = document.elementFromPoint(point.x, point.y)?.closest('[data-page-number]') ?? null
+    const layer = pageEl ? textLayerOf(pageEl) : null
+    dragStartCaretRef.current = { exact: resolveCaretAtExactPoint(point, layer), near: resolveCaretInLayer(point, layer) }
   }, [])
 
   const handleMouseUp = useCallback(
-    (e: React.MouseEvent) => {
+    (e: { clientX: number; clientY: number }) => {
       const selection = window.getSelection()
-      if (!selection || selection.isCollapsed) return
+      if (!selection) return
       const scrollContainer = scrollContainerRef.current
       if (!scrollContainer) return
+      // Phase 6.1: a drag that starts in the blank just past a line's end starts no native
+      // selection at all (collapsed), although both ends are known: the start caret resolved at
+      // mousedown, the end from the release point. Such a drag is rebuilt from the carets below;
+      // a plain click (no movement) stays ignored.
+      const start0 = dragStartPointRef.current
+      const moved = start0 !== null && Math.hypot(e.clientX - start0.x, e.clientY - start0.y) > 4
+      if (selection.isCollapsed && !(moved && dragStartCaretRef.current?.near)) return
 
       const selectionLooksValid =
-        isTextNodeInsideAnyTextLayer(selection.anchorNode) && isTextNodeInsideAnyTextLayer(selection.focusNode)
+        !selection.isCollapsed && isTextNodeInsideAnyTextLayer(selection.anchorNode) && isTextNodeInsideAnyTextLayer(selection.focusNode)
 
       let range: Range
       const pointerStart = dragStartPointRef.current
       const pointerEnd: PointerPoint = { x: e.clientX, y: e.clientY }
-      const pointerStartPageEl = pointerStart
-        ? document.elementFromPoint(pointerStart.x, pointerStart.y)?.closest('[data-page-number]') ?? null
-        : null
       const pointerEndPageEl = document.elementFromPoint(pointerEnd.x, pointerEnd.y)?.closest('[data-page-number]') ?? null
-      const exactStartCaret = pointerStart
-        ? resolveCaretAtExactPoint(pointerStart, pointerStartPageEl ? textLayerOf(pointerStartPageEl) : null)
-        : null
+      // the start caret was resolved at mousedown (scroll-proof); a node pdf.js has since
+      // re-rendered (zoom) is no longer usable
+      const startCarets = dragStartCaretRef.current
+      const usable = (c: Caret | null | undefined) => (c && c.node.isConnected ? c : null)
+      const exactStartCaret = usable(startCarets?.exact)
       const exactEndCaret = resolveCaretAtExactPoint(pointerEnd, pointerEndPageEl ? textLayerOf(pointerEndPageEl) : null)
+      if (TRACE_ENABLED) {
+        const show = (c: Caret | null) => (c ? { text: c.node.data.slice(Math.max(0, c.offset - 12), c.offset) + '|' + c.node.data.slice(c.offset, c.offset + 6), page: pageNumberOfNode(c.node) } : null)
+        console.log('[PGT-TRACE] carets:', JSON.stringify({ start: show(exactStartCaret), end: show(exactEndCaret), endPoint: pointerEnd, endPageFound: pointerEndPageEl !== null, nativeCollapsed: selection.isCollapsed }))
+      }
 
       // Browser drag selection can snap the native focus one glyph beyond the pointer
       // (the real Springer case visually ended after "2022)." but Range.endOffset included
       // the next sentence's "I"). Prefer exact pointer carets when both exist. DOM Range
       // end offsets are half-open, so the caret after the period excludes that next glyph.
       if (pointerStart && exactStartCaret && exactEndCaret) {
-        const startCaretPage = pageNumberOfNode(exactStartCaret.node)
-        const endCaretPage = pageNumberOfNode(exactEndCaret.node)
-        const startIsFirst =
-          startCaretPage !== null && endCaretPage !== null && startCaretPage !== endCaretPage
-            ? startCaretPage < endCaretPage
-            : isReadingOrderBefore(pointerStart, pointerEnd)
+        const startIsFirst = isCaretBefore(exactStartCaret, exactEndCaret)
         const [from, to] = startIsFirst ? [exactStartCaret, exactEndCaret] : [exactEndCaret, exactStartCaret]
         const precise = document.createRange()
         precise.setStart(from.node, from.offset)
@@ -744,20 +903,13 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         const start = pointerStart
         if (!start) return
         const end = pointerEnd
-        const startPageEl = document.elementFromPoint(start.x, start.y)?.closest('[data-page-number]') ?? null
         const endPageEl = document.elementFromPoint(end.x, end.y)?.closest('[data-page-number]') ?? null
-        const startCaret = resolveCaretInLayer(start, startPageEl ? textLayerOf(startPageEl) : null)
+        const startCaret = usable(startCarets?.near)
         const endCaret = resolveCaretInLayer(end, endPageEl ? textLayerOf(endPageEl) : null)
         if (!startCaret || !endCaret) return
 
-        const startCaretPage = pageNumberOfNode(startCaret.node)
-        const endCaretPage = pageNumberOfNode(endCaret.node)
-        // Cross-page ordering uses page number (scroll-position independent); same-page
-        // ordering falls back to the original viewport-Y comparison (item 22/74).
-        const startIsFirst =
-          startCaretPage !== null && endCaretPage !== null && startCaretPage !== endCaretPage
-            ? startCaretPage < endCaretPage
-            : isReadingOrderBefore(start, end)
+        // Phase 6.1: reading order by page, then by the text layer's DOM order (column-safe)
+        const startIsFirst = isCaretBefore(startCaret, endCaret)
         const [from, to] = startIsFirst ? [startCaret, endCaret] : [endCaret, startCaret]
         const rebuilt = document.createRange()
         rebuilt.setStart(from.node, from.offset)
@@ -781,7 +933,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         console.groupEnd()
       }
 
-      async function buildNuisancePredicateFor(pageNumber: number) {
+      async function buildNuisancePredicateFor(pageNumber: number, options: { pageNumbers?: boolean } = {}) {
         const distances: number[] = []
         for (let d = 1; d <= NEIGHBOR_RANGE; d++) {
           if (pageNumber - d >= 1) distances.push(-d)
@@ -792,7 +944,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
           distances.map(async (pageDistance) => ({ pageDistance, lines: await getPageLinesImpl(pageNumber + pageDistance) })),
         )
         const classified = classifyPageLines(currentLines, neighbors)
-        return buildNuisancePredicate(classified)
+        return buildNuisancePredicate(classified, options)
       }
 
       // Captured synchronously (a standing concern since 2.4A: the live window Selection can
@@ -832,8 +984,9 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         if (TRACE_ENABLED) console.log('[PGT-TRACE] mode = SINGLE_PAGE_NATIVE_RANGE', { page: startPage })
         void (async () => {
           const isNuisance = await buildNuisancePredicateFor(startPage)
-          const normalizedText = normalizePdfSelectionText(nativeText)
-          const filteredText = buildFilteredFragmentText(nativeText, isNuisance)
+          const lexicon = await awaitLexicon()
+          const normalizedText = normalizePdfSelectionText(nativeText, lexicon)
+          const filteredText = buildFilteredFragmentText(nativeText, isNuisance, lexicon)
           if (TRACE_ENABLED) console.log('[PGT-TRACE] SINGLE_PAGE final filtered text:', JSON.stringify(filteredText))
           const selectionResult: PdfSelectionResult = {
             rawText: nativeText,
@@ -842,7 +995,8 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
             ocrRects: nativeOcrRects,
             scientificTokens: nativeScientificTokens,
           }
-          onSelection([{ pageNumber: startPage, selection: selectionResult, filteredText }])
+          const fragment = { pageNumber: startPage, selection: selectionResult, filteredText }
+          onSelection([fragment], combineFragments([fragment], lexicon))
         })()
       }
 
@@ -863,10 +1017,10 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
 
       if (TRACE_ENABLED) {
         console.log('[PGT-TRACE] PDF.js selected text:', JSON.stringify(nativeText))
-        console.log('[PGT-TRACE] layout endpoints:', {
+        console.log('[PGT-TRACE] layout endpoints:', JSON.stringify({
           start: { pageNumber: startPage, xNorm: startPoint.x, yNorm: startPoint.y, boundaryText: startBoundaryText, offset: startOffset },
           end: { pageNumber: endPage, xNorm: endPoint.x, yNorm: endPoint.y, boundaryText: endBoundaryText, offset: endOffset },
-        })
+        }))
       }
 
       void (async () => {
@@ -914,15 +1068,17 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         if (TRACE_ENABLED) {
           const mode = response.sameBlock ? 'SERVICE_SAME_BLOCK_RECOVERED' : 'SERVICE_RECONSTRUCTION'
           console.log(`[PGT-TRACE] mode = ${mode}`, { startBlockId: response.startBlockId, endBlockId: response.endBlockId })
-          console.log('[PGT-TRACE] fragments (pre-filter):', response.fragments)
+          console.log('[PGT-TRACE] fragments (pre-filter):', JSON.stringify({ fragments: response.fragments, mathRegions: response.mathRegions }))
         }
 
         const fragments: SelectionFragment[] = []
+        const lexicon = await awaitLexicon()
         for (const frag of response.fragments) {
           if (frag.text.trim().length === 0) continue
-          const isNuisance = await buildNuisancePredicateFor(frag.pageNumber)
-          const normalizedText = normalizePdfSelectionText(frag.text)
-          const filteredText = buildFilteredFragmentText(frag.text, isNuisance)
+          // the service already left page numbers out by position (Phase 6.1)
+          const isNuisance = await buildNuisancePredicateFor(frag.pageNumber, { pageNumbers: false })
+          const normalizedText = normalizePdfSelectionText(frag.text, lexicon)
+          const filteredText = buildFilteredFragmentText(frag.text, isNuisance, lexicon)
           if (TRACE_ENABLED) console.log(`[PGT-TRACE] page ${frag.pageNumber}: filtered fragment text:`, JSON.stringify(filteredText))
           // Item 41/42: OCR stays single-region/native-Range-only -- a service-reconstructed
           // fragment's rects/tokens are never used (the OCR panel gates on fragment count in
@@ -934,14 +1090,37 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         if (TRACE_ENABLED) console.log('[PGT-TRACE] final text (preview via combineFragments):', combineFragments(fragments))
 
         if (fragments.length > 0) {
-          onSelection(fragments)
+          // Phase 6.2: the formulas of the selection, recognised as LaTeX, replace their
+          // placeholders (an unrecognised one keeps the PDF's own text, flagged)
+          let combined = combineFragments(fragments, lexicon)
+          if (response.mathRegions.length > 0) {
+            setFormulaStatus(`数式を認識しています（${response.mathRegions.length}件）…`)
+            const results = await recognizeFormulas(docInfo.documentId, response.mathRegions)
+            if (!layoutRequestGuardRef.current.isCurrent(requestId)) return
+            setFormulaStatus(null)
+            combined = substituteFormulas(combined, response.mathRegions, results)
+          }
+          onSelection(fragments, combined)
         } else if (TRACE_ENABLED) {
           console.log('[PGT-TRACE] no fragments produced -- selection dropped')
         }
       })()
     },
-    [numPages, onSelection, onSelectionFailed, getPageLinesImpl],
+    [numPages, onSelection, onSelectionFailed, getPageLinesImpl, awaitLexicon],
   )
+
+  // Phase 6.1: a drag that started on the PDF ends wherever the button is released -- also
+  // outside the PDF pane (dragging past its edge to auto-scroll, or onto the editor), where a
+  // mouseup handler on the page container never fired and the selection was silently lost
+  useEffect(() => {
+    const onWindowMouseUp = (e: MouseEvent) => {
+      if (!dragActiveRef.current) return
+      dragActiveRef.current = false
+      handleMouseUp(e)
+    }
+    window.addEventListener('mouseup', onWindowMouseUp)
+    return () => window.removeEventListener('mouseup', onWindowMouseUp)
+  }, [handleMouseUp])
 
   const pageNumbers = useMemo(() => Array.from({ length: numPages }, (_, i) => i + 1), [numPages])
 
@@ -1011,13 +1190,14 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       <div className="pdf-canvas-area" ref={scrollViewportRef} style={{ height: `${viewportHeight}px` }}>
         {status === 'idle' && <p className="empty-note">PDFファイルを選択してください。</p>}
         {status === 'loading' && <p className="empty-note">読み込み中…</p>}
+        {formulaStatus && <p className="empty-note" role="status">{formulaStatus}</p>}
         {status === 'error' && (
           <p className="analysis-warning" role="alert">
             {errorMessage}
           </p>
         )}
         {status === 'ready' && doc && (
-          <div className="pdf-scroll-container" ref={scrollContainerRef} onMouseDown={handleMouseDown} onMouseUp={handleMouseUp}>
+          <div className="pdf-scroll-container" ref={scrollContainerRef} onMouseDown={handleMouseDown}>
             {pageNumbers.map((pageNumber) => (
               <PdfPageView
                 key={pageNumber}
