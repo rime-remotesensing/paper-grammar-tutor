@@ -93,9 +93,13 @@ Treeで選んだspanに対応するReadingStepだけが表示されます。該�
 
 専門用語だけでなく、`approximately`、`subsequently`、`thereby`のように論文の対応・程度・順序・論理関係を理解するための語も対象です。基本的な冠詞、be動詞、一般的な前置詞などは通常表示しません。
 
+品詞と文中の役割は構文解析（Stanza）から決まり、語彙の意味はその品詞に合わせて生成されます（例: 動詞として使われた `models` は「モデル化する」）。`near-infrared` のようなハイフンでつながった語、`normalized burn ratio (NBR)` のような正式名称と略語は一つの語彙として扱います。文中にない略語の正式名称は推測しません。
+
 ## 8. 表現・語法
 
 「表現・語法」はTree selectionから独立しており、文全体の学習項目として表示され続けます。
+
+構文解析で見つかった型（`with respect to`、`be based on`、`be capable of`、`either A or B`、`make it possible to`、数式の後の `where X is ~` など）を候補として示し、学習に有用なものを解説します。原文にない表現は表示しません。
 
 例:
 

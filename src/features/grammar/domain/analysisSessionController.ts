@@ -7,6 +7,7 @@ import { projectSentenceForLearningSupport } from './llmInputProjection.ts'
 import { LEARNING_SUPPORT_GENERIC_ERROR, type LearningSupportTrackOptions, type LearningSupportTrackOutcome } from './learningSupportTrack.ts'
 import type { SyntaxTrackOptions, SyntaxTrackResult } from './syntaxTrack.ts'
 import { vocabularyCandidates } from './vocabularyCandidates.ts'
+import { learningSupportContextOf, type LearningSupportContext } from './learningSupportContext.ts'
 
 /**
  * Phase 2C — runs one analysis request as two independent tracks and reports progress as
@@ -87,7 +88,9 @@ export async function runAnalysisSession(params: RunAnalysisParams): Promise<voi
   const grammar = (async () => {
     const parsed = await Promise.race([syntax, new Promise<null>((r) => setTimeout(() => r(null), CANDIDATE_WAIT_MS))])
     const candidates = parsed && parsed.ok ? vocabularyCandidates(parsed.value, projection, llmProjection) : []
-    await runGrammarAttempt({ ...params, attempt: 1, analysisText: llmProjection.text, candidates })
+    // Phase 7: the parse's word classes and structure for the meanings and the translation
+    const context = parsed && parsed.ok ? learningSupportContextOf(parsed.value, projection, llmProjection, sourceText) : undefined
+    await runGrammarAttempt({ ...params, attempt: 1, analysisText: llmProjection.text, candidates, context })
   })()
   await Promise.all([syntax, grammar])
 }
@@ -97,6 +100,8 @@ export interface RunGrammarAttemptParams extends Omit<RunAnalysisParams, 'source
   analysisText: string
   /** Phase 3B: candidate vocabulary units from the parse (empty: none available). */
   candidates?: readonly string[]
+  /** Phase 7: word classes of the candidates and the sentence structure from the parse. */
+  context?: LearningSupportContext
 }
 
 /** One (re)run of the grammar track for the current request; also used by "再試行". */
@@ -106,7 +111,7 @@ export async function runGrammarAttempt(params: RunGrammarAttemptParams): Promis
   dispatch({ type: 'grammarStarted', requestId, attempt })
   let outcome: LearningSupportTrackOutcome
   try {
-    outcome = await deps.analyzeGrammar({ provider, model, sentence: analysisText, temperature, signal: params.signal, candidates: params.candidates ?? [] })
+    outcome = await deps.analyzeGrammar({ provider, model, sentence: analysisText, temperature, signal: params.signal, candidates: params.candidates ?? [], context: params.context })
   } catch {
     // analyzeLearningSupportTrack never throws; an injected dependency might.
     outcome = { success: false, error: LEARNING_SUPPORT_GENERIC_ERROR }
@@ -121,6 +126,11 @@ export async function runGrammarAttempt(params: RunGrammarAttemptParams): Promis
     }
   }
   if (isCurrent(requestId)) dispatch({ type: 'grammarSettled', requestId, attempt, at: deps.now(), outcome })
+}
+
+/** Phase 7: the learning-support context of a session (for 再試行: the same request as before). */
+export function sessionLearningSupportContext(session: { sourceText: string; projection: import('./textProjection.ts').Projection | null; llmProjection: import('./textProjection.ts').Projection | null; syntax: { status: string; value: SyntaxTrackResult | null } }): LearningSupportContext | undefined {
+  return session.syntax.status === 'ready' ? learningSupportContextOf(session.syntax.value, session.projection, session.llmProjection, session.sourceText) : undefined
 }
 
 /** Phase 3B: the candidate vocabulary units of a session (for 再試行: the same request as before). */

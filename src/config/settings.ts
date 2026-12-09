@@ -16,6 +16,12 @@ export const OLLAMA_KEEP_ALIVE = '30m'
 
 export const MAX_REPAIR_ATTEMPTS = 1
 
+/** Phase 7: Ollama context (num_ctx) of every learning-support / Reading Guide call -- the same value
+ * for both, so the model is never reloaded between them. Ollama's default (4096) truncated long
+ * sentences' prompts (the rules first); 8192 leaves room for the parse facts. qwen2.5:7b's KV cache
+ * grows ~57 KB per token: about +0.23 GB of GPU memory over 4096. */
+export const LLM_CONTEXT_TOKENS = 8192
+
 export const PDF_DEFAULT_SCALE = 1.25
 export const PDF_MIN_SCALE = 0.5
 export const PDF_MAX_SCALE = 3
@@ -146,6 +152,44 @@ function configuredStanzaModel(): string {
 }
 
 export const STANZA_SYNTAX_MODEL: StanzaSyntaxModel | string = configuredStanzaModel()
+
+/** Phase 7: the Ollama model the app selects by default when it is installed -- read at build time
+ * from VITE_PGT_OLLAMA_MODEL (compose passes PGT_OLLAMA_MODEL, the same variable scripts/start.ps1
+ * pulls). Without it the first listed model was taken, and Ollama lists the most recently pulled
+ * model first, so pulling another model silently changed the app's default. */
+function configuredOllamaModel(): string {
+  const vite = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_PGT_OLLAMA_MODEL
+  const node = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VITE_PGT_OLLAMA_MODEL
+  return vite || node || 'qwen2.5:7b-instruct'
+}
+
+export const PREFERRED_OLLAMA_MODEL: string = configuredOllamaModel()
+
+/** Phase 7: the translation model -- PLaMo 3 Translate, served by its own Ollama (compose service
+ * `ollama-translate`, CPU, a newer Ollama than the Qwen service: PLaMo 3 needs a llama.cpp with the
+ * plamo3 tokenizer). It writes the reference translation and the Japanese of the technical terms;
+ * Qwen keeps the vocabulary choice, notes and expressions. Read at build time like the model above
+ * (VITE_PGT_TRANSLATION_OLLAMA_URL / VITE_PGT_TRANSLATION_MODEL); the model 'off' disables it, and an
+ * unreachable server or a failed call falls back to Qwen's own translation. */
+function configuredTranslation(name: 'VITE_PGT_TRANSLATION_OLLAMA_URL' | 'VITE_PGT_TRANSLATION_MODEL', fallback: string): string {
+  const vite = (import.meta as { env?: Record<string, string | undefined> }).env?.[name]
+  const node = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.[name]
+  return vite || node || fallback
+}
+
+export const TRANSLATION_OLLAMA_BASE_URL: string = configuredTranslation('VITE_PGT_TRANSLATION_OLLAMA_URL', 'http://localhost:11436')
+const translationModel = configuredTranslation('VITE_PGT_TRANSLATION_MODEL', 'hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M')
+export const TRANSLATION_MODEL: string | null = translationModel === 'off' ? null : translationModel
+/** One translation call (a sentence or a term). CPU inference takes 0.3-2 s; the first call also loads
+ * the model (~10 s). */
+export const TRANSLATION_TIMEOUT_MS = 30_000
+/** The translation model stays loaded (~2 GB RAM, no VRAM): a cold load on the CPU after an idle period
+ * made the first calls take 15-27 s in the Phase 7 evaluation (they then fall back to Qwen's text). */
+export const TRANSLATION_KEEP_ALIVE = '24h'
+/** CPU threads of a translation call. llama.cpp's default (every logical core, 20 here) stalls whenever
+ * anything else runs: a sentence + 4 terms took 11-47 s at 20 threads and 2.5-3.6 s at 6-12 threads
+ * (Phase 7 measurement, with and without a concurrent Qwen generation); 8 leaves cores to Stanza. */
+export const TRANSLATION_CPU_THREADS = 8
 
 /** A single-sentence dependency parse; generous relative to `/health` for CPU-only inference
  * on very long (80+ word) sentences. */

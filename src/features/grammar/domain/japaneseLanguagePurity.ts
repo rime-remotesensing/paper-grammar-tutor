@@ -44,6 +44,15 @@ const SIMPLIFIED_CHINESE_ONLY_CHARACTERS = new Set([
   '汉', // 漢 (Han/Chinese)
   '义', // 義 (meaning)
   '习', // 習 (practice)
+  // Phase 7: simplified-only forms of common words of technical / scientific explanations (seen in
+  // Reading Guide notes: 被烧区域 for 焼失域). Each differs from the Japanese kanji of the same word;
+  // characters shared with Japanese (区, 与, 写, 据, 别 ...) are not listed.
+  '们', '么', '为', '个', '说', '对', '发', '关', '实', '没', '进', '还', '样', '产', '级', '处', '该', '吗',
+  '烧', '积', '测', '观', '图', '层', '维', '计', '获', '导', '输', '结', '构', '统', '给', '经', '网', '络',
+  '设', '备', '读', '问', '题', '选', '择', '识', '训', '练', '线', '东', '头', '种', '间', '显', '质', '气',
+  '热', '极', '杂', '简', '节', '边', '缘', '损', '误', '范', '围', '类', '归', '预', '报', '历', '书', '无',
+  '带', '运', '场', '压', '优', '势', '认', '证', '标', '准', '确', '验', '较', '传', '织', '仅', '虽', '亿',
+  '侧', '轴', '谱', '频',
 ])
 // Deliberately NOT included: 与 (and/with) — also a valid, if uncommon, Japanese character
 // (与える root); including it risked a false positive this simple per-character scan can't

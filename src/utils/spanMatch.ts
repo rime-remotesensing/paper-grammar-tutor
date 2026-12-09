@@ -52,13 +52,16 @@ export function resolveSpan(fullText: string, candidate: RawSpan): ResolvedSpan 
  * this so repeated text binds to successive occurrences, never silently to the first one. */
 export function resolveSpanAfter(fullText: string, text: string, minStart: number): ResolvedSpan {
   const boundedStart = Math.max(0, minStart)
-  const exactIndex = fullText.indexOf(text, boundedStart)
-  if (exactIndex !== -1) {
-    return { text, start: exactIndex, end: exactIndex + text.length, resolved: true, corrected: true }
+  // Phase 7: only whole words -- "form" must never bind inside "perform" (its part of speech and
+  // role were then taken from the wrong token)
+  for (let at = fullText.indexOf(text, boundedStart); at !== -1; at = fullText.indexOf(text, at + 1)) {
+    if (onWordBoundaries(fullText, at, at + text.length)) {
+      return { text, start: at, end: at + text.length, resolved: true, corrected: true }
+    }
   }
 
   const fuzzy = findWhitespaceInsensitive(fullText.slice(boundedStart), text)
-  if (fuzzy) {
+  if (fuzzy && onWordBoundaries(fullText, boundedStart + fuzzy.start, boundedStart + fuzzy.end)) {
     return {
       text: fuzzy.text,
       start: boundedStart + fuzzy.start,
@@ -69,6 +72,20 @@ export function resolveSpanAfter(fullText: string, text: string, minStart: numbe
   }
 
   return { text, start: -1, end: -1, resolved: false, corrected: false }
+}
+
+const WORD_CHAR = /[\p{L}\p{N}]/u
+
+/** [start, end) does not begin or end inside a longer word of `fullText` (a span that itself starts
+ * / ends with a non-word character, e.g. "(NDVI)", is bounded there by definition). */
+export function onWordBoundaries(fullText: string, start: number, end: number): boolean {
+  const first = fullText[start]
+  const last = fullText[end - 1]
+  const before = start > 0 ? fullText[start - 1] : undefined
+  const after = end < fullText.length ? fullText[end] : undefined
+  const startsInside = first !== undefined && WORD_CHAR.test(first) && before !== undefined && WORD_CHAR.test(before)
+  const endsInside = last !== undefined && WORD_CHAR.test(last) && after !== undefined && WORD_CHAR.test(after)
+  return !startsInside && !endsInside
 }
 
 function findWhitespaceInsensitive(fullText: string, needle: string): RawSpan | null {

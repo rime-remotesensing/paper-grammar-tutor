@@ -6,7 +6,8 @@ import { deriveTreeReadingTargets, findTreeReadingTargetForNode, treeReadingTarg
 import { readingTargetFacts, enrichReadingTargets, parsedWordsLine } from '../../src/features/grammar/domain/readingTargetSyntax.ts'
 import { filterExpressionsByParse } from '../../src/features/grammar/domain/learningSupportPresentation.ts'
 import { getReadingGuide, resetReadingGuideCache } from '../../src/features/grammar/domain/readingGuideService.ts'
-import { buildReadingGuidePrompt, READING_GUIDE_PROMPT_CHAR_BUDGET } from '../../src/llm/prompts/readingGuidePrompt.ts'
+import { buildReadingGuidePrompt, readingGuideCharBudget } from '../../src/llm/prompts/readingGuidePrompt.ts'
+import { LLM_CONTEXT_TOKENS } from '../../src/config/settings.ts'
 import type { StructureTreeNode } from '../../src/features/grammar/domain/structureTree.ts'
 import type { SyntaxTrackResult } from '../../src/features/grammar/domain/syntaxTrack.ts'
 import type { LLMProvider } from '../../src/llm/types.ts'
@@ -135,9 +136,10 @@ describe('Phase 3C: Reading Guide prompt size budget', () => {
   it('a very long target list is reduced to fit the budget instead of being truncated by Ollama', () => {
     const S = 'The method, offering improved accuracy, is limited by noise.'
     const base = enrichReadingTargets(deriveTreeReadingTargets([node('subject', 'The method', 0)], S), PHASE3_RECORDED_TOKENS[S]!)[0]!
-    const many = Array.from({ length: 80 }, (_, i) => ({ ...base, targetId: `tree-${i}`, displayText: `${base.displayText} ${'x'.repeat(120)} ${i}` }))
+    const many = Array.from({ length: 260 }, (_, i) => ({ ...base, targetId: `tree-${i}`, displayText: `${base.displayText} ${'x'.repeat(120)} ${i}` }))
     const prompt = buildReadingGuidePrompt(S, many, 'The/DET method/NOUN')
-    expect(prompt.system.length + prompt.user.length).toBeLessThanOrEqual(READING_GUIDE_PROMPT_CHAR_BUDGET)
+    // Phase 7: the product budget (LLM_CONTEXT_TOKENS)
+    expect(prompt.system.length + prompt.user.length).toBeLessThanOrEqual(readingGuideCharBudget(LLM_CONTEXT_TOKENS))
     expect(prompt.user).toContain('targets are listed because of the prompt size limit')
     expect(prompt.user).not.toContain('Parsed words')
   })

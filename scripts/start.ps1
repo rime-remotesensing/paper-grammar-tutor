@@ -5,7 +5,10 @@ param(
     # uses the existing images and builds only an image that does not exist yet (first start).
     [switch]$Rebuild,
     # With -Rebuild: rebuild only these services (e.g. -Service web,stanza-syntax). Default: all.
-    [string[]]$Service = @()
+    [string[]]$Service = @(),
+    # Phase 7: you have read and accept the PLaMo Community License (licenses/plamo/); only then is the
+    # translation model downloaded from its official distribution. Same as PGT_PLAMO_LICENSE=accept.
+    [switch]$AcceptPlamoLicense
 )
 
 Set-StrictMode -Version Latest
@@ -91,6 +94,7 @@ try {
     Wait-ComposeHealth 'pymupdf-layout' 180
     Wait-ComposeHealth 'stanza-syntax' 180
     Wait-ComposeHealth 'ollama' 180
+    Wait-ComposeHealth 'ollama-translate' 180
     Wait-ComposeHealth 'paddle-ocr' 1800
 
     $paddleHealth = Invoke-RestMethod -Uri "http://127.0.0.1:$($ports.paddle)/health" -TimeoutSec 10
@@ -115,6 +119,29 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Ollama model $model のdownloadに失敗しました。" }
     } else {
         Write-Host "Ollama model $model はcache済みです。" -ForegroundColor Green
+    }
+
+    # Phase 7: the translation model (PLaMo 3 Translate, PLaMo Community License), in its own Ollama
+    # service (compose.yaml ollama-translate). It is never bundled or redistributed: it is downloaded
+    # from PFN's official distribution only after you accept the license (-AcceptPlamoLicense or
+    # PGT_PLAMO_LICENSE=accept). Without it the app translates with Qwen alone.
+    $translationModel = Get-ConfiguredValue 'PGT_TRANSLATION_MODEL' 'hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M'
+    if ($translationModel -ne 'off') {
+        $translationModels = docker compose exec -T ollama-translate ollama list
+        if ($LASTEXITCODE -ne 0) { throw '翻訳model一覧を取得できません。' }
+        $licenseAccepted = $AcceptPlamoLicense -or ((Get-ConfiguredValue 'PGT_PLAMO_LICENSE' '') -eq 'accept')
+        if ($translationModels -match "(?m)^$([regex]::Escape($translationModel))\s") {
+            Write-Host "翻訳model $translationModel はcache済みです。" -ForegroundColor Green
+        } elseif (-not $licenseAccepted) {
+            Write-Host "翻訳model（PLaMo 3 Translate）は取得していません。参考訳と専門用語の訳はQwenで作成します。" -ForegroundColor Yellow
+            Write-Host '  PLaMoを使う場合は、PLaMo Community License（licenses\plamo\LICENSE-ja.txt / LICENSE-en.txt）を確認し、'
+            Write-Host '  同意する場合のみ .env に PGT_PLAMO_LICENSE=accept を書くか、-AcceptPlamoLicense を付けて起動してください。'
+            Write-Host '  商用目的（組織内部での利用を含む）では、事前登録などライセンス第3条の条件があります。'
+        } else {
+            Write-Host "PLaMo Community Licenseへの同意を確認しました。翻訳model $translationModel を公式配布元から取得します。"
+            docker compose exec -T ollama-translate ollama pull $translationModel
+            if ($LASTEXITCODE -ne 0) { throw "翻訳model $translationModel のdownloadに失敗しました。" }
+        }
     }
 
     & (Join-Path $PSScriptRoot 'status.ps1')

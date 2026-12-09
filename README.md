@@ -14,6 +14,21 @@
 
 初回はDocker images、PaddleOCR models、`qwen2.5:7b-instruct`（約4.7 GB）をdownloadするため時間がかかります。起動後は [http://localhost:5173](http://localhost:5173) を開きます。
 
+### 翻訳モデル PLaMo 3 Translate（任意、Built with PLaMo）
+
+参考訳と専門用語の訳には、株式会社Preferred Networksの翻訳モデル [PLaMo 3 Translate 2B](https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF)（約1.8 GB、CPUで実行）を使えます。このモデルにはPaper Grammar Tutorとは別の **PLaMo Community License** が適用されます。リポジトリとDocker imageにはモデルを含めていません。
+
+1. [`licenses/plamo/LICENSE-ja.txt`](licenses/plamo/LICENSE-ja.txt)（英語版は[`LICENSE-en.txt`](licenses/plamo/LICENSE-en.txt)）を読み、条件を確認します。要点は[License](#plamo-3-translatebuilt-with-plamo)にまとめています。
+2. 同意する場合のみ、次のどちらかで起動します。モデルはPFNの公式配布元から取得されます。
+
+```powershell
+.\scripts\start.ps1 -AcceptPlamoLicense
+```
+
+または `.env` に `PGT_PLAMO_LICENSE=accept` を書いて `.\scripts\start.ps1` を実行します。
+
+同意しない場合、モデルは取得されません。その場合、参考訳と専門用語の訳はQwenが作成します。PLaMoを取得した後も、翻訳サービスに接続できないときや、PLaMoの出力が検査（数式・プレースホルダ・中国語）に通らないときは、自動的にQwenの訳に戻ります。実際に使われた翻訳モデルは、解析結果の「参考訳」欄に表示されます。
+
 停止:
 
 ```powershell
@@ -102,7 +117,7 @@ Structure Tree
 - 英文の依存構造解析（Structure Tree、基本骨格の元になる解析）はローカルStanza serviceが担当します。
 - PDF layout処理とPaddleOCRは`127.0.0.1`上のローカルサービスです。
 - PDFはブラウザからローカルPyMuPDFサービスへ渡され、メモリ上で処理されます。
-- Ollama modelとPaddleのmodel weightは初回セットアップ時に公式配布元からダウンロードされます。Stanzaの英語モデルはDocker配布ではimage build時に取得済みです。
+- Ollama modelとPaddleのmodel weightは初回セットアップ時に公式配布元からダウンロードされます。翻訳モデルPLaMo 3 Translateは、PLaMo Community Licenseへの同意を明示した場合（`-AcceptPlamoLicense`または`PGT_PLAMO_LICENSE=accept`）に限り取得されます。Stanzaの英語モデルはDocker配布ではimage build時に取得済みです。
 
 これはネットワークやOS全体について完全なprivacyを保証する表明ではありません。利用する依存ソフトウェアとローカル環境の設定も確認してください。
 
@@ -116,7 +131,8 @@ Structure Tree
 | PyMuPDF layout service | PDFのtext block抽出とreading-order再構成、断片化した英文・科学表記の復元 |
 | Stanza syntax service | 英文の依存構造解析。Structure Tree・基本骨格（S/V/IO/O/C）の元になる解析authority |
 | PaddleOCR service | ネイティブPDF text layerが不完全な箇所を補う高精度OCRと、数式画像のLaTeX認識（GPU） |
-| Ollama（`qwen2.5:7b-instruct`） | 読解説明・語彙・表現/語法の生成 |
+| Ollama（`qwen2.5:7b-instruct`、GPU） | 読解説明・語彙の選定と一般語の意味・表現/語法の生成。PLaMoを使えない場合は参考訳と専門用語の訳も作成 |
+| 翻訳用Ollama（PLaMo 3 Translate 2B、CPU、Built with PLaMo） | 参考訳と専門用語の訳（任意、PLaMo Community License） |
 
 frontendは各local serviceへHTTPで接続します。
 
@@ -153,3 +169,34 @@ npm run build
 Paper Grammar Tutorのプロジェクト独自コードは、[GNU Affero General Public License v3.0 only](LICENSE)（`AGPL-3.0-only`）の下で公開されています。
 
 第三者コンポーネントおよび同梱アセットには、それぞれの上流ライセンスが適用されます。詳細は[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)を参照してください。
+
+### PLaMo 3 Translate（Built with PLaMo）
+
+**Built with PLaMo**
+
+翻訳モデルPLaMo 3 Translate（株式会社Preferred Networks）には、Paper Grammar TutorのAGPL-3.0-onlyではなく、**PLaMo Community License**が適用されます。AGPLへ再ライセンスされることはありません。
+
+- ライセンス原文：[`licenses/plamo/`](licenses/plamo/)に、日本語・英語の原文（2026年11月17日改定版）を保存しています。最新版は[PFN公式リポジトリ](https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF/blob/main/LICENSE/ja)で確認してください。
+- 公式配布元：<https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF>
+- 本リポジトリ、Docker image、配布物には、PLaMoのモデルの重みもDocker volumeも含めていません。利用者がライセンスに同意したうえで、公式配布元から自分で取得します。
+
+以下は、利用者が確認すべき主な条件の要約です。法的な判断には原文が優先します。
+
+- **利用者の条件**：18歳以上、または居住国で単独で契約できる年齢であることが必要です。それ以外の場合は、親権者・法定代理人の同意が必要です（第2条）。
+- **個人・学術利用**：無償です。登録は不要です（第3条）。
+- **商用目的**：次の両方を満たす場合に限り利用できます（第3条第3項）。条件を満たさない場合は、PFNから商用ライセンスを取得する必要があります。
+  - PFNの[公式登録ページ](https://forms.gle/mTL8tBLrMYXKNZD56)への事前登録。
+  - 利用者または関係会社の直近事業年度の収入・売上が10億円以下であること。
+
+  商用目的には、事業での利用、製品・サービスの開発や提供、**組織内部での利用**が含まれます（第1条第10号）。
+- **第三者への提供**：Paper Grammar Tutorをモデルとあわせて第三者へ提供する場合（同梱、ダウンロード、ネットワーク経由など）は、第4条第1項の条件があります。ライセンスのコピーの提供、「Built with PLaMo」の表示などです。
+  - 本プロジェクトはソースコードを公開しているため、第4条第2項の「エンドユーザー限定提供」の特例にはあたりません（同項第4号）。この特例を前提にしないでください。
+- **翻訳結果の公表**（第5条第1項・第2項）：PLaMo 3 Translateは、入力の翻訳だけを行う「変換モデル」です（第1条第6号）。
+  - その訳は、PLaMoの生成物である旨を示さずに公表できます。
+  - ただし、訳を書籍・論文その他の独立した長文の公表物の全部または実質的な部分として公表する場合は、奥付・謝辞・末尾などに、PLaMoを翻訳に利用した旨を明示する必要があります。
+- **学習への利用**（第5条第3項・第4項）：
+  - 翻訳結果を使って学習したモデルは派生モデルとなり、PLaMo Community Licenseの条件の下でのみ利用・配布・商業化できます。
+  - 翻訳結果（それを含むデータセット）を、学習目的で、または学習に使える形で第三者に提供・公開する場合は、そのデータで学習したモデルにこのライセンスが適用されることを、受け手が分かる方法で表示する必要があります。
+- **重要な判断での利用**：法律・医療・金融・人物評価などの重要な判断で、翻訳結果を唯一の根拠にしてはいけません（第7条第2項）。翻訳結果は保証なしで提供されます（第7条第1項）。
+
+評価用データ（`develop`ブランチの`benchmark/phase7-eval/results/`）の一部には、PLaMoの翻訳結果が含まれます。該当ファイルとその扱いは、同ディレクトリの`PLAMO-OUTPUT-NOTICE.md`に記載しています。

@@ -122,10 +122,23 @@ function clauseHeadOf(t: StanzaToken, all: readonly StanzaToken[], byHead: Map<n
   let head = t
   for (let guard = 0; base(head.deprel) === 'conj' && guard < 32; guard++) {
     const up = all.find((x) => x.id === head.head)
-    if (!up || !isPredicateLikeToken(up, byHead)) break
+    // Phase 7: coordinated with something that is no predicate (the adjective "small" of "small
+    // and short-lived fires"): a coordinated modifier, not the predicate of a coordinated clause
+    if (!up || !isPredicateLikeToken(up, byHead)) return null
     head = up
   }
-  return head
+  return CLAUSE_HEAD_DEPRELS.has(base(head.deprel)) ? head : null
+}
+
+/** The first conjunct of a coordinated token ("small" for "lived" of "small and short-lived"). */
+function firstConjunct(t: StanzaToken, all: readonly StanzaToken[]): StanzaToken {
+  let cur = t
+  for (let guard = 0; base(cur.deprel) === 'conj' && guard < 32; guard++) {
+    const up = all.find((x) => x.id === cur.head)
+    if (!up) break
+    cur = up
+  }
+  return cur
 }
 
 /** The clause a token belongs to: the nearest clause head at or above it. */
@@ -174,7 +187,13 @@ function ownRole(t: StanzaToken, all: readonly StanzaToken[], byHead: Map<number
   if (base(d) === 'obl') return '前置詞の目的語（動詞・文を修飾）'
   if (base(d) === 'nmod') return '前置詞の目的語（名詞を修飾）'
   if (d === 'compound') return '複合名詞の一部'
-  if (d === 'conj') return '並列された要素'
+  if (d === 'conj') {
+    // Phase 7: what it is coordinated with, and -- for coordinated modifiers of a noun -- what it does
+    const first = firstConjunct(t, all)
+    if (first.id === t.id) return '並列された要素'
+    if (first.deprel === 'amod') return `名詞を前から修飾（「${first.text}」と並列）`
+    return `「${first.text}」と並列された要素`
+  }
   if (d === 'appos') return '同格'
   return null
 }
@@ -311,6 +330,13 @@ function multiWord(members: readonly StanzaToken[], all: readonly StanzaToken[])
     }
     if (h.upos === 'VERB' || h.upos === 'AUX') {
       if (deps.some((c) => c.deprel === 'compound:prt')) return phrase('phrasalVerb')
+      // Phase 7: one hyphenated word ending in a participle ("short-lived", "well-known") used as a
+      // modifier of a noun -- directly (amod) or coordinated with one -- is a compound adjective
+      // (members never include punctuation: a gap between two members must be exactly one hyphen token)
+      const joinedByHyphen = (a: StanzaToken, b: StanzaToken) => all.some((x) => /^[-‐‑–]$/.test(x.text) && x.start === a.end && x.end === b.start)
+      const hyphenated = members.length >= 2 && members.every((t, i) => i === 0 || members[i - 1]!.end === t.start || joinedByHyphen(members[i - 1]!, t)) && members.some((t, i) => i > 0 && joinedByHyphen(members[i - 1]!, t))
+      const adjectival = h.deprel === 'amod' || (base(h.deprel) === 'conj' && firstConjunct(h, all).deprel === 'amod')
+      if (hyphenated && adjectival) return { ...phrase('adjectivePhrase'), label: '複合形容詞' }
       const form = verbForm(h, all)
       if (form.category === 'presentParticiple' || form.category === 'pastParticiple') return { ...phrase('participlePhrase', form.usage), label: `${PHRASE_LABEL.participlePhrase}（${form.label}）` }
       if (form.category === 'gerund') return phrase('gerundPhrase', form.usage)
@@ -374,7 +400,11 @@ export function classifyVocabularyItem(range: SourceRange, tokens: readonly Sour
   if (result.uncertain) reasons.push(result.uncertain)
   const ids = new Set(members.map((t) => t.id))
   const heads = members.filter((t) => !ids.has(t.head))
-  const { role, clauseRole } = heads.length === 1 && result.category !== 'undetermined' ? roleOf(heads[0]!, all) : { role: null, clauseRole: null }
+  // Phase 7: a word the role text names may be an analysis stand-in for a formula ("the formula",
+  // MATH_EXPR): it is named 数式, never by the stand-in's spelling
+  const standIns = new Set(tokens.filter((t) => t.synthetic).map((t) => t.token.id))
+  const named = standIns.size > 0 ? all.map((t) => (standIns.has(t.id) ? { ...t, text: '数式' } : t)) : all
+  const { role, clauseRole } = heads.length === 1 && result.category !== 'undetermined' ? roleOf(heads[0]!, named) : { role: null, clauseRole: null }
   return { tokenIds, category: result.category, label: result.label, usage: result.usage, role, clauseRole, uncertain: reasons.length > 0, reasons }
 }
 
