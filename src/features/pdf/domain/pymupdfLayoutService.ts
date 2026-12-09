@@ -1,6 +1,5 @@
-import { PYMUPDF_FORMULA_TIMEOUT_MS, PYMUPDF_HEALTH_TIMEOUT_MS, PYMUPDF_LAYOUT_SERVICE_URL, PYMUPDF_REGISTER_TIMEOUT_MS, PYMUPDF_SELECTION_TIMEOUT_MS } from '../../../config/settings'
+import { PYMUPDF_FORMULA_TIMEOUT_MS, PYMUPDF_LAYOUT_SERVICE_URL, PYMUPDF_REGISTER_TIMEOUT_MS, PYMUPDF_SELECTION_TIMEOUT_MS } from '../../../config/settings'
 import {
-  pymupdfHealthSchema,
   pymupdfRegisterResponseSchema,
   pymupdfFormulaResponseSchema,
   pymupdfSelectionResponseSchema,
@@ -8,7 +7,6 @@ import {
   type PymupdfSelectionResponse,
 } from '../schemas/pymupdfLayout.schema'
 import {
-  checkPymupdfHealth,
   closeDocument,
   registerDocument,
   requestFormulaRecognition,
@@ -17,24 +15,7 @@ import {
   type SelectionEndpointInput,
 } from './pymupdfLayoutClient'
 
-export interface PymupdfAvailability {
-  available: boolean
-  reason: string | null
-}
 
-/** Never cached — a stopped/restarted service must be detected on the very next check, same
- * "explicit fallback" discipline as `checkPaddleAvailability` (Prototype 1.4B). */
-export async function checkPymupdfAvailability(): Promise<PymupdfAvailability> {
-  try {
-    const raw = await checkPymupdfHealth(PYMUPDF_LAYOUT_SERVICE_URL, PYMUPDF_HEALTH_TIMEOUT_MS)
-    const parsed = pymupdfHealthSchema.safeParse(raw)
-    if (!parsed.success) return { available: false, reason: 'health応答の形式が不正です。' }
-    if (parsed.data.status !== 'ok') return { available: false, reason: 'サービスの状態がokではありません。' }
-    return { available: true, reason: null }
-  } catch (err) {
-    return { available: false, reason: err instanceof Error ? err.message : 'health checkに失敗しました。' }
-  }
-}
 
 /**
  * Registers `pdfBytes` with the layout service and returns its `documentId`, or `null` if

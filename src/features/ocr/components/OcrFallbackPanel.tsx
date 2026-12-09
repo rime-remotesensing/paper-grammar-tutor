@@ -3,7 +3,6 @@ import { diffForDisplay, type DiffSegment } from '../domain/textDiff'
 import { getCandidateLabels } from '../domain/candidateLabels'
 
 export type PaddleStatus = 'idle' | 'checking' | 'loading' | 'success' | 'unavailable' | 'alignmentFailed' | 'error'
-export type OcrStatus = 'idle' | 'loading' | 'success' | 'error'
 export type HighResStatus = 'idle' | 'loading' | 'success' | 'failed'
 
 /** Renders diff segments with changed spans lightly marked — display only, never alters
@@ -35,8 +34,6 @@ interface OcrFallbackPanelProps {
   onRequestPaddleOcr: () => void
   onRecheckPaddle: () => void
   onAcceptPaddleCandidate: () => void
-  /** Explicit-only Tesseract fallback trigger — never called automatically. */
-  onUseBrowserOcr: () => void
 
   // High-resolution selected-line second-pass (Prototype 1.5D). Runs automatically right
   // after paddleStatus reaches 'success', still gated only by the same button click —
@@ -47,33 +44,17 @@ interface OcrFallbackPanelProps {
   highResStatus: HighResStatus
   highResCandidateText: string | null
   onAcceptHighResCandidate: () => void
-
-  // Tesseract (browser-only fallback — Prototype 1.2), run only via onUseBrowserOcr.
-  tesseractStatus: OcrStatus
-  tesseractCandidateText: string | null
-  /** Rule A: embedded-guided decimal middle-dot candidate (see scientificNormalization.ts). */
-  ruleACandidateText: string | null
-  /** Rule B: exact "um" -> "μm" OCR candidate (see scientificNormalization.ts). */
-  ruleBCandidateText: string | null
-  onAcceptTesseractCandidate: () => void
-  onAcceptRuleACandidate: () => void
-  onAcceptRuleBCandidate: () => void
 }
 
 /**
- * Manual, user-triggered re-read of embedded PDF text that came out garbled (see
- * docs/design-notes.md, Prototype 1.2/1.4B). Never auto-runs and never overwrites the
- * sentence textarea by itself — every candidate is shown separately until the user
- * explicitly accepts it, and accepting one never touches the others. User-facing text
- * deliberately never names the internal engines (OCR/Paddle/Tesseract/high-resolution) —
- * see Prototype 2.2 item 18; those names remain as internal prop/type/class identifiers.
+ * Manual, user-triggered re-read of embedded PDF text that came out garbled. Never auto-runs
+ * and never overwrites the sentence textarea by itself — every candidate is shown separately
+ * until the user explicitly accepts it, and accepting one never touches the others.
+ * User-facing text deliberately never names the internal engines (OCR/Paddle/high-resolution);
+ * those names remain as internal prop/type/class identifiers.
  *
- * Paddle (high-accuracy, GPU-backed) is the primary engine, triggered by "読み直す". If
- * unavailable, this shows a fixed message plus two buttons — "再確認" (retry the health
- * check) and "別の方法で読み直す" (explicitly opt into the Tesseract fallback). Tesseract
- * NEVER runs automatically; it only runs after that second button is clicked. Rule A/B
- * are Tesseract-only extras (see scientificNormalization.ts) and never apply to Paddle
- * candidates.
+ * PaddleOCR (the paddle-ocr service, GPU) reads the page, triggered by "読み直す". If it is
+ * unavailable, this shows a fixed message and "再確認" (retry the health check).
  *
  * The candidate area (Prototype 2.2 item 21/22) is a collapsible panel: it opens
  * automatically the moment fresh candidates/results are ready, and closes automatically
@@ -87,17 +68,9 @@ export function OcrFallbackPanel({
   onRequestPaddleOcr,
   onRecheckPaddle,
   onAcceptPaddleCandidate,
-  onUseBrowserOcr,
   highResStatus,
   highResCandidateText,
   onAcceptHighResCandidate,
-  tesseractStatus,
-  tesseractCandidateText,
-  ruleACandidateText,
-  ruleBCandidateText,
-  onAcceptTesseractCandidate,
-  onAcceptRuleACandidate,
-  onAcceptRuleBCandidate,
 }: OcrFallbackPanelProps) {
   const [panelOpen, setPanelOpen] = useState(false)
   const [adoptedLabel, setAdoptedLabel] = useState<string | null>(null)
@@ -193,9 +166,6 @@ export function OcrFallbackPanel({
             <button type="button" onClick={onRecheckPaddle}>
               再確認
             </button>
-            <button type="button" onClick={onUseBrowserOcr}>
-              別の方法で読み直す
-            </button>
           </div>
         </div>
       )}
@@ -214,47 +184,6 @@ export function OcrFallbackPanel({
         </p>
       )}
 
-      {tesseractStatus !== 'idle' && (
-        <div className="ocr-tesseract-fallback">
-          {tesseractStatus === 'loading' && <p>読み取っています…</p>}
-
-          {tesseractStatus === 'success' && tesseractCandidateText !== null && (
-            <div className="ocr-candidate">
-              <p className="ocr-candidate-label">候補:</p>
-              <p className="ocr-candidate-text">{tesseractCandidateText}</p>
-              <button type="button" onClick={onAcceptTesseractCandidate}>
-                この候補を使う
-              </button>
-            </div>
-          )}
-
-          {tesseractStatus === 'success' && ruleACandidateText !== null && (
-            <div className="ocr-candidate">
-              <p className="ocr-candidate-label">小数点表記の候補:</p>
-              <p className="ocr-candidate-text">{ruleACandidateText}</p>
-              <button type="button" onClick={onAcceptRuleACandidate}>
-                この候補を使う
-              </button>
-            </div>
-          )}
-
-          {tesseractStatus === 'success' && ruleBCandidateText !== null && (
-            <div className="ocr-candidate">
-              <p className="ocr-candidate-label">単位表記の候補:</p>
-              <p className="ocr-candidate-text">{ruleBCandidateText}</p>
-              <button type="button" onClick={onAcceptRuleBCandidate}>
-                この候補を使う
-              </button>
-            </div>
-          )}
-
-          {tesseractStatus === 'error' && (
-            <p className="analysis-warning" role="alert">
-              読み取れませんでした。元の文字列は変更されていません。
-            </p>
-          )}
-        </div>
-      )}
     </div>
   )
 }

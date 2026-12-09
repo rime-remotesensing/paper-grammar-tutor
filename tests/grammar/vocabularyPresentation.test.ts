@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findVocabularyForTreeNode, groundVocabularyForDisplay, prepareVocabularyForDisplay, vocabularyPartOfSpeechLabel } from '../../src/features/grammar/domain/vocabularyPresentation'
+import { findVocabularyForTreeNode, groundVocabularyForDisplay, prepareVocabularyForDisplay, } from '../../src/features/grammar/domain/vocabularyPresentation'
 import { vocabularyItemSchema } from '../../src/features/grammar/schemas/grammarAnalysis.schema'
 
 describe('prepareVocabularyForDisplay', () => {
@@ -117,20 +117,7 @@ describe('prepareVocabularyForDisplay', () => {
 })
 
 describe('vocabulary part-of-speech labels and validation', () => {
-  it.each([
-    ['noun', '名詞'],
-    ['verb', '動詞'],
-    ['adjective', '形容詞'],
-    ['adverb', '副詞'],
-    ['nounPhrase', '名詞句'],
-    ['verbPhrase', '動詞句'],
-    ['adjectivePhrase', '形容詞句'],
-    ['adverbialPhrase', '副詞句'],
-    ['other', 'その他'],
-  ] as const)('maps %s to %s', (value, label) => {
-    expect(vocabularyPartOfSpeechLabel(value)).toBe(label)
-  })
-
+  
   it('rejects an unknown POS so the existing GrammarAnalysis repair path handles it', () => {
     expect(vocabularyItemSchema.safeParse({
       word: 'radiance',

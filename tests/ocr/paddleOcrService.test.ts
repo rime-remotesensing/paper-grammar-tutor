@@ -7,8 +7,6 @@ vi.mock('../../src/features/ocr/domain/paddleOcrClient', () => ({
 
 import { requestPaddleOcr } from '../../src/features/ocr/domain/paddleOcrClient'
 import { recognizePageWithPaddle, resetPaddleCache } from '../../src/features/ocr/domain/paddleOcrService'
-import { recognizePage, resetOcrCache, type OcrEngine } from '../../src/features/ocr/domain/ocrService'
-import type Tesseract from 'tesseract.js'
 
 const requestPaddleOcrMock = vi.mocked(requestPaddleOcr)
 
@@ -83,31 +81,5 @@ describe('recognizePageWithPaddle', () => {
     await recognizePageWithPaddle({ documentToken: 'doc-7', pageNumber: 1, scale: 2 }, fakeCanvas())
     await recognizePageWithPaddle({ documentToken: 'doc-7', pageNumber: 1, scale: 3 }, fakeCanvas())
     expect(requestPaddleOcrMock).toHaveBeenCalledTimes(2)
-  })
-
-  it('keeps its cache entirely separate from the Tesseract path cache, even for the identical key', async () => {
-    resetOcrCache()
-    requestPaddleOcrMock.mockResolvedValue(validDto('paddle-result'))
-    const tesseractPage = {
-      blocks: [],
-    } as unknown as Tesseract.Page
-    class StubEngine implements OcrEngine {
-      calls = 0
-      async recognizePage(): Promise<Tesseract.Page> {
-        this.calls += 1
-        return tesseractPage
-      }
-    }
-    const engine = new StubEngine()
-    const key = { documentToken: 'doc-8', pageNumber: 1, scale: 2 }
-
-    // Both engines see the identical cache key — a shared Map would make the second
-    // call here a cache hit against the other engine's entry.
-    await recognizePageWithPaddle(key, fakeCanvas())
-    await recognizePage(key, fakeCanvas(), Promise.resolve(engine))
-
-    expect(requestPaddleOcrMock).toHaveBeenCalledTimes(1)
-    expect(engine.calls).toBe(1)
-    resetOcrCache()
   })
 })

@@ -84,22 +84,4 @@ export async function fetchStanzaAnalysis(text: string, baseUrl: string = STANZA
   }
 }
 
-export interface StanzaHealth {
-  status: string
-  modelReady: boolean
-  stanzaVersion?: string
-  package?: string
-}
 
-export async function fetchStanzaHealth(baseUrl: string = STANZA_SYNTAX_SERVICE_URL): Promise<StanzaHealth | null> {
-  try {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 3000)
-    const response = await fetch(`${baseUrl}/health`, { signal: controller.signal })
-    clearTimeout(timeout)
-    if (!response.ok) return null
-    return (await response.json()) as StanzaHealth
-  } catch {
-    return null
-  }
-}

@@ -6,7 +6,7 @@ request. Deliberately refuses to fall back to CPU if the configured GPU is unava
 (see `_init_engine`) -- CPU inference for this model takes 27-60s/page (Prototype 1.3),
 which would be a silent, unacceptable regression for anyone expecting "the GPU service".
 
-Local-only by design: binds 127.0.0.1 (see __main__), never writes the uploaded page
+Local-only by design: published on 127.0.0.1 only (compose.yaml), never writes the uploaded page
 image to disk, and discards decoded buffers as soon as each request is done.
 """
 
@@ -382,10 +382,3 @@ def _recognize_formulas(images: list[bytes]):
             finally:
                 del array
     return model, t_loaded, out
-
-
-if __name__ == "__main__":
-    import uvicorn
-
-    # 127.0.0.1 only -- never 0.0.0.0. See README "Local-only / security" section.
-    uvicorn.run(app, host="127.0.0.1", port=8008)

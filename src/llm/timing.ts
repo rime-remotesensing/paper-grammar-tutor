@@ -46,13 +46,7 @@ export function recordStageTiming(label: string, ms: number): void {
   }
 }
 
-export function getRecordedStageTimings(): readonly StageTiming[] {
-  return timings
-}
 
-export function resetStageTimings(): void {
-  timings.length = 0
-}
 
 /**
  * One recorded Ollama /api/chat request, at the request/repair-attempt granularity (not
@@ -95,10 +89,4 @@ export function recordOllamaCall(entry: Omit<OllamaCallTiming, 'at'>): void {
   }
 }
 
-export function getRecordedOllamaCalls(): readonly OllamaCallTiming[] {
-  return ollamaCalls
-}
 
-export function resetOllamaCallTimings(): void {
-  ollamaCalls.length = 0
-}

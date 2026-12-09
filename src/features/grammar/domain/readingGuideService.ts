@@ -37,9 +37,7 @@ export interface GetReadingGuideParams extends ReadingGuideCacheKey {
 
 /**
  * In-memory Reading Guide cache, entirely separate from the OCR page caches
- * (paddleOcrService.ts / highResPageCache.ts / ocrService.ts) and from the independent
- * PredicateStructure cache (predicateStructureService.ts, Prototype 2.3C item 26) — a
- * different module-level Map. Values are promises so concurrent requests for the same key
+ * (paddleOcrService.ts / highResPageCache.ts) — a different module-level Map. Values are promises so concurrent requests for the same key
  * share one LLM call instead of firing it twice.
  */
 const cache = new AbortableCache<ReadingGuideOutcome>()
@@ -48,10 +46,6 @@ export function resetReadingGuideCache(): void {
   cache.clear()
 }
 
-/** Phase 3E: started / shared / cancelled counts (evaluation). */
-export function readingGuideCacheStats() {
-  return cache.stats
-}
 
 function spanKey(span: Span | null): string {
   return span ? `${span.start}:${span.end}:${span.text}` : 'null'

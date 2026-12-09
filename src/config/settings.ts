@@ -1,8 +1,6 @@
 export const DEFAULT_OLLAMA_BASE_URL = 'http://localhost:11434'
 
 export const DEFAULT_TEMPERATURE = 0.1
-export const MIN_TEMPERATURE = 0
-export const MAX_TEMPERATURE = 0.2
 
 export const HEALTH_CHECK_TIMEOUT_MS = 5_000
 export const LIST_MODELS_TIMEOUT_MS = 5_000
@@ -47,25 +45,8 @@ export const MODEL_SIZE_ADVISORY_THRESHOLD_B = 4
  */
 export const PDF_WASM_URL = '/pdfjs/wasm/'
 
-/**
- * Local-only Tesseract.js asset paths (worker script, WASM core, English traineddata),
- * copied from `node_modules/tesseract.js` / `tesseract.js-core` into `public/tesseract/`
- * so the OCR fallback never depends on Tesseract.js's default jsDelivr CDN paths — the
- * project's PDF content must never leave the machine, and by default Tesseract.js fetches
- * its worker script, WASM core, and language data from a CDN. `OCR_CORE_PATH` is a
- * directory (not a specific file): Tesseract.js feature-detects WASM SIMD support at
- * runtime and picks the matching `tesseract-core-*lstm.wasm.js` file itself, so all three
- * variants (plain/simd/relaxedsimd, LSTM-only engine) are served from this directory. See
- * README for provenance of the bundled `eng.traineddata.gz` and the exact copy commands
- * (re-run after bumping the tesseract.js / tesseract.js-core version).
- */
-export const OCR_WORKER_PATH = '/tesseract/worker/worker.min.js'
-export const OCR_CORE_PATH = '/tesseract/core/'
-export const OCR_LANG_PATH = '/tesseract/lang/'
-
-/** Render scale used for the OCR fallback's page-wide render, matching the scale validated
- * during the Prototype 1.2A/B/C feasibility spikes (accuracy plateaus at 2x; higher scales
- * cost more time/memory without further improving Tesseract's recognition). */
+/** Render scale of the page image sent to PaddleOCR for "読み直す" (accuracy plateaued at 2x
+ * in the OCR feasibility spikes; higher scales cost more time/memory). */
 export const OCR_RENDER_SCALE = 2
 
 /** Selection-rect-to-OCR-word matching tolerance in OCR-canvas pixels, carried over
@@ -183,6 +164,14 @@ export const TRANSLATION_MODEL: string | null = translationModel === 'off' ? nul
 /** One translation call (a sentence or a term). CPU inference takes 0.3-2 s; the first call also loads
  * the model (~10 s). */
 export const TRANSLATION_TIMEOUT_MS = 30_000
+/** Reachability check of the translation service before translating (Ollama answers /api/version at
+ * once, even while it is loading a model). A stopped or unreachable service then falls back to Qwen
+ * within this time instead of the translation timeout above. */
+export const TRANSLATION_CONNECT_TIMEOUT_MS = 3_000
+/** A successful reachability check is reused for this long: the calls of one analysis (the sentence,
+ * then its terms a few seconds later) share it, while a service stopped between two analyses is still
+ * noticed at once. The check itself takes a few milliseconds. */
+export const TRANSLATION_REACHABLE_TTL_MS = 5_000
 /** The translation model stays loaded (~2 GB RAM, no VRAM): a cold load on the CPU after an idle period
  * made the first calls take 15-27 s in the Phase 7 evaluation (they then fall back to Qwen's text). */
 export const TRANSLATION_KEEP_ALIVE = '24h'
@@ -195,8 +184,6 @@ export const TRANSLATION_CPU_THREADS = 8
  * on very long (80+ word) sentences. */
 export const STANZA_SYNTAX_ANALYZE_TIMEOUT_MS = 15_000
 
-/** `/health` should answer near-instantly if the service is up at all. */
-export const PYMUPDF_HEALTH_TIMEOUT_MS = 3_000
 
 /** `/layout/selection` measured 3-72ms across every fixture tested in Prototype 2.4B-R7 —
  * this leaves generous headroom without leaving the user staring at a hung selection

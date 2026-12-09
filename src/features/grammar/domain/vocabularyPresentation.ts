@@ -26,21 +26,7 @@ const BASIC_FUNCTION_WORDS = new Set([
   'is', 'are', 'was', 'were', 'be', 'been', 'being',
 ])
 
-const PART_OF_SPEECH_LABEL: Record<VocabularyPartOfSpeech, string> = {
-  noun: '名詞',
-  verb: '動詞',
-  adjective: '形容詞',
-  adverb: '副詞',
-  nounPhrase: '名詞句',
-  verbPhrase: '動詞句',
-  adjectivePhrase: '形容詞句',
-  adverbialPhrase: '副詞句',
-  other: 'その他',
-}
 
-export function vocabularyPartOfSpeechLabel(partOfSpeech: VocabularyPartOfSpeech): string {
-  return PART_OF_SPEECH_LABEL[partOfSpeech]
-}
 
 /** Keeps source order while deterministically removing standalone function words that a
  * small model occasionally puts in the vocabulary array despite the prompt. */

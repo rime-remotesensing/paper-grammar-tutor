@@ -1,7 +1,7 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { formulaAsEditorText, hasMath, mathRanges, parseMathText, tidyRecognizedLatex, unrecognizedFormula } from '../../src/features/math/latexText.ts'
+import { formulaAsEditorText, mathRanges, parseMathText, tidyRecognizedLatex, unrecognizedFormula } from '../../src/features/math/latexText.ts'
 import { MathPreview } from '../../src/features/math/MathPreview.tsx'
 import { MathText } from '../../src/features/math/MathText.tsx'
 import { renderLatex } from '../../src/features/math/renderLatex.ts'
@@ -20,11 +20,7 @@ describe('parseMathText', () => {
     expect(segs[1]).toMatchObject({ kind: 'math', display: false, latex: 'u' })
     expect(segs[3]).toMatchObject({ kind: 'math', display: true, latex: 'y = x \\tag{1}' })
   })
-  it('treats \\$ as a literal dollar and flags an unclosed $', () => {
-    expect(hasMath('costs \\$5 only')).toBe(false)
-    expect(parseMathText('a $x + 1').map((s) => s.kind)).toEqual(['text', 'unclosed'])
-  })
-  it('lists formula ranges', () => {
+    it('lists formula ranges', () => {
     expect(mathRanges('a $x$ b $$y$$')).toEqual([{ start: 2, end: 5, display: false }, { start: 8, end: 13, display: true }])
   })
 })

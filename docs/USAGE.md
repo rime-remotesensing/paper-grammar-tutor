@@ -16,7 +16,7 @@ Paper Grammar Tutorは全文翻訳を得るための画面ではなく、英文�
 
 PDF viewerの「PDFファイルを選択」からローカルPDFを開きます。PDFはブラウザで表示され、単段・多段組みや複数ページにまたがる選択は、ローカルPyMuPDF serviceがreading orderを再構成します。
 
-同一pageの選択について埋め込みtextが壊れている場合は、「OCRで読み直す」からPaddleOCR候補を確認できます。Paddleが利用できない場合だけ、「ブラウザOCRを使う」を明示的に選べます。OCR候補は自動採用されないため、原文PDFと照合してから使用してください。
+同一pageの選択について埋め込みtextが壊れている場合は、「OCRで読み直す」からPaddleOCR候補を確認できます。OCR候補は自動採用されないため、原文PDFと照合してから使用してください。
 
 選択はドラッグの向き（逆方向も可）やドラッグ中のスクロールに関係なく、読む順に再構成されます。行末のハイフンは、文書内の語と英語辞書から分割語か複合語かを判定します。ヘッダー・フッター・ページ番号は除外されます。
 
@@ -154,7 +154,7 @@ PDFから数式を含む範囲を選択すると、数式部分はPDFのフォ�
 
 - pure scan PDFなどextractableなtext layerがないPDFは開けません。
 - PaddleOCRは現在GPU serviceとして実装され、CPUへ自動fallbackしません。
-- browser OCRは、text layerを持つPDFの選択箇所を読み直す補助機能です。
+- OCRによる読み直しは、text layerを持つPDFの選択箇所を読み直す補助機能です。
 - 複数ページselectionのOCR再読込は未対応です。
 - equation-aware selectionはpage boundaryをまたぐ場合など、未対応の形があります。
 - 数式のLaTeX認識は誤ることがあります。特に小さな文中数式で記号の付加・脱落が起こるため、プレビューで確認してください。

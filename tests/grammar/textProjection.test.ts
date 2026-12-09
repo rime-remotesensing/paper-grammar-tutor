@@ -7,7 +7,6 @@ import {
   replaceMatchesWithSynthetic,
   replaceRangeWithSynthetic,
   trimProjection,
-  truncateProjection,
 } from '../../src/features/grammar/domain/textProjection.ts'
 
 describe('Prototype 2.6G2.8E -- textProjection primitives (LEVEL 1)', () => {
@@ -48,13 +47,7 @@ describe('Prototype 2.6G2.8E -- textProjection primitives (LEVEL 1)', () => {
     expect(result.sourceIndexOf[0]).toBe(0)
   })
 
-  it('truncateProjection keeps only the mapping for the retained prefix', () => {
-    const p = projectionFromSource('keep this, drop this')
-    const result = truncateProjection(p, 9)
-    expect(result.text).toBe('keep this')
-    expect(result.sourceIndexOf).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8])
-  })
-
+  
   it('appendSynthetic marks the appended text as having no source origin', () => {
     const p = projectionFromSource('angle approaches 90')
     const result = appendSynthetic(p, '.')

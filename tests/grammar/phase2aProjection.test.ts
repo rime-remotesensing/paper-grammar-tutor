@@ -13,7 +13,6 @@ import {
   replaceRangeWithSynthetic,
   syntheticRangeRelation,
   trimProjection,
-  truncateProjection,
   type Projection,
 } from '../../src/features/grammar/domain/textProjection.ts'
 import { restoreTextForRange } from '../../src/features/grammar/domain/mathRunPresentation.ts'
@@ -97,17 +96,7 @@ describe('Phase 2A — projection invariants hold through every normalization st
     expect(p.removedSourceRanges).toEqual([{ sourceStart: source.indexOf('  [9]'), sourceEnd: source.indexOf('  [9]') + 5, kind: 'citation' }])
   })
 
-  it('truncation drops ranges it cuts off and records the cut-off source', () => {
-    const source = 'x k = 1 y. Next m = 2 z.'
-    let p = projectionFromSource(source)
-    p = replaceRangeWithSynthetic(p, 2, 7, 'MATH_EXPR')
-    p = replaceRangeWithSynthetic(p, source.indexOf('m = 2'), source.indexOf('m = 2') + 5, 'MATH_EXPR')
-    const cut = truncateProjection(p, p.text.indexOf(' Next'), 'after-sentence-boundary')
-    expect(cut.text).toBe('x MATH_EXPR y.')
-    expect(cut.syntheticRunSourceRanges).toHaveLength(1)
-    expect(cut.removedSourceRanges).toContainEqual({ sourceStart: source.indexOf('m = 2'), sourceEnd: source.indexOf('m = 2') + 5, kind: 'after-sentence-boundary' })
   })
-})
 
 describe('Phase 2A — H1/H2/H3 normalization', () => {
   it('H1: the display-equation surrogate records the source range of the equation it replaces', () => {

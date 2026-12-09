@@ -3476,10 +3476,3 @@ def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":
     combined = "\n".join(f.text for f in fragments)
 
     return SelectionResponse(startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=False, reconstructedText=combined, fragments=fragments)
-
-
-if __name__ == "__main__":
-    import uvicorn
-
-    # 127.0.0.1 only -- never 0.0.0.0. See README "Local-only / security" section.
-    uvicorn.run(app, host="127.0.0.1", port=8009)

@@ -58,10 +58,6 @@ function findClosing(text: string, from: number, display: boolean): number {
   return -1
 }
 
-/** True when `text` holds at least one formula delimiter (the preview is shown then). */
-export function hasMath(text: string): boolean {
-  return parseMathText(text).some((s) => s.kind !== 'text')
-}
 
 /** Character ranges of the formulas of `text` (delimiters included). */
 export function mathRanges(text: string): Array<{ start: number; end: number; display: boolean }> {

@@ -6,7 +6,6 @@ export const readingStepSchema = z.object({
   targetId: z.string().min(1),
   guidance: z.string(),
 }).strict()
-export type LlmReadingStep = z.infer<typeof readingStepSchema>
 
 export interface ReadingNote {
   targetId: string
@@ -38,12 +37,3 @@ export interface ReadingGuide {
   expressions: Expression[]
 }
 
-/** Legacy B5 span type retained only for deterministic safety-regression tests and any
- * migration fallback. Tree-authoritative production lookup does not consume it. */
-export interface ResolvedReadingStep {
-  text: string
-  cue: string
-  explanation: string
-  start: number
-  end: number
-}

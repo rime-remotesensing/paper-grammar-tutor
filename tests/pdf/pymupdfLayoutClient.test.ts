@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  checkPymupdfHealth,
   closeDocument,
   registerDocument,
   requestSelectionResolution,
@@ -32,28 +31,6 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('checkPymupdfHealth', () => {
-  it('returns the parsed JSON body on success', async () => {
-    const body = { status: 'ok', engine: 'pymupdf', serviceVersion: 'prototype-2.4b-r8' }
-    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(body)))
-    const result = await checkPymupdfHealth('http://127.0.0.1:8009', 3000)
-    expect(result).toEqual(body)
-  })
-
-  it('throws on a non-2xx HTTP response', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({}, 500)))
-    await expect(checkPymupdfHealth('http://127.0.0.1:8009', 3000)).rejects.toThrow()
-  })
-
-  it('throws when the health check times out', async () => {
-    vi.useFakeTimers()
-    vi.stubGlobal('fetch', fetchThatRespectsAbort())
-    const promise = checkPymupdfHealth('http://127.0.0.1:8009', 3000)
-    const expectation = expect(promise).rejects.toThrow()
-    await vi.advanceTimersByTimeAsync(3000)
-    await expectation
-  })
-})
 
 describe('registerDocument', () => {
   it('sends the PDF bytes as multipart/form-data, not a raw filesystem path', async () => {

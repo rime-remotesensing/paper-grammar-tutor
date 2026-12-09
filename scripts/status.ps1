@@ -24,6 +24,7 @@ try {
     $pymupdfPort = Get-ConfiguredValue 'PGT_PYMUPDF_PORT' '8009'
     $stanzaPort = Get-ConfiguredValue 'PGT_STANZA_PORT' '8010'
     $ollamaPort = Get-ConfiguredValue 'PGT_OLLAMA_PORT' '11434'
+    $translationPort = Get-ConfiguredValue 'PGT_TRANSLATION_OLLAMA_PORT' '11436'
     docker compose ps
     Write-Host "`nPyMuPDF health:"
     try { Invoke-RestMethod "http://127.0.0.1:$pymupdfPort/health" -TimeoutSec 5 | ConvertTo-Json -Compress } catch { Write-Host "  unavailable: $($_.Exception.Message)" }
@@ -35,6 +36,11 @@ try {
     try {
         Invoke-RestMethod "http://127.0.0.1:$ollamaPort/api/version" -TimeoutSec 5 | ConvertTo-Json -Compress
         docker compose exec -T ollama ollama list
+    } catch { Write-Host "  unavailable: $($_.Exception.Message)" }
+    Write-Host 'Translation Ollama (PLaMo) version/models:'
+    try {
+        Invoke-RestMethod "http://127.0.0.1:$translationPort/api/version" -TimeoutSec 5 | ConvertTo-Json -Compress
+        docker compose exec -T ollama-translate ollama list
     } catch { Write-Host "  unavailable: $($_.Exception.Message)" }
 } finally {
     Pop-Location

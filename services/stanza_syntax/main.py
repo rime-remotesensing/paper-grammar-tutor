@@ -7,10 +7,9 @@ domain layer (src/features/grammar/domain/stanzaSyntaxAuthority.ts), which was p
 the frozen benchmark hierarchical adapter (Prototype 2.6F, commit da6cb57). This service's
 only job is: text in, source-grounded dependency tokens out.
 
-Local-only by design, matching services/pymupdf_layout/main.py and services/paddle_ocr/
-main.py's own conventions: binds 127.0.0.1 for local dev, 0.0.0.0 inside the Docker
-container (never reachable except via the compose network / published loopback port). No
-sentence text is ever sent anywhere else.
+Local-only by design, like the other services: it listens on the compose network inside its
+container and is published on 127.0.0.1 only (compose.yaml). No sentence text is ever sent
+anywhere else.
 
 Source-offset correctness (Prototype 2.6G1 hard requirement): earlier benchmark work found
 that piping text through a Python subprocess's OS-locale-dependent stdin text mode could
@@ -21,9 +20,8 @@ the HTTP request body as raw bytes and decodes it as UTF-8 per the JSON spec, re
 OS locale -- there is no stdin text-mode encoding involved at all -- so that whole class of
 bug does not apply to this transport. `_ground_tokens` below re-derives every token's
 start/end by scanning the ORIGINAL request text directly (never trusting Stanza's own
-`start_char`/`end_char` blindly), which is the same defensive technique the frozen benchmark
-extraction script (`stanzaRawEval.ts`) already used, so production and benchmark stay
-mechanically comparable.
+`start_char`/`end_char` blindly), the same defensive technique the token records of the
+frozen parity fixture (tests/fixtures/generalization/) were extracted with.
 """
 
 from __future__ import annotations
@@ -154,7 +152,7 @@ class AnalyzeResponse(BaseModel):
 
 def _ground_tokens(text: str, sentence) -> list[Token]:
     """Re-derive every token's start/end from the ORIGINAL text via forward scanning,
-    mirroring the frozen benchmark's `alignTokensToSource` (stanzaRawEval.ts). Never trusts
+    as the token records of the frozen parity fixture were. Never trusts
     Stanza's own start_char/end_char blindly -- those are recomputed here as a fallback only
     when the forward scan cannot find the token's own text (e.g. a rare MWT split)."""
     tokens: list[Token] = []
@@ -226,14 +224,7 @@ def analyze(request: AnalyzeRequest):
         return AnalyzeResponse(tokens=[], parser=identity)
 
     # tokenize_no_ssplit=True means the whole input is always treated as one sentence --
-    # matches the frozen benchmark extraction (stanzaRawEval.ts), which only ever reads
-    # docs[idx].sentences[0]. Only the first sentence is used, for exact parity.
+    # matches how the frozen parity fixture's tokens were extracted (only the first sentence
+    # was ever read). Only the first sentence is used, for exact parity.
     tokens = _ground_tokens(request.text, doc.sentences[0])
     return AnalyzeResponse(tokens=tokens, parser=identity)
-
-
-if __name__ == "__main__":
-    import uvicorn
-
-    host = os.environ.get("PGT_STANZA_HOST", "127.0.0.1")
-    uvicorn.run(app, host=host, port=8010)

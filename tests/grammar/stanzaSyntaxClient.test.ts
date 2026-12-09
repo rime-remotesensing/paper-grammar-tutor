@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchStanzaAnalysis, fetchStanzaHealth, StanzaSyntaxUnavailableError } from '../../src/features/grammar/domain/stanzaSyntaxClient.ts'
+import { fetchStanzaAnalysis, StanzaSyntaxUnavailableError } from '../../src/features/grammar/domain/stanzaSyntaxClient.ts'
 
 describe('stanzaSyntaxClient', () => {
   afterEach(() => {
@@ -43,18 +43,5 @@ describe('stanzaSyntaxClient', () => {
     await expect(fetchStanzaAnalysis('Hi.', 'http://127.0.0.1:8010')).rejects.toBeInstanceOf(StanzaSyntaxUnavailableError)
   })
 
-  it('fetchStanzaHealth returns null (never throws) when the service is unreachable', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')))
-    const health = await fetchStanzaHealth('http://127.0.0.1:8010')
-    expect(health).toBeNull()
+  
   })
-
-  it('fetchStanzaHealth returns the parsed body when healthy', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'ok', modelReady: true }), { status: 200 })),
-    )
-    const health = await fetchStanzaHealth('http://127.0.0.1:8010')
-    expect(health).toEqual({ status: 'ok', modelReady: true })
-  })
-})

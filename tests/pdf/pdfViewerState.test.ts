@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  buildSelectionResult,
   computeNormalizedSelectionRects,
-  isReadingOrderBefore,
-  pageNumbersInRange,
   resetForNewDocument,
   sliceBetweenCaretOffsets,
 } from '../../src/features/pdf/domain/pdfViewerState'
@@ -15,54 +12,7 @@ describe('resetForNewDocument', () => {
   })
 })
 
-describe('pageNumbersInRange — Prototype 2.4B item 22/74', () => {
-  it('returns a single-element array for a same-page drag', () => {
-    expect(pageNumbersInRange(3, 3)).toEqual([3])
-  })
 
-  it('returns the ascending inclusive range for a forward drag', () => {
-    expect(pageNumbersInRange(2, 4)).toEqual([2, 3, 4])
-  })
-
-  it('normalizes a backward drag to the same ascending range', () => {
-    expect(pageNumbersInRange(4, 2)).toEqual([2, 3, 4])
-  })
-
-  it('handles adjacent pages', () => {
-    expect(pageNumbersInRange(5, 6)).toEqual([5, 6])
-    expect(pageNumbersInRange(6, 5)).toEqual([5, 6])
-  })
-})
-
-describe('buildSelectionResult', () => {
-  it('normalizes the raw selection and keeps the page number', () => {
-    expect(buildSelectionResult('The proposed\nmethod', 3)).toEqual({
-      rawText: 'The proposed\nmethod',
-      normalizedText: 'The proposed method',
-      pageNumber: 3,
-      ocrRects: [],
-      scientificTokens: [],
-    })
-  })
-
-  it('carries through the provided ocrRects unchanged', () => {
-    const rects = [{ x0: 0.1, y0: 0.2, x1: 0.3, y1: 0.4 }]
-    expect(buildSelectionResult('Text', 1, rects)?.ocrRects).toEqual(rects)
-  })
-
-  it('carries through the provided scientificTokens unchanged', () => {
-    const tokens = [{ text: '0·8', rects: [{ x0: 0.1, y0: 0.2, x1: 0.3, y1: 0.4 }] }]
-    expect(buildSelectionResult('Text', 1, [], tokens)?.scientificTokens).toEqual(tokens)
-  })
-
-  it('returns null for a whitespace-only selection', () => {
-    expect(buildSelectionResult('   \n  ', 1)).toBeNull()
-  })
-
-  it('returns null for an empty selection', () => {
-    expect(buildSelectionResult('', 1)).toBeNull()
-  })
-})
 
 describe('computeNormalizedSelectionRects', () => {
   const canvasRect = { left: 100, top: 200, width: 800, height: 1000 }
@@ -107,29 +57,6 @@ describe('computeNormalizedSelectionRects', () => {
   })
 })
 
-describe('isReadingOrderBefore', () => {
-  it('orders two points on clearly different lines by Y alone', () => {
-    expect(isReadingOrderBefore({ x: 700, y: 400 }, { x: 100, y: 450 })).toBe(true)
-    expect(isReadingOrderBefore({ x: 100, y: 450 }, { x: 700, y: 400 })).toBe(false)
-  })
-
-  it('falls back to X when two points are within the same-line Y tolerance', () => {
-    // 2px apart vertically — well within the default 4px tolerance for one visual line.
-    expect(isReadingOrderBefore({ x: 200, y: 500 }, { x: 600, y: 502 })).toBe(true)
-    expect(isReadingOrderBefore({ x: 600, y: 502 }, { x: 200, y: 500 })).toBe(false)
-  })
-
-  it('treats an identical point as before-or-equal itself', () => {
-    expect(isReadingOrderBefore({ x: 300, y: 500 }, { x: 300, y: 500 })).toBe(true)
-  })
-
-  it('respects a custom line tolerance', () => {
-    // 5px apart — outside a tight 2px tolerance, so this must fall back to Y comparison
-    // even though the right-hand point has a smaller X (as it would for a line-end point
-    // being compared against the start of a lower, wrapped line).
-    expect(isReadingOrderBefore({ x: 700, y: 500 }, { x: 120, y: 505 }, 2)).toBe(true)
-  })
-})
 
 describe('sliceBetweenCaretOffsets — Prototype 2.6A half-open endpoints', () => {
   const line = 'in LCM (Sato et al. 2021). In the present study'

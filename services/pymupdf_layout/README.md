@@ -1,27 +1,23 @@
-# PyMuPDF local layout service (Prototype 2.5Q)
+# PyMuPDF layout service
 
 **Status: selection-reconstruction authority for cross-block/cross-page PDF text
 selection.** PDF.js remains the viewer (continuous scroll, canvas, text layer, native
 drag, endpoint acquisition); this service resolves a drag's start/end endpoints to
 PyMuPDF's own native paragraph blocks and reconstructs the text between them when they
 differ. Same-block selections continue to use the browser's own native selection text
-directly — this service is never consulted for those.
+directly — this service is never consulted for those. It also locates display formulas and
+asks the PaddleOCR service to recognize them as LaTeX.
 
-This service must be started manually before cross-block/cross-page PDF selection will
-work, exactly like `services/paddle_ocr/`; the app never spawns it and there is no
-installer/launcher yet.
+It runs as the `pymupdf-layout` compose service, started by `.\scripts\start.ps1`.
 
 ## Why a separate Python service
 
 Six rounds of a PDF.js-only, hand-built geometry/typography heuristic (column-anchor
 inference, gutter detection, font-height block segmentation, drop-cap merging — see
-`docs/design-notes.md`, Prototype 2.4B-R1 through R5B) kept finding new failure classes on
-new real papers. Prototype 2.4B-R6 compared this against dedicated PDF layout libraries on
-the exact PDFs that had broken the custom approach; PyMuPDF's own native
-`page.get_text("dict")` block segmentation solved every one of them with zero custom
-heuristics (R6/R7). There is no practical in-browser equivalent with comparable native
-block-segmentation quality, so — same reasoning as the PaddleOCR service — a local Python
-process is the only realistic way to use it.
+`docs/design-notes.md`, Prototype 2.4B) kept finding new failure classes on new real papers.
+PyMuPDF's own native `page.get_text("dict")` block segmentation solved every one of them with
+zero custom heuristics. There is no practical in-browser equivalent with comparable native
+block-segmentation quality.
 
 ## Version policy
 
@@ -36,25 +32,7 @@ below — block-boundary behavior can shift between PyMuPDF versions.
 No GPU, no large downloaded model weights — PyMuPDF is a C-library binding, not a
 learned model.
 
-## Setup (manual — no installer yet)
-
-The venv is **not** committed — only this source, `requirements.txt`, and this README
-live in the repository, matching `services/paddle_ocr/`.
-
-```powershell
-cd services/pymupdf_layout
-python -m venv venv
-venv\Scripts\pip install -r requirements.txt
-```
-
 ## Running
-
-```powershell
-venv\Scripts\python main.py
-```
-
-Binds `127.0.0.1:8009` only — never `0.0.0.0`. Chosen to sit next to the PaddleOCR
-service's `8008` without colliding.
 
 ```powershell
 curl http://127.0.0.1:8009/health
@@ -64,64 +42,42 @@ curl http://127.0.0.1:8009/health
 { "status": "ok", "engine": "pymupdf", "serviceVersion": "prototype-2.5q" }
 ```
 
-`serviceVersion` exists specifically so a stale process from an earlier code change can be
-told apart from a freshly-restarted one — bump it whenever `main.py`'s selection-
-reconstruction logic changes. (A stale process silently serving pre-fix behavior after an
-apparently-successful restart was a real issue during Prototype 2.4B-R7's own development;
-see `docs/design-notes.md` for that incident.)
+`serviceVersion` exists so a stale container from an earlier code change can be told apart from
+a freshly rebuilt one — bump it whenever `main.py`'s selection-reconstruction logic changes, and
+re-check it after `.\scripts\start.ps1 -Rebuild -Service pymupdf-layout`.
 
-### Diagnostic request trace (Prototype 2.5P, dev-only, default OFF, retained)
+### Diagnostic request trace (dev-only, default OFF)
 
-```powershell
-$env:PGT_LAYOUT_TRACE = "1"
-venv\Scripts\python main.py
-```
+Set `PGT_LAYOUT_TRACE=1` for the service in a local `compose.override.yaml` (never committed;
+see `.gitignore`) and restart it. The service then prints `"[PGT-TRACE] ..."` lines (visible in
+`docker compose logs pymupdf-layout`) for every `/layout/selection` request: the exact incoming
+request, the resolved start/end blocks, every missing-glyph gap/OCR/assembly decision, and the
+final response. Zero behavior change. It logs only request/response fields and text this service
+already extracts/returns — never raw PDF bytes.
 
-Prints `"[PGT-TRACE] ..."` lines (mirroring the frontend's own existing trace convention in
-`PdfViewer.tsx`) for every `/layout/selection` request: the exact incoming request, the
-resolved start/end blocks, every missing-glyph gap/OCR/assembly decision, and the final
-response. Zero behavior change — verified by running the full test suite with the flag on
-and off. Added in Prototype 2.5P to capture a real browser request that TWO rounds of
-code-reading-based reconstruction (2.5O) had failed to fully reproduce — the literal
-capture is what actually found Prototype 2.5Q's root cause (see `docs/design-notes.md`).
-**Deliberately kept** (not removed) as a maintained diagnostic facility: default OFF,
-clearly dev-only, and it logs only request/response fields and text this service already
-extracts/returns — never raw PDF bytes or anything beyond what `/layout/selection` itself
-already processes.
+## Tests
+
+Tests run inside the product image, against the working copy mounted read-only (no host Python
+or venv), from the repository root:
 
 ```powershell
-# from the repo root, in a separate terminal
-npm run dev
+docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/services/pymupdf_layout:/app:ro" -w /app pymupdf-layout python -m pytest -q -p no:cacheprovider tests
 ```
 
-The app's dev server must run on `http://localhost:5173` (or `127.0.0.1:5173`) — CORS is
-restricted to exactly those two origins (`ALLOWED_ORIGINS` in `main.py`), matching
-`services/paddle_ocr/`.
-
-```powershell
-venv\Scripts\python -m pytest
-```
+After a change, rebuild and restart the service with `.\scripts\start.ps1 -Rebuild -Service pymupdf-layout`.
 
 `tests/test_service.py` (synthetic PDFs, always runs) covers the core API. `tests/test_fixtures.py`
 additionally validates against real personal papers that are never committed to the
 repository — each fixture's path comes from an environment variable, and its test skips
-cleanly (not fails) if that variable is unset or the file isn't present:
+cleanly (not fails) if that variable is unset or the file isn't present.
+
+Mount the papers into the test container and pass the variables, e.g.:
 
 ```powershell
-$env:PGT_FIXTURE_SOENEN_PDF   = "D:\path\to\your\soenen-2005-scs-c.pdf"
-$env:PGT_FIXTURE_ELSEVIER_PDF = "C:\path\to\your\elsevier-paper.pdf"
-$env:PGT_FIXTURE_MDPI_PDF     = "C:\path\to\your\mdpi-paper.pdf"
-venv\Scripts\python -m pytest
+docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/services/pymupdf_layout:/app:ro" -v "<folder with the papers>:/papers:ro" -e PGT_FIXTURE_SOENEN_PDF=/papers/soenen-2005-scs-c.pdf -e PGT_FIXTURE_ELSEVIER_PDF=/papers/elsevier-paper.pdf -e PGT_FIXTURE_MDPI_PDF=/papers/mdpi-paper.pdf -e PADDLE_OCR_URL=http://paddle-ocr:8008 -w /app pymupdf-layout python -m pytest -q -p no:cacheprovider tests
 ```
 
-The real Soenen "k"/"θ" missing-glyph recovery tests (`test_soenen_missing_k_glyph_selection_recovered`, `test_soenen_theta_glyph_selection_recovered`) additionally require the real Paddle OCR service running at `http://127.0.0.1:8008` — they are not mocked, unlike `test_equation_guard.py`'s synthetic-PDF OCR-path tests (which always run, Paddle or not). `tests/test_cross_equation_continuation.py` (Prototype 2.5J, synthetic-PDF/mocked-OCR, always runs) covers the cross-equation continuation routing/corridor logic; the real Soenen equation (6) regression is in `test_fixtures.py`. `tests/test_equation_region_suppression.py` (Prototype 2.5L, always runs — most fixtures use hand-built `PageBlocks` injected directly into the document cache rather than relying on PyMuPDF's own block segmentation of freshly-synthesized text, which proved too fragile to control precisely via coordinates alone) covers both the parenthesized-gap candidacy rule and display-equation region suppression; the real Soenen "(a)"/"(b)"/"(i)" and equation (8)/(9) regressions are in `test_fixtures.py`. The real Soenen COMPOUND case (Prototype 2.5N: "(b)"/"(a)" prose → equation (8) → prose → equation (9) as the selection's own endpoint) is `test_soenen_compound_equation_eight_then_equation_nine_endpoint`/`..._paddle_unavailable_is_safe_failure` in `test_fixtures.py`, with explicit route-assertion regressions (`_resolve_equation_aware_selection` monkeypatched to fail if entered) for Failure A and an ordinary equation-free same-corridor cross-block selection alongside it. `test_soenen_compound_with_literal_captured_browser_request` (Prototype 2.5P/2.5Q) is the SAME compound case but with the LITERAL request captured via the `PGT_LAYOUT_TRACE=1` trace facility (real coordinates, real `boundaryText` including the whitespace-fused paren shape and the "C (9)" end boundary) — never an approximation; this is the authoritative regression for the live-reported failure. `test_equation_region_suppression.py` has two synthetic, mocked-OCR equivalents: `test_parenthesized_glyph_recovered_with_browser_style_fused_boundary_text` (2.5O's own zero-width fused shape, still a valid input variant) and `test_parenthesized_glyph_recovered_with_whitespace_fused_boundary_text` (2.5Q's whitespace-fused shape, the one that actually matches real browser behavior).
-
-### Restarting during development
-
-`uvicorn`'s default (non-`--reload`) mode does not pick up code changes automatically.
-Kill the running process by PID (`Get-Process python | Where-Object Path -like
-"*pymupdf_layout*" | Stop-Process -Force`) before relaunching, and re-check `/health`'s
-`serviceVersion` to confirm the new process is actually serving.
+The real Soenen "k"/"θ" missing-glyph recovery tests (`test_soenen_missing_k_glyph_selection_recovered`, `test_soenen_theta_glyph_selection_recovered`) additionally require the real Paddle OCR service (`paddle-ocr` on the compose network) — they are not mocked, unlike `test_equation_guard.py`'s synthetic-PDF OCR-path tests (which always run, Paddle or not). `tests/test_cross_equation_continuation.py` (Prototype 2.5J, synthetic-PDF/mocked-OCR, always runs) covers the cross-equation continuation routing/corridor logic; the real Soenen equation (6) regression is in `test_fixtures.py`. `tests/test_equation_region_suppression.py` (Prototype 2.5L, always runs — most fixtures use hand-built `PageBlocks` injected directly into the document cache rather than relying on PyMuPDF's own block segmentation of freshly-synthesized text, which proved too fragile to control precisely via coordinates alone) covers both the parenthesized-gap candidacy rule and display-equation region suppression; the real Soenen "(a)"/"(b)"/"(i)" and equation (8)/(9) regressions are in `test_fixtures.py`. The real Soenen COMPOUND case (Prototype 2.5N: "(b)"/"(a)" prose → equation (8) → prose → equation (9) as the selection's own endpoint) is `test_soenen_compound_equation_eight_then_equation_nine_endpoint`/`..._paddle_unavailable_is_safe_failure` in `test_fixtures.py`, with explicit route-assertion regressions (`_resolve_equation_aware_selection` monkeypatched to fail if entered) for Failure A and an ordinary equation-free same-corridor cross-block selection alongside it. `test_soenen_compound_with_literal_captured_browser_request` (Prototype 2.5P/2.5Q) is the SAME compound case but with the LITERAL request captured via the `PGT_LAYOUT_TRACE=1` trace facility (real coordinates, real `boundaryText` including the whitespace-fused paren shape and the "C (9)" end boundary) — never an approximation; this is the authoritative regression for the live-reported failure. `test_equation_region_suppression.py` has two synthetic, mocked-OCR equivalents: `test_parenthesized_glyph_recovered_with_browser_style_fused_boundary_text` (2.5O's own zero-width fused shape, still a valid input variant) and `test_parenthesized_glyph_recovered_with_whitespace_fused_boundary_text` (2.5Q's whitespace-fused shape, the one that actually matches real browser behavior).
 
 ## API
 
@@ -476,7 +432,7 @@ unexpected/prose blocks were ever absorbed.
 
 ## Local-only / security
 
-- Binds `127.0.0.1` only.
+- Published by compose on `127.0.0.1` only (the container listens on the compose network).
 - CORS restricted to `http://localhost:5173` / `http://127.0.0.1:5173` — not `*`.
 - No filesystem path is ever accepted from a client — only `documentId` values this
   service itself issued via `/document/register`.

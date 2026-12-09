@@ -4,9 +4,9 @@ import { derivePattern } from './derivePattern.ts'
 /**
  * Prototype 2.6G1 -- production hierarchical Stanza syntax authority.
  *
- * Ported from the frozen benchmark hierarchical adapter (Prototype 2.6F,
- * commit da6cb57ec1dc3ccf4de3602f856bc6cdd11600ca,
- * benchmark/generalization/stanzaHierarchicalAdapterEval.ts). Behavioral parity
+ * Ported from the frozen hierarchical adapter (Prototype 2.6F,
+ * commit da6cb57ec1dc3ccf4de3602f856bc6cdd11600ca), whose pure conversion logic is kept as
+ * tests/fixtures/generalization/stanzaHierarchicalAdapterEval.ts. Behavioral parity
  * with that frozen module is a hard requirement, verified by
  * tests/grammar/stanzaSyntaxAuthorityParity.test.ts against the 96-sentence
  * frozen regression corpus (development 48 + former holdout 24 +
@@ -35,8 +35,8 @@ export interface StanzaToken {
    * computes it (services/stanza_syntax/main.py now forwards `word.feats` verbatim, never
    * re-derived). Purely additive: every existing consumer of `StanzaToken` is unaffected,
    * since this field is optional and nothing in this file's own ClauseFrame/PredicateFrame/
-   * SentenceCoreSet computation reads it. Its only consumer is stanzaStructureTree.ts's
-   * shared-auxiliary morphosyntactic compatibility gate (Tree presentation only). Undefined
+   * SentenceCoreSet computation reads it; the CSR (src/features/grammar/domain/syntax/) uses it
+   * for verb forms and the shared-auxiliary compatibility check. Undefined
    * on any fixture/path that never set it (e.g. pre-2.6G2.6C6A synthetic test tokens) --
    * treated as "no evidence available", never as a positive match. */
   feats?: string | null

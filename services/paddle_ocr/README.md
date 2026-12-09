@@ -1,22 +1,16 @@
-# PaddleOCR local service (Prototype 1.4B — primary production OCR)
+# PaddleOCR service
 
-**Status: primary production OCR engine.** The Paper Grammar Tutor app's "OCRで読み直す"
-button calls this service first (`src/features/ocr/domain/paddleOcrClient.ts` /
-`paddleAdapter.ts` / `paddleOcrService.ts`). If it isn't running or isn't GPU-ready, the
-app shows an explicit "高精度OCRサービスを利用できません" message with a "再確認" button
-and a "ブラウザOCRを使う" button — it never falls back to the existing Tesseract.js path
-automatically (see `docs/design-notes.md`, Prototype 1.4B, "explicit fallback, never
-automatic"). This service must be started manually before using OCR in development; the
-app never spawns it, and there is currently no installer/launcher (no PowerShell script,
-Electron packaging, bundled Python, .exe, Docker image, or system tray icon) — see
-"Setup"/"Running" below for the manual flow.
+**Status: the production OCR engine.** The `paddle-ocr` compose service (GPU) serves the app's
+"読み直す" button (`src/features/ocr/domain/paddleOcrClient.ts` / `paddleAdapter.ts` /
+`paddleOcrService.ts`) and the PDF formula recognition (`PP-FormulaNet_plus-M`, requested by the
+PyMuPDF layout service). If it is not running or not GPU-ready, the app shows a fixed
+"高精度な読み取りを利用できません" message with a "再確認" button; there is no other OCR engine.
 
 ## Why a separate Python service
 
-The app's Tesseract fallback path runs entirely in-browser (WASM). PaddleOCR has no
-practical in-browser WASM/GPU path with comparable accuracy, so a local Python process is
-the only way to use it — see `docs/design-notes.md` (Prototype 1.3/1.3B) for the
-accuracy/latency comparison that led to choosing it as the primary engine.
+PaddleOCR has no practical in-browser WASM/GPU path with comparable accuracy, so it runs as a
+local Python process in its own container (see `docs/design-notes.md` for the accuracy/latency
+comparison that led to choosing it).
 
 ## Version policy
 
@@ -25,64 +19,35 @@ to "latest" without re-running that validation — GPU wheels, model tiers, and 
 line bbox response shape (`rec_boxes` / `text_word_boxes` being pre-computed axis-aligned
 `[x0,y0,x1,y1]`, not polygons) were all verified against these specific versions.
 
-- Python 3.12
-- `paddlepaddle-gpu==3.3.1` (CUDA 12.9 build)
+- Image: `paddlepaddle/paddle:3.3.1-gpu-cuda12.9-cudnn9.9` (Python 3.10)
 - `paddleocr==3.7.0`, `paddlex==3.7.2`
-- Models: `PP-OCRv6_medium_det` + `PP-OCRv6_medium_rec`
-- GPU: validated on an NVIDIA RTX 4070 Ti SUPER (16GB VRAM, compute capability 8.9);
-  should work on any CUDA 12.9-capable GPU with a few GB of free VRAM (peak usage
-  measured at ~1.5GB above baseline — see Prototype 1.3B).
-
-## Setup (manual — no installer yet)
-
-Model weights, the venv, and any Python binaries are **not** committed — only this
-source file, `requirements.txt`, and this README live in the repository.
-
-```bash
-cd services/paddle_ocr
-python -m venv venv
-venv/Scripts/pip install paddlepaddle-gpu==3.3.1 -i https://www.paddlepaddle.org.cn/packages/stable/cu129/
-venv/Scripts/pip install -r requirements.txt
-```
-
-The first `PaddleOCR(...)` call downloads the `PP-OCRv6_medium_det`/`_rec` model weights
-(~134MB total) to `~/.paddlex/official_models/` (not into this repo) — this one-time
-download requires internet access. Every OCR request after that runs entirely offline:
-no document, page image, or extracted text is ever sent anywhere outside this machine
-(see "Local-only / security" below).
+- Models: `PP-OCRv6_medium_det` + `PP-OCRv6_medium_rec`, formula recognition `PP-FormulaNet_plus-M`
+- GPU: validated on NVIDIA RTX 4070 Ti SUPER (16 GB) and RTX 5070 (12 GB); peak usage measured at
+  ~1.5 GB above baseline for OCR (Prototype 1.3B).
 
 ## Running
 
-Start the service, confirm it's healthy, then start the app's dev server:
+The service is started by `.\scripts\start.ps1` (`docker compose up`). Model weights are not in
+the repository or the image: the first request downloads them into the `paddle-models` volume
+(`/root/.paddlex`); every request after that runs entirely offline — no document, page image, or
+extracted text is ever sent anywhere outside this machine (see "Local-only / security" below).
 
-```bash
-venv/Scripts/python main.py
-```
-
-Binds `127.0.0.1:8008` only — never `0.0.0.0`. Not reachable from any other machine on
-the network.
-
-```bash
+```powershell
 curl http://127.0.0.1:8008/health
 ```
 
 Check the response before relying on it for OCR — `status`, `gpuAvailable`,
 `modelLoaded` must all be truthy/`"ok"` and `device` must be `"gpu"` (see `GET /health`
-below); the app applies this same "actually usable" check itself before ever treating
-the service as available, not just a bare HTTP 200.
+below); the app and `start.ps1` apply this same "actually usable" check, not just a bare HTTP 200.
 
-```bash
-# from the repo root, in a separate terminal
-npm run dev
+Tests run inside the product image, against the working copy mounted read-only (no host Python
+or venv), from the repository root:
+
+```powershell
+docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/services/paddle_ocr:/app:ro" -w /app paddle-ocr python -m pytest -q -p no:cacheprovider tests
 ```
 
-The app's dev server must run on `http://localhost:5173` (or `127.0.0.1:5173`) — this
-service's CORS is restricted to exactly those two origins (see `ALLOWED_ORIGINS` in
-`main.py`); a dev server on any other port cannot call it from the browser.
-
-```bash
-venv/Scripts/python -m pytest
-```
+After a change, rebuild and restart the service with `.\scripts\start.ps1 -Rebuild -Service paddle-ocr`.
 
 ## API
 
@@ -150,9 +115,8 @@ reconstruction" note in `docs/design-notes.md` (Prototype 1.4A) for why.
 
 ## Local-only / security
 
-- Binds `127.0.0.1` only.
-- CORS restricted to `http://localhost:5173` / `http://127.0.0.1:5173` (the Vite dev
-  server) — not `*`.
+- Published by compose on `127.0.0.1` only (the container listens on the compose network).
+- CORS restricted to `http://localhost:5173` / `http://127.0.0.1:5173` (the app) — not `*`.
 - No page image is ever written to disk; decoded buffers are discarded after each
   request.
 - No external OCR API of any kind is called. Model weights are downloaded once, from

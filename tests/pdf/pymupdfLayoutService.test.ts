@@ -4,7 +4,6 @@ vi.mock('../../src/features/pdf/domain/pymupdfLayoutClient', async (importOrigin
   const actual = await importOriginal<typeof import('../../src/features/pdf/domain/pymupdfLayoutClient')>()
   return {
     ...actual,
-    checkPymupdfHealth: vi.fn(),
     registerDocument: vi.fn(),
     closeDocument: vi.fn(),
     requestSelectionResolution: vi.fn(),
@@ -12,20 +11,17 @@ vi.mock('../../src/features/pdf/domain/pymupdfLayoutClient', async (importOrigin
 })
 
 import {
-  checkPymupdfHealth,
   closeDocument,
   registerDocument,
   requestSelectionResolution,
   SelectionResolutionError,
 } from '../../src/features/pdf/domain/pymupdfLayoutClient'
 import {
-  checkPymupdfAvailability,
   closeLayoutDocument,
   registerDocumentWithLayoutService,
   resolveSelectionWithLayoutService,
 } from '../../src/features/pdf/domain/pymupdfLayoutService'
 
-const checkPymupdfHealthMock = vi.mocked(checkPymupdfHealth)
 const registerDocumentMock = vi.mocked(registerDocument)
 const closeDocumentMock = vi.mocked(closeDocument)
 const requestSelectionResolutionMock = vi.mocked(requestSelectionResolution)
@@ -33,33 +29,11 @@ const requestSelectionResolutionMock = vi.mocked(requestSelectionResolution)
 const endpoint = { pageNumber: 1, xNorm: 0.1, yNorm: 0.1, boundaryText: 'x', direction: 'forward' as const }
 
 afterEach(() => {
-  checkPymupdfHealthMock.mockReset()
   registerDocumentMock.mockReset()
   closeDocumentMock.mockReset()
   requestSelectionResolutionMock.mockReset()
 })
 
-describe('checkPymupdfAvailability', () => {
-  it('reports available on a valid ok health response', async () => {
-    checkPymupdfHealthMock.mockResolvedValue({ status: 'ok', engine: 'pymupdf', serviceVersion: 'prototype-2.4b-r8' })
-    const result = await checkPymupdfAvailability()
-    expect(result).toEqual({ available: true, reason: null })
-  })
-
-  it('reports unavailable when the response fails schema validation', async () => {
-    checkPymupdfHealthMock.mockResolvedValue({ status: 'ok' })
-    const result = await checkPymupdfAvailability()
-    expect(result.available).toBe(false)
-    expect(result.reason).toBeTruthy()
-  })
-
-  it('reports unavailable when the client throws (service down/unreachable)', async () => {
-    checkPymupdfHealthMock.mockRejectedValue(new Error('connection refused'))
-    const result = await checkPymupdfAvailability()
-    expect(result.available).toBe(false)
-    expect(result.reason).toBe('connection refused')
-  })
-})
 
 describe('registerDocumentWithLayoutService', () => {
   it('returns the parsed documentId/numPages on success', async () => {

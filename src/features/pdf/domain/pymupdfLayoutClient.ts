@@ -26,13 +26,6 @@ async function withTimeout<T>(signal: AbortSignal | undefined, timeoutMs: number
   }
 }
 
-export async function checkPymupdfHealth(baseUrl: string, timeoutMs: number): Promise<unknown> {
-  return withTimeout(undefined, timeoutMs, async (signal) => {
-    const response = await fetch(`${baseUrl}/health`, { signal })
-    if (!response.ok) throw new Error(`health check returned HTTP ${response.status}`)
-    return await response.json()
-  })
-}
 
 /** POSTs the PDF bytes the browser already has in memory (from `file.arrayBuffer()`) as
  * `multipart/form-data` to `/document/register` — a browser File/Blob never exposes a
