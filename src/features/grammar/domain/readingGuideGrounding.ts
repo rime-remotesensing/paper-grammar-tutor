@@ -19,6 +19,13 @@ export interface GroundReadingGuideResult {
   duplicateTargetIds: string[]
 }
 
+/** Phase 7: a note in the wrong language -- Chinese (Qwen drifts into it on long prompts) or no
+ * Japanese at all (the English sentence copied). */
+export function isWrongLanguageNote(guidance: string): boolean {
+  const text = guidance.trim()
+  return text !== '' && (containsSimplifiedChineseCharacters(text) || !JAPANESE_CHARACTER.test(text))
+}
+
 /** Validates model-owned note IDs against the application request set. Unknown/duplicate,
  * blank, or wrong-language notes are dropped without disturbing valid notes or Expressions.
  * Tree text and offsets never come from this result. */
@@ -89,21 +96,25 @@ function groundExpressions(
       containsSimplifiedChineseCharacters(expr.meaning) ||
       containsSimplifiedChineseCharacters(expr.function)
     ) continue
-    const resolved = resolveSpanAfter(sentence, expr.text, nextStart)
+    // Phase 7: expressions may overlap ("overlooked because" / "because of"): one not found after
+    // the previous expression is looked for in the whole sentence (identical spans stay one)
+    let resolved = resolveSpanAfter(sentence, expr.text, nextStart)
+    if (!resolved.resolved) resolved = resolveSpanAfter(sentence, expr.text, 0)
     if (!resolved.resolved) continue
     const spanKey = `${resolved.start}:${resolved.end}`
     if (seenSpans.has(spanKey)) continue
     seenSpans.add(spanKey)
     grounded.push({ ...expr, text: resolved.text, start: resolved.start, end: resolved.end })
-    nextStart = resolved.end
+    nextStart = Math.max(nextStart, resolved.end)
   }
-  return grounded
+  return grounded.sort((a, b) => a.start - b.start || a.end - b.end)
 }
 
 function isReusableExpression(text: string, pattern: string): boolean {
   const normalizedText = text.trim()
   if (/\bbe\s+based\s+on\b/i.test(pattern) && !/\bbased\s+on\b/i.test(normalizedText)) return false
-  if (/^where\b/i.test(normalizedText)) return false
+  // "where X is ~" only as the explanation of a formula's symbols (Phase 7), never a plain where-clause
+  if (/^where\b/i.test(normalizedText) && !/\$|\[EQUATION/.test(normalizedText)) return false
   if (/^be\s*\+\s*past participle$/i.test(pattern.trim())) return false
   if (/^(?:can|may|must|should|could)\s+be\s+\w+(?:ed|en)$/i.test(normalizedText)) return false
   return true

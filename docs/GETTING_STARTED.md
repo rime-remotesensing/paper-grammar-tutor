@@ -18,7 +18,7 @@ Docker Desktopを起動し、repository rootのPowerShellで実行します。
 .\scripts\start.ps1
 ```
 
-scriptはDocker/Compose、使用port、5 serviceのhealth、Paddle GPUを検査します。使用中のportがあればPIDを表示して停止し、processを自動終了しません。PaddleOCR modelsと`qwen2.5:7b-instruct`が未取得の場合だけdownloadし、最後に`http://localhost:5173`を開きます。
+scriptはDocker/Compose、使用port、6 serviceのhealth、Paddle GPUを検査します。使用中のportがあればPIDを表示して停止し、processを自動終了しません。PaddleOCR modelsと`qwen2.5:7b-instruct`が未取得の場合だけdownloadし、最後に`http://localhost:5173`を開きます。翻訳model PLaMo 3 Translate（任意、Built with PLaMo）は、PLaMo Community License（`licenses/plamo/`）に同意した場合のみ取得します（`.\scripts\start.ps1 -AcceptPlamoLicense`または`.env`の`PGT_PLAMO_LICENSE=accept`）。取得しない場合、参考訳と専門用語の訳はQwenが作成します。詳細はREADMEの「翻訳モデル PLaMo 3 Translate」を参照してください。
 
 初回は大きなDocker imageとmodel dataを取得するため、ネットワーク環境により数分以上かかります。modelはnamed volumeへ保存され、通常の再起動では再downloadされません。
 
@@ -55,6 +55,7 @@ scriptはDocker/Compose、使用port、5 serviceのhealth、Paddle GPUを検査�
 | PyMuPDF layout | `http://127.0.0.1:8009` |
 | Stanza syntax | `http://127.0.0.1:8010` |
 | Ollama | `http://localhost:11434` |
+| 翻訳用Ollama（PLaMo 3 Translate、CPU） | `http://localhost:11436` |
 
 Docker runtime authority:
 
@@ -66,6 +67,7 @@ Docker runtime authority:
 | PaddleOCR | `paddlepaddle/paddle:3.3.1-gpu-cuda12.9-cudnn9.9` + `paddleocr==3.7.0` + `paddlex==3.7.2` |
 | Stanza syntax | `python:3.12.3-slim-bookworm` + `stanza==1.14.0` + `torch==2.15.0+cpu`（CPU専用。CUDA runtimeなし） |
 | Ollama | `ollama/ollama:0.32.9` |
+| 翻訳用Ollama | `ollama/ollama:0.40.21`（CPU専用。PLaMo 3のtokenizerに0.40系が必要。1回の翻訳は8 thread） |
 
 公式Paddle image内のPythonは3.10.12です。Paddle 3.3.1のcommit、CUDA 12.9、cuDNN 9.9は検証済みWindows runtimeと一致し、RTX 4070 Ti SUPER上でGPU inferenceを確認しています。Paddle modelは`paddle-models` volumeの`/root/.paddlex`、Ollama modelは`ollama-models` volumeの`/root/.ollama`に保持されます。
 
@@ -87,7 +89,7 @@ Docker pathはmacOS GPU、AMD/Intel GPU、ARM、CPU-onlyをまだ検証してい
 | Node.js | Viteの要件: `^20.19.0 || >=22.12.0`。開発時確認: `24.19.0` |
 | npm | 開発時確認: `11.17.0` |
 | Python | `3.12`（開発時確認: `3.12.3`） |
-| Ollama model | `qwen2.5:7b-instruct` |
+| Ollama model | `qwen2.5:7b-instruct`（`PGT_OLLAMA_MODEL` で変更可。画面ではこのmodelが既定で選択されます） |
 | PyMuPDF | `1.28.2` |
 | PaddleOCR | `3.7.0` |
 | PaddlePaddle GPU | `3.3.1`、CUDA 12.9 build |
@@ -139,6 +141,8 @@ ollama serve
 ```powershell
 Invoke-RestMethod http://localhost:11434/api/tags
 ```
+
+翻訳model PLaMo 3 Translateは任意です。使う場合は、PLaMo Community License（`licenses/plamo/LICENSE-ja.txt`）を確認して同意したうえで、Ollama 0.40.21以上を`http://localhost:11436`で動かし、公式配布元から取得します（`ollama pull hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M`）。11434のOllamaが0.40.21以上であれば、frontendの`VITE_PGT_TRANSLATION_OLLAMA_URL`をそちらに向けることもできます。使わない場合は何もしなくてよく、参考訳と専門用語の訳はQwenが作成します。
 
 ## 5. PyMuPDF layout service（推奨）
 

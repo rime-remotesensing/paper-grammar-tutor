@@ -96,6 +96,9 @@ export class OllamaProvider implements LLMProvider {
               { role: 'user', content: request.userPrompt },
             ],
             format: request.jsonSchema,
+            // Phase 7: never a hidden reasoning pass before the JSON (a model with a thinking mode, such
+            // as Qwen3, would spend seconds on it); ignored by models without one
+            think: false,
             options: { temperature: request.temperature, ...(request.contextTokens ? { num_ctx: request.contextTokens } : {}) },
             keep_alive: OLLAMA_KEEP_ALIVE,
           }),

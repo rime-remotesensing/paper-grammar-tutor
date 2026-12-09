@@ -1,4 +1,5 @@
 import type { SentenceCore } from '../schemas/grammarAnalysis.schema.ts'
+import { expressionCandidates } from './expressionCandidates.ts'
 import type { AnalysisSession } from './analysisSession.ts'
 import { normalizeEquationPlaceholdersForAnalysis } from './equationPlaceholder.ts'
 import { projectPrimaryCore } from './sentenceCoreSet.ts'
@@ -143,6 +144,9 @@ export function parsedWordsLine(tokens: readonly StanzaToken[] | null, analysisP
   return tokens.filter((t) => t.upos !== 'PUNCT').map((t) => (synthetic(t) ? '[MATH]' : `${t.text}/${t.upos ?? '?'}`)).join(' ')
 }
 
+/** A LaTeX display formula (`$$...$$`) of a target text. */
+const DISPLAY_LATEX = /\$\$[\s\S]*?\$\$/g
+
 export interface ReadingGuideRequest {
   /** Targets as shown / looked up by the panel (with parse facts). */
   targets: TreeReadingTarget[]
@@ -153,6 +157,8 @@ export interface ReadingGuideRequest {
     sentenceCore: SentenceCore
     targets: TreeReadingTarget[]
     parsedWords: string | null
+    /** Phase 7: expression candidates found in the parse ("text" (kind) lines). */
+    expressionCandidates: string[]
   }
 }
 
@@ -175,12 +181,15 @@ export function deriveReadingGuideRequest({ session, tree, sourceText }: {
     deriveTreeReadingTargets(tree, analysisText, analysisProjection ?? undefined, sourceText),
     tokens,
   )
+  // Phase 7: a LaTeX display formula is "[EQUATION]" in target texts too, as in the LLM sentence
+  // (llmInputProjection.ts) -- the raw LaTeX made the model copy and rewrite the formula in notes
+  const forLlmText = (text: string) => normalizeEquationPlaceholdersForAnalysis(text.replace(DISPLAY_LATEX, '[EQUATION]'))
   const forLlm = targets.map((t) => ({
     ...t,
-    displayText: normalizeEquationPlaceholdersForAnalysis(t.displayText),
-    interactionText: normalizeEquationPlaceholdersForAnalysis(t.interactionText),
-    parentDisplayText: t.parentDisplayText === null ? null : normalizeEquationPlaceholdersForAnalysis(t.parentDisplayText),
-    syntax: t.syntax ? { ...t.syntax, attachesTo: t.syntax.attachesTo === null ? null : normalizeEquationPlaceholdersForAnalysis(t.syntax.attachesTo) } : undefined,
+    displayText: forLlmText(t.displayText),
+    interactionText: forLlmText(t.interactionText),
+    parentDisplayText: t.parentDisplayText === null ? null : forLlmText(t.parentDisplayText),
+    syntax: t.syntax ? { ...t.syntax, attachesTo: t.syntax.attachesTo === null ? null : forLlmText(t.syntax.attachesTo) } : undefined,
   }))
   return {
     targets,
@@ -190,6 +199,9 @@ export function deriveReadingGuideRequest({ session, tree, sourceText }: {
       sentenceCore: syntaxValue?.core ?? projectPrimaryCore({ subject: null, subjectHead: null, predicateCores: [] }),
       targets: forLlm,
       parsedWords: parsedWordsLine(tokens, analysisProjection),
+      expressionCandidates: analysisProjection && syntaxValue
+        ? expressionCandidates(syntaxValue, analysisProjection, llmProjection).map((c) => `"${c.text}"   [found as: ${c.kind}]`)
+        : [],
     },
   }
 }

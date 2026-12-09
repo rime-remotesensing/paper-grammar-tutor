@@ -8,12 +8,15 @@ import {
   OCR_MATCH_TOLERANCE_PX,
   OCR_RENDER_SCALE,
   PADDLE_HIGH_RES_SCALE,
+  PREFERRED_OLLAMA_MODEL,
+  TRANSLATION_MODEL,
+  TRANSLATION_OLLAMA_BASE_URL,
 } from './config/settings'
 import { AnalysisResultPanel } from './features/grammar/components/AnalysisResultPanel'
 import { SentenceInputPanel, type AnalyzePhase } from './features/grammar/components/SentenceInputPanel'
 import { useFloatingAnalysis } from './features/grammar/hooks/useFloatingAnalysis'
 import { isSyntaxPending, reduceAnalysisSession } from './features/grammar/domain/analysisSession'
-import { runAnalysisSession, runGrammarAttempt, sessionVocabularyCandidates, type AnalysisSessionDeps } from './features/grammar/domain/analysisSessionController'
+import { runAnalysisSession, runGrammarAttempt, sessionLearningSupportContext, sessionVocabularyCandidates, type AnalysisSessionDeps } from './features/grammar/domain/analysisSessionController'
 import { selectGrammarAnalysisProjections } from './features/grammar/domain/equationRepresentationSelection'
 import { canStartAnalysis, trimSentenceForAnalysis } from './features/grammar/domain/grammarInputNormalization'
 import { analyzeLearningSupportTrack } from './features/grammar/domain/learningSupportTrack'
@@ -35,14 +38,18 @@ import { LayoutModeSelector } from './features/layout/components/LayoutModeSelec
 import { DEFAULT_INPUT_MODE, InputModeSelector, type InputMode } from './features/layout/components/InputModeSelector'
 import { useWorkspaceLayout } from './features/layout/domain/useWorkspaceLayout.ts'
 import { OllamaProvider } from './llm/providers/ollama/OllamaProvider'
+import { PlamoTranslator } from './llm/providers/ollama/PlamoTranslator'
 import type { HealthStatus, ModelInfo } from './llm/types'
 import './App.css'
+
+/** Phase 7: the translation model beside Qwen (settings.ts TRANSLATION_MODEL; null = Qwen alone). */
+const TRANSLATOR = TRANSLATION_MODEL ? new PlamoTranslator(TRANSLATION_OLLAMA_BASE_URL, TRANSLATION_MODEL) : null
 
 /** Phase 2C: the real services behind the two independent analysis tracks. */
 const ANALYSIS_SESSION_DEPS: AnalysisSessionDeps = {
   selectProjections: selectGrammarAnalysisProjections,
   analyzeSyntax: analyzeSyntaxTrack,
-  analyzeGrammar: analyzeLearningSupportTrack,
+  analyzeGrammar: (options) => analyzeLearningSupportTrack(TRANSLATOR ? { ...options, translator: TRANSLATOR } : options),
   now: () => performance.now(),
 }
 
@@ -154,6 +161,8 @@ export default function App() {
       setModels(list)
       setSelectedModel((current) => {
         if (current && list.some((m) => m.name === current)) return current
+        // Phase 7: the configured model when installed, never just the most recently pulled one
+        if (list.some((m) => m.name === PREFERRED_OLLAMA_MODEL)) return PREFERRED_OLLAMA_MODEL
         return list[0]?.name ?? null
       })
     } catch {
@@ -240,6 +249,7 @@ export default function App() {
       attempt: session.grammarAttempt + 1,
       analysisText: (session.llmProjection ?? session.projection).text,
       candidates: sessionVocabularyCandidates(session),
+      context: sessionLearningSupportContext(session),
       provider,
       model: selectedModel,
       temperature: DEFAULT_TEMPERATURE,
@@ -704,6 +714,17 @@ export default function App() {
           >
             License
           </a>
+          {TRANSLATION_MODEL && (
+            <>
+              {/* Phase 7: the translation model's attribution (PLaMo Community License, Article 4) */}
+              <a href="https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF" target="_blank" rel="noreferrer">
+                Built with PLaMo
+              </a>
+              <a href="https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF/blob/main/LICENSE/ja" target="_blank" rel="noreferrer">
+                PLaMo License
+              </a>
+            </>
+          )}
         </nav>
       </footer>
     </div>

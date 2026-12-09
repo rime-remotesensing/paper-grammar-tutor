@@ -3,6 +3,10 @@ import { LEARNING_SUPPORT_PROMPT_VERSION } from '../../../llm/prompts/learningSu
 import { AbortableCache, isCancellation } from '../../../llm/abortableCache.ts'
 import { LLMProviderError, type LLMProvider } from '../../../llm/types.ts'
 import { analyzeLearningSupport, type LearningSupportResult } from './LearningSupportAnalyzer.ts'
+import type { LearningSupportContext } from './learningSupportContext.ts'
+import type { Translator } from '../../../llm/types.ts'
+import { normalizeSentence } from '../../../utils/textNormalize.ts'
+import { applyTranslationModel, startSentenceTranslation, TRANSLATION_MODEL_VERSION } from './translationModel.ts'
 
 /**
  * Phase 3A — the LEARNING-SUPPORT (LLM) track: vocabulary + reference translation, one LLM call
@@ -34,6 +38,10 @@ export interface LearningSupportTrackOptions {
   signal?: AbortSignal
   /** Phase 3B: candidate vocabulary units from the parse; part of the cache key. */
   candidates?: readonly string[]
+  /** Phase 7: word classes and structure from the parse; part of the cache key. */
+  context?: LearningSupportContext
+  /** Phase 7: the translation model (translationModel.ts); absent = Qwen alone. Part of the cache key. */
+  translator?: Translator
 }
 
 export type LearningSupportTrackOutcome =
@@ -53,8 +61,10 @@ export function learningSupportCacheStats() {
 
 export function learningSupportCacheKey(options: LearningSupportTrackOptions): string {
   const candidates = options.candidates && options.candidates.length > 0 ? `|c:${options.candidates.join('␞')}` : ''
+  const context = options.context ? `|x:${JSON.stringify(options.context)}` : ''
+  const translator = options.translator ? `|t${TRANSLATION_MODEL_VERSION}:${options.translator.model}` : ''
   // Phase 5: the candidate units come from this parser's analysis
-  return `${LEARNING_SUPPORT_TRACK_VERSION}|v${LEARNING_SUPPORT_PROMPT_VERSION}|${SYNTAX_AUTHORITY_VERSION}|${options.model}|${options.temperature}|${options.sentence}${candidates}`
+  return `${LEARNING_SUPPORT_TRACK_VERSION}|v${LEARNING_SUPPORT_PROMPT_VERSION}|${SYNTAX_AUTHORITY_VERSION}|${options.model}|${options.temperature}|${options.sentence}${candidates}${context}${translator}`
 }
 
 export const LEARNING_SUPPORT_GENERIC_ERROR = '解析中に予期しないエラーが発生しました。Ollamaの接続状態を確認してください。'
@@ -62,8 +72,13 @@ export const LEARNING_SUPPORT_GENERIC_ERROR = '解析中に予期しないエラ
 export const LEARNING_SUPPORT_CANCELLED = 'cancelled'
 
 async function runLearningSupportTrack(options: LearningSupportTrackOptions, signal: AbortSignal): Promise<LearningSupportTrackOutcome> {
+  // Phase 7: the translation model's sentence translation runs in parallel with the Qwen call
+  const sentence = normalizeSentence(options.sentence)
+  const translation = options.translator ? startSentenceTranslation(options.translator, sentence, signal) : null
   try {
-    return { success: true, result: await analyzeLearningSupport({ ...options, signal }) }
+    const result = await analyzeLearningSupport({ ...options, signal })
+    if (!options.translator || !translation) return { success: true, result }
+    return { success: true, result: await applyTranslationModel(result, { translator: options.translator, sentence, sentenceTranslation: translation, signal }) }
   } catch (error) {
     if (isCancellation(error)) return { success: false, error: LEARNING_SUPPORT_CANCELLED }
     return { success: false, error: error instanceof LLMProviderError ? error.message : LEARNING_SUPPORT_GENERIC_ERROR }
@@ -75,7 +90,11 @@ export async function analyzeLearningSupportTrack(options: LearningSupportTrackO
   const key = learningSupportCacheKey(options)
   try {
     // a failure, or output still invalid after the repair, is not remembered: 再試行 really re-runs
-    return await cache.run(key, (signal) => runLearningSupportTrack(options, signal), options.signal, (outcome) => outcome.success && outcome.result.meta.schemaValid)
+    // Phase 7: nor is one whose translation fell back to Qwen only because the translation model was
+    // temporarily unavailable (still loading after a start, service down): analysing the sentence again
+    // asks the translation model again. A model that is not installed, a disabled one ('off'), or an
+    // output that failed its checks gives a final result that is cached as before.
+    return await cache.run(key, (signal) => runLearningSupportTrack(options, signal), options.signal, (outcome) => outcome.success && outcome.result.meta.schemaValid && !outcome.result.meta.translationRetryable)
   } catch (error) {
     if (isCancellation(error)) return { success: false, error: LEARNING_SUPPORT_CANCELLED }
     return { success: false, error: LEARNING_SUPPORT_GENERIC_ERROR }

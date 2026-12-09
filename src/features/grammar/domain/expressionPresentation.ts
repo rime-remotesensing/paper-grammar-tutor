@@ -44,7 +44,9 @@ export function prepareExpressionsForDisplay(
 ): GroupedExpression[] {
   const multiword: Expression[] = []
   for (const e of expressions) {
-    if (!isMultiWord(e.text)) continue
+    // Phase 7: one word is an expression only as a frame with a slot ("although ~"); which single
+    // words may be one is decided by the parse filter (filterExpressionsByParse)
+    if (!isMultiWord(e.text) && !/~/.test(e.pattern)) continue
     if (!projection) {
       multiword.push(e)
       continue

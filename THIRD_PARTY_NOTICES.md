@@ -73,6 +73,17 @@ Individual notices:
 - Included in the web build: 行末ハイフン判定に使う単語リスト（JSON）
 - Copyright and permission notices: `licenses/wordlist-english-Copyright`
 
+## PLaMo 3 Translate（Built with PLaMo）
+
+- Component: PLaMo 3 Translate 2B（GGUF Q4_K_M）、株式会社Preferred Networks
+- Official distribution: <https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF>
+- License: PLaMo Community License（2026年11月17日改定版）。AGPL-3.0-onlyではありません。
+- License texts: `licenses/plamo/LICENSE-ja.txt`、`licenses/plamo/LICENSE-en.txt`（PFN公式リポジトリの原文を改変せず保存）。出典と取得日は`licenses/plamo/README.md`に記載しています。
+- Model weights: このリポジトリにもDocker imageにも含めず、再配布しません。利用者がライセンスに同意したうえで（`scripts/start.ps1 -AcceptPlamoLicense`または`PGT_PLAMO_LICENSE=accept`）、公式配布元から取得します。
+- Runtime: 翻訳専用のOllama service（`ollama/ollama:0.40.21`、CPU）で実行します。
+
+利用条件の要約（個人・学術利用、商用目的、翻訳結果の公表と学習利用）は`README.md`の「License」にあります。
+
 ## Separately installed components
 
 Ollama、`qwen2.5:7b-instruct`のモデルウェイト、PyMuPDF、PaddleOCR、PaddlePaddle、CUDA、cuDNN、NVIDIA DLL、Paddle model weights（数式認識の`PP-FormulaNet_plus-M`、Apache License 2.0を含む）、`tokenizers`、`ftfy`は、このリポジトリには再配布されません。利用者がセットアップ手順に従って別途取得します。これらには各配布元のライセンスと利用条件が適用されます。

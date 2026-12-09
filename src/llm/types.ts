@@ -54,6 +54,22 @@ export interface LLMProvider {
   generateStructured(request: GenerateStructuredRequest): Promise<GenerateStructuredResult>
 }
 
+/** Phase 7: a translation-only model (PLaMo 3 Translate). It takes text, never instructions. */
+export interface TranslationRequest {
+  /** The text to translate into Japanese. */
+  input: string
+  /** Surrounding text that decides the sense of `input` (the sentence, for a term). */
+  context?: string
+  signal?: AbortSignal
+  callLabel?: string
+}
+
+export interface Translator {
+  readonly model: string
+  /** The Japanese translation; rejects on a provider error or a cancellation. */
+  translate(request: TranslationRequest): Promise<string>
+}
+
 export class LLMProviderError extends Error {
   readonly cause?: unknown
 
@@ -61,5 +77,15 @@ export class LLMProviderError extends Error {
     super(message)
     this.cause = cause
     this.name = 'LLMProviderError'
+  }
+}
+
+/** Phase 7: the translation model is not installed on the translation service (Ollama HTTP 404) --
+ * the user has not downloaded it (e.g. has not accepted the PLaMo Community License). Unlike an
+ * unreachable or still-loading service, this is not a temporary failure. */
+export class TranslationModelMissingError extends LLMProviderError {
+  constructor(message: string) {
+    super(message)
+    this.name = 'TranslationModelMissingError'
   }
 }

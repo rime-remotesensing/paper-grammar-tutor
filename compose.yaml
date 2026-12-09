@@ -8,6 +8,11 @@ services:
       args:
         # Phase 5: must match the stanza-syntax service model (same variable)
         VITE_PGT_STANZA_MODEL: ${PGT_STANZA_MODEL:-accurate-dep}
+        # Phase 7: the Ollama model the app selects by default (the one scripts/start.ps1 pulls)
+        VITE_PGT_OLLAMA_MODEL: ${PGT_OLLAMA_MODEL:-qwen2.5:7b-instruct}
+        # Phase 7: the translation model (ollama-translate; 'off' = Qwen alone) and where the browser reaches it
+        VITE_PGT_TRANSLATION_MODEL: ${PGT_TRANSLATION_MODEL:-hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M}
+        VITE_PGT_TRANSLATION_OLLAMA_URL: http://localhost:${PGT_TRANSLATION_OLLAMA_PORT:-11436}
     ports:
       - "127.0.0.1:${PGT_WEB_PORT:-5173}:80"
     healthcheck:
@@ -110,6 +115,31 @@ services:
       retries: 60
     restart: unless-stopped
 
+  # Phase 7: the translation model (PLaMo 3 Translate 2B Q4_K_M, PLaMo Community License) for the
+  # reference translation and technical-term meanings (src/features/grammar/domain/translationModel.ts).
+  # Its own Ollama: PLaMo 3 needs a llama.cpp with the plamo3 tokenizer (not in 0.32.9), and the Qwen
+  # service stays on the version it was evaluated with. CPU only (no GPU reservation): ~2 GB RAM, no VRAM,
+  # 0.3-2 s per call, so Qwen and PaddleOCR keep the GPU. The model is not bundled: after reading and
+  # accepting the PLaMo Community License (licenses/plamo/), scripts/start.ps1 -AcceptPlamoLicense (or
+  # PGT_PLAMO_LICENSE=accept) downloads it from PFN's official distribution, as does
+  #   docker compose exec ollama-translate ollama pull hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M
+  # If the service is absent or the model is missing, the app falls back to Qwen's translation.
+  ollama-translate:
+    image: ollama/ollama:0.40.21
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+    ports:
+      - "127.0.0.1:${PGT_TRANSLATION_OLLAMA_PORT:-11436}:11434"
+    volumes:
+      - ollama-translate-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    restart: unless-stopped
+
 volumes:
   paddle-models:
   ollama-models:
+  ollama-translate-models:

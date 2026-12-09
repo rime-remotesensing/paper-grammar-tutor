@@ -126,6 +126,11 @@ export function filterExpressionsByParse<T extends { start: number; end: number 
     if (!range) return true
     const covered = sourceTokens.filter((t) => t.start < range.end && t.end > range.start)
     if (covered.length === 0) return true
-    return covered.some((t) => t.synthetic || !FUNCTION_UPOS.has(t.token.upos ?? ''))
+    // Phase 7: the subordinating conjunction of an adverbial clause ("Although", "because") is a
+    // reusable clause frame although it is a function word
+    const clauseConjunction = (t: (typeof covered)[number]) => t.token.upos === 'SCONJ' && t.token.deprel === 'mark' && tokens.some((h) => h.id === t.token.head && h.deprel.split(':')[0] === 'advcl')
+    // a fixed multiword expression of the parse ("because of", "such as", "due to"): one unit of meaning
+    const fixedExpression = (t: (typeof covered)[number]) => t.token.deprel === 'fixed' || tokens.some((c) => c.head === t.token.id && c.deprel === 'fixed')
+    return covered.some((t) => t.synthetic || !FUNCTION_UPOS.has(t.token.upos ?? '') || clauseConjunction(t) || fixedExpression(t))
   })
 }

@@ -45,7 +45,8 @@ export function TreeContextualReadingPanel({
         <ol className="reading-steps contextual-cards">
           <li className="is-active">
             <p className="card-title"><MathText text={activeTarget.displayText} inlineDisplay /></p>
-            <p>{note.guidance}</p>
+            {/* Phase 7: a note that quotes a formula shows it rendered, like the rest of the panel */}
+            <p><MathText text={note.guidance} inlineDisplay /></p>
           </li>
         </ol>
       )}

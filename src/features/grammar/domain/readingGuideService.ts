@@ -1,4 +1,5 @@
 import { SYNTAX_AUTHORITY_VERSION } from './analyzeSyntaxAuthority.ts'
+import { LLM_CONTEXT_TOKENS } from '../../../config/settings.ts'
 import { READING_GUIDE_PROMPT_VERSION } from '../../../llm/prompts/readingGuidePrompt.ts'
 import { AbortableCache, isCancellation } from '../../../llm/abortableCache.ts'
 import { recordStageTiming } from '../../../llm/timing.ts'
@@ -23,6 +24,8 @@ export interface ReadingGuideCacheKey {
   targets: readonly TreeReadingTarget[]
   /** Phase 3C: the parsed-words line (word/UPOS) given to the LLM; part of the cache key. */
   parsedWords?: string | null
+  /** Phase 7: expression candidates from the parse; part of the cache key. */
+  expressionCandidates?: readonly string[]
 }
 
 export interface GetReadingGuideParams extends ReadingGuideCacheKey {
@@ -57,7 +60,7 @@ function spanKey(span: Span | null): string {
 /** Field-by-field, not JSON.stringify — deterministic regardless of object key order,
  * and changes whenever any constituent of the core (including its resolved offsets)
  * changes, which is exactly what should invalidate a cached Reading Guide. */
-function cacheKeyOf({ originalText, model, sentenceCore, targets, parsedWords }: ReadingGuideCacheKey): string {
+function cacheKeyOf({ originalText, model, sentenceCore, targets, parsedWords, expressionCandidates }: ReadingGuideCacheKey): string {
   return [
     `rg-v${READING_GUIDE_PROMPT_VERSION}`,
     // Phase 5: the targets / facts come from this parser's analysis
@@ -73,6 +76,7 @@ function cacheKeyOf({ originalText, model, sentenceCore, targets, parsedWords }:
     spanKey(sentenceCore.complement),
     treeReadingTargetSignature(targets),
     parsedWords ?? '',
+    (expressionCandidates ?? []).join('␞'),
   ].join('|')
 }
 
@@ -92,6 +96,8 @@ export async function getReadingGuide(params: GetReadingGuideParams): Promise<Re
         targets: params.targets,
         temperature: params.temperature,
         parsedWords: params.parsedWords ?? null,
+        expressionCandidates: params.expressionCandidates ?? [],
+        contextTokens: LLM_CONTEXT_TOKENS,
         signal,
       })
       recordStageTiming('reading guide + expressions LLM', performance.now() - startedAt)

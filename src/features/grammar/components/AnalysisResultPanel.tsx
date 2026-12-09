@@ -18,6 +18,7 @@ import { activeTreeNodeKey, EMPTY_TREE_READING_INTERACTION, reduceTreeReadingInt
 import { filterExpressionsByParse, presentVocabulary, vocabularyForTreeSpan } from '../domain/learningSupportPresentation'
 import { restoreMathRunsInStructureTree } from '../domain/mathRunPresentation'
 import { prepareExpressionsForDisplay } from '../domain/expressionPresentation'
+import { translationSourceLabel } from '../domain/translationModel'
 import { projectAnalysisSpanToSourceHighlight } from '../domain/sourceSentenceHighlight'
 import type { Projection } from '../domain/textProjection'
 import { findTreeReadingTargetForNode } from '../domain/treeReadingTargets'
@@ -410,7 +411,7 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
                         {[v.partOfSpeechLabel ?? (syntaxSettled ? '品詞：判定できません' : '品詞を確認中…'), v.kindLabel].filter(Boolean).join('・')}
                       </span>
                     </p>
-                    <p>{v.contextualMeaning}</p>
+                    <p><MathText text={v.contextualMeaning} inlineDisplay /></p>
                     {v.grammar?.role && <p className="empty-note">文中の働き：{v.grammar.role}</p>}
                     {v.grammar?.clauseRole && <p className="empty-note">節の働き：{v.grammar.clauseRole}</p>}
                   </li>
@@ -446,9 +447,9 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
             {displayedExpressions.map((expression) => (
               <li key={expression.pattern}>
                 <p className="card-title"><MathText text={expression.pattern} inlineDisplay /></p>
-                <p>{expression.meaning}</p>
-                <p className="empty-note">{expression.function}</p>
-                <p className="expression-examples">{expression.examples.join(' / ')}</p>
+                <p><MathText text={expression.meaning} inlineDisplay /></p>
+                <p className="empty-note"><MathText text={expression.function} inlineDisplay /></p>
+                <p className="expression-examples"><MathText text={expression.examples.join(' / ')} inlineDisplay /></p>
               </li>
             ))}
           </ul>
@@ -476,7 +477,12 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
               <button type="button" onClick={onRetryGrammar}>再試行</button>
             </>
           ) : (
-            <p>{grammar?.analysis.referenceTranslation ?? '生成されていません。'}</p>
+            <>
+              <p>{grammar?.analysis.referenceTranslation ? <MathText text={grammar.analysis.referenceTranslation} /> : '生成されていません。'}</p>
+              {grammar?.analysis.referenceTranslation && (
+                <p className="empty-note translation-source">{translationSourceLabel(grammar.meta, model)}</p>
+              )}
+            </>
           )}
         </details>
       </section>
@@ -492,6 +498,8 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
           <dd>{String(grammar.meta.regenerated)}</dd>
           <dt>elapsedMs</dt>
           <dd>{Math.round(grammar.meta.elapsedMs)}</dd>
+          <dt>translation</dt>
+          <dd>{translationSourceLabel(grammar.meta, model)}{grammar.meta.translatedTermCount !== undefined ? `（専門用語 ${grammar.meta.translatedTermCount} 語）` : ''}</dd>
           {grammar.meta.parseError && (
             <>
               <dt>parseError</dt>

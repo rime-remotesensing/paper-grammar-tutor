@@ -1,3 +1,4 @@
+import { LLM_CONTEXT_TOKENS } from '../../config/settings.ts'
 import type { TreeReadingTarget } from '../../features/grammar/domain/treeReadingTargets.ts'
 
 const READING_GUIDE_SYSTEM_PROMPT = `Help a Japanese-speaking reader process an English
@@ -34,6 +35,18 @@ readingSteps:
 - Explain HOW to read: what to take first, what attaches next, what an element modifies, or
   how coordinated items correspond. A short gloss is fine, but never translate the full
   sentence.
+- A useful note (1-3 short Japanese sentences) about THIS sentence covers: (a) what the part is
+  (the facts' unit) and what it does in the sentence -- for a modifier, name the word it modifies
+  and from which side; (b) how to read this part here, as natural Japanese (「この文では『…』と読む」),
+  a reading in context, not a dictionary definition; (c) for a modifier of a noun, the reading of
+  that noun together with it. Example for "collected during the campaign" (過去分詞の句, attaching
+  to "the samples"): 「the samples を後ろから修飾する過去分詞の句。この文では『観測キャンペーン中に採取された』
+  と読み、the samples collected during … 全体で『観測キャンペーン中に採取された試料』という名詞句になる。」
+  For a clause, name its own subject and verb when that helps.
+- A displayed formula is "[EQUATION]" / "[EQUATION_n]": refer to it as 「この式」 (or the
+  placeholder); never write the formula out or rewrite its symbols. Explain what the formula does
+  in the sentence (e.g. the object of "defined as", the form being described) once, not in every
+  note.
 - A note that only says "read this", "add this", or states the role is not useful. Name the
   relationship: for "temperature and pressure", say the two items are joined by and and read
   as one group. For a postmodifier, say it adds information from the right to the supplied
@@ -110,8 +123,11 @@ expressions:
   (e.g. "launched on 28 October 2011") is likewise not an expression under any category --
   the date itself is never the reusable part, only a genuine fixed collocation/template
   around it (if any) would be. Do not output elementary subject/predicate labels, articles,
-  conjunctions, generic passive voice with no fixed collocation, generic "can be + past
-  participle", or "where X is Y" as Expressions.
+  conjunctions, generic passive voice with no fixed collocation, or generic "can be + past
+  participle" as Expressions. "where X is ~" is an Expression only when it explains the symbols
+  of a formula just given (pattern "where X is ~（式中の記号の説明）"). Correlative pairs
+  ("either A or B", "both A and B", "not only A but also B") are Expressions: text is the span
+  from the first word to the second connector's phrase.
 - When pattern ends in a trailing preposition (e.g. "~ in ~", "~ from ~", "~ on ~"), text must
   be the single contiguous span that includes that same preposition -- never split one fixed
   phrase into a bare-verb entry plus a separate preposition-phrase entry.
@@ -149,17 +165,22 @@ export interface ReadingGuidePromptPair {
  * 5: the likely-reading hedge only for uncertain facts; every note states the relation.
  * 6: exactly one note per target, a note for every target (repeats emptied whole sentences).
  * 7: readingSteps keyed by targetId (request-specific schema), "" for no note; Japanese only. */
-export const READING_GUIDE_PROMPT_VERSION = 8 // 8: optional keys; equation rule only with an equation; only the facts' grammar terms
+// 8: optional keys; equation rule only with an equation; only the facts' grammar terms
+// 9 (Phase 7): note content (what it is / does / how to read it here / combined reading), expression
+// candidates from the parse, correlatives and formula "where" clauses as expressions
+// 10 (Phase 7 final): more expression candidate kinds (subordinating conjunctions, verb + adverb + preposition)
+export const READING_GUIDE_PROMPT_VERSION = 10
 
 export function buildReadingGuidePrompt(
   sentence: string,
   targets: readonly TreeReadingTarget[],
   parsedWords: string | null = null,
-  charBudget: number = READING_GUIDE_PROMPT_CHAR_BUDGET,
+  charBudget: number = readingGuideCharBudget(LLM_CONTEXT_TOKENS),
+  expressionCandidates: readonly string[] = [],
 ): ReadingGuidePromptPair {
   return {
     system: READING_GUIDE_SYSTEM_PROMPT,
-    user: buildUserPrompt(sentence, targets, parsedWords, charBudget),
+    user: buildUserPrompt(sentence, targets, parsedWords, charBudget, expressionCandidates),
   }
 }
 
@@ -169,11 +190,12 @@ export function buildReadingGuideRepairPrompt(
   previousRawText: string,
   validationError: string,
   parsedWords: string | null = null,
-  charBudget: number = READING_GUIDE_PROMPT_CHAR_BUDGET,
+  charBudget: number = readingGuideCharBudget(LLM_CONTEXT_TOKENS),
+  expressionCandidates: readonly string[] = [],
 ): ReadingGuidePromptPair {
   return {
     system: READING_GUIDE_SYSTEM_PROMPT,
-    user: `${buildUserPrompt(sentence, targets, parsedWords, charBudget)}
+    user: `${buildUserPrompt(sentence, targets, parsedWords, charBudget, expressionCandidates)}
 
 Your previous output was invalid:
 ${previousRawText}
@@ -220,23 +242,23 @@ function compactSyntax(facts: NonNullable<TreeReadingTarget['syntax']>, parentDi
   }
 }
 
-function buildUserPrompt(sentence: string, targets: readonly TreeReadingTarget[], parsedWords: string | null, charBudget: number): string {
+function buildUserPrompt(sentence: string, targets: readonly TreeReadingTarget[], parsedWords: string | null, charBudget: number, expressionCandidates: readonly string[] = []): string {
   const fits = (user: string) => READING_GUIDE_SYSTEM_PROMPT.length + user.length <= charBudget
   for (const detail of [0, 1, 2, 3] as const) {
-    const user = buildUserPromptAt(sentence, targets, parsedWords, detail)
+    const user = buildUserPromptAt(sentence, targets, parsedWords, detail, targets.length, expressionCandidates)
     if (fits(user)) return user
   }
   // Still too long (a very long sentence): list as many targets as fit, in Tree order. Notes for
   // the others are simply missing (a target may have no note) -- better than Ollama silently
   // dropping the beginning of the prompt, i.e. the rules.
   for (let n = targets.length - 1; n >= 1; n--) {
-    const user = buildUserPromptAt(sentence, targets.slice(0, n), parsedWords, 3, targets.length)
+    const user = buildUserPromptAt(sentence, targets.slice(0, n), parsedWords, 3, targets.length, expressionCandidates)
     if (fits(user)) return user
   }
-  return buildUserPromptAt(sentence, targets.slice(0, 1), parsedWords, 3, targets.length)
+  return buildUserPromptAt(sentence, targets.slice(0, 1), parsedWords, 3, targets.length, expressionCandidates)
 }
 
-function buildUserPromptAt(sentence: string, targets: readonly TreeReadingTarget[], parsedWords: string | null, detail: Detail, totalTargets = targets.length): string {
+function buildUserPromptAt(sentence: string, targets: readonly TreeReadingTarget[], parsedWords: string | null, detail: Detail, totalTargets = targets.length, expressionCandidates: readonly string[] = []): string {
   const compactTargets = targets.map((target) => ({
     targetId: target.targetId,
     displayText: target.displayText,
@@ -274,8 +296,12 @@ function buildUserPromptAt(sentence: string, targets: readonly TreeReadingTarget
   }
 
   const words = parsedWords && detail === 0 ? `\n\nParsed words (word/UPOS):\n${parsedWords}` : ''
+  // Phase 7: frames the parse recognised; the model explains the useful ones (never invents others)
+  const frames = expressionCandidates.length > 0
+    ? `\n\nExpression candidates found by the parser (explain in "expressions" every one that is a reusable expression for a learner, copying its text exactly; skip only an ordinary literal combination; you may add other expressions actually in the sentence; the bracketed "found as" note only says how the parser found it -- never use it as pattern, which is the reusable English form such as "be based on ~"):\n${expressionCandidates.map((c) => `- ${c}`).join('\n')}`
+    : ''
   const targetLines = `[\n${compactTargets.map((t) => JSON.stringify(t)).join(',\n')}\n]`
   const limited = targets.length < totalTargets ? `\n(Only the first ${targets.length} of ${totalTargets} targets are listed because of the prompt size limit.)` : ''
-  return `Sentence:\n${sentence}${words}\n\nAuthoritative Tree reading targets (fields equal to displayText are omitted):\n${targetLines}${limited}\n\nMandatory checks for this request:\n${requirements.join('\n') || '- Follow the general rules.'}
+  return `Sentence:\n${sentence}${words}${frames}\n\nAuthoritative Tree reading targets (fields equal to displayText are omitted):\n${targetLines}${limited}\n\nMandatory checks for this request:\n${requirements.join('\n') || '- Follow the general rules.'}
 - Write every note in Japanese.`
 }
