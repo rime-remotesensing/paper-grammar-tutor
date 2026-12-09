@@ -1,0 +1,4 @@
+# Phase 6.2 -- formula recognition (PaddleX PP-FormulaNet_plus) decoder dependencies, not part of
+# paddleocr/paddlex own install requirements. Installed as a separate Docker layer.
+tokenizers==0.22.1
+ftfy==6.3.1

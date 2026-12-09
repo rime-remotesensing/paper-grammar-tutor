@@ -57,8 +57,24 @@ Individual notices:
 - SHA-256: `143C5B0C5821573BA720B5C02BA5600D5C6CED935750F44633C44C23EC56A9A9`
 - License: `public/tesseract/licenses/LICENSE_TESSDATA`
 
+## KaTeX
+
+- Component: KaTeX 0.19.1（`katex`）
+- Upstream: <https://github.com/KaTeX/KaTeX>
+- License: MIT; Copyright (c) 2013-2020 Khan Academy and other contributors
+- Included in the web build: KaTeXのJavaScript、CSS、フォント
+- License: `licenses/katex-LICENSE`
+
+## English word lists (SCOWL)
+
+- Component: `wordlist-english` 1.2.1（SCOWL由来の英語・米語・英国語の単語リスト）
+- Upstream: <https://github.com/jacobsalmela/wordlist-english>, <http://wordlist.aspell.net/>
+- License: `wordlist-english`はMIT。単語リスト本体はSCOWLの許諾条件（著作権表示と許諾表示の保持）に従います。
+- Included in the web build: 行末ハイフン判定に使う単語リスト（JSON）
+- Copyright and permission notices: `licenses/wordlist-english-Copyright`
+
 ## Separately installed components
 
-Ollama、`qwen2.5:7b-instruct`のモデルウェイト、PyMuPDF、PaddleOCR、PaddlePaddle、CUDA、cuDNN、NVIDIA DLL、Paddle model weightsは、このリポジトリには再配布されません。利用者がセットアップ手順に従って別途取得します。これらには各配布元のライセンスと利用条件が適用されます。
+Ollama、`qwen2.5:7b-instruct`のモデルウェイト、PyMuPDF、PaddleOCR、PaddlePaddle、CUDA、cuDNN、NVIDIA DLL、Paddle model weights（数式認識の`PP-FormulaNet_plus-M`、Apache License 2.0を含む）、`tokenizers`、`ftfy`は、このリポジトリには再配布されません。利用者がセットアップ手順に従って別途取得します。これらには各配布元のライセンスと利用条件が適用されます。
 
 特に、PyMuPDF 1.28.2はGNU Affero General Public License v3またはArtifexの商用ライセンスで提供されます。本プロジェクトは公開ソース配布についてAGPLの経路を採用します。

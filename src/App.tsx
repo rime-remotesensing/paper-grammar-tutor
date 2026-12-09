@@ -273,10 +273,11 @@ export default function App() {
   // classifier/join modules from 2.4A remain and are now called inside PdfViewer itself).
   // A new selection always REPLACES the old one, whether it touched one page or several
   // (item 45).
-  const handlePdfSelection = (fragments: SelectionFragment[]) => {
+  const handlePdfSelection = (fragments: SelectionFragment[], combinedText?: string) => {
     if (fragments.length === 0) return
     setSelectionFailedMessage(null)
-    setSentence(combineFragments(fragments))
+    // Phase 6.1: the viewer joins the fragments with the document's hyphenation lexicon
+    setSentence(combinedText ?? combineFragments(fragments))
     setSelectionPageNumber(fragments[0].pageNumber)
     dispatchSession({ type: 'clear' })
     setAnalyzeError(null)

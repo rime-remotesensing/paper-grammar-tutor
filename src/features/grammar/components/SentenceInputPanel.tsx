@@ -1,4 +1,5 @@
 import sampleDataset from '../data/sampleSentences.json'
+import { MathPreview } from '../../math/MathPreview'
 
 // Phase 2C: 'parsing' = the syntax track is pending (the only phase that blocks the button);
 // the LLM phases are kept for older callers but App.tsx no longer reports them here -- LLM
@@ -55,7 +56,7 @@ export function SentenceInputPanel({
   const buttonLabel = phase === 'idle' ? idleLabel : PHASE_LABEL[phase]
   return (
     <div className="sentence-input-panel">
-      <label htmlFor="sentence-input">英文を入力</label>
+      <label htmlFor="sentence-input">英文を入力（数式は $…$、独立した数式は $…$）</label>
       <textarea
         id="sentence-input"
         rows={5}
@@ -63,6 +64,8 @@ export function SentenceInputPanel({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
       />
+      {/* Phase 6.2: English + LaTeX in one editor; the rendered, read-only preview right below */}
+      <MathPreview text={sentence} />
       <div className="sentence-input-controls">
         <select
           aria-label="評価文から選択"

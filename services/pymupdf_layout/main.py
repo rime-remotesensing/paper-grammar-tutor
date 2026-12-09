@@ -104,6 +104,7 @@ one tight logical unit at the point of recovery (`_assemble_lines_with_gap_recov
 ordinary word-boundary recovery ("of"/"k"/"can" -> "of k can") is completely unaffected.
 """
 
+import contextvars
 import math
 import os
 import re
@@ -117,6 +118,8 @@ import pymupdf
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+
+import math_regions
 
 SERVICE_VERSION = "prototype-2.5q"
 
@@ -209,6 +212,13 @@ VISUAL_INK_CENTRAL_RATIO_THRESHOLD = 0.05
 # text-only PDF reading). Confidence threshold is conservative relative to the 2.5C
 # spike's observed real-recovery range (0.959-1.000).
 PADDLE_OCR_URL = os.environ.get("PGT_PADDLE_OCR_URL", "http://127.0.0.1:8008").rstrip("/")
+# Phase 6.2: formula recognition of a selection's regions (PaddleOCR service /formula). The first
+# call loads the formula model (and downloads it once into the paddle-models volume).
+FORMULA_TIMEOUT_S = float(os.environ.get("PGT_FORMULA_TIMEOUT_S", "120"))
+FORMULA_RENDER_DPI = 300
+# an inline formula is small: rendered larger so the recogniser sees its glyphs at a usable size
+FORMULA_RENDER_DPI_INLINE = 600
+FORMULA_PAD_PT = 2.0
 PADDLE_OCR_TIMEOUT_S = 10.0
 OCR_CONFIDENCE_THRESHOLD = 0.90
 
@@ -306,6 +316,9 @@ class PageBlocks(BaseModel):
     height: float
     blocks: list[Block]
     suspiciousGaps: list[SuspiciousGap] = []
+    # Phase 6.2: base names of the page's fonts declared Symbolic (and not Nonsymbolic) in their
+    # PDF font descriptor -- formula fonts whatever their names
+    symbolicFonts: list[str] = []
 
 
 class RegisterResponse(BaseModel):
@@ -330,6 +343,26 @@ class SelectionRequest(BaseModel):
     documentId: str
     start: SelectionEndpoint
     end: SelectionEndpoint
+    # Phase 6.2: replace every formula of the selection by a placeholder and return its region
+    # (mathRegions), for recognition as LaTeX (/layout/formula). Off by default: the text of a
+    # client that does not ask stays exactly as before.
+    mathRegions: bool = False
+
+
+class MathRegion(BaseModel):
+    """Phase 6.2 -- one formula of a selection: `placeholder` stands for it in the fragment text;
+    `bbox` is page-normalised (0-1, top-down); `sourceText` is the PDF's own text of it (shown when
+    recognition fails, never silently dropped)."""
+
+    id: int
+    placeholder: str
+    pageNumber: int
+    bbox: tuple[float, float, float, float]
+    display: bool
+    tag: Optional[str] = None
+    sourceText: str
+    # LaTeX written from the PDF's own text for a simple inline formula (no recognition needed)
+    latex: Optional[str] = None
 
 
 class MathRun(BaseModel):
@@ -353,6 +386,8 @@ class Fragment(BaseModel):
 
 class SelectionResponse(BaseModel):
     startBlockId: str
+    # Phase 6.2: the formulas replaced by placeholders (only when the request asked for them)
+    mathRegions: list[MathRegion] = []
     endBlockId: str
     # Structural fact only (same PyMuPDF block) -- Prototype 2.5E item 38: no longer the
     # sole routing signal. `reconstructedText` non-null means "use this text" regardless
@@ -845,6 +880,67 @@ def _reconstruct_line_span_texts(dict_spans: list[dict], raw_span_chars: Optiona
     return result
 
 
+def _symbolic_fonts_of(doc: "pymupdf.Document", page: "pymupdf.Page") -> list[str]:
+    """Base names of the page's fonts whose descriptor sets Symbolic (flag 4) without Nonsymbolic
+    (flag 32): math / symbol fonts with their own glyph encoding."""
+    names = []
+    try:
+        fonts = page.get_fonts(full=True)
+    except Exception:
+        return []
+    for font in fonts:
+        xref, basefont = font[0], font[3]
+        try:
+            descriptor = doc.xref_get_key(xref, "FontDescriptor")
+            if descriptor[0] != "xref":
+                descendants = doc.xref_get_key(xref, "DescendantFonts")
+                if descendants[0] != "array":
+                    continue
+                child = int(descendants[1].strip("[] ").split()[0])
+                descriptor = doc.xref_get_key(child, "FontDescriptor")
+                if descriptor[0] != "xref":
+                    continue
+            flags = doc.xref_get_key(int(descriptor[1].split()[0]), "Flags")
+            value = int(flags[1]) if flags[0] == "int" else 0
+        except Exception:
+            continue
+        if value & 4 and not value & 32:
+            names.append(basefont.split("+", 1)[1] if "+" in basefont[:8] else basefont)
+    return sorted(set(names))
+
+
+def _formula_fonts_among(symbolic: list[str], blocks: list[Block]) -> list[str]:
+    """The declared-symbolic fonts that set no running text. pdfTeX declares every embedded Type 1
+    font Symbolic (the body's NimbusRomNo9L as well), so the flag marks a formula font only when the
+    font carries a small share of the page's characters and few of its characters form words."""
+    if not symbolic:
+        return []
+    names = set(symbolic)
+    total = 0
+    per_font: dict[str, list[int]] = {}
+    all_fonts: dict[str, int] = {}
+    for block in blocks:
+        for line in block.lines:
+            for span in line.spans:
+                visible = len(span.text.strip())
+                total += visible
+                base = span.font.split("+", 1)[1] if "+" in span.font[:8] else span.font
+                all_fonts[base] = all_fonts.get(base, 0) + visible
+                if base in names:
+                    counts = per_font.setdefault(base, [0, 0, 0])
+                    counts[0] += visible
+                    counts[1] += sum(len(w) for w in re.findall(r"[A-Za-z]{3,}", span.text))
+                    counts[2] += sum(1 for w in re.findall(r"[A-Za-z]{4,}", span.text) if w.lower() not in math_regions.OPERATOR_WORDS)
+    family = lambda name: re.split(r"[-,]", name, 1)[0]  # noqa: E731
+    body_families = {family(name) for name, n in all_fonts.items() if n >= 0.25 * max(total, 1)}
+    return sorted(
+        name for name, (chars, word_chars, words) in per_font.items()
+        # an italic / bold text font sets words ("Adam", "et al.") or is the body font's own family
+        # ("NimbusRomNo9L-ReguItal" beside the body's "NimbusRomNo9L-Regu"): never a formula font
+        if chars > 0 and chars < 0.25 * max(total, 1) and word_chars < 0.5 * chars and words < 3 and family(name) not in body_families
+    )
+
+
 def _extract_page_blocks(document_id: str, page_number: int) -> PageBlocks:
     doc_state = _get_document_state(document_id)
     if page_number in doc_state.page_cache:
@@ -915,7 +1011,7 @@ def _extract_page_blocks(document_id: str, page_number: int) -> PageBlocks:
         blocks.append(Block(blockId=f"{page_number}:{bi}", bbox=(bx0 / width, by0 / height, bx1 / width, by1 / height), lines=lines))
 
     suspicious_gaps = _detect_suspicious_gaps(raw_spans_pt, width, height)
-    result = PageBlocks(pageNumber=page_number, width=width, height=height, blocks=blocks, suspiciousGaps=suspicious_gaps)
+    result = PageBlocks(pageNumber=page_number, width=width, height=height, blocks=blocks, suspiciousGaps=suspicious_gaps, symbolicFonts=_formula_fonts_among(_symbolic_fonts_of(doc, page), blocks))
     doc_state.page_cache[page_number] = result
     return result
 
@@ -974,6 +1070,206 @@ def _is_equation_number_like_block(block: Block) -> bool:
         return False
     width_norm = block.bbox[2] - block.bbox[0]
     return width_norm <= EQUATION_NUMBER_BLOCK_MAX_WIDTH_NORM
+
+
+# --- Phase 6.2: math regions of a selection ------------------------------------------------
+
+
+class _MathCollector:
+    def __init__(self) -> None:
+        self.regions: list[MathRegion] = []
+        self.next_id = 0
+
+
+_math_collector: contextvars.ContextVar[Optional[_MathCollector]] = contextvars.ContextVar("math_collector", default=None)
+
+
+def _page_lines(page_blocks: PageBlocks) -> list[Line]:
+    return [line for block in page_blocks.blocks for line in block.lines]
+
+
+def _with_math(page_number: int, page_blocks: PageBlocks, lines: list[Line], texts: list[str]) -> list[str]:
+    """The selected lines' texts with their formulas replaced by placeholders, registering each
+    formula's region with the request's collector; unchanged when the request did not ask."""
+    collector = _math_collector.get()
+    if collector is None or not lines:
+        return list(texts)
+    two_column = _is_two_column_page(page_blocks)
+    owner = {id(line): block for block in page_blocks.blocks for line in block.lines}
+    columns = [(_column_of(owner[id(line)]) if two_column and id(line) in owner else "full") for line in lines]
+    with math_regions.using_symbolic_fonts(page_blocks.symbolicFonts):
+        cm_text = math_regions.body_uses_cm_text(_page_lines(page_blocks))
+        found = math_regions.find_regions(lines, columns, cm_text)
+        new_texts, applied = math_regions.apply_regions(lines, texts, found, collector.next_id)
+        for region_id, region in applied:
+            bbox, tag, source = region.bbox, region.tag, region.source_text
+            if region.display:
+                whole = _whole_display_formula(page_blocks, {id(lines[l]) for l, _ in region.members}, region.bbox)
+                if whole is not None:
+                    bbox = (min(bbox[0], whole.bbox[0]), min(bbox[1], whole.bbox[1]), max(bbox[2], whole.bbox[2]), max(bbox[3], whole.bbox[3]))
+                    tag = tag or whole.tag
+                    source = whole.source_text or source
+            collector.regions.append(
+                MathRegion(id=region_id, placeholder=math_regions.placeholder(region_id), pageNumber=page_number, bbox=bbox, display=region.display, tag=tag, sourceText=source, latex=math_regions.text_latex(lines, region))
+            )
+    collector.next_id += len(applied)
+    return new_texts
+
+
+LOCAL_FORMULA_WINDOW = 0.06  # page heights above / below the formula looked at for its other rows
+MAX_DISPLAY_FORMULA_HEIGHT = 0.2
+
+
+def _page_display_regions(page_blocks: PageBlocks, y0: float, y1: float) -> list[tuple["math_regions.Region", set[int]]]:
+    """Phase 6.2: the display formulas around [y0, y1] of the page at their full extent (whatever
+    part of one a selection covers), with the identities of their member lines. Only the lines near
+    the formula are looked at -- the region finder groups the few lines of a selection, a whole page
+    would chain into one."""
+    lines = [line for line, _ in _reading_order_lines(page_blocks)
+             if line.bbox[3] >= y0 - LOCAL_FORMULA_WINDOW and line.bbox[1] <= y1 + LOCAL_FORMULA_WINDOW]
+    if not lines:
+        return []
+    two_column = _is_two_column_page(page_blocks)
+    owner = {id(line): block for block in page_blocks.blocks for line in block.lines}
+    columns = [(_column_of(owner[id(line)]) if two_column and id(line) in owner else "full") for line in lines]
+    with math_regions.using_symbolic_fonts(page_blocks.symbolicFonts):
+        cm_text = math_regions.body_uses_cm_text(lines)
+        regions = [r for r in math_regions.find_regions(lines, columns, cm_text) if r.display and r.bbox[3] - r.bbox[1] <= MAX_DISPLAY_FORMULA_HEIGHT]
+    return [(r, {id(lines[l]) for l, _ in r.members}) for r in regions]
+
+
+def _whole_display_formula(page_blocks: PageBlocks, member_lines: set[int], bbox) -> Optional["math_regions.Region"]:
+    """The page's display formula whose member lines include every line of a (partially selected)
+    display region."""
+    for region, members in _page_display_regions(page_blocks, bbox[1], bbox[3]):
+        if member_lines and member_lines <= members:
+            return region
+    return None
+
+
+def _line_at(page_blocks: PageBlocks, x: float, y: float) -> Optional[Line]:
+    margin = 0.003
+    hits = [line for block in page_blocks.blocks for line in block.lines
+            if line.bbox[0] - margin <= x <= line.bbox[2] + margin and line.bbox[1] - margin <= y <= line.bbox[3] + margin]
+    return min(hits, key=lambda line: (line.bbox[2] - line.bbox[0]) * (line.bbox[3] - line.bbox[1])) if hits else None
+
+
+def _formula_only_selection(req: "SelectionRequest") -> Optional["SelectionResponse"]:
+    """Phase 6.2: both endpoints inside one display formula -- the user selected the formula
+    itself (from any piece of it to any other): the whole formula, as one region."""
+    if req.start.pageNumber != req.end.pageNumber:
+        return None
+    page_blocks = _extract_page_blocks(req.documentId, req.start.pageNumber)
+    start_line = _line_at(page_blocks, req.start.xNorm, req.start.yNorm)
+    end_line = _line_at(page_blocks, req.end.xNorm, req.end.yNorm)
+    if start_line is None or end_line is None:
+        return None
+    for region, members in _page_display_regions(page_blocks, min(req.start.yNorm, req.end.yNorm), max(req.start.yNorm, req.end.yNorm)):
+        # both endpoints on lines of the formula itself (never prose lying within its box)
+        if id(start_line) in members and id(end_line) in members:
+            collector = _math_collector.get()
+            region_id = collector.next_id
+            collector.next_id += 1
+            placeholder = math_regions.placeholder(region_id)
+            collector.regions.append(
+                MathRegion(id=region_id, placeholder=placeholder, pageNumber=req.start.pageNumber, bbox=region.bbox, display=True, tag=region.tag, sourceText=region.source_text)
+            )
+            block_id = f"{req.start.pageNumber}:formula"
+            return SelectionResponse(startBlockId=block_id, endBlockId=block_id, sameBlock=False, reconstructedText=placeholder, fragments=[Fragment(pageNumber=req.start.pageNumber, text=placeholder)])
+    return None
+
+
+def _gap_in_math_region(page_number: int, gap_bbox: tuple[float, float, float, float]) -> bool:
+    """Phase 6.2: the suspicious gap lies in a formula region of the current selection (only when
+    the request asked for math regions). Such a gap -- an extension of a fraction bar, a radical,
+    a glyph without a text mapping -- is part of the formula, which is recognised from its image,
+    so missing-glyph recovery is neither attempted nor allowed to fail the selection."""
+    collector = _math_collector.get()
+    if collector is None:
+        return False
+    gx0, gy0, gx1, gy1 = gap_bbox
+    for region in collector.regions:
+        if region.pageNumber != page_number:
+            continue
+        x0, y0, x1, y1 = region.bbox
+        if gx0 < x1 + 0.005 and x0 - 0.005 < gx1 and gy0 < y1 + 0.005 and y0 - 0.005 < gy1:
+            return True
+    return False
+
+
+def _lines_have_math(page_blocks: PageBlocks, lines: list[Line]) -> bool:
+    with math_regions.using_symbolic_fonts(page_blocks.symbolicFonts):
+        cm_text = math_regions.body_uses_cm_text(_page_lines(page_blocks))
+        return any(math_regions.is_math_span(span, cm_text) for line in lines for span in line.spans)
+
+
+def _gap_between_math_spans(page_blocks: PageBlocks, gap_bbox: tuple[float, float, float, float], lines: list[Line]) -> bool:
+    """Phase 6.2: the spans touching the gap on both sides are math (an italic letter's overhang
+    before a parenthesis, "f(" / "F(" in TeX's math italic): the gap is inside a formula, recognised
+    from its image as a whole, never a missing character of the English text."""
+    gx0, gy0, gx1, gy1 = gap_bbox
+    spans = [span for line in lines for span in line.spans if span.text.strip() and span.bbox[1] < gy1 and gy0 < span.bbox[3]]
+    left = [s for s in spans if s.bbox[2] <= gx0 + 0.002]
+    right = [s for s in spans if s.bbox[0] >= gx1 - 0.002]
+    if not left or not right:
+        return False
+    nearest_left = max(left, key=lambda s: s.bbox[2])
+    nearest_right = min(right, key=lambda s: s.bbox[0])
+    with math_regions.using_symbolic_fonts(page_blocks.symbolicFonts):
+        cm_text = math_regions.body_uses_cm_text(_page_lines(page_blocks))
+        return math_regions.is_math_span(nearest_left, cm_text) and math_regions.is_math_span(nearest_right, cm_text)
+
+
+def _unreadable_glyph_region(page_number: int, page_blocks: PageBlocks, gap_bbox: tuple[float, float, float, float], lines: list[Line]) -> Optional[str]:
+    """Phase 6.2: a visually present glyph that neither the text layer nor glyph recovery can read
+    becomes a formula region of its own (recognised from its image, shown as unrecognised when
+    that fails too) instead of failing the whole selection -- only when the request asked for
+    math regions. Returns the region's placeholder, or None (the caller keeps the old 422)."""
+    collector = _math_collector.get()
+    if collector is None:
+        return None
+    y0 = min([gap_bbox[1]] + [line.bbox[1] for line in lines])
+    y1 = max([gap_bbox[3]] + [line.bbox[3] for line in lines])
+    region_id = collector.next_id
+    collector.next_id += 1
+    collector.regions.append(
+        MathRegion(id=region_id, placeholder=math_regions.placeholder(region_id), pageNumber=page_number, bbox=(gap_bbox[0], y0, gap_bbox[2], y1), display=False, sourceText="?")
+    )
+    return math_regions.placeholder(region_id)
+
+
+def _single_line_selection_text(line_text: str, start_boundary: str, end_boundary: str) -> str:
+    """The selected part of ONE line from the two endpoint boundaries (start: to the line end;
+    end: from the line start); the whole line when they cannot be placed."""
+    start = len(line_text) - len(start_boundary) if start_boundary and line_text.endswith(start_boundary) else 0
+    end = len(end_boundary) if end_boundary and line_text.startswith(end_boundary) else len(line_text)
+    return line_text[start:end] if start < end else line_text
+
+
+def _equation_token_or_region(page_number: int, page_blocks: PageBlocks, eq_block: Block, corridor_reference: Block) -> str:
+    """The display-equation placeholder of the equation-aware walk: "[式 (N)]" as before, or -- when
+    the request asked for math regions -- a math placeholder whose region is the equation's own
+    fragment blocks (the ones the walk suppresses), tagged with the equation number."""
+    token = _equation_display_token(eq_block)
+    collector = _math_collector.get()
+    if collector is None:
+        return token
+    members = [b for b in _display_equation_region_blocks(page_blocks, eq_block, corridor_reference) if b.blockId != eq_block.blockId]
+    if not members:
+        return token
+    bbox = members[0].bbox
+    for b in members[1:]:
+        bbox = (min(bbox[0], b.bbox[0]), min(bbox[1], b.bbox[1]), max(bbox[2], b.bbox[2]), max(bbox[3], b.bbox[3]))
+    match = EQUATION_NUMBER_PATTERN.fullmatch(eq_block.lines[0].text.strip())
+    region_id = collector.next_id
+    collector.next_id += 1
+    collector.regions.append(
+        MathRegion(
+            id=region_id, placeholder=math_regions.placeholder(region_id), pageNumber=page_number, bbox=bbox, display=True,
+            tag=match.group(0)[1:-1] if match else None, sourceText=" ".join(l.text for b in members for l in b.lines),
+        )
+    )
+    return math_regions.placeholder(region_id)
 
 
 def _equation_display_token(block: Block) -> str:
@@ -1463,6 +1759,8 @@ def _recover_interior_line_gaps(doc: "pymupdf.Document", page_number: int, page_
         insert_at = idx + len(a.text)
         if text.find(b.text, insert_at) == -1:
             continue
+        if _gap_in_math_region(page_number, gap.bbox) or (_math_collector.get() is not None and _gap_between_math_spans(page_blocks, gap.bbox, [line])):
+            continue  # Phase 6.2: inside a formula -- recognised from its image, not glyph by glyph
         ink_ratio = _render_gap_ink_ratio(doc, page_number, gap.bbox, page_blocks.width, page_blocks.height)
         if ink_ratio <= VISUAL_INK_CENTRAL_RATIO_THRESHOLD:
             _trace("GAP_INK", scope="same_line", gapBbox=gap.bbox, visualInkRatio=ink_ratio, outcome="no_ink_dropped")
@@ -1472,6 +1770,10 @@ def _recover_interior_line_gaps(doc: "pymupdf.Document", page_number: int, page_
         pseudo_b = Line(text=b.text, bbox=b.bbox, spans=[b])
         fragment = _attempt_gap_recovery(doc, page_number, page_blocks.width, page_blocks.height, pseudo_a, pseudo_b)
         if fragment is None:
+            region_placeholder = _unreadable_glyph_region(page_number, page_blocks, gap.bbox, [line])
+            if region_placeholder is not None:
+                text = text[:insert_at] + f" {region_placeholder} " + text[insert_at:]
+                continue
             raise HTTPException(
                 status_code=422,
                 detail={"error": "missing_glyph_unresolved", "message": "a visually-present but text-unextractable glyph could not be confidently recovered"},
@@ -1841,6 +2143,8 @@ def _assemble_lines_with_gap_recovery(
             if LAYOUT_TRACE_ENABLED:
                 _trace("ASSEMBLE_ITER_END", i=i, nextTrustedLineText=lines[i + 1].text, partsAfter=list(parts), gapCandidate=False)
             continue
+        if _gap_in_math_region(page_number, gap.bbox) or (_math_collector.get() is not None and _gap_between_math_spans(page_blocks, gap.bbox, [lines[i], lines[i + 1]])):
+            continue  # Phase 6.2: inside a formula -- recognised from its image, not glyph by glyph
         ink_ratio = _render_gap_ink_ratio(doc, page_number, gap.bbox, page_blocks.width, page_blocks.height)
         if ink_ratio <= VISUAL_INK_CENTRAL_RATIO_THRESHOLD:
             _trace("GAP_INK", i=i, gapBbox=gap.bbox, visualInkRatio=ink_ratio, outcome="no_ink_dropped")
@@ -1848,6 +2152,10 @@ def _assemble_lines_with_gap_recovery(
         _trace("GAP_INK", i=i, gapBbox=gap.bbox, visualInkRatio=ink_ratio, outcome="ink_positive_candidate")
         recovered_fragment = _attempt_gap_recovery(doc, page_number, page_blocks.width, page_blocks.height, lines[i], lines[i + 1])
         if recovered_fragment is None:
+            region_placeholder = _unreadable_glyph_region(page_number, page_blocks, gap.bbox, [lines[i], lines[i + 1]])
+            if region_placeholder is not None:
+                parts.append(region_placeholder)
+                continue
             raise HTTPException(
                 status_code=422,
                 detail={"error": "missing_glyph_unresolved", "message": "a visually-present but text-unextractable glyph could not be confidently recovered"},
@@ -2102,6 +2410,24 @@ def _find_line_containing_anchor(
     return min(candidates, key=dist)
 
 
+SPACELESS_ANCHOR_MIN_CHARS = 8
+
+
+def _find_line_containing_anchor_spaceless(page_blocks: PageBlocks, norm_anchor: str, near_x: float, near_y: float) -> Optional[tuple[Block, Line]]:
+    """Phase 6.2: the anchor search once more, ignoring ALL whitespace -- pdf.js spaces out a
+    superscript run ("R C ×F") that PyMuPDF writes solid ("RC×F"), so the exact search can miss
+    the line the boundary text plainly belongs to (and the endpoint then kept a wrong line from
+    the click coordinates). Only for an anchor of SPACELESS_ANCHOR_MIN_CHARS or more visible
+    characters; the coordinate-nearest match wins, as in the exact search."""
+    compact = re.sub(r"\s+", "", norm_anchor)
+    if len(compact) < SPACELESS_ANCHOR_MIN_CHARS:
+        return None
+    candidates = [(b, l) for b in page_blocks.blocks for l in b.lines if compact in re.sub(r"\s+", "", _normalize_for_match(l.text))]
+    if not candidates:
+        return None
+    return min(candidates, key=lambda pair: ((pair[1].bbox[0] + pair[1].bbox[2]) / 2 - near_x) ** 2 + ((pair[1].bbox[1] + pair[1].bbox[3]) / 2 - near_y) ** 2)
+
+
 def _endpoint_is_formula_fragment(page_blocks: PageBlocks, block: Block) -> bool:
     """Prototype 2.5L item 41/42: a defensive check for a selection endpoint landing
     DIRECTLY on a display-equation's own formula-body fragment (e.g. clicking the bare "C"
@@ -2151,6 +2477,8 @@ def _resolve_endpoint(document_id: str, ep: SelectionEndpoint) -> tuple[PageBloc
             line = same_block_candidates[0]
         else:
             page_wide = _find_line_containing_anchor(page_blocks, norm_anchor, x, y)
+            if page_wide is None:
+                page_wide = _find_line_containing_anchor_spaceless(page_blocks, norm_anchor, x, y)
             if page_wide is not None:
                 block, line = page_wide
         # else: keep the coordinate-based block/line -- conservative, no fabricated jump.
@@ -2216,6 +2544,240 @@ def _middle_page_text(document_id: str, page_number: int) -> str:
             continue
         lines_out.extend(l.text for l in b.lines)
     return "\n".join(lines_out)
+
+
+# --- Phase 6.1: reading-order flow across columns and pages ------------------------------
+#
+# A selection whose endpoints lie in different columns or on different pages covers every
+# block of the main text that is read between them: the rest of the start column, the next
+# column, the following pages. Before Phase 6.1 a cross-page selection kept only the start
+# block (from the start line) and the end block (up to the end line) -- everything between them
+# on the two pages (a whole right column, the blocks above the end block) was silently lost --
+# and a same-page cross-column selection kept only blocks in the corridor of BOTH endpoints,
+# which can never hold a block of the other column (a section heading between the two).
+#
+# Two deterministic, geometry-only decisions (no wording, no publisher rule):
+#  - reading order of a page's blocks: a page is two-column when both halves carry body text of
+#    their own; then, between full-width blocks (which divide the page into bands), the left
+#    column is read before the right one. Otherwise top to bottom.
+#  - which blocks belong to the main-text flow: a block whose type size is not clearly smaller
+#    than the page's body size (headings, body paragraphs, display equations) -- captions,
+#    footnotes, figure labels and running headers are set smaller -- and that is not a vertical
+#    margin stamp. Page numbers / repeated headers keep being removed per line by the client's
+#    nuisance classifier, exactly as before.
+
+FLOW_MIN_BODY_SIZE_RATIO = 0.88
+TWO_COLUMN_MIN_LINES = 2
+COLUMN_MIN_WIDTH = 0.2
+COLUMN_SPLIT = 0.5
+COLUMN_GUTTER = 0.05
+
+
+def _block_dominant_size(block: Block) -> float:
+    return _median([span.size for line in block.lines for span in line.spans if span.text.strip()])
+
+
+def _page_body_size(page_blocks: PageBlocks) -> float:
+    """Median type size over every line of the page (lines, not spans: a long paragraph outweighs
+    many one-word figure labels)."""
+    return _median([_line_font_size(line) for block in page_blocks.blocks for line in block.lines if line.text.strip()])
+
+
+def _column_of(block: Block) -> str:
+    x0, _, x1, _ = block.bbox
+    if x1 <= COLUMN_SPLIT + COLUMN_GUTTER and x0 < COLUMN_SPLIT - COLUMN_GUTTER:
+        return "left"
+    if x0 >= COLUMN_SPLIT - COLUMN_GUTTER and x1 > COLUMN_SPLIT + COLUMN_GUTTER:
+        return "right"
+    if x0 >= COLUMN_SPLIT - COLUMN_GUTTER and x1 <= COLUMN_SPLIT + COLUMN_GUTTER:
+        # Phase 6.2: a small piece lying inside the gutter band (the "þ" / ":" closing a display
+        # formula at a column's edge) never spans the page: it belongs to the column of its centre
+        return "left" if (x0 + x1) / 2 < COLUMN_SPLIT else "right"
+    return "full"
+
+
+def _is_two_column_page(page_blocks: PageBlocks) -> bool:
+    """A gutter runs down the middle of the page: lines of paragraph width lie on both sides of
+    it, and (almost) none crosses it. Decided on LINES, not blocks: PyMuPDF can break a single-
+    column prose line into several blocks around inline math, and narrow blocks (the pieces of a
+    centred display formula, an equation number) must never make a page two-column."""
+    left = right = crossing = 0
+    for block in page_blocks.blocks:
+        for line in block.lines:
+            x0, _, x1, _ = line.bbox
+            if x1 - x0 < COLUMN_MIN_WIDTH:
+                continue
+            if x0 < COLUMN_SPLIT - 0.02 and x1 > COLUMN_SPLIT + 0.02:
+                crossing += 1
+            elif x1 <= COLUMN_SPLIT + COLUMN_GUTTER:
+                left += 1
+            else:
+                right += 1
+    sided = left + right
+    return left >= TWO_COLUMN_MIN_LINES and right >= TWO_COLUMN_MIN_LINES and crossing <= 0.15 * (sided + crossing)
+
+
+def _reading_order_blocks(page_blocks: PageBlocks) -> list[Block]:
+    """Every block of the page in reading order (see the section comment above)."""
+    blocks = list(page_blocks.blocks)
+    index = {b.blockId: i for i, b in enumerate(blocks)}
+    by_y = lambda b: (b.bbox[1], b.bbox[0], index[b.blockId])  # noqa: E731
+    if not _is_two_column_page(page_blocks):
+        return sorted(blocks, key=by_y)
+    full = sorted((b for b in blocks if _column_of(b) == "full"), key=by_y)
+    ordered: list[Block] = []
+    top = -1.0
+    for divider in [*full, None]:
+        bottom = divider.bbox[1] if divider is not None else 2.0
+        band = [b for b in blocks if _column_of(b) != "full" and top <= b.bbox[1] < bottom]
+        ordered += sorted((b for b in band if _column_of(b) == "left"), key=by_y)
+        ordered += sorted((b for b in band if _column_of(b) == "right"), key=by_y)
+        if divider is not None:
+            ordered.append(divider)
+            top = divider.bbox[1]
+    return ordered
+
+
+PAGE_MARGIN_BAND = 0.1
+_PAGE_NUMBER_TEXT = re.compile(r"^\s*(?:\d{1,4}|[ivxlcdm]{1,6})\s*$", re.IGNORECASE)
+
+
+def _is_page_number_block(block: Block, page_blocks: Optional[PageBlocks] = None) -> bool:
+    """A lone page number in the top / bottom margin band: one line, digits (or a roman numeral)
+    only. Decided by position as well as text, so a section number in the body ("2" of
+    "2 Towards ...", which PyMuPDF can split off as its own line) is never taken for one."""
+    _, y0, _, y1 = block.bbox
+    in_margin = y1 <= PAGE_MARGIN_BAND or y0 >= 1 - PAGE_MARGIN_BAND
+    if not (in_margin and len(block.lines) == 1 and _PAGE_NUMBER_TEXT.match(block.lines[0].text)):
+        return False
+    if page_blocks is not None:
+        # Phase 6.2: a digit set directly against other text (the "1" numerator of a fraction at
+        # the top of a column) is part of that content, not a page number
+        height = max(y1 - y0, 0.005)
+        for other in page_blocks.blocks:
+            if other.blockId == block.blockId:
+                continue
+            ox0, oy0, ox1, oy1 = other.bbox
+            vertical_gap = max(oy0 - y1, y0 - oy1)
+            if vertical_gap <= height and ox0 <= block.bbox[2] + 0.02 and block.bbox[0] <= ox1 + 0.02:
+                return False
+    return True
+
+
+def _is_page_number_line(page_blocks: PageBlocks, block: Block, line: Line) -> bool:
+    """Phase 6.2: the page number as one line of a running-header block ("Journal ..., Vol. 29" +
+    "843" at the right margin), judged like a page-number block of its own."""
+    if len(block.lines) < 2:
+        return False
+    return _is_page_number_block(Block(blockId=block.blockId, bbox=line.bbox, lines=[line]), page_blocks)
+
+
+def _is_flow_block(block: Block, body_size: float, page_blocks: Optional[PageBlocks] = None) -> bool:
+    x0, y0, x1, y1 = block.bbox
+    if len(block.lines) == 1 and (y1 - y0) > 3 * max(x1 - x0, 1e-6):
+        return False  # vertical margin stamp ("arXiv:... [cs.LG] ...")
+    if _is_page_number_block(block, page_blocks):
+        return False
+    # the block's LARGEST type size (Phase 6.2): a formula-dense block is mostly sub- / superscripts
+    # set small, its median far below the body size although its main line is body text; captions,
+    # footnotes and figure labels are small throughout
+    sizes = [span.size for line in block.lines for span in line.spans if span.text.strip()]
+    size = max(sizes) if sizes else 0.0
+    return body_size <= 0 or size <= 0 or size >= FLOW_MIN_BODY_SIZE_RATIO * body_size
+
+
+def _line_column(line: Line, two_column: bool) -> str:
+    if not two_column:
+        return "full"
+    x0, _, x1, _ = math_regions._core_bbox(line)
+    if x1 <= COLUMN_SPLIT + COLUMN_GUTTER and x0 < COLUMN_SPLIT - COLUMN_GUTTER:
+        return "left"
+    if x0 >= COLUMN_SPLIT - COLUMN_GUTTER and x1 > COLUMN_SPLIT + COLUMN_GUTTER:
+        return "right"
+    if x0 >= COLUMN_SPLIT - COLUMN_GUTTER and x1 <= COLUMN_SPLIT + COLUMN_GUTTER:
+        return "left" if (x0 + x1) / 2 < COLUMN_SPLIT else "right"  # a small piece in the gutter band
+    return "full"
+
+
+def _reading_order_lines(page_blocks: PageBlocks) -> list[tuple[Line, Block]]:
+    """Every line of the page, with its block, in reading order (Phase 6.2): visual rows top to
+    bottom, each read left to right; on a two-column page, between full-width lines, the left
+    column's rows before the right column's. Decided on LINES: PyMuPDF splits a prose line holding
+    inline math into several blocks whose boxes overlap, so a block order can read "... θ′. Note
+    that ..." before "with a single parameter θ = ..." of the same line."""
+    two_column = _is_two_column_page(page_blocks)
+    items = [(line, block) for block in page_blocks.blocks for line in block.lines]
+    cores = [math_regions._core_bbox(line) for line, _ in items]
+    # a line takes its block's column (blocks of a two-column page stay inside their column); only a
+    # full-width block's lines are placed by their own extent
+    columns = [(_column_of(block) if two_column and _column_of(block) != "full" else _line_column(line, two_column)) for line, block in items]
+    order = sorted(range(len(items)), key=lambda i: ((cores[i][1] + cores[i][3]) / 2, cores[i][0]))
+    # rows: lines of one column overlapping vertically by half the shorter one
+    rows: list[list[int]] = []
+    for i in order:
+        top, bottom = cores[i][1], cores[i][3]
+        for row in reversed(rows[-6:]):
+            j = row[0]
+            if columns[j] != columns[i]:
+                continue
+            rtop = min(cores[k][1] for k in row)
+            rbottom = max(cores[k][3] for k in row)
+            if min(bottom, rbottom) - max(top, rtop) >= 0.5 * min(bottom - top, rbottom - rtop):
+                row.append(i)
+                break
+        else:
+            rows.append([i])
+    row_top = lambda row: min(cores[k][1] for k in row)  # noqa: E731
+    ordered_rows: list[list[int]] = []
+    if two_column:
+        full_rows = sorted((r for r in rows if columns[r[0]] == "full"), key=row_top)
+        top = -1.0
+        for divider in [*full_rows, None]:
+            bottom = row_top(divider) if divider is not None else 2.0
+            band = [r for r in rows if columns[r[0]] != "full" and top <= row_top(r) < bottom]
+            ordered_rows += sorted((r for r in band if columns[r[0]] == "left"), key=row_top)
+            ordered_rows += sorted((r for r in band if columns[r[0]] == "right"), key=row_top)
+            if divider is not None:
+                ordered_rows.append(divider)
+                top = row_top(divider)
+    else:
+        ordered_rows = sorted(rows, key=row_top)
+    return [items[k] for row in ordered_rows for k in sorted(row, key=lambda k: cores[k][0])]
+
+
+def _line_flow_position(document_id: str, page_number: int, line: Line) -> tuple[int, int]:
+    order = _reading_order_lines(_extract_page_blocks(document_id, page_number))
+    return page_number, next(k for k, (candidate, _) in enumerate(order) if candidate is line)
+
+
+def _flow_lines_between(document_id: str, first: tuple[int, Line], last: tuple[int, Line]) -> dict[int, list[Line]]:
+    """The main-text lines from `first` to `last` (both included) in reading order, per page; a
+    line counts as main text by its block (`_is_flow_block`) and is left out when it is
+    high-confidence legal boilerplate -- the endpoints are always kept."""
+    (first_page, first_line), (last_page, last_line) = first, last
+    out: dict[int, list[Line]] = {}
+    for page_number in range(first_page, last_page + 1):
+        page_blocks = _extract_page_blocks(document_id, page_number)
+        order = _reading_order_lines(page_blocks)
+        lo = next(k for k, (line, _) in enumerate(order) if line is first_line) if page_number == first_page else 0
+        hi = next(k for k, (line, _) in enumerate(order) if line is last_line) if page_number == last_page else len(order) - 1
+        body = _page_body_size(page_blocks)
+        flow_blocks = {block.blockId: _is_flow_block(block, body, page_blocks) for block in page_blocks.blocks}
+        if first_page == last_page:
+            # the endpoint blocks and Prototype 2.6G2.8S1's same-corridor prose between them are read
+            # whatever their type size (a paragraph set smaller than the page's body text)
+            first_block = next(block for line, block in order if line is first_line)
+            last_block = next(block for line, block in order if line is last_line)
+            doc = _get_document_state(document_id).doc
+            for block in [first_block, last_block, *_find_intermediate_prose_blocks(doc, page_number, page_blocks, first_block, last_block)]:
+                flow_blocks[block.blockId] = True
+        kept = []
+        for line, block in order[lo : hi + 1]:
+            endpoint = line is first_line or line is last_line
+            if endpoint or (flow_blocks[block.blockId] and not _is_probable_document_boilerplate_line(page_blocks, block, line) and not _is_page_number_line(page_blocks, block, line)):
+                kept.append(line)
+        out[page_number] = kept
+    return out
 
 
 def _median(values: list[float]) -> float:
@@ -2580,7 +3142,7 @@ def _resolve_equation_aware_selection(
             continue  # consumed as part of an equation's own region -- never its own prose
         if idx in eq_indices:
             segments.append(("prose", current_lines))
-            segments.append(("eq", _equation_display_token(eq_indices[idx])))
+            segments.append(("eq", _equation_token_or_region(page_number, page_blocks, eq_indices[idx], corridor_reference)))
             current_lines = []
             if idx == after_idx:
                 break  # the equation IS the selection's own endpoint -- nothing trails it
@@ -2606,6 +3168,7 @@ def _resolve_equation_aware_selection(
             texts[0] = before_boundary
         if prose_segment_indices and i == prose_segment_indices[-1] and not after_is_eqnum:
             texts[-1] = after_boundary
+        texts = _with_math(page_number, page_blocks, lines, texts)
         parts.append(_assemble_lines_with_gap_recovery(doc_state.doc, page_number, page_blocks, lines, texts))
 
     combined = "\n".join(p for p in parts if p.strip())
@@ -2615,6 +3178,73 @@ def _resolve_equation_aware_selection(
 
 
 # --- Endpoints ----------------------------------------------------------------------------
+
+
+class FormulaRegionRequest(BaseModel):
+    pageNumber: int
+    bbox: tuple[float, float, float, float]
+    display: bool = True
+
+
+class FormulaRequest(BaseModel):
+    documentId: str
+    regions: list[FormulaRegionRequest]
+
+
+class FormulaResult(BaseModel):
+    latex: Optional[str] = None
+    error: Optional[str] = None
+
+
+class FormulaResponse(BaseModel):
+    model: Optional[str] = None
+    results: list[FormulaResult]
+    timingMs: dict[str, float]
+
+
+def _render_formula_png(doc: "pymupdf.Document", page_number: int, bbox: tuple[float, float, float, float], display: bool = True) -> bytes:
+    page = doc[page_number - 1]
+    width, height = page.rect.width, page.rect.height
+    x0, y0, x1, y1 = bbox
+    clip = pymupdf.Rect(x0 * width - FORMULA_PAD_PT, y0 * height - FORMULA_PAD_PT / 2, x1 * width + FORMULA_PAD_PT, y1 * height + FORMULA_PAD_PT / 2) & page.rect
+    return page.get_pixmap(dpi=FORMULA_RENDER_DPI if display else FORMULA_RENDER_DPI_INLINE, clip=clip).tobytes("png")
+
+
+@app.post("/layout/formula", response_model=FormulaResponse)
+def layout_formula(req: FormulaRequest):
+    """Phase 6.2: LaTeX of each formula region of a registered document, in request order. The
+    region is cut out of the page at 300 dpi and recognised by the PaddleOCR service; a region it
+    cannot recognise gets `error` (the client shows the formula as unrecognised, never drops it)."""
+    import time
+
+    t0 = time.monotonic()
+    doc_state = _get_document_state(req.documentId)
+    if not req.regions:
+        return FormulaResponse(results=[], timingMs={"total": 0.0})
+    files = []
+    for k, region in enumerate(req.regions):
+        if not 1 <= region.pageNumber <= doc_state.doc.page_count:
+            raise HTTPException(status_code=400, detail={"error": "bad_page_number", "message": f"page {region.pageNumber} out of range"})
+        files.append(("files", (f"formula-{k}.png", _render_formula_png(doc_state.doc, region.pageNumber, region.bbox, region.display), "image/png")))
+    t_render = time.monotonic()
+    try:
+        resp = httpx.post(f"{PADDLE_OCR_URL}/formula", files=files, timeout=FORMULA_TIMEOUT_S)
+    except Exception as exc:
+        return FormulaResponse(results=[FormulaResult(error=f"formula_service_unreachable: {type(exc).__name__}") for _ in req.regions], timingMs={"render": round((t_render - t0) * 1000, 1)})
+    if resp.status_code != 200:
+        detail = ""
+        try:
+            detail = str(resp.json().get("detail", {}).get("error", ""))
+        except Exception:
+            pass
+        return FormulaResponse(results=[FormulaResult(error=f"formula_service_{resp.status_code}{':' + detail if detail else ''}") for _ in req.regions], timingMs={"render": round((t_render - t0) * 1000, 1)})
+    body = resp.json()
+    formulas = body.get("formulas") or []
+    results = [FormulaResult(latex=f.get("latex"), error=f.get("error")) for f in formulas]
+    results += [FormulaResult(error="missing_result")] * (len(req.regions) - len(results))
+    t_done = time.monotonic()
+    return FormulaResponse(model=body.get("model"), results=results[: len(req.regions)], timingMs={"render": round((t_render - t0) * 1000, 1), "total": round((t_done - t0) * 1000, 1)})
+
 
 
 @app.get("/health")
@@ -2676,11 +3306,19 @@ def layout_selection(req: SelectionRequest):
         endBoundaryText=req.end.boundaryText,
         endDirection=req.end.direction,
     )
+    collector = _MathCollector() if req.mathRegions else None
+    token = _math_collector.set(collector)
     try:
-        response = _layout_selection_impl(req)
+        response = (_formula_only_selection(req) if collector is not None else None) or _layout_selection_impl(req)
     except HTTPException as exc:
         _trace("RESPONSE_ERROR", statusCode=exc.status_code, detail=exc.detail)
         raise
+    finally:
+        _math_collector.reset(token)
+    if collector is not None and collector.regions:
+        # only the regions whose placeholder survived into the returned text
+        text = response.reconstructedText or ""
+        response.mathRegions = [r for r in collector.regions if r.placeholder in text]
     _trace("RESPONSE", startBlockId=response.startBlockId, endBlockId=response.endBlockId, sameBlock=response.sameBlock, reconstructedText=response.reconstructedText)
     return response
 
@@ -2729,6 +3367,12 @@ def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":
             lo, hi, lo_boundary, hi_boundary = end_idx, start_idx, req.end.boundaryText, req.start.boundaryText
         selected_lines = start_block.lines[lo : hi + 1]
         if len(selected_lines) == 1:
+            # Phase 6.2: a one-line selection holding a formula is reconstructed here, so the formula
+            # becomes a region; any other keeps the browser's native text (unchanged fast path)
+            if _math_collector.get() is not None and _lines_have_math(start_page, selected_lines):
+                text = _single_line_selection_text(selected_lines[0].text, lo_boundary, hi_boundary)
+                text = _with_math(req.start.pageNumber, start_page, selected_lines, [text])[0]
+                return SelectionResponse(startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=True, reconstructedText=text, fragments=[_build_fragment(req.start.pageNumber, text)])
             return SelectionResponse(startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=True, reconstructedText=None, fragments=[])
         line_texts = [l.text for l in selected_lines]
         # A native DOM Range omits pdf.js's visual <br> elements from Range.toString(), so
@@ -2750,6 +3394,7 @@ def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":
         line_texts[-1] = _prefer_trusted_line_text_for_boundary(
             _clip_backward_boundary_overreach(hi_boundary, list(reversed(selected_lines[:-1]))), selected_lines[-1]
         )
+        line_texts = _with_math(req.start.pageNumber, start_page, selected_lines, line_texts)
         repaired = _assemble_lines_with_gap_recovery(doc_state.doc, req.start.pageNumber, start_page, selected_lines, line_texts, check_trailing_gap=True, check_leading_gap=True)
         return SelectionResponse(
             startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=True, reconstructedText=repaired, fragments=[_build_fragment(req.start.pageNumber, repaired)]
@@ -2794,91 +3439,41 @@ def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":
                     req.start.pageNumber, doc_state, start_page, before_block, before_line, before_boundary, after_block, after_line, after_boundary, False
                 )
 
-    # Item 13/23: normalize to logical first/last by page number -- earlier page always
-    # wins, independent of which endpoint the caller physically labeled "start" vs "end"
-    # (a reverse drag across pages must reconstruct identically to a forward one).
-    if req.start.pageNumber <= req.end.pageNumber:
-        first_page, first_block, first_line, first_boundary = req.start.pageNumber, start_block, start_line, req.start.boundaryText
-        last_page, last_block, last_line, last_boundary = req.end.pageNumber, end_block, end_line, req.end.boundaryText
-        first_page_blocks, last_page_blocks = start_page, end_page
+    # Phase 6.1 / 6.2: logical first/last by READING order of LINES -- page, then the line's position
+    # in the page's line reading order (a reverse drag, also across columns, reconstructs identically
+    # to a forward one).
+    start_pos = _line_flow_position(req.documentId, req.start.pageNumber, start_line)
+    end_pos = _line_flow_position(req.documentId, req.end.pageNumber, end_line)
+    if start_pos <= end_pos:
+        first_page, first_line, first_boundary = req.start.pageNumber, start_line, req.start.boundaryText
+        last_page, last_line, last_boundary = req.end.pageNumber, end_line, req.end.boundaryText
     else:
-        first_page, first_block, first_line, first_boundary = req.end.pageNumber, end_block, end_line, req.end.boundaryText
-        last_page, last_block, last_line, last_boundary = req.start.pageNumber, start_block, start_line, req.start.boundaryText
-        first_page_blocks, last_page_blocks = end_page, start_page
+        first_page, first_line, first_boundary = req.end.pageNumber, end_line, req.end.boundaryText
+        last_page, last_line, last_boundary = req.start.pageNumber, start_line, req.start.boundaryText
+    # every main-text line read from the first endpoint line to the last one, per page
+    flow = _flow_lines_between(req.documentId, (first_page, first_line), (last_page, last_line))
 
-    first_lines = _filter_block_lines_for_selection(
-        first_page_blocks, first_block, _block_boundary_lines(first_block, first_line, "forward"), first_line
-    )
-    last_lines = _filter_block_lines_for_selection(
-        last_page_blocks, last_block, _block_boundary_lines(last_block, last_line, "backward"), last_line
-    )
-
-    if first_page == last_page:
-        # Same page, different block (e.g. same-page cross-column, or the real Soenen "k"
-        # case: two different blocks on the SAME visual row) -- one fragment, no
-        # middle-page concept applies. A candidate gap can legitimately sit exactly at the
-        # first_lines/last_lines seam (item 26), so they're checked together as one list.
-        #
-        # Prototype 2.6G2.8D1 root-cause fix: `first_boundary`/`last_boundary` must be
-        # clipped against the FULL cross-block `combined_lines` sequence, not just
-        # `first_lines`/`last_lines` individually -- the traced live bug's overreaching start
-        # boundary swallowed a trusted line that belonged to a DIFFERENT block than
-        # `first_block` (it was the first line of `last_lines`, e.g. `first_block` held only
-        # "For somewhat lower" while the swallowed "values, the divisor is enlarged
-        # and" was `last_block`'s own first line) -- a per-block-scoped clip could never see
-        # it. Clipping against the true combined reading-order sequence catches this
-        # regardless of which block each trusted line happens to belong to.
-        # Prototype 2.6G2.8S1 root-cause fix (D. INTERIOR_BLOCK_NOT_INCLUDED_IN_SELECTION):
-        # any block strictly between `first_block` and `last_block` that shares the same
-        # reading-flow corridor as BOTH of them (see `_find_intermediate_prose_blocks`'s own
-        # doc comment) contributes its own full, trusted lines here -- previously nothing
-        # between `first_lines`/`last_lines` was ever collected at all, silently dropping
-        # every genuinely intervening sentence/paragraph whenever ordinary same-column prose
-        # happened to land in 3+ PyMuPDF blocks between the two selection endpoints.
-        intermediate_lines: list[Line] = [line for block in _find_intermediate_prose_blocks(doc_state.doc, first_page, first_page_blocks, first_block, last_block) for line in block.lines]
-        if os.environ.get("PGT_S1_1A_DEBUG") == "1":
-            row_blocks = [
-                {"blockId": b.blockId, "bbox": b.bbox, "lines": [{"bbox": l.bbox, "text": l.text} for l in b.lines]}
-                for b in first_page_blocks.blocks
-                if b.bbox[1] < first_block.bbox[3] and b.bbox[3] > first_block.bbox[1]
-            ]
-            _trace(
-                "S1_1A_FIRST_BLOCK_FULL",
-                blockId=first_block.blockId,
-                blockBbox=first_block.bbox,
-                allLines=[{"bbox": l.bbox, "text": l.text} for l in first_block.lines],
-                firstLineResolved=first_line.bbox,
-            )
-            _trace("S1_3_SAME_ROW_BLOCKS", firstBlockId=first_block.blockId, rowBlocks=row_blocks)
-        combined_lines = first_lines + intermediate_lines + last_lines
-        first_boundary = _clip_forward_boundary_overreach(first_boundary, combined_lines[1:])
-        last_boundary = _clip_backward_boundary_overreach(last_boundary, list(reversed(combined_lines[:-1])))
-        first_line_texts = _line_texts_with_boundary(first_lines, first_boundary, "forward")
-        last_line_texts = _line_texts_with_boundary(last_lines, last_boundary, "backward")
-        intermediate_line_texts = [line.text for line in intermediate_lines]
-        combined_line_texts = first_line_texts + intermediate_line_texts + last_line_texts
-        combined = _assemble_lines_with_gap_recovery(doc_state.doc, first_page, first_page_blocks, combined_lines, combined_line_texts, check_trailing_gap=True, check_leading_gap=True)
-        fragments = [_build_fragment(first_page, combined)]
-    else:
-        # Cross-page: a visual row can never span two rendered pages, so a client boundary
-        # string cannot overreach across this seam -- first_lines and last_lines are checked
-        # independently (each may still have its own internal gap), no cross-block ownership
-        # clip needed here.
-        first_line_texts = _line_texts_with_boundary(first_lines, first_boundary, "forward")
-        last_line_texts = _line_texts_with_boundary(last_lines, last_boundary, "backward")
-        first_text = _assemble_lines_with_gap_recovery(doc_state.doc, first_page, first_page_blocks, first_lines, first_line_texts, check_leading_gap=True)
-        last_text = _assemble_lines_with_gap_recovery(doc_state.doc, last_page, last_page_blocks, last_lines, last_line_texts, check_trailing_gap=True)
-        fragments = [_build_fragment(first_page, first_text)]
-        # Item 5 (R1)/45 (R5B), preserved: a page fully spanned by a 3+ page selection
-        # contributes its own body-height content, never re-injecting header/footer/
-        # footnote-sized blocks just because the page happens to be fully spanned.
-        # Missing-glyph recovery is not attempted here -- see _middle_page_text's own note.
-        for mid_page in range(first_page + 1, last_page):
-            mid_text = _middle_page_text(req.documentId, mid_page)
-            if mid_text.strip():
-                fragments.append(_build_fragment(mid_page, mid_text))
-        fragments.append(_build_fragment(last_page, last_text))
-        combined = "\n".join(f.text for f in fragments)
+    fragments: list[Fragment] = []
+    for page_number in range(first_page, last_page + 1):
+        page_blocks = _extract_page_blocks(req.documentId, page_number)
+        lines = flow[page_number]
+        if not lines:
+            continue
+        texts = [line.text for line in lines]
+        if page_number == first_page:
+            boundary = _clip_forward_boundary_overreach(first_boundary, lines[1:])
+            texts[0] = _line_texts_with_boundary([lines[0]], boundary, "forward")[0]
+        if page_number == last_page:
+            boundary = _clip_backward_boundary_overreach(last_boundary, list(reversed(lines[:-1])))
+            texts[-1] = _line_texts_with_boundary([lines[-1]], boundary, "backward")[-1]
+            if page_number == first_page and len(lines) == 1:
+                texts[0] = _single_line_selection_text(lines[0].text, first_boundary, last_boundary)
+        texts = _with_math(page_number, page_blocks, lines, texts)
+        text = _assemble_lines_with_gap_recovery(
+            doc_state.doc, page_number, page_blocks, lines, texts, check_trailing_gap=page_number == last_page, check_leading_gap=page_number == first_page
+        )
+        fragments.append(_build_fragment(page_number, text))
+    combined = "\n".join(f.text for f in fragments)
 
     return SelectionResponse(startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=False, reconstructedText=combined, fragments=fragments)
 

@@ -1,14 +1,17 @@
-import { PYMUPDF_HEALTH_TIMEOUT_MS, PYMUPDF_LAYOUT_SERVICE_URL, PYMUPDF_REGISTER_TIMEOUT_MS, PYMUPDF_SELECTION_TIMEOUT_MS } from '../../../config/settings'
+import { PYMUPDF_FORMULA_TIMEOUT_MS, PYMUPDF_HEALTH_TIMEOUT_MS, PYMUPDF_LAYOUT_SERVICE_URL, PYMUPDF_REGISTER_TIMEOUT_MS, PYMUPDF_SELECTION_TIMEOUT_MS } from '../../../config/settings'
 import {
   pymupdfHealthSchema,
   pymupdfRegisterResponseSchema,
+  pymupdfFormulaResponseSchema,
   pymupdfSelectionResponseSchema,
+  type PymupdfMathRegion,
   type PymupdfSelectionResponse,
 } from '../schemas/pymupdfLayout.schema'
 import {
   checkPymupdfHealth,
   closeDocument,
   registerDocument,
+  requestFormulaRecognition,
   requestSelectionResolution,
   SelectionResolutionError,
   type SelectionEndpointInput,
@@ -75,5 +78,29 @@ export async function resolveSelectionWithLayoutService(
   return parsed.data
 }
 
+/** Phase 6.2: LaTeX (or an error) for each region, in order; every region gets an entry --
+ * a service failure yields an error entry per region rather than throwing. */
+export async function recognizeFormulas(documentId: string, allRegions: readonly PymupdfMathRegion[]): Promise<Array<{ latex: string | null; error: string | null }>> {
+  // a formula the service already wrote from the PDF's own text needs no recognition
+  const pending = allRegions.map((r, i) => ({ r, i })).filter(({ r }) => !r.latex)
+  const recognized = await recognizeRegions(documentId, pending.map(({ r }) => r))
+  const out: Array<{ latex: string | null; error: string | null }> = allRegions.map((r) => ({ latex: r.latex ?? null, error: null }))
+  pending.forEach(({ i }, k) => { out[i] = recognized[k]! })
+  return out
+}
+
+async function recognizeRegions(documentId: string, regions: readonly PymupdfMathRegion[]): Promise<Array<{ latex: string | null; error: string | null }>> {
+  if (regions.length === 0) return []
+  try {
+    const raw = await requestFormulaRecognition(PYMUPDF_LAYOUT_SERVICE_URL, documentId, regions, PYMUPDF_FORMULA_TIMEOUT_MS)
+    const parsed = pymupdfFormulaResponseSchema.safeParse(raw)
+    if (!parsed.success) return regions.map(() => ({ latex: null, error: 'invalid_response' }))
+    return regions.map((_, i) => ({ latex: parsed.data.results[i]?.latex ?? null, error: parsed.data.results[i]?.error ?? (parsed.data.results[i]?.latex ? null : 'missing_result') }))
+  } catch (err) {
+    return regions.map(() => ({ latex: null, error: err instanceof Error ? err.message : 'formula_recognition_failed' }))
+  }
+}
+
+export type { PymupdfMathRegion }
 export type { SelectionEndpointInput }
 export { SelectionResolutionError }

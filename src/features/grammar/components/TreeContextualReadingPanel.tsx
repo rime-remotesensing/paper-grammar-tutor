@@ -1,3 +1,4 @@
+import { MathText } from '../../math/MathText'
 import type { ReadingNote } from '../schemas/readingGuide.schema'
 import type { TreeReadingTarget } from '../domain/treeReadingTargets'
 
@@ -43,7 +44,7 @@ export function TreeContextualReadingPanel({
       {note && activeTarget && (
         <ol className="reading-steps contextual-cards">
           <li className="is-active">
-            <p className="card-title">{activeTarget.displayText}</p>
+            <p className="card-title"><MathText text={activeTarget.displayText} inlineDisplay /></p>
             <p>{note.guidance}</p>
           </li>
         </ol>

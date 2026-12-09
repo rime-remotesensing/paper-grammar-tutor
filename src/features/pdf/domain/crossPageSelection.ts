@@ -2,6 +2,7 @@ import type { PdfSelectionResult } from './pdfViewerState.ts'
 import { normalizePdfSelectionText } from '../utils/pdfTextNormalize.ts'
 import { normalizeLineText } from './pageTextClassifier.ts'
 import { joinFragmentTexts } from './fragmentJoin.ts'
+import type { HyphenationLexicon } from './dehyphenation.ts'
 
 /**
  * Prototype 2.4A — one page's contribution to a cross-page selection (item 6). Wraps the
@@ -25,9 +26,9 @@ export interface SelectionFragment {
  * the time a plain PdfSelectionResult reaches this function) — line-level filtering has to
  * happen before that collapse.
  */
-export function buildFilteredFragmentText(rawText: string, isNuisanceLine: (normalizedLine: string) => boolean): string {
+export function buildFilteredFragmentText(rawText: string, isNuisanceLine: (normalizedLine: string) => boolean, lexicon?: HyphenationLexicon | null): string {
   const survivingLines = rawText.split('\n').filter((line) => !isNuisanceLine(normalizeLineText(line)))
-  return normalizePdfSelectionText(survivingLines.join('\n'))
+  return normalizePdfSelectionText(survivingLines.join('\n'), lexicon)
 }
 
 /** Collapses ALL whitespace (not just runs of it) -- a fallback comparison key, see
@@ -56,9 +57,15 @@ function stripAllWhitespace(text: string): string {
  */
 export function buildNuisancePredicate(
   classifiedLines: readonly { text: string; classification: string }[],
+  options: { pageNumbers?: boolean } = {},
 ): (normalizedLine: string) => boolean {
+  // Phase 6.1: `pageNumbers: false` for text the layout service reconstructed -- it leaves the
+  // page number out by POSITION itself, while this text-only match also removed a section number
+  // PyMuPDF had split off as its own line ("2" of "2 Towards Reducing ...", equal to the page
+  // number "2").
+  const classes = new Set(['REPEATED_HEADER', 'REPEATED_FOOTER', ...(options.pageNumbers === false ? [] : ['PAGE_NUMBER'])])
   const nuisanceLines = classifiedLines
-    .filter((l) => l.classification === 'REPEATED_HEADER' || l.classification === 'REPEATED_FOOTER' || l.classification === 'PAGE_NUMBER')
+    .filter((l) => classes.has(l.classification))
     .map((l) => normalizeLineText(l.text))
   const nuisanceTexts = new Set(nuisanceLines)
   const nuisanceTextsStripped = new Set(nuisanceLines.map(stripAllWhitespace))
@@ -67,6 +74,6 @@ export function buildNuisancePredicate(
 
 /** Combines every fragment's already-filtered text into the final sentence (item 5: works
  * for any number of fragments, not just two). */
-export function combineFragments(fragments: readonly SelectionFragment[]): string {
-  return joinFragmentTexts(fragments.map((f) => f.filteredText))
+export function combineFragments(fragments: readonly SelectionFragment[], lexicon?: HyphenationLexicon | null): string {
+  return joinFragmentTexts(fragments.map((f) => f.filteredText), lexicon)
 }

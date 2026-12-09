@@ -38,8 +38,30 @@ export const pymupdfSelectionResponseSchema = z.object({
   sameBlock: z.boolean(),
   reconstructedText: z.string().nullable(),
   fragments: z.array(pymupdfFragmentSchema),
+  // Phase 6.2: the formulas the service replaced by placeholders in the fragment text
+  mathRegions: z.array(z.object({
+    id: z.number().int(),
+    placeholder: z.string().min(1),
+    pageNumber: z.number().int().positive(),
+    bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]),
+    display: z.boolean(),
+    tag: z.string().nullable().optional(),
+    sourceText: z.string(),
+    // LaTeX the service wrote from the PDF's own text (a simple inline formula): no recognition
+    latex: z.string().nullable().optional(),
+  })).optional().default([]),
 })
 export type PymupdfSelectionResponse = z.infer<typeof pymupdfSelectionResponseSchema>
+
+export type PymupdfMathRegion = PymupdfSelectionResponse['mathRegions'][number]
+
+/** Phase 6.2: `/layout/formula` -- one result per requested region, in request order. */
+export const pymupdfFormulaResponseSchema = z.object({
+  model: z.string().nullable().optional(),
+  results: z.array(z.object({ latex: z.string().nullable().optional(), error: z.string().nullable().optional() })),
+  timingMs: z.record(z.string(), z.number()),
+})
+export type PymupdfFormulaResponse = z.infer<typeof pymupdfFormulaResponseSchema>
 
 export const pymupdfCloseResponseSchema = z.object({
   closed: z.boolean(),

@@ -11,6 +11,8 @@ image to disk, and discards decoded buffers as soon as each request is done.
 """
 
 import io
+import os
+import threading
 import time
 from contextlib import asynccontextmanager
 from typing import Optional
@@ -19,11 +21,18 @@ import numpy as np
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 MODEL_DET = "PP-OCRv6_medium_det"
 MODEL_REC = "PP-OCRv6_medium_rec"
 DEVICE = "gpu"
+# Phase 6.2: formula recognition (image -> LaTeX). PP-FormulaNet_plus-M was selected by measurement
+# (benchmark/phase6-eval on the evaluation branch): every display formula of the test set rendered,
+# median ~0.5 s per formula on the RTX 5070, ~0.5 GB GPU memory (L: same accuracy, ~0.8 GB; S:
+# fast but 8 of 37 display formulas unrenderable). Loaded on first use, not at start-up, so the OCR
+# service starts as before and a session that never selects a formula never loads it.
+FORMULA_MODEL = os.environ.get("PGT_FORMULA_MODEL", "PP-FormulaNet_plus-M")
 
 # Only the dev Vite server may call this service -- see README "CORS" section.
 ALLOWED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
@@ -33,6 +42,10 @@ class _EngineState:
     engine: Optional[object] = None
     gpu_available: bool = False
     init_error: Optional[str] = None
+    formula_model: Optional[object] = None
+    formula_error: Optional[str] = None
+    formula_lock = threading.Lock()
+    formula_predict_lock = threading.Lock()
 
 
 state = _EngineState()
@@ -143,6 +156,9 @@ def health():
         "gpuAvailable": state.gpu_available,
         "modelLoaded": state.engine is not None,
         "error": state.init_error,
+        "formulaModel": FORMULA_MODEL,
+        "formulaModelLoaded": state.formula_model is not None,
+        "formulaError": state.formula_error,
     }
 
 
@@ -289,6 +305,83 @@ async def ocr_lines(files: list[UploadFile] = File(...)):
         lines=results,
         timingMs={"total": round((t_done - t_start) * 1000, 1)},
     )
+
+
+class FormulaResultDTO(BaseModel):
+    """One formula image's recognition: `latex` on success; `error` when the model produced nothing
+    usable (the caller then shows the formula as unrecognised -- it is never silently dropped)."""
+
+    latex: Optional[str] = None
+    error: Optional[str] = None
+    ms: float
+
+
+class FormulaResultsDTO(BaseModel):
+    model: str
+    formulas: list[FormulaResultDTO]
+    timingMs: dict[str, float]
+
+
+def _formula_model():
+    """The formula model, loaded once on first use (GPU, the same device policy as the OCR engine)."""
+    with state.formula_lock:
+        if state.formula_model is None and state.formula_error is None:
+            if not state.gpu_available:
+                state.formula_error = state.init_error or "GPU not available"
+            else:
+                try:
+                    from paddlex import create_model
+
+                    state.formula_model = create_model(model_name=FORMULA_MODEL, device=DEVICE)
+                except Exception as exc:  # missing dependency / model download failure
+                    state.formula_error = f"formula model unavailable: {exc}"
+        return state.formula_model
+
+
+@app.post("/formula", response_model=FormulaResultsDTO)
+async def formula(files: list[UploadFile] = File(...)):
+    """Phase 6.2: recognises each uploaded formula image (a region the PyMuPDF layout service cut out of
+    the PDF page) as LaTeX, in upload order. Images are never written to disk."""
+    if not files:
+        raise HTTPException(status_code=400, detail={"error": "empty_request", "message": "No formula images were uploaded."})
+    t_start = time.monotonic()
+    images = [await f.read() for f in files]
+    # Loading the model (first use: download + GPU init, ~10 s) and recognising run in a worker
+    # thread: the event loop must keep answering /health and the OCR endpoints meanwhile.
+    model, t_loaded, out = await run_in_threadpool(_recognize_formulas, images)
+    if model is None:
+        raise HTTPException(status_code=503, detail={"error": "formula_model_unavailable", "message": state.formula_error})
+    t_done = time.monotonic()
+    return FormulaResultsDTO(
+        model=FORMULA_MODEL,
+        formulas=out,
+        timingMs={"load": round((t_loaded - t_start) * 1000, 1), "total": round((t_done - t_start) * 1000, 1)},
+    )
+
+
+def _recognize_formulas(images: list[bytes]):
+    model = _formula_model()
+    t_loaded = time.monotonic()
+    if model is None:
+        return None, t_loaded, []
+    out: list[FormulaResultDTO] = []
+    with state.formula_predict_lock:  # one recognition at a time on the shared model
+        for raw in images:
+            t0 = time.monotonic()
+            try:
+                array = np.array(Image.open(io.BytesIO(raw)).convert("RGB"))
+            except Exception as exc:
+                out.append(FormulaResultDTO(error=f"invalid_image: {exc}", ms=0.0))
+                continue
+            try:
+                result = list(model.predict(array, batch_size=1))
+                latex = str(result[0]["rec_formula"]).strip() if result else ""
+                out.append(FormulaResultDTO(latex=latex or None, error=None if latex else "empty_result", ms=round((time.monotonic() - t0) * 1000, 1)))
+            except Exception as exc:
+                out.append(FormulaResultDTO(error=f"recognition_failed: {exc}", ms=round((time.monotonic() - t0) * 1000, 1)))
+            finally:
+                del array
+    return model, t_loaded, out
 
 
 if __name__ == "__main__":
