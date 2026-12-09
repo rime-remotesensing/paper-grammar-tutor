@@ -1,0 +1,67 @@
+{
+ "normal": {
+  "treeHasKatex": 3,
+  "antecedentRendered": true,
+  "rawLatexInTree": false,
+  "mathErrors": 0,
+  "rowText": "as N D V I = 𝜌 N I R − 𝜌 R e d 𝜌 N I R + 𝜌 R e d NDVI= ρ NIR ​ +ρ Red ​ ρ NI",
+  "highlightPresent": true,
+  "pinnedMarks": [
+   {
+    "cls": "source-active-span",
+    "text": "as",
+    "katex": false
+   },
+   {
+    "cls": "source-active-span",
+    "text": "N D V I = 𝜌 N I R − 𝜌 R e d 𝜌 N I R + 𝜌 R e d ",
+    "katex": true
+   }
+  ],
+  "highlightHasKatex": true,
+  "rawLatexInHighlight": false,
+  "whereShown": true,
+  "whereClauseText": true,
+  "katexAfterExpand": 3,
+  "marks": [],
+  "whereRowClasses": [
+   "structure-tree-text",
+   "structure-tree-role"
+  ],
+  "whereRowFirstText": "represent述語",
+  "rawLatexAfterExpand": false
+ },
+ "floatingOpened": true,
+ "floating": {
+  "treeHasKatex": 3,
+  "antecedentRendered": true,
+  "rawLatexInTree": false,
+  "mathErrors": 0,
+  "rowText": "as N D V I = 𝜌 N I R − 𝜌 R e d 𝜌 N I R + 𝜌 R e d NDVI= ρ NIR ​ +ρ Red ​ ρ NI",
+  "highlightPresent": true,
+  "pinnedMarks": [
+   {
+    "cls": "source-active-span",
+    "text": "as",
+    "katex": false
+   },
+   {
+    "cls": "source-active-span",
+    "text": "N D V I = 𝜌 N I R − 𝜌 R e d 𝜌 N I R + 𝜌 R e d ",
+    "katex": true
+   }
+  ],
+  "highlightHasKatex": true,
+  "rawLatexInHighlight": false,
+  "whereShown": true,
+  "whereClauseText": true,
+  "katexAfterExpand": 3,
+  "marks": [],
+  "whereRowClasses": [
+   "structure-tree-text",
+   "structure-tree-role"
+  ],
+  "whereRowFirstText": "represent述語",
+  "rawLatexAfterExpand": false
+ }
+}
