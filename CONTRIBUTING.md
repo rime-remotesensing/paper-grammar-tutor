@@ -1,53 +1,50 @@
-# Contributing
+# 開発への参加
 
-## Runtime
+## 実行環境
 
-Docker is the only supported runtime of the product: the six services of `compose.yaml` (web,
-pymupdf-layout, paddle-ocr, stanza-syntax, the Qwen Ollama and the PLaMo translation Ollama),
-started and stopped with `scripts/start.ps1` / `scripts/stop.ps1`. A normal start never rebuilds
-an existing image; rebuild explicitly with `-Rebuild` (only the changed services with `-Service`).
-Do not add a native (non-Docker) way of running the product.
+製品の実行環境は Docker だけです。`compose.yaml` の 6 つのサービス（web、pymupdf-layout、paddle-ocr、stanza-syntax、Qwen 用の ollama、PLaMo 用の ollama-translate）を、`scripts/start.ps1` と `scripts/stop.ps1` で起動・停止します。通常の起動では既存のイメージを再ビルドしません。再ビルドは `-Rebuild` で明示します（変更したサービスだけなら `-Service` を付けます）。Docker を使わない実行方法は追加しないでください。
 
-Development tooling runs on the host only where it has to: Node.js for type checks, lint, unit
-tests and the production build (`npm ci`, then the scripts of `package.json`). The Python
-services are tested inside their own product images (see `docs/GETTING_STARTED.md`,
-"開発時の検証"); no host Python or venv is needed.
+開発用の道具だけをホストで使います。画面（TypeScript）の型検査・lint・単体テスト・本番ビルドはホストの Node.js で実行します。Node.js のバージョンは、Docker のビルドと同じ 24.19.0 を推奨します。Python のサービスは、それぞれの製品イメージの中でテストします。ホストに Python や venv は不要です。
 
-On Windows, run `npm test` from a shell whose current directory uses the upper-case drive letter
-(`F:\...`, not `f:\...`): with a lower-case drive letter Vitest loads its modules twice and every
-test file fails with "Cannot read properties of undefined (reading 'config')".
+## テスト
 
-## Branches
+画面（repository root で実行）：
 
-- `main` — the product: application code, configuration, user documentation and licenses.
-  Only accepted work lands here.
-- `develop` — everything in `main` plus the evaluation assets (`benchmark/`: evaluation scripts,
-  test sets, criteria, reports and the records of the adopted methods).
-- Work branches — temporary, one per task: created from `main` for product changes and from
-  `develop` for evaluation work, deleted after integration.
+```powershell
+npm ci
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
 
-`main` and `develop` are integrated separately and only after the change has been reviewed and
-accepted: the product change lands as one commit on `main`; `develop` receives the same product
-change and, as a separate commit, its evaluation assets. Evaluation assets never land on `main`.
-GitHub's default branch stays `main`, the stable product a new visitor should see first.
+Windows では、作業ディレクトリのドライブ文字が大文字（`F:\...`）のシェルから `npm test` を実行してください。小文字（`f:\...`）だと Vitest がモジュールを二重に読み込み、すべてのテストが「Cannot read properties of undefined (reading 'config')」で失敗します。
 
-Delete code, tests, evaluation scripts and records of methods that have been replaced or were not
-adopted; do not move them into `legacy`/`archive` directories. Git history keeps them.
+Python のサービス：作業中のソースを、製品イメージのコンテナに読み取り専用でマウントしてテストします。
 
-## Working directories
+```powershell
+docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/services/pymupdf_layout:/app:ro" -w /app pymupdf-layout python -m pytest -q -p no:cacheprovider tests
+docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/services/stanza_syntax:/app:ro" -w /app stanza-syntax python -m pytest -q -p no:cacheprovider tests
+docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/services/paddle_ocr:/app:ro" -w /app paddle-ocr python -m pytest -q -p no:cacheprovider tests
+```
 
-- The repository checkout is the only permanent working directory. Do not create per-phase or
-  per-task folders next to it.
-- When a second checkout is really needed (e.g. comparing two branches side by side), use a
-  temporary `git worktree` and remove it (`git worktree remove`, then `git worktree prune`) as
-  soon as the work is integrated. Before removing it, check for uncommitted changes and untracked
-  files, and remove any directory junction or symlink inside it first (deleting a junction's
-  parent can delete the junction's target).
-- Put temporary files of any task — evaluation runs, intermediate outputs, caches, scratch
-  scripts — in `benchmark/results/` of the checkout, which is ignored by git. Do not commit them;
-  copy into the repository only the records a report actually relies on.
-- Evaluation inputs that are needed again but must not be committed (papers, treebanks) live in
-  `benchmark/local-data/`, also ignored by git; `benchmark/README.md` lists what is expected there.
-- Never commit papers or other copyrighted PDFs, model weights, Docker volumes, credentials or
-  large downloaded data (`.gitignore` covers the usual cases).
-- When a task is finished, delete its temporary files, worktrees and merged work branches.
+ソースを変更したサービスは、確認後に `.\scripts\start.ps1 -Rebuild -Service <service>` で製品イメージへ反映します。各サービスの詳細は `services/*/README.md`、評価の方法は `develop` ブランチの `benchmark/README.md` にあります。
+
+## ブランチ
+
+- `main`：製品。アプリケーションのコード、設定、利用者向けの文書、ライセンス。採用が決まった変更だけを統合します。
+- `develop`：`main` の内容に加え、評価資産（`benchmark/`：評価スクリプト、テストセット、評価基準、報告書、採用した方式の記録）。
+- 作業ブランチ：作業ごとの一時的なブランチです。製品の変更は `main` から、評価の作業は `develop` から作り、統合後に削除します。
+
+`main` と `develop` は、変更が確認・採用された後に別々に統合します。製品の変更は `main` に 1 コミットで入れます。`develop` には、同じ製品の変更と、別のコミットで評価資産を入れます。評価資産は `main` に入れません。GitHub の既定のブランチは、初めて訪れた人がまず見るべき安定版の `main` のままにします。
+
+置き換えた方式や採用しなかった方式のコード、テスト、評価スクリプト、記録は削除します。`legacy` や `archive` のようなディレクトリへ移して残すことはしません。Git の履歴に残っています。
+
+## 作業ディレクトリ
+
+- リポジトリのチェックアウトだけを恒久的な作業ディレクトリにします。その隣に、フェーズや作業ごとのフォルダを作らないでください。
+- 2 つ目のチェックアウトがどうしても必要な場合（2 つのブランチを並べて比べるときなど）は、一時的な `git worktree` を使い、統合したらすぐに削除します（`git worktree remove` の後に `git worktree prune`）。削除の前に、未コミットの変更と未追跡のファイルを確認し、中にあるジャンクションやシンボリックリンクを先に外してください。ジャンクションの親フォルダを削除すると、リンク先まで削除されることがあります。
+- 作業の一時ファイル（評価の実行結果、中間生成物、キャッシュ、使い捨てのスクリプト）は、チェックアウト内の `benchmark/results/` に置きます。Git の管理外です。コミットはせず、報告書が根拠にする記録だけをリポジトリに入れます。
+- 評価に再び必要だが、コミットできない入力（論文、treebank）は `benchmark/local-data/` に置きます。ここも Git の管理外です。置くべきものは `benchmark/README.md` に記載しています。
+- 論文などの著作権のある PDF、モデルの重み、Docker ボリューム、認証情報、大きなダウンロードデータはコミットしないでください（`.gitignore` で主なものを除外しています）。
+- 作業を終えたら、その一時ファイル、worktree、統合済みの作業ブランチを削除します。
