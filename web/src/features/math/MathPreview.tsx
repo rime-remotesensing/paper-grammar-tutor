@@ -20,7 +20,7 @@ export function MathPreview({ text }: { text: string }) {
   const unclosed = segments.some((s) => s.kind === 'unclosed')
   return (
     <section className="math-preview" aria-label="数式プレビュー（編集不可）">
-      <p className="math-preview-heading">プレビュー（編集不可。上の欄を編集すると反映されます）</p>
+      <p className="math-preview-heading">数式のプレビュー（編集不可。入力欄の変更がすぐに反映されます）</p>
       <div className="math-preview-body">
         {rendered.map((r, i) => {
           const s = r.segment
@@ -32,7 +32,7 @@ export function MathPreview({ text }: { text: string }) {
       </div>
       {(errors.length > 0 || unclosed || unrecognized > 0) && (
         <ul className="math-preview-notices" role="status">
-          {unrecognized > 0 && <li>認識できなかった数式が {unrecognized} 件あります（「未認識」の箇所）。上の欄で LaTeX を入力して修正してください。</li>}
+          {unrecognized > 0 && <li>認識できなかった数式が {unrecognized} 件あります（「未認識」の箇所）。入力欄で LaTeX を入力して修正してください。</li>}
           {errors.map((r, i) => (
             <li key={i}>数式を表示できません: {r.error}</li>
           ))}

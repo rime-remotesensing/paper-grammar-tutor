@@ -34,9 +34,11 @@ compose.override.yaml
 compose.override.yml
 
 # Personal/copyrighted papers must not be committed. The two small synthetic PDF fixtures
-# under web/tests/fixtures/pdf are intentional repository test data.
+# under web/tests/fixtures/pdf are intentional repository test data, and docs/demo/demo-paper.pdf
+# is a fictional paper written for this project's screenshots.
 *.pdf
 !web/tests/fixtures/pdf/*.pdf
+!docs/demo/demo-paper.pdf
 
 # Local model weights/checkpoints are downloaded separately and are not repository assets.
 *.onnx

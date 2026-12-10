@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type PointerEvent } from 'react'
 import * as pdfjsLib from 'pdfjs-dist'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import {
@@ -451,6 +451,9 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
   const [scale, setScale] = useState(PDF_DEFAULT_SCALE)
   const [status, setStatus] = useState<LoadStatus>('idle')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  // the open document's file name, shown in the toolbar
+  const [fileName, setFileName] = useState<string | null>(null)
+  const fileInputId = useId()
   // Phase 6.2: shown while the formulas of a selection are being recognised
   const [formulaStatus, setFormulaStatus] = useState<string | null>(null)
   const [currentPageNumber, setCurrentPageNumber] = useState(1)
@@ -623,6 +626,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
   const handleFileChange = useCallback(
     async (file: File) => {
       onDocumentChange()
+      setFileName(file.name)
       setDoc(null)
       setNumPages(0)
       const initial = resetForNewDocument()
@@ -673,7 +677,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
 
         if (!hasExtractableText(sampleLengths)) {
           setStatus('error')
-          setErrorMessage('このPDFからテキストを取得できません。Prototype 1ではスキャンPDF/OCRには対応していません。')
+          setErrorMessage('このPDFからテキストを取得できません。スキャンした画像だけのPDFには対応していません。')
           return
         }
 
@@ -1095,7 +1099,15 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
   return (
     <div className="pdf-viewer">
       <div className="pdf-toolbar">
+        <label className="pdf-open-button" htmlFor={fileInputId}>
+          <svg viewBox="0 0 16 16" aria-hidden="true" className="button-icon">
+            <path d="M2 4.25A1.25 1.25 0 0 1 3.25 3h3.1l1.4 1.5h5A1.25 1.25 0 0 1 14 5.75v6A1.25 1.25 0 0 1 12.75 13h-9.5A1.25 1.25 0 0 1 2 11.75z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+          </svg>
+          {status === 'idle' ? 'PDFを開く' : '別のPDFを開く'}
+        </label>
         <input
+          id={fileInputId}
+          className="visually-hidden"
           type="file"
           accept="application/pdf"
           onChange={(e) => {
@@ -1107,6 +1119,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
             if (file) void handleFileChange(file)
           }}
         />
+        {fileName && <span className="pdf-file-name" title={fileName}>{fileName}</span>}
         {status === 'ready' && (
           <>
             {/* Prototype 2.6G2.7A item 2: 前へ/次へ removed now that reading is continuous-
@@ -1114,30 +1127,36 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
                 driven, see the effect above) and updates automatically as the reader
                 scrolls; it is no longer a navigation control, so it never needs a
                 disabled/boundary state of its own. */}
-            <span className="pdf-page-indicator">
+            <span className="pdf-page-indicator" aria-label="現在のページ">
               {currentPageNumber} / {numPages}
             </span>
+            <div className="pdf-zoom" role="group" aria-label="表示倍率">
             <button
               type="button"
+              className="pdf-zoom-step"
+              title="縮小"
               onClick={() => {
                 setZoomMode('manual')
                 setScale((s) => Math.max(PDF_MIN_SCALE, Number((s - PDF_SCALE_STEP).toFixed(2))))
               }}
               disabled={scale <= PDF_MIN_SCALE}
             >
-              縮小
+              <span aria-hidden="true">−</span><span className="visually-hidden">縮小</span>
             </button>
-            <span className="pdf-page-indicator">{Math.round(scale * 100)}%</span>
+            <span className="pdf-zoom-value">{Math.round(scale * 100)}%</span>
             <button
               type="button"
+              className="pdf-zoom-step"
+              title="拡大"
               onClick={() => {
                 setZoomMode('manual')
                 setScale((s) => Math.min(PDF_MAX_SCALE, Number((s + PDF_SCALE_STEP).toFixed(2))))
               }}
               disabled={scale >= PDF_MAX_SCALE}
             >
-              拡大
+              <span aria-hidden="true">+</span><span className="visually-hidden">拡大</span>
             </button>
+            </div>
             {/* B5: returns from a manual zoom back to FIT_WIDTH and immediately recomputes --
                 `force: true` since zoomModeRef hasn't been updated to 'fit-width' yet at the
                 moment this click handler runs (the setZoomMode call below is async/batched). */}
@@ -1156,9 +1175,18 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       </div>
 
       <div className="pdf-canvas-area" ref={scrollViewportRef} style={{ height: `${viewportHeight}px` }}>
-        {status === 'idle' && <p className="empty-note">PDFファイルを選択してください。</p>}
-        {status === 'loading' && <p className="empty-note">読み込み中…</p>}
-        {formulaStatus && <p className="empty-note" role="status">{formulaStatus}</p>}
+        {status === 'idle' && (
+          <div className="pdf-empty">
+            <svg viewBox="0 0 48 48" aria-hidden="true" className="pdf-empty-icon">
+              <path d="M13 6h15l9 9v25a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+              <path d="M28 6v9h9M17 24h14M17 29h14M17 34h9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <p className="pdf-empty-title">論文のPDFを開いてください</p>
+            <p className="pdf-empty-text">開いたPDFで英文をドラッグして選択すると、その文を解析できます。PDFはこのコンピューターの中だけで処理されます。</p>
+            <label className="pdf-open-button is-primary" htmlFor={fileInputId}>PDFを開く</label>
+          </div>
+        )}
+        {status === 'loading' && <p className="empty-note pdf-loading" role="status">読み込み中…</p>}
         {status === 'error' && (
           <p className="analysis-warning" role="alert">
             {errorMessage}
@@ -1180,6 +1208,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
           </div>
         )}
       </div>
+      {formulaStatus && <p className="pdf-status-toast" role="status">{formulaStatus}</p>}
       {/* Prototype 2.6G2.10 -- drag to resize `.pdf-canvas-area`'s own height only; never the
           PDF's own zoom/render scale (`scale`/`applyFitWidthScale`, entirely unrelated,
           WIDTH-driven state above). Pointer capture on the handle itself (rather than a

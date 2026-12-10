@@ -121,6 +121,8 @@ function RelativeClauseText({ text }: { text: string }) {
 }
 
 const MODIFIER_ROLES = new Set<StructureDisplayRole>(['modifier', 'openingModifier', 'relativeClause', 'postmodifier', 'supplement'])
+/** The sentence's core elements (S / V / O / C): their role label is set slightly stronger than a modifier's. */
+const CORE_ROLES = new Set<StructureDisplayRole>(['subject', 'predicate', 'coordinatedPredicate', 'indirectObject', 'object', 'complement'])
 
 function TreeRow({ node, parent, interaction }: { node: StructureTreeNode; parent: StructureTreeNode | null; interaction: TreeInteraction }) {
   const key = structureTreeNodeKey(node)
@@ -199,7 +201,7 @@ function TreeRow({ node, parent, interaction }: { node: StructureTreeNode; paren
                   )
                 : <span className="structure-tree-text"><MathText text={text} inlineDisplay /></span>
         )}
-        <span className={header ? 'structure-tree-role structure-tree-clause-label' : 'structure-tree-role'}>{label}</span>
+        <span className={`structure-tree-role${header ? ' structure-tree-clause-label' : CORE_ROLES.has(node.role) ? ' is-core' : ''}`}>{label}</span>
       </button>
     </span>
   )
