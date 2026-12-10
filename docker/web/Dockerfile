@@ -1,12 +1,14 @@
+# Build context: the repository root (compose.yaml), so the frontend sources come from web/ and the
+# nginx configuration from docker/web/.
 FROM node:24.19.0-alpine AS build
 
 WORKDIR /app
-COPY package.json package-lock.json ./
+COPY web/package.json web/package-lock.json ./
 RUN npm ci
 
-COPY index.html tsconfig.json tsconfig.app.json tsconfig.node.json vite.config.ts ./
-COPY public ./public
-COPY src ./src
+COPY web/index.html web/tsconfig.json web/tsconfig.app.json web/tsconfig.node.json web/vite.config.ts ./
+COPY web/public ./public
+COPY web/src ./src
 # Phase 5: the parser model the app expects from the syntax service (compose passes PGT_STANZA_MODEL,
 # the same variable that selects the service model); built into the bundle
 ARG VITE_PGT_STANZA_MODEL=default

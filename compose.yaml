@@ -76,7 +76,7 @@ services:
         # Phase 5: models baked into the image ("default,accurate-dep"; "default" for an image without Bt)
         STANZA_MODELS: ${PGT_STANZA_MODELS:-default,accurate-dep}
     environment:
-      # Phase 5: the model the service runs; must match src/config/settings.ts STANZA_SYNTAX_MODEL
+      # Phase 5: the model the service runs; must match web/src/config/settings.ts STANZA_SYNTAX_MODEL
       PGT_STANZA_MODEL: ${PGT_STANZA_MODEL:-accurate-dep}
     ports:
       - "127.0.0.1:${PGT_STANZA_PORT:-8010}:8010"
@@ -116,7 +116,7 @@ services:
     restart: unless-stopped
 
   # Phase 7: the translation model (PLaMo 3 Translate 2B Q4_K_M, PLaMo Community License) for the
-  # reference translation and technical-term meanings (src/features/grammar/domain/translationModel.ts).
+  # reference translation and technical-term meanings (web/src/features/grammar/domain/translationModel.ts).
   # Its own Ollama: PLaMo 3 needs a llama.cpp with the plamo3 tokenizer (not in 0.32.9), and the Qwen
   # service stays on the version it was evaluated with. CPU only (no GPU reservation): ~2 GB RAM, no VRAM,
   # 0.3-2 s per call, so Qwen and PaddleOCR keep the GPU. The model is not bundled: after reading and

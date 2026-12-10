@@ -3,7 +3,7 @@
 Local-only HTTP wrapper around Stanford Stanza's English dependency parser. Produces
 source-grounded dependency tokens only -- no Paper Grammar Tutor five-pattern (S/V/O/C)
 semantics. That conversion (`ClauseFrame` -> `PredicateFrame` -> `SentenceCoreSet`) lives in
-`src/features/grammar/domain/stanzaSyntaxAuthority.ts`, ported from the frozen benchmark
+`web/src/features/grammar/domain/stanzaSyntaxAuthority.ts`, ported from the frozen benchmark
 hierarchical adapter (Prototype 2.6F, commit `da6cb57`).
 
 ## Why a separate service (not folded into pymupdf-layout/paddle-ocr)

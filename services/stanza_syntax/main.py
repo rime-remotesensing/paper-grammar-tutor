@@ -3,7 +3,7 @@
 Scope: raw Stanza dependency parse only, source-grounded to the exact input text. Paper
 Grammar Tutor's own five-pattern (S/V/O/C) semantics -- ClauseFrame, PredicateFrame,
 SentenceCoreSet -- are deliberately NOT computed here; that logic lives in the TypeScript
-domain layer (src/features/grammar/domain/stanzaSyntaxAuthority.ts), which was ported from
+domain layer (web/src/features/grammar/domain/stanzaSyntaxAuthority.ts), which was ported from
 the frozen benchmark hierarchical adapter (Prototype 2.6F, commit da6cb57). This service's
 only job is: text in, source-grounded dependency tokens out.
 
@@ -21,7 +21,7 @@ OS locale -- there is no stdin text-mode encoding involved at all -- so that who
 bug does not apply to this transport. `_ground_tokens` below re-derives every token's
 start/end by scanning the ORIGINAL request text directly (never trusting Stanza's own
 `start_char`/`end_char` blindly), the same defensive technique the token records of the
-frozen parity fixture (tests/fixtures/generalization/) were extracted with.
+frozen parity fixture (web/tests/fixtures/generalization/) were extracted with.
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ STANZA_PACKAGE = "default"  # resolves to the "combined" UD-English package + 1B
 STANZA_PROCESSORS = "tokenize,pos,lemma,depparse"
 
 # Phase 5 -- the parser model configuration, chosen by PGT_STANZA_MODEL (default "accurate-dep", Bt). The app
-# expects the same name (src/config/settings.ts STANZA_SYNTAX_MODEL) and rejects a response of
+# expects the same name (web/src/config/settings.ts STANZA_SYNTAX_MODEL) and rejects a response of
 # another model, so a parse of one model is never cached as another's.
 #   default       the Stanza "default" package, loaded exactly as before (tokenize / pos / lemma /
 #                 depparse of the installed resources.json "default" package);

@@ -124,7 +124,7 @@ import math_regions
 SERVICE_VERSION = "prototype-2.5q"
 
 # Prototype 2.5P: dev-only diagnostic trace for /layout/selection -- default OFF, mirrors
-# the frontend's own existing "[PGT-TRACE]" convention (src/features/pdf/components/
+# the frontend's own existing "[PGT-TRACE]" convention (web/src/features/pdf/components/
 # PdfViewer.tsx, gated by import.meta.env.DEV). Never changes reconstruction behavior; only
 # reports the request/response and internal resolution the existing code already produced.
 # Logs the request's own boundaryText/coordinates and reconstructed text, never raw PDF

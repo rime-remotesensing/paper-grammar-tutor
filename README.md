@@ -65,9 +65,9 @@
 
 - [インストールと起動](docs/GETTING_STARTED.md)：起動・停止・再ビルド、設定、トラブルシューティング
 - [使い方](docs/USAGE.md)：画面の各部分の読み方と、既知の制約
-- [開発への参加](CONTRIBUTING.md)：開発の進め方、テスト、ブランチと作業ディレクトリの規則
+- [開発への参加](docs/CONTRIBUTING.md)：開発の進め方、テスト、ブランチと作業ディレクトリの規則
 - [設計判断メモ](docs/design-notes.md)：PDF 選択と数式処理の設計判断
-- [第三者ライセンス](THIRD_PARTY_NOTICES.md)：依存ソフトウェアとモデルのライセンス
+- [第三者ライセンス](licenses/THIRD_PARTY_NOTICES.md)：依存ソフトウェアとモデルのライセンス
 
 ## License
 
@@ -75,7 +75,7 @@
 
 Paper Grammar Tutor 独自のコードは [GNU Affero General Public License v3.0 only](LICENSE)（`AGPL-3.0-only`）で公開しています。
 
-第三者のソフトウェア、同梱アセット、学習済みモデルには、それぞれのライセンスが適用されます。一覧は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にあります。
+第三者のソフトウェア、同梱アセット、学習済みモデルには、それぞれのライセンスが適用されます。一覧は [THIRD_PARTY_NOTICES.md](licenses/THIRD_PARTY_NOTICES.md) にあります。
 
 ### PLaMo 3 Translate
 

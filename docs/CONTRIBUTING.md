@@ -1,5 +1,20 @@
 # 開発への参加
 
+## リポジトリの構成
+
+| パス | 内容 |
+| --- | --- |
+| `web/` | 画面（React と TypeScript）。ソース（`src/`）、静的アセット（`public/`）、単体テスト（`tests/`）、npm と TypeScript・Vite・Vitest・Oxlint の設定 |
+| `services/` | Python のサービス（pymupdf_layout、paddle_ocr、stanza_syntax）。ソースとテスト |
+| `docker/` | 各サービスの Dockerfile と、web の nginx 設定 |
+| `scripts/` | 起動・停止・状態確認の PowerShell スクリプト |
+| `docs/` | 利用者と開発者向けの文書 |
+| `licenses/` | 第三者ライセンスの一覧（`THIRD_PARTY_NOTICES.md`）と原文 |
+| `compose.yaml` | Docker Compose の構成（ビルドコンテキストはリポジトリ直下） |
+| `benchmark/` | 評価資産（`develop` ブランチのみ） |
+
+新しいファイルは、役割に応じて上の既存のディレクトリに置きます。リポジトリ直下にはファイルを増やさないでください。
+
 ## 実行環境
 
 製品の実行環境は Docker だけです。`compose.yaml` の 6 つのサービス（web、pymupdf-layout、paddle-ocr、stanza-syntax、Qwen 用の ollama、PLaMo 用の ollama-translate）を、`scripts/start.ps1` と `scripts/stop.ps1` で起動・停止します。通常の起動では既存のイメージを再ビルドしません。再ビルドは `-Rebuild` で明示します（変更したサービスだけなら `-Service` を付けます）。Docker を使わない実行方法は追加しないでください。
@@ -8,9 +23,10 @@
 
 ## テスト
 
-画面（repository root で実行）：
+画面（`web/` で実行）：
 
 ```powershell
+cd web
 npm ci
 npm run typecheck
 npm run lint

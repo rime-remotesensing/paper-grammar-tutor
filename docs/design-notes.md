@@ -7,11 +7,11 @@
 # Prototype 1.1 バグ修正 — PDF text selectionが離れた位置へ暴走する問題
 
 Prototype 1.1（Real-world PDF Acceptance Test）の1本目評価中に発見され、
-`tests/fixtures/pdf/sample-1col.pdf`を人間が操作した際にも再現が確認された、
-PDF selectionのバグ修正記録。**文法解析（`src/features/grammar/**`）・benchmark・
+`web/tests/fixtures/pdf/sample-1col.pdf`を人間が操作した際にも再現が確認された、
+PDF selectionのバグ修正記録。**文法解析（`web/src/features/grammar/**`）・benchmark・
 normalizationルールは一切変更していない。** 変更したのは
-`src/App.css`・`src/features/pdf/components/PdfViewer.tsx`・
-`src/features/pdf/domain/pdfViewerState.ts`・`tests/pdf/pdfViewerState.test.ts`のみ。
+`web/src/App.css`・`web/src/features/pdf/components/PdfViewer.tsx`・
+`web/src/features/pdf/domain/pdfViewerState.ts`・`web/tests/pdf/pdfViewerState.test.ts`のみ。
 
 ## 症状
 
@@ -24,7 +24,7 @@ PDF上でテキストをドラッグ選択した際、行末付近やページ�
 
 ### 主因: `.textLayer span`に`font-size`が設定されていなかった
 
-`src/App.css`の`.textLayer`関連CSSは、Prototype 1で
+`web/src/App.css`の`.textLayer`関連CSSは、Prototype 1で
 `pdfjs-dist/web/pdf_viewer.css`から必要な部分だけを手で書き写した
 「最小限の再実装」（design-notesの Prototype 1 セクション参照）。この際、
 `font-size: calc(var(--text-scale-factor) * var(--font-height));`という、
@@ -50,7 +50,7 @@ spanの右端がページの右マージンを超えてはみ出す状態にな�
 別の位置（しばしばページの先頭付近）へfocus/anchorを解決してしまっていた。
 
 **修正**: `.textLayer span, .textLayer br`に、pdf.js本来の
-`font-size`計算式と`transform: scaleX(...)`を追加（`src/App.css`）。
+`font-size`計算式と`transform: scaleX(...)`を追加（`web/src/App.css`）。
 `pdfjs-dist/web/pdf_viewer.css`（`node_modules`内）の該当箇所と突き合わせて
 正確な式を復元した。
 
@@ -89,16 +89,16 @@ mousedown時点の座標とmouseup時点の座標から`caretPositionFromPoint`
 
 ## 変更ファイル
 
-- `src/App.css` — `.textLayer span, .textLayer br`にfont-size/transform規則を追加。
-- `src/features/pdf/components/PdfViewer.tsx` — mousedown位置の記録、
+- `web/src/App.css` — `.textLayer span, .textLayer br`にfont-size/transform規則を追加。
+- `web/src/features/pdf/components/PdfViewer.tsx` — mousedown位置の記録、
   mouseup時の選択検証・復元ロジックを追加。
-- `src/features/pdf/domain/pdfViewerState.ts` — `isReadingOrderBefore`
+- `web/src/features/pdf/domain/pdfViewerState.ts` — `isReadingOrderBefore`
   （読み順比較のpure関数）を追加。
-- `tests/pdf/pdfViewerState.test.ts` — `isReadingOrderBefore`の単体テストを追加。
+- `web/tests/pdf/pdfViewerState.test.ts` — `isReadingOrderBefore`の単体テストを追加。
 
 ## テスト
 
-`isReadingOrderBefore`は純粋関数のため`tests/pdf/pdfViewerState.test.ts`に
+`isReadingOrderBefore`は純粋関数のため`web/tests/pdf/pdfViewerState.test.ts`に
 単体テストを追加した（4ケース）。一方、今回の主因・副因とも
 「実際のブラウザのレイアウト・ヒットテスト・CSS計算結果」に依存する問題であり、
 このプロジェクトのvitest環境（`environment: 'node'`、jsdom等は未導入）では
@@ -112,7 +112,7 @@ jsdomを追加してもこの種のバグは検出できない。そのため、
 以下はPlaywright等のブラウザ自動化ツールでも、実際のブラウザで手動でも
 実施できる。`npm run dev`でアプリを起動した状態で実施する。
 
-1. **sample-1col.pdf**（`tests/fixtures/pdf/sample-1col.pdf`）を開く。
+1. **sample-1col.pdf**（`web/tests/fixtures/pdf/sample-1col.pdf`）を開く。
    - 1つの行の中間だけをドラッグ選択 → 正しく選択されること。
    - 2〜3行にまたがるドラッグ選択 → 改行が正しく含まれ、全行が選択されること。
    - ある行の実際の最後の文字ちょうどまでドラッグして選択 → その行の最後まで
@@ -141,7 +141,7 @@ jsdomを追加してもこの種のバグは検出できない。そのため、
 **Final architecture (Prototype 2.4 checkpoint):**
 
 ```
-PDF.js (browser, src/features/pdf)
+PDF.js (browser, web/src/features/pdf)
   - rendering, continuous scroll, canvas, text layer
   - native drag interaction
   - acquires selection ENDPOINTS ONLY: page-local normalized (0-1, top-down) x/y
@@ -160,7 +160,7 @@ Routing (every selection, no shortcuts):
   service unreachable/errors -> explicit failure message to the user; NEVER a silent
                                  fallback to the retired custom heuristic
 
-Grammar pipeline (src/features/grammar) and OCR (src/features/ocr) are unchanged by any
+Grammar pipeline (web/src/features/grammar) and OCR (web/src/features/ocr) are unchanged by any
 of this — they only ever see the final selected/reconstructed string.
 ```
 
@@ -198,14 +198,14 @@ page's own median font size, excluding header/footer/footnote-sized blocks).
 
 ## Staged retirement
 
-`src/features/pdf/domain/pageLayoutClassifier.ts` (the custom block/zone model) was kept
+`web/src/features/pdf/domain/pageLayoutClassifier.ts` (the custom block/zone model) was kept
 in the repository, unused by production code, through R8's live-acceptance step —
 deliberately reversible in case live acceptance failed again. Live acceptance passed
 (Failure A same-page cross-column, Failure B cross-page, the Elsevier regression fixture,
 continuous scroll — all confirmed PASS in a real browser) at the Prototype 2.4 checkpoint,
 and a usage search confirmed zero production importers, so the module and its two
-dedicated test files (`tests/pdf/pageLayoutClassifier.test.ts`,
-`tests/pdf/multiPageReconstruction.test.ts`) were deleted at that point. `pageTextClassifier.ts`
+dedicated test files (`web/tests/pdf/pageLayoutClassifier.test.ts`,
+`web/tests/pdf/multiPageReconstruction.test.ts`) were deleted at that point. `pageTextClassifier.ts`
 (repetition-based header/footer/page-number filtering) and `crossPageSelection.ts`/
 `fragmentJoin.ts` (fragment joining) are a separate, orthogonal concern — not part of this
 retirement, still actively used downstream of whatever text PyMuPDF supplies.
@@ -237,7 +237,7 @@ changes, and check it after every restart during development.
 PyMuPDF is available under GNU AGPL v3, with a commercial license available from Artifex.
 The distribution decision was finalized in Prototype 2.5ZJ: Paper Grammar Tutor's
 project-authored code is released as `AGPL-3.0-only`. The root `LICENSE`,
-`THIRD_PARTY_NOTICES.md`, and the app footer now expose the applicable license/source
+`licenses/THIRD_PARTY_NOTICES.md`, and the app footer now expose the applicable license/source
 information; third-party components retain their upstream licenses.
 
 ---
@@ -482,7 +482,7 @@ implemented — it safe-fails rather than silently generalizing beyond evidence.
 equation crossing is similarly out of scope (never validated, and a display equation
 can't itself span a page boundary).
 
-**Grammar-side**: `src/features/grammar/domain/equationPlaceholder.ts` converts between
+**Grammar-side**: `web/src/features/grammar/domain/equationPlaceholder.ts` converts between
 the PDF-selection display form (`"[式 (5)]"`, shown in the textarea, never touched) and
 the analysis-facing form (`"[EQUATION_5]"`) at exactly one boundary —
 `App.tsx`'s `handleAnalyze`, right before the sentence is sent to the LLM. One minimal
@@ -535,7 +535,7 @@ textarea/PDF, but never participate in grammar analysis at all.
 
 ## Design
 
-`src/features/grammar/domain/citationNormalization.ts` removes a run of numeric-only
+`web/src/features/grammar/domain/citationNormalization.ts` removes a run of numeric-only
 bracket citations (`"[9]"`, a range `"[1]–[3]"`, a list `"[9], [11]"`, or a combined
 sequence `"[1]–[3], [9], [11]"` — the exact real Failure A/B fixture shape) as one unit,
 together with exactly one adjacent whitespace character, so no double space or dangling
@@ -548,7 +548,7 @@ not converted to a `"[CITATION_9]"`-style token — a decision made explicitly a
 giving the LLM yet another opaque structural unit to place somewhere, since a citation
 (unlike a display equation) has no grammatical role to represent at all.
 
-`src/features/grammar/domain/grammarInputNormalization.ts` composes citation removal and
+`web/src/features/grammar/domain/grammarInputNormalization.ts` composes citation removal and
 equation-placeholder normalization into the ONE boundary `App.tsx`'s `handleAnalyze`
 calls — citation removal first, equation normalization second (order is actually
 irrelevant here, proven by a dedicated test, since citation removal's `\[\d+\]`-only
@@ -1041,7 +1041,7 @@ backend-only, on the parenthesized-assembly mechanism alone.
 
 ## Root cause, found by reading the frontend and confirmed by exact reproduction
 
-`src/features/pdf/components/PdfViewer.tsx`'s `extractWithinLine` (which builds
+`web/src/features/pdf/components/PdfViewer.tsx`'s `extractWithinLine` (which builds
 `boundaryText`) walks the PDF.js text-layer DOM from the click point forward to the next
 `<br>` — but the invisible "b" glyph has literally ZERO DOM node (PDF.js can't render what
 it never extracted as text), so a forward capture starting before "(b)" reads straight

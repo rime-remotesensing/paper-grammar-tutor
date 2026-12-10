@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Paper Grammar Tutor 独自のコードは [`AGPL-3.0-only`](LICENSE) で公開しています。本書に挙げる第三者のソフトウェア、アセット、学習済みモデルは AGPL へ再ライセンスされるものではなく、それぞれのライセンスと利用条件に従います。ソフトウェアのライセンスは、学習済みモデルには自動的には適用されません。モデルにはモデルごとの条件があります。
+Paper Grammar Tutor 独自のコードは [`AGPL-3.0-only`](../LICENSE) で公開しています。本書に挙げる第三者のソフトウェア、アセット、学習済みモデルは AGPL へ再ライセンスされるものではなく、それぞれのライセンスと利用条件に従います。ソフトウェアのライセンスは、学習済みモデルには自動的には適用されません。モデルにはモデルごとの条件があります。
 
 本書は、配布方法ごとに次の区分で記載します。
 
@@ -12,7 +12,7 @@ Paper Grammar Tutor 独自のコードは [`AGPL-3.0-only`](LICENSE) で公開�
 
 2〜4 は本リポジトリに含まれず、本プロジェクトは再配布しません。主要なものを参考として記載します。ビルドしたイメージやモデルを第三者へ配布する場合は、配布する人が各ライセンスの条件（著作権表示、ライセンス原文の添付など）を満たす必要があります。
 
-バージョンは、本リポジトリで固定している版（`package-lock.json`、`services/*/requirements*.txt`、`docker/*/Dockerfile`、`compose.yaml`）です。ライセンスは、固定した版の配布物に含まれるメタデータまたは公式配布元で確認しました（2026年12月9日）。
+バージョンは、本リポジトリで固定している版（`web/package-lock.json`、`services/*/requirements*.txt`、`docker/*/Dockerfile`、`compose.yaml`）です。ライセンスは、固定した版の配布物に含まれるメタデータまたは公式配布元で確認しました（2026年12月9日）。
 
 ## 1. リポジトリに同梱する第三者アセット
 
@@ -23,10 +23,10 @@ Paper Grammar Tutor 独自のコードは [`AGPL-3.0-only`](LICENSE) で公開�
 - Package: <https://www.npmjs.com/package/pdfjs-dist/v/6.2.108>
 - License: Apache License 2.0。JBIG2、OpenJPEG、QCMS、QuickJS の組み込み部分には、以下の個別ライセンスも適用されます。
 - Included files: `jbig2.wasm`, `jbig2_nowasm_fallback.js`, `openjpeg.wasm`, `openjpeg_nowasm_fallback.js`, `qcms_bg.wasm`, `quickjs-eval.js`, `quickjs-eval.wasm`
-- Repository location: `public/pdfjs/wasm/`
-- License location: `public/pdfjs/wasm/licenses/`
+- Repository location: `web/public/pdfjs/wasm/`
+- License location: `web/public/pdfjs/wasm/licenses/`
 
-`public/pdfjs/wasm/` の実行アセットは、lockfile で固定された `pdfjs-dist` 6.2.108 の対応ファイルと同一です。上流パッケージのライセンスファイルは改変せず保存しています。
+`web/public/pdfjs/wasm/` の実行アセットは、lockfile で固定された `pdfjs-dist` 6.2.108 の対応ファイルと同一です。上流パッケージのライセンスファイルは改変せず保存しています。
 
 Individual notices:
 
@@ -164,7 +164,7 @@ Ollama のイメージに含まれる推論エンジン（llama.cpp など）や
 - Component: PLaMo 3 Translate 2B（GGUF Q4_K_M）、株式会社Preferred Networks
 - Official distribution: <https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF>
 - License: PLaMo Community License（2026年11月17日改定版）。AGPL-3.0-only ではありません。
-- License texts: `licenses/plamo/LICENSE-ja.txt`、`licenses/plamo/LICENSE-en.txt`（PFN 公式リポジトリの原文を改変せず保存）。出典と取得日、利用条件の要約は [`licenses/plamo/README.md`](licenses/plamo/README.md) にあります。
+- License texts: `licenses/plamo/LICENSE-ja.txt`、`licenses/plamo/LICENSE-en.txt`（PFN 公式リポジトリの原文を改変せず保存）。出典と取得日、利用条件の要約は [`licenses/plamo/README.md`](plamo/README.md) にあります。
 - Model weights: このリポジトリにも Docker イメージにも含めず、再配布しません。利用者がライセンスに同意したうえで（`.\scripts\start.ps1 -AcceptPlamoLicense` または `PGT_PLAMO_LICENSE=accept`）、公式配布元から取得します。
 - Runtime: 翻訳用の Ollama（`ollama/ollama:0.40.21`、CPU）で実行します。
 
