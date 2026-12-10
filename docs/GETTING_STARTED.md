@@ -90,7 +90,7 @@ Docker Desktop を起動し、リポジトリのフォルダで PowerShell を�
 | `ollama-models` | Qwen |
 | `ollama-translate-models` | PLaMo 3 Translate（ライセンスに同意した場合のみ） |
 
-Stanza のモデルは、イメージのビルド時に取得済みです。各ソフトウェアとモデルのライセンスは [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) にあります。
+Stanza のモデルは、イメージのビルド時に取得済みです。各ソフトウェアとモデルのライセンスは [THIRD_PARTY_NOTICES.md](../licenses/THIRD_PARTY_NOTICES.md) にあります。
 
 ## 設定
 
@@ -145,4 +145,4 @@ PDF に文字情報（テキストレイヤー）が必要です。画像だけ�
 
 ## 開発する場合
 
-テストやビルドの方法など、開発者向けの情報は [CONTRIBUTING.md](../CONTRIBUTING.md) にあります。
+テストやビルドの方法など、開発者向けの情報は [CONTRIBUTING.md](CONTRIBUTING.md) にあります。

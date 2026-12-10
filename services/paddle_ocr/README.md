@@ -1,7 +1,7 @@
 # PaddleOCR service
 
 **Status: the production OCR engine.** The `paddle-ocr` compose service (GPU) serves the app's
-"読み直す" button (`src/features/ocr/domain/paddleOcrClient.ts` / `paddleAdapter.ts` /
+"読み直す" button (`web/src/features/ocr/domain/paddleOcrClient.ts` / `paddleAdapter.ts` /
 `paddleOcrService.ts`) and the PDF formula recognition (`PP-FormulaNet_plus-M`, requested by the
 PyMuPDF layout service). If it is not running or not GPU-ready, the app shows a fixed
 "高精度な読み取りを利用できません" message with a "再確認" button; there is no other OCR engine.
@@ -101,9 +101,9 @@ browser never depends on Paddle-internal structures directly):
 
 `bbox` is always `[x0, y0, x1, y1]` in the *uploaded image's own pixel space* — the
 caller is responsible for converting to/from its own coordinate system. See
-`src/features/ocr/domain/paddleAdapter.ts` for how the browser side does this (selection
+`web/src/features/ocr/domain/paddleAdapter.ts` for how the browser side does this (selection
 rects converted with the existing `NormalizedRect`/`toPixelRect` geometry, then matched
-against these line/word boxes) and `src/features/ocr/schemas/paddleOcr.schema.ts` for the
+against these line/word boxes) and `web/src/features/ocr/schemas/paddleOcr.schema.ts` for the
 Zod validation applied to this response before anything downstream trusts it.
 
 `words` intentionally includes whitespace/punctuation as their own tokens (this is

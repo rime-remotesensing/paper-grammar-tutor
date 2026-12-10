@@ -3,10 +3,10 @@
 .agents
 .codex
 .claude
-node_modules
-dist
-coverage
-htmlcov
+**/node_modules
+**/dist
+**/coverage
+**/htmlcov
 .pytest_cache
 **/.pytest_cache
 .venv

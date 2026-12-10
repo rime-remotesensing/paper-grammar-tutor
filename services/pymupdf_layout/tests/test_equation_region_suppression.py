@@ -133,7 +133,7 @@ def test_parenthesized_glyph_recovered_with_mocked_ocr(client, paren_ink_doc, mo
 
 def test_parenthesized_glyph_recovered_with_browser_style_fused_boundary_text(client, paren_ink_doc, monkeypatch):
     """Prototype 2.5O: the real live-reported failure -- a genuine browser drag's own
-    boundaryText capture (see src/features/pdf/components/PdfViewer.tsx's
+    boundaryText capture (see web/src/features/pdf/components/PdfViewer.tsx's
     `extractWithinLine`) walks the PDF.js DOM forward from the click point to the next
     `<br>`; since the invisible glyph produces literally zero DOM node, this legitimately
     fuses "(" and ")" together and continues onto whatever further same-row text follows --

@@ -34,9 +34,9 @@ compose.override.yaml
 compose.override.yml
 
 # Personal/copyrighted papers must not be committed. The two small synthetic PDF fixtures
-# under tests/fixtures/pdf are intentional repository test data.
+# under web/tests/fixtures/pdf are intentional repository test data.
 *.pdf
-!tests/fixtures/pdf/*.pdf
+!web/tests/fixtures/pdf/*.pdf
 
 # Local model weights/checkpoints are downloaded separately and are not repository assets.
 *.onnx
@@ -46,7 +46,7 @@ compose.override.yml
 *.pt
 
 # Evaluation inputs that must not be committed (papers, treebanks) and temporary files of evaluation
-# runs and other tasks (see CONTRIBUTING.md, "Working directories")
+# runs and other tasks (see docs/CONTRIBUTING.md, "作業ディレクトリ")
 benchmark/results/*
 !benchmark/results/.gitkeep
 benchmark/local-data/

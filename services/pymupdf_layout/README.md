@@ -133,7 +133,7 @@ document.
 
 - `xNorm`/`yNorm`: page-local normalized (0-1, top-down) coordinates of the drag endpoint
   — the same convention PDF.js's own text-item geometry already uses in this app (see
-  `src/features/pdf/domain/pageTextClassifier.ts`), no unit conversion needed on either
+  `web/src/features/pdf/domain/pageTextClassifier.ts`), no unit conversion needed on either
   side.
 - `boundaryText`: the exact click-to-end-of-line (`forward`) or start-of-line-to-click
   (`backward`) text, produced the same way the app's existing `extractWithinLine` DOM
@@ -358,7 +358,7 @@ At a selection's own start/end, that string isn't always PyMuPDF's own line text
 caller's `boundaryText` (see `_line_texts_with_boundary`), and a real live failure showed
 these can genuinely diverge: PDF.js's own text-layer DOM has literally zero node for the
 invisible glyph, so a forward `boundaryText` capture (`extractWithinLine` in
-`src/features/pdf/components/PdfViewer.tsx`, which walks the DOM to the next `<br>`) reads
+`web/src/features/pdf/components/PdfViewer.tsx`, which walks the DOM to the next `<br>`) reads
 straight through the fused `"()"` and continues onto whatever further same-row text
 follows — for the real Soenen sentence, that's `"...fitted gain () and"` (parens
 already fused, "and" already absorbed from what PyMuPDF itself extracts as a SEPARATE
@@ -459,7 +459,7 @@ service-wide outage.
 
 PyMuPDF is available under GNU AGPL v3, with a commercial license available from Artifex.
 Paper Grammar Tutor's project-authored code is distributed under `AGPL-3.0-only`; the
-repository-level [LICENSE](../../LICENSE), [third-party notices](../../THIRD_PARTY_NOTICES.md),
+repository-level [LICENSE](../../LICENSE), [third-party notices](../../licenses/THIRD_PARTY_NOTICES.md),
 and the app footer provide the applicable license and source links. Third-party components
 remain under their respective upstream licenses.
 

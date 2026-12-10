@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { DEVELOPMENT_CASES, LOCKED_HOLDOUT_CASES } from '../fixtures/generalization/dataset.ts'
 import { BLIND_HOLDOUT_V2 } from '../fixtures/generalization/blindHoldoutV2.ts'
@@ -19,6 +20,9 @@ import { buildSentenceCoreSetFromStanzaTokens, type StanzaToken } from '../../sr
  * parity, per Prototype 2.6G1 section 3.
  */
 
+// The saved raw Stanza artifacts live in the repository-root benchmark/results/ (develop), outside web/
+const RAW_DIR = fileURLToPath(new URL('../../../benchmark/results/generalization/', import.meta.url))
+
 interface RawParsedCase {
   id: string
   text: string
@@ -26,7 +30,7 @@ interface RawParsedCase {
 }
 
 function loadRaw(fileName: string): RawParsedCase[] {
-  const filePath = path.join(process.cwd(), 'benchmark', 'results', 'generalization', fileName)
+  const filePath = path.join(RAW_DIR, fileName)
   const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8')) as { results: RawParsedCase[] }
   return parsed.results
 }
@@ -45,7 +49,7 @@ function normalizeSpan(span: { text: string; start: number; end: number } | null
 describe('Prototype 2.6G1 production/frozen-benchmark parity (96-sentence regression corpus)', () => {
   let missingArtifact = false
   for (const split of SPLITS) {
-    const rawPath = path.join(process.cwd(), 'benchmark', 'results', 'generalization', split.rawFile)
+    const rawPath = path.join(RAW_DIR, split.rawFile)
     if (!fs.existsSync(rawPath)) missingArtifact = true
   }
 
