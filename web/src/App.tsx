@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { ConnectionMenu } from './components/ConnectionMenu'
 import { ConnectionStatus } from './components/ConnectionStatus'
 import { ModelSelector } from './components/ModelSelector'
 import {
@@ -14,6 +15,7 @@ import {
 } from './config/settings'
 import { AnalysisResultPanel } from './features/grammar/components/AnalysisResultPanel'
 import { SentenceInputPanel, type AnalyzePhase } from './features/grammar/components/SentenceInputPanel'
+import { SAMPLE_SENTENCES } from './features/grammar/domain/sampleSentences'
 import { useFloatingAnalysis } from './features/grammar/hooks/useFloatingAnalysis'
 import { isSyntaxPending, reduceAnalysisSession } from './features/grammar/domain/analysisSession'
 import { runAnalysisSession, runGrammarAttempt, sessionLearningSupportContext, sessionVocabularyCandidates, type AnalysisSessionDeps } from './features/grammar/domain/analysisSessionController'
@@ -430,9 +432,12 @@ export default function App() {
   }
 
   const modelAdvisory = selectedModel ? getModelSizeAdvisory(selectedModel) : null
+  // Text mode in the main window is its own wide workspace (three columns, App.css), where the
+  // PDF-only layout switch has nothing to act on.
+  const textWorkspace = inputMode === 'text' && !floatingAnalysis.isFloating
 
   const analysisWorkspace = (
-    <section className="side-pane">
+    <section className={`side-pane${textWorkspace ? ' text-workspace' : ''}`}>
       <div className="input-pane">
         {inputMode === 'pdf' && selectionPageNumber !== null && (
           <p className="pdf-source-note">
@@ -449,21 +454,17 @@ export default function App() {
           onClear={inputMode === 'text' ? handleClearTextDraft : handleClear}
           phase={analyzePhase}
           canAnalyze={canStartAnalysis(inputMode === 'text' ? textDraft : sentence, selectedModel)}
-          placeholder={inputMode === 'text' ? '解析したい英語の1文を入力または貼り付けてください' : undefined}
+          placeholder={inputMode === 'text' ? '解析したい英語の1文を入力または貼り付けてください' : 'PDFで英文をドラッグして選択するか、ここに英文を入力してください。'}
           idleLabel={inputMode === 'text' ? '解析する' : undefined}
+          rows={inputMode === 'text' ? 7 : 3}
+          foldedSummary={!textWorkspace}
+          analyzed={session !== null && session.sourceText === trimSentenceForAnalysis(inputMode === 'text' ? textDraft : sentence)}
+          hint={inputMode === 'text'
+            ? '現在は1文の解析に対応しています。複数文を貼り付けた場合も、自動分割はせず1つの入力としてまとめて解析します。'
+            : crossPageFragments.length > 1
+              ? '複数ページの読み直しは次の対応で追加予定です。'
+              : undefined}
         />
-
-        {inputMode === 'text' && (
-          <p className="empty-note">
-            現在は1文の解析に対応しています。複数文を貼り付けた場合も、自動分割はせず1つの入力としてまとめて解析します。
-          </p>
-        )}
-
-        {inputMode === 'pdf' && crossPageFragments.length > 1 && (
-          <p className="empty-note">
-            複数ページの読み直しは次の対応で追加予定です。
-          </p>
-        )}
 
         <OcrFallbackPanel
           visible={inputMode === 'pdf' && selectionMetadata !== null && crossPageFragments.length <= 1}
@@ -477,6 +478,12 @@ export default function App() {
           highResCandidateText={highResCandidate}
           onAcceptHighResCandidate={handleAcceptHighResCandidate}
         />
+
+        {!checkingHealth && health !== null && !health.ok && (
+          <p className="analysis-warning" role="alert">
+            Ollama に接続できないため、解析を開始できません。右上の接続設定（Ollama URL）と、サービスが起動していることを確認してください。
+          </p>
+        )}
 
         {analyzeError && (
           <p className="analysis-warning" role="alert">
@@ -498,13 +505,56 @@ export default function App() {
             model={selectedModel}
             onRetryGrammar={handleRetryGrammar}
             onNoteChange={handleNoteChange}
+            arrangement={textWorkspace ? 'columns' : 'single'}
           />
         ) : session ? (
-          <p className="empty-note">構文を解析中…</p>
+          <p className="empty-note result-pending" role="status">構文を解析中…</p>
+        ) : textWorkspace ? (
+          <>
+            <div className="text-empty-main">
+              <p className="result-empty-title">英文を入力して「解析する」を押してください</p>
+              <ol className="result-empty-steps">
+                <li>左の欄に英文を入力または貼り付ける（数式は $…$、独立した数式は $$…$$ で囲む）</li>
+                <li>「解析する」を押す</li>
+                <li>この列の文の構造（Structure Tree）で行を指すかクリックして、その部分の読み方を確認する</li>
+              </ol>
+              <p className="result-empty-note">左の列には英文・基本の骨格・自分の解釈（メモ）・参考訳、右の列には語彙と表現・語法が表示されます。</p>
+              <h2 className="sample-list-heading">例文から始める</h2>
+              <ul className="sample-list">
+                {SAMPLE_SENTENCES.map((s) => (
+                  <li key={s.id}>
+                    <button type="button" className="sample-list-item" onClick={() => setTextDraft(s.text)}>
+                      <span className="sample-list-text">{s.text}</span>
+                      <span className="sample-list-id">{s.id}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="text-empty-aside">
+              <p className="text-empty-aside-title">語彙・表現・語法</p>
+              <p className="result-empty-note">解析すると、この列に重要な語彙と表現・語法が表示されます。語彙は、文の構造で指している部分に合わせて絞り込まれます。</p>
+            </div>
+          </>
         ) : (
-          <p className="empty-note">
-            PDFで英文を選択するか、上のテキスト欄に直接入力して「解析」を押すと、ここに文の骨格や修飾関係などが表示されます。
-          </p>
+          <div className="result-empty">
+            <p className="result-empty-title">英文を選んで解析すると、ここに結果が表示されます</p>
+            <ol className="result-empty-steps">
+              {inputMode === 'pdf' ? (
+                <>
+                  <li>論文のPDFを開く</li>
+                  <li>読みたい英文をドラッグして選択する（ページや段をまたいでも選択できます）</li>
+                  <li>「骨格を見る」を押す</li>
+                </>
+              ) : (
+                <>
+                  <li>英文を入力または貼り付ける（数式は $…$ で囲む）</li>
+                  <li>「解析する」を押す</li>
+                </>
+              )}
+            </ol>
+            <p className="result-empty-note">文の骨格、文の構造（Structure Tree）、語彙、表現・語法、参考訳を確認できます。</p>
+          </div>
         )}
       </div>
     </section>
@@ -513,28 +563,56 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="app-header-identity">
+        <div className="app-brand">
+          <svg className="app-brand-mark" viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="15" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M6 7h8M6 10h5M6 13h6.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
           <h1>Paper Grammar Tutor</h1>
-          <p className="subtitle">PDF論文を読みながら、選択した英文の構造をその場で確認する</p>
         </div>
-        <div className="app-header-settings">
-          <div className="settings-row">
+
+        <InputModeSelector mode={inputMode} onChange={setInputMode} />
+
+        <div className="app-header-spacer" />
+
+        {!textWorkspace && <LayoutModeSelector mode={workspaceLayout.mode} onChange={workspaceLayout.setMode} />}
+
+        <button
+          type="button"
+          className={`floating-button${floatingAnalysis.isFloating ? ' is-active' : ''}`}
+          onClick={() => void floatingAnalysis.open()}
+          disabled={!floatingAnalysis.supported}
+          title={floatingAnalysis.supported
+            ? (inputMode === 'pdf' ? '解析結果を別の小さなウィンドウに表示し、PDFを画面いっぱいに使います' : '解析結果を別の小さなウィンドウに表示し、ほかのアプリで論文を読みながら参照できます')
+            : 'このブラウザーはフローティング表示（Document Picture-in-Picture）に対応していません'}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true" className="button-icon">
+            <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+            <rect x="8" y="7.5" width="4.75" height="4.25" rx="0.75" fill="currentColor" />
+          </svg>
+          フローティング表示
+        </button>
+
+        <ConnectionMenu health={health} checking={checkingHealth} selectedModel={selectedModel} advisory={modelAdvisory}>
+          <div className="settings-field">
             <label htmlFor="base-url">Ollama URL</label>
-            <input
-              id="base-url"
-              value={baseUrlInput}
-              onChange={(e) => setBaseUrlInput(e.target.value)}
-            />
-            <button type="button" onClick={handleApplyBaseUrl}>
-              適用
-            </button>
-            <ConnectionStatus
-              status={health}
-              checking={checkingHealth}
-              baseUrl={activeBaseUrl}
-              onRefresh={() => void refreshConnection()}
-            />
+            <div className="settings-inline">
+              <input
+                id="base-url"
+                value={baseUrlInput}
+                onChange={(e) => setBaseUrlInput(e.target.value)}
+              />
+              <button type="button" onClick={handleApplyBaseUrl}>
+                適用
+              </button>
+            </div>
           </div>
+          <ConnectionStatus
+            status={health}
+            checking={checkingHealth}
+            baseUrl={activeBaseUrl}
+            onRefresh={() => void refreshConnection()}
+          />
           <ModelSelector
             models={models}
             selectedModel={selectedModel}
@@ -542,23 +620,11 @@ export default function App() {
             onSelect={setSelectedModel}
             onRefresh={() => void refreshModels()}
           />
-        </div>
-        {modelAdvisory && <p className="model-advisory">{modelAdvisory}</p>}
+          {TRANSLATION_MODEL && (
+            <p className="settings-note">参考訳・専門用語の訳：PLaMo 3 Translate（Built with PLaMo）</p>
+          )}
+        </ConnectionMenu>
       </header>
-
-      <div className="workspace-controls">
-        <InputModeSelector mode={inputMode} onChange={setInputMode} />
-
-        <LayoutModeSelector mode={workspaceLayout.mode} onChange={workspaceLayout.setMode} />
-
-        <button
-          type="button"
-          onClick={() => void floatingAnalysis.open()}
-          disabled={!floatingAnalysis.supported}
-        >
-          フローティング表示
-        </button>
-      </div>
 
       <main
         className={`app-main-pdf layout-${workspaceLayout.effective}${
@@ -578,13 +644,18 @@ export default function App() {
             onSelectionFailed={handlePdfSelectionFailed}
           />
           {selectionFailedMessage && (
-            <p className="analysis-warning" role="alert">
+            <p className="analysis-warning pdf-selection-warning" role="alert">
               {selectionFailedMessage}
             </p>
           )}
         </section>
 
         {!floatingAnalysis.isFloating && analysisWorkspace}
+
+        {/* Text mode with the analysis floated: say where it went instead of an empty window */}
+        {floatingAnalysis.isFloating && inputMode === 'text' && (
+          <p className="floating-elsewhere">解析結果はフローティング表示のウィンドウに表示されています。</p>
+        )}
 
       </main>
       {floatingAnalysis.pipWindow &&

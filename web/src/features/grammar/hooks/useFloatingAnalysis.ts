@@ -29,23 +29,14 @@ export function useFloatingAnalysis() {
 
     const win =
       await window.documentPictureInPicture.requestWindow({
-        width: 560,
-        height: 760,
+        width: 620,
+        height: Math.min(900, Math.max(600, window.screen.availHeight - 120)),
       })
 
     win.document.title = 'Paper Grammar Tutor'
     copyStylesToWindow(win)
-    const floatingStyle = win.document.createElement('style')
-
-    floatingStyle.textContent = `
-    body {
-        margin: 0;
-        padding: 16px;
-        box-sizing: border-box;
-    }
-    `
-
-    win.document.head.appendChild(floatingStyle)
+    // the analysis fills the window and scrolls in it (App.css, .floating-window)
+    win.document.documentElement.classList.add('floating-window')
 
     setPipWindow(win)
 

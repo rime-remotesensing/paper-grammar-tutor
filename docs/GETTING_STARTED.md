@@ -108,13 +108,13 @@ docker compose logs --tail 80 paddle-ocr
 
 ### Ollama に接続できない・モデルが表示されない
 
-画面上部の Ollama URL が `http://localhost:11434` であることを確認します。モデルの有無は、コンテナの中で確認します。
+画面右上の接続表示を押し、Ollama URL が `http://localhost:11434` であることを確認します。モデルの有無は、コンテナの中で確認します。
 
 ```powershell
 docker compose exec ollama ollama list
 ```
 
-`qwen2.5:7b-instruct` がなければ、`.\scripts\start.ps1` を実行し直すと取得します。その後、画面の「モデル一覧を更新」を押します。
+`qwen2.5:7b-instruct` がなければ、`.\scripts\start.ps1` を実行し直すと取得します。その後、同じ設定の中の「モデル一覧を更新」を押します。
 
 ### 参考訳が PLaMo にならない
 

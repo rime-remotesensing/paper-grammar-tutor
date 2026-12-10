@@ -35,7 +35,7 @@ export function TreeContextualReadingPanel({
       {hasActiveNode && readingGuideStatus === 'error' && (
         <>
           <p className="analysis-warning" role="alert">読み方ガイドを作成できませんでした。</p>
-          <button type="button" onClick={onRetry}>再試行</button>
+          <button type="button" className="retry-button" onClick={onRetry}>再試行</button>
         </>
       )}
       {hasActiveNode && readingGuideStatus === 'success' && note === null && (

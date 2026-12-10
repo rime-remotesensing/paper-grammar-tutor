@@ -44,6 +44,9 @@ interface AnalysisResultPanelProps {
   /** Re-runs only the grammar track (vocabulary / translation) of this request. */
   onRetryGrammar: () => void
   onNoteChange: (note: string) => void
+  /** 'columns' (Text mode's wide workspace) groups the same sections into three columns; the
+   * default 'single' is one column (PDF mode's side pane, Floating Analysis). */
+  arrangement?: 'single' | 'columns'
 }
 
 type AsyncStatus = 'idle' | 'loading' | 'success' | 'error'
@@ -78,7 +81,7 @@ function findTreeNode(nodes: readonly StructureTreeNode[], key: string): Structu
   return null
 }
 
-export function AnalysisResultPanel({ session, projection, llmProjection, provider, model, onRetryGrammar, onNoteChange }: AnalysisResultPanelProps) {
+export function AnalysisResultPanel({ session, projection, llmProjection, provider, model, onRetryGrammar, onNoteChange, arrangement = 'single' }: AnalysisResultPanelProps) {
   const sourceText = session.sourceText
   const [treeInteraction, dispatchTreeInteraction] = useReducer(
     reduceTreeReadingInteraction,
@@ -216,10 +219,21 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
   )
   const displayedVocabulary = vocabularyForTreeSpan(vocabulary, activeSpan, projection)
   const sourceHighlight = projectAnalysisSpanToSourceHighlight(sourceText, projection, activeSpan)
+  // a long source (a display formula, several sentences) scrolls in its own box: keep the
+  // highlighted part of the hovered / pinned Tree row in view there (only that box scrolls)
+  const sourceBoxRef = useRef<HTMLParagraphElement>(null)
+  const highlightKey = sourceHighlight.activeRuns.map((r) => `${r.start}-${r.end}`).join(',')
+  useEffect(() => {
+    const box = sourceBoxRef.current
+    const mark = box?.querySelector('mark')
+    if (!box || !(mark instanceof HTMLElement)) return
+    const top = mark.offsetTop
+    const bottom = top + mark.offsetHeight
+    if (top < box.scrollTop || bottom > box.scrollTop + box.clientHeight) box.scrollTop = Math.max(0, top - 8)
+  }, [highlightKey])
 
-  return (
-    <div className="analysis-result">
-      <section>
+  const skeletonSection = (
+      <section className="skeleton-section">
         <h2>基本の骨格</h2>
         {!syntaxSettled ? (
           <p className="empty-note" role="status">構文を解析中…</p>
@@ -339,12 +353,12 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
           </>
         )}
       </section>
+  )
 
-      {syntaxSettled && (
-        <section>
+  const sourceReference = (
           <div className="source-reference">
             <h2>英文</h2>
-            <p className="source-reference-text">
+            <p className="source-reference-text" ref={sourceBoxRef}>
               {sourceHighlight.activeRuns.length === 0 ? (
                 <MathText text={sourceHighlight.sourceText} />
               ) : (
@@ -362,9 +376,13 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
                 </>
               )}
             </p>
-            <p className="source-reference-note">選択した原文です。文構造の要素によっては、この原文中でハイライトされない場合があります。</p>
+            <p className="source-reference-note">文の構造の行を指すと、該当する部分がハイライトされます（要素によってはハイライトされない場合があります）。</p>
           </div>
-          <h2>文の構造</h2>
+  )
+
+  const structureBody = (
+          <>
+          <h2 className="structure-heading">文の構造</h2>
           {showStructure && tree.length > 0 ? (
           <>
           <StructureTreeView
@@ -387,7 +405,11 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
           ) : (
             <p className="empty-note">文の構造は表示しません（理由は「基本の骨格」を参照してください）。</p>
           )}
+          </>
+  )
 
+  // the vocabulary follows the hovered / pinned Tree row (vocabularyForTreeSpan)
+  const vocabularyBlock = (
           <div className="contextual-vocabulary">
             <h3>{activeSpan ? 'この部分の語彙' : '語彙'}</h3>
             {grammarStatus === 'loading' ? (
@@ -395,7 +417,7 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
             ) : grammarStatus === 'error' ? (
               <>
                 <p className="analysis-warning" role="alert">語彙・参考訳を作成できませんでした。{session.grammar.error ? `（${session.grammar.error}）` : ''}</p>
-                <button type="button" onClick={onRetryGrammar}>再試行</button>
+                <button type="button" className="retry-button" onClick={onRetryGrammar}>再試行</button>
               </>
             ) : displayedVocabulary.length === 0 ? (
               <p className="empty-note">
@@ -411,9 +433,9 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
                         {[v.partOfSpeechLabel ?? (syntaxSettled ? '品詞：判定できません' : '品詞を確認中…'), v.kindLabel].filter(Boolean).join('・')}
                       </span>
                     </p>
-                    <p><MathText text={v.contextualMeaning} inlineDisplay /></p>
-                    {v.grammar?.role && <p className="empty-note">文中の働き：{v.grammar.role}</p>}
-                    {v.grammar?.clauseRole && <p className="empty-note">節の働き：{v.grammar.clauseRole}</p>}
+                    <p className="vocabulary-meaning"><MathText text={v.contextualMeaning} inlineDisplay /></p>
+                    {v.grammar?.role && <p className="vocabulary-role">文中の働き：{v.grammar.role}</p>}
+                    {v.grammar?.clauseRole && <p className="vocabulary-role">節の働き：{v.grammar.clauseRole}</p>}
                   </li>
                 ))}
               </ul>
@@ -421,13 +443,13 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
             {grammar && !grammar.meta.schemaValid && (
               <>
                 <p className="analysis-warning" role="alert">語彙・参考訳の生成結果を正しく取得できませんでした。表示できる範囲の情報です。</p>
-                <button type="button" onClick={onRetryGrammar}>再試行</button>
+                <button type="button" className="retry-button" onClick={onRetryGrammar}>再試行</button>
               </>
             )}
           </div>
-        </section>
-      )}
+  )
 
+  const expressionSection = (
       <section className="expression-section">
         <h2>表現・語法</h2>
         {(readingGuideStatus === 'idle' || readingGuideStatus === 'loading') && (
@@ -436,7 +458,7 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
         {readingGuideStatus === 'error' && (
           <>
             <p className="analysis-warning" role="alert">表現・語法を作成できませんでした。</p>
-            <button type="button" onClick={handleRetryReadingGuide}>再試行</button>
+            <button type="button" className="retry-button" onClick={handleRetryReadingGuide}>再試行</button>
           </>
         )}
         {readingGuideStatus === 'success' && displayedExpressions.length === 0 && (
@@ -447,38 +469,43 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
             {displayedExpressions.map((expression) => (
               <li key={expression.pattern}>
                 <p className="card-title"><MathText text={expression.pattern} inlineDisplay /></p>
-                <p><MathText text={expression.meaning} inlineDisplay /></p>
-                <p className="empty-note"><MathText text={expression.function} inlineDisplay /></p>
+                <p className="expression-meaning"><MathText text={expression.meaning} inlineDisplay /></p>
+                <p className="expression-function"><MathText text={expression.function} inlineDisplay /></p>
                 <p className="expression-examples"><MathText text={expression.examples.join(' / ')} inlineDisplay /></p>
               </li>
             ))}
           </ul>
         )}
       </section>
+  )
 
-      <section>
+  const noteSection = (
+      <section className="note-section">
         <h2>あなた自身の解釈（メモ）</h2>
         <textarea
+          aria-label="あなた自身の解釈（メモ）"
           rows={3}
           value={session.note}
           onChange={(e) => onNoteChange(e.target.value)}
           placeholder="参考訳を見る前に、自分なりの理解をここに書いてみましょう。"
         />
       </section>
+  )
 
-      <section>
-        <details>
+  const translationSection = (
+      <section className="translation-section">
+        <details className="translation-details">
           <summary>参考訳（必要な場合のみ開く）</summary>
           {grammarStatus === 'loading' ? (
             <p className="empty-note" role="status">参考訳を生成中…</p>
           ) : grammarStatus === 'error' ? (
             <>
               <p className="analysis-warning" role="alert">参考訳を作成できませんでした。</p>
-              <button type="button" onClick={onRetryGrammar}>再試行</button>
+              <button type="button" className="retry-button" onClick={onRetryGrammar}>再試行</button>
             </>
           ) : (
             <>
-              <p>{grammar?.analysis.referenceTranslation ? <MathText text={grammar.analysis.referenceTranslation} /> : '生成されていません。'}</p>
+              <p className="translation-text">{grammar?.analysis.referenceTranslation ? <MathText text={grammar.analysis.referenceTranslation} /> : '生成されていません。'}</p>
               {grammar?.analysis.referenceTranslation && (
                 <p className="empty-note translation-source">{translationSourceLabel(grammar.meta, model)}</p>
               )}
@@ -486,9 +513,9 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
           )}
         </details>
       </section>
+  )
 
-      {grammar && (
-      <>
+  const metaDetails = grammar && (
       <details className="meta-details">
         <summary>解析メタ情報（デバッグ用）</summary>
         <dl>
@@ -508,8 +535,51 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
           )}
         </dl>
       </details>
-      </>
+  )
+
+  // Text mode's workspace, three columns that scroll independently (App.css): the sentence as a
+  // whole (the sentence with the Tree highlight, its skeleton, the reader's own interpretation, then
+  // the reference translation) | the Structure Tree with its reading note | its words and phrases
+  // (the vocabulary following the Tree, expressions). The same blocks as the single column.
+  if (arrangement === 'columns') {
+    return (
+      <div className="analysis-result is-columns">
+        <div className="analysis-column analysis-overview">
+          {syntaxSettled && sourceReference}
+          {skeletonSection}
+          {noteSection}
+          {translationSection}
+          {metaDetails}
+        </div>
+        <div className="analysis-column analysis-structure">
+          {syntaxSettled ? (
+            <section className="structure-section">{structureBody}</section>
+          ) : (
+            <p className="empty-note" role="status">構文を解析中…</p>
+          )}
+        </div>
+        <div className="analysis-column analysis-aside">
+          {syntaxSettled && <section className="vocabulary-section">{vocabularyBlock}</section>}
+          {expressionSection}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="analysis-result">
+      {skeletonSection}
+      {syntaxSettled && (
+        <section className="structure-section">
+          {sourceReference}
+          {structureBody}
+          {vocabularyBlock}
+        </section>
       )}
+      {expressionSection}
+      {noteSection}
+      {translationSection}
+      {metaDetails}
     </div>
   )
 }

@@ -1,5 +1,7 @@
-import sampleDataset from '../data/sampleSentences.json'
+import { useState } from 'react'
+import { SAMPLE_SENTENCES } from '../domain/sampleSentences'
 import { MathPreview } from '../../math/MathPreview'
+import { MathText } from '../../math/MathText'
 
 // Phase 2C: 'parsing' = the syntax track is pending (the only phase that blocks the button);
 // the LLM phases are kept for older callers but App.tsx no longer reports them here -- LLM
@@ -30,9 +32,19 @@ interface SentenceInputPanelProps {
    * mode's "骨格を見る") -- every other phase label stays shared, since those describe the
    * same underlying pipeline step regardless of input source. */
   idleLabel?: string
+  /** Visible rows of the editor (PDF mode keeps it short: the selection is usually one sentence). */
+  rows?: number
+  /** A short note shown under the controls (e.g. Text mode's one-sentence scope). */
+  hint?: string
+  /** True while the editor text is the sentence of the shown analysis: the editor then folds to a
+   * one-line summary (the analysis repeats the sentence in full) until "編集" is pressed. The
+   * textarea stays mounted, only hidden. */
+  analyzed?: boolean
+  /** Whether the folded editor repeats the sentence on one line. Text mode's workspace shows the
+   * analyzed sentence in full right below it, so there it folds to the label row only. */
+  foldedSummary?: boolean
 }
 
-const SAMPLE_SENTENCES = sampleDataset.sentences as Array<{ id: string; text: string }>
 
 const PHASE_LABEL: Record<AnalyzePhase, string> = {
   idle: '骨格を見る',
@@ -52,22 +64,57 @@ export function SentenceInputPanel({
   canAnalyze,
   placeholder = '例: The results obtained in the previous experiment indicate that the proposed method is effective.',
   idleLabel = PHASE_LABEL.idle,
+  rows = 5,
+  hint,
+  analyzed = false,
+  foldedSummary = true,
 }: SentenceInputPanelProps) {
   const buttonLabel = phase === 'idle' ? idleLabel : PHASE_LABEL[phase]
+  // the analyzed sentence the reader chose to edit again (folding resumes on the next analysis)
+  const [editing, setEditing] = useState<string | null>(null)
+  const folded = analyzed && editing !== sentence
   return (
-    <div className="sentence-input-panel">
-      <label htmlFor="sentence-input">英文を入力（数式は $…$、独立した数式は $…$）</label>
+    <div className={`sentence-input-panel${folded ? ' is-folded' : ''}`}>
+      <div className="sentence-input-label">
+        <label htmlFor="sentence-input">{folded ? '解析中の英文' : '英文'}</label>
+        {folded ? (
+          <button type="button" className="is-quiet sentence-edit-button" onClick={() => setEditing(sentence)}>
+            編集
+          </button>
+        ) : (
+          <span className="sentence-input-syntax">数式は $…$、独立した数式は $$…$$</span>
+        )}
+      </div>
+      {/* formulas rendered like everywhere else in the analysis: no raw LaTeX in the summary */}
+      {folded && foldedSummary && <p className="sentence-input-summary"><MathText text={sentence} inlineDisplay /></p>}
       <textarea
         id="sentence-input"
-        rows={5}
+        rows={rows}
+        spellCheck={false}
+        hidden={folded}
         value={sentence}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
       />
       {/* Phase 6.2: English + LaTeX in one editor; the rendered, read-only preview right below */}
-      <MathPreview text={sentence} />
+      {!folded && <MathPreview text={sentence} />}
       <div className="sentence-input-controls">
+        <button
+          type="button"
+          className="is-primary"
+          onClick={() => {
+            setEditing(null)
+            onAnalyze()
+          }}
+          disabled={!canAnalyze || phase !== 'idle'}
+        >
+          {buttonLabel}
+        </button>
+        <button type="button" className="is-quiet" onClick={onClear} disabled={phase !== 'idle'}>
+          クリア
+        </button>
         <select
+          className="sample-select"
           aria-label="評価文から選択"
           value=""
           onChange={(e) => {
@@ -82,13 +129,8 @@ export function SentenceInputPanel({
             </option>
           ))}
         </select>
-        <button type="button" onClick={onAnalyze} disabled={!canAnalyze || phase !== 'idle'}>
-          {buttonLabel}
-        </button>
-        <button type="button" onClick={onClear} disabled={phase !== 'idle'}>
-          クリア
-        </button>
       </div>
+      {hint && <p className="sentence-input-hint">{hint}</p>}
     </div>
   )
 }

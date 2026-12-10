@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<!--
+  Fictional demonstration paper for Paper Grammar Tutor screenshots (README, docs).
+  Everything in it (title, authors, affiliations, text, equations, figure, table, data and
+  references) was written for this project. It describes no real study and reuses no real
+  paper, publisher or journal design.
+
+  Regenerate demo-paper.pdf from this file with Chrome or Edge (A4, no header or footer):
+    "C:/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --no-pdf-header-footer
+      --print-to-pdf=docs/demo/demo-paper.pdf docs/demo/demo-paper.html
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spectral-Temporal Attention for Gap Filling in Cloud-Contaminated Multispectral Time Series (fictional demonstration paper)</title>
+<meta name="author" content="Paper Grammar Tutor demonstration (fictional authors)">
+<style>
+  @page { size: A4; margin: 17mm 16mm 18mm; }
+  * { box-sizing: border-box; }
+  html { font-family: "Times New Roman", Times, serif; font-size: 9.6pt; line-height: 1.3; color: #111; }
+  body { margin: 0; }
+  .demo-banner {
+    border: 0.8pt solid #444; padding: 4pt 7pt; margin-bottom: 10pt;
+    font-family: Arial, Helvetica, sans-serif; font-size: 7.6pt; line-height: 1.35; color: #222;
+  }
+  .demo-banner strong { letter-spacing: .04em; }
+  h1 { font-size: 16.5pt; line-height: 1.2; font-weight: normal; text-align: center; margin: 0 0 8pt; }
+  .authors { text-align: center; font-size: 10.5pt; margin-bottom: 2pt; }
+  .affil { text-align: center; font-size: 8.4pt; font-style: italic; margin-bottom: 10pt; }
+  .abstract { margin: 0 6mm 12pt; font-size: 9pt; text-align: justify; hyphens: auto; }
+  .abstract b { font-style: italic; }
+  .keywords { margin: -6pt 6mm 12pt; font-size: 8.6pt; }
+  .cols { column-count: 2; column-gap: 6.5mm; text-align: justify; hyphens: auto; }
+  h2 { font-size: 10pt; font-variant: small-caps; text-align: center; margin: 9pt 0 4pt; font-weight: normal; letter-spacing: .03em; break-after: avoid; }
+  h3 { font-size: 9.6pt; font-style: italic; font-weight: normal; margin: 6pt 0 2pt; break-after: avoid; }
+  p { margin: 0; text-indent: 1em; }
+  h2 + p, h3 + p, .eq + p.noindent { text-indent: 0; }
+  p.noindent { text-indent: 0; }
+  i.v { font-style: italic; }
+  .eq { display: flex; align-items: center; justify-content: center; margin: 6pt 0; position: relative; break-inside: avoid; }
+  .eq .num { position: absolute; right: 0; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2pt; }
+  .frac > span:first-child { border-bottom: 0.6pt solid #111; padding: 0 2pt 1pt; }
+  .frac > span:last-child { padding: 1pt 2pt 0; }
+  .sum { font-size: 15pt; line-height: 1; margin: 0 1pt; }
+  figure { margin: 8pt 0; break-inside: avoid; }
+  figcaption { font-size: 8.3pt; text-align: justify; margin-top: 3pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.4pt; margin-top: 3pt; }
+  th, td { padding: 1.5pt 3pt; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead tr { border-top: 0.8pt solid #111; border-bottom: 0.5pt solid #111; }
+  tbody tr:last-child { border-bottom: 0.8pt solid #111; }
+  .refs { font-size: 8.2pt; }
+  .refs p { text-indent: -1.6em; padding-left: 1.6em; margin-bottom: 2pt; }
+  .footer {
+    position: fixed; bottom: -11mm; left: 0; right: 0; text-align: center;
+    font-family: Arial, Helvetica, sans-serif; font-size: 7pt; color: #555;
+  }
+</style>
+</head>
+<body>
+
+<div class="footer">Fictional demonstration paper created for Paper Grammar Tutor. Not a real publication: authors, institutions, data, results and references are invented.</div>
+
+<div class="demo-banner">
+  <strong>DEMONSTRATION DOCUMENT.</strong> This is a fictional scientific paper written only to demonstrate
+  Paper Grammar Tutor. The authors, affiliations, data, results and references are invented, and the text
+  does not report real research. It is not affiliated with any publisher or journal.
+</div>
+
+<h1>Spectral&ndash;Temporal Attention for Gap Filling in<br>Cloud-Contaminated Multispectral Time Series</h1>
+<div class="authors">Rena Ouchiyama<sup>1</sup>, Elias Marwood<sup>2</sup>, and Sora Fennick<sup>1</sup></div>
+<div class="affil"><sup>1</sup>Demonstration Laboratory of Earth Observation (fictional institution)<br>
+<sup>2</sup>Sample Institute for Environmental Data (fictional institution)</div>
+
+<div class="abstract">
+  <b>Abstract</b>&mdash;Optical satellite time series are frequently interrupted by clouds and their shadows,
+  which leave gaps that hinder the monitoring of crops, forests and wetlands. In this paper, we propose a
+  lightweight gap-filling model that estimates missing surface reflectance by weighting the clear observations
+  available at neighbouring dates and in correlated spectral bands. The weights are computed by an attention
+  mechanism whose scores depend on both the temporal distance and the spectral similarity between observations.
+  Experiments on a synthetic benchmark of 1,200 agricultural parcels show that the proposed model reduces the
+  reconstruction error by 18% compared with linear temporal interpolation, while keeping the inference time
+  below 2 ms per pixel on a single processor core.
+</div>
+<div class="keywords"><i>Index Terms</i>&mdash;Cloud removal, gap filling, attention, multispectral imagery, time series.</div>
+
+<div class="cols">
+
+<h2>I. Introduction</h2>
+<p>Dense time series of optical satellite images make it possible to follow the growth of vegetation
+throughout a season, but they are rarely complete. Clouds, haze and cloud shadows mask a large fraction of
+the acquisitions in humid regions, and the remaining clear observations are irregularly spaced in time.
+Downstream tasks such as crop classification and phenology estimation therefore depend on a reliable
+reconstruction of the missing values.</p>
+<p>Because clouds rarely cover the same location on consecutive acquisitions, a model that attends to
+neighbouring dates and spectral bands can recover surface reflectance that remains consistent with the
+seasonal behaviour of the vegetation. Existing approaches, however, either interpolate each band
+independently or rely on large networks that are difficult to deploy on the modest hardware that is often
+available to regional agencies.</p>
+<p>In this work, we address both limitations with a compact attention model that operates on individual
+pixels. The main contributions of this paper are as follows: (1) a scoring function that combines temporal
+proximity with spectral similarity; (2) a training strategy in which artificial gaps are inserted into
+clear sequences, so that no manually labelled data are required; and (3) an evaluation showing that the
+model is accurate enough for parcel-level monitoring while remaining computationally inexpensive.</p>
+
+<h2>II. Related Work</h2>
+<p>Classical gap-filling methods fit a smooth function, such as a harmonic series or a spline, to the
+clear observations of each pixel [1]. These methods are fast and transparent, but they tend to flatten
+short events such as harvests or floods. Learning-based methods, on the other hand, can capture such events
+when sufficient training data are available [2], [3]. Our model lies between these two families: it learns
+only a small number of parameters, which makes its behaviour easier to interpret than that of a deep
+recurrent network.</p>
+
+<h2>III. Proposed Method</h2>
+<h3>A. Problem Formulation</h3>
+<p>Let <i class="v">x</i><sub><i class="v">t</i>,<i class="v">b</i></sub> denote the reflectance of a pixel at
+date <i class="v">t</i> in band <i class="v">b</i>, and let <i class="v">m</i><sub><i class="v">t</i></sub>
+&isin; {0, 1} be a cloud mask that equals 1 when the observation is clear. For every masked observation, the
+model estimates the missing value as a weighted sum of the clear observations:</p>
+<div class="eq">
+  <span><i class="v">x&#770;</i><sub><i class="v">t</i>,<i class="v">b</i></sub> =&nbsp;</span>
+  <span class="sum">&sum;</span><sub style="align-self:flex-end"><i class="v">t</i>&prime;,<i class="v">b</i>&prime;</sub>
+  <span>&nbsp;&alpha;<sub><i class="v">t</i>&prime;<i class="v">b</i>&prime;</sub>
+  <i class="v">m</i><sub><i class="v">t</i>&prime;</sub>
+  <i class="v">x</i><sub><i class="v">t</i>&prime;,<i class="v">b</i>&prime;</sub>,</span>
+  <span class="num">(1)</span>
+</div>
+<p class="noindent">where the weights &alpha; are normalized so that they sum to one over the clear observations.</p>
+
+<h3>B. Spectral&ndash;Temporal Scores</h3>
+<p>The weight assigned to each observation is obtained with a softmax over scores that decrease with the
+temporal distance and increase with the spectral similarity:</p>
+<div class="eq">
+  <span>&alpha;<sub><i class="v">t</i>&prime;<i class="v">b</i>&prime;</sub> =</span>
+  <span class="frac"><span>exp(<i class="v">s</i><sub><i class="v">t</i>&prime;<i class="v">b</i>&prime;</sub>)</span>
+  <span>&sum; exp(<i class="v">s</i><sub><i class="v">u</i><i class="v">c</i></sub>)</span></span>,
+  <span class="num">(2)</span>
+</div>
+<div class="eq">
+  <span><i class="v">s</i><sub><i class="v">t</i>&prime;<i class="v">b</i>&prime;</sub> =
+  &minus;&lambda;|<i class="v">t</i> &minus; <i class="v">t</i>&prime;| + &gamma; &rho;<sub><i class="v">b</i><i class="v">b</i>&prime;</sub>,</span>
+  <span class="num">(3)</span>
+</div>
+<p class="noindent">where &rho;<sub><i class="v">bb</i>&prime;</sub> is the correlation between bands <i class="v">b</i>
+and <i class="v">b</i>&prime; estimated from clear data, and &lambda; and &gamma; are learned
+parameters. A large value of &lambda; favours observations that are close in time, whereas a large value of
+&gamma; allows the model to borrow information from bands that respond similarly to the vegetation.</p>
+<p>During training, we randomly remove up to 40% of the clear observations from each sequence and minimize
+the mean absolute error between the removed values and their reconstructions. Since the parameters are
+shared by all pixels, the model can be trained on a few thousand sequences in less than a minute.</p>
+
+<h2>IV. Experiments</h2>
+<h3>A. Synthetic Benchmark</h3>
+<p>To evaluate the method under controlled conditions, we generated a synthetic benchmark of 1,200
+agricultural parcels with six spectral bands and 48 acquisition dates. Cloud masks were simulated with
+patches whose size and duration follow the statistics of a humid temperate climate. All numbers reported
+in this section were produced for this demonstration and do not describe real measurements.</p>
+
+<figure>
+  <svg viewBox="0 0 300 150" width="100%" role="img" aria-label="Reconstruction error versus gap ratio for three methods">
+    <g font-family="Times New Roman, serif" font-size="8.5" fill="#111">
+      <line x1="38" y1="12" x2="38" y2="122" stroke="#111" stroke-width=".7"/>
+      <line x1="38" y1="122" x2="292" y2="122" stroke="#111" stroke-width=".7"/>
+      <g stroke="#bbb" stroke-width=".4" stroke-dasharray="2 2">
+        <line x1="38" y1="94.5" x2="292" y2="94.5"/><line x1="38" y1="67" x2="292" y2="67"/>
+        <line x1="38" y1="39.5" x2="292" y2="39.5"/><line x1="38" y1="12" x2="292" y2="12"/>
+      </g>
+      <text x="33" y="125" text-anchor="end">0</text><text x="33" y="97.5" text-anchor="end">0.01</text>
+      <text x="33" y="70" text-anchor="end">0.02</text><text x="33" y="42.5" text-anchor="end">0.03</text>
+      <text x="33" y="15" text-anchor="end">0.04</text>
+      <text x="38" y="133" text-anchor="middle">0</text><text x="101.5" y="133" text-anchor="middle">10</text>
+      <text x="165" y="133" text-anchor="middle">20</text><text x="228.5" y="133" text-anchor="middle">30</text>
+      <text x="292" y="133" text-anchor="middle">40</text>
+      <text x="165" y="146" text-anchor="middle">Gap ratio (%)</text>
+      <text x="9" y="67" text-anchor="middle" transform="rotate(-90 9 67)">MAE</text>
+      <polyline fill="none" stroke="#111" stroke-width="1" stroke-dasharray="4 2" points="38,108 101.5,96 165,81 228.5,62 292,40"/>
+      <polyline fill="none" stroke="#666" stroke-width="1" stroke-dasharray="1.5 1.5" points="38,110 101.5,100 165,88 228.5,73 292,55"/>
+      <polyline fill="none" stroke="#111" stroke-width="1.4" points="38,112 101.5,104 165,95 228.5,84 292,70"/>
+      <g transform="translate(50 18)">
+        <line x1="0" y1="0" x2="16" y2="0" stroke="#111" stroke-width="1" stroke-dasharray="4 2"/><text x="20" y="3">Linear interpolation</text>
+        <line x1="0" y1="11" x2="16" y2="11" stroke="#666" stroke-width="1" stroke-dasharray="1.5 1.5"/><text x="20" y="14">Harmonic fit</text>
+        <line x1="0" y1="22" x2="16" y2="22" stroke="#111" stroke-width="1.4"/><text x="20" y="25">Proposed</text>
+      </g>
+    </g>
+  </svg>
+  <figcaption>Fig. 1. Mean absolute error (MAE) of the reconstructed reflectance as a function of the
+  proportion of artificially removed observations (synthetic data created for this demonstration).</figcaption>
+</figure>
+
+<h3>B. Results</h3>
+<p>Table I summarizes the reconstruction errors on the test parcels. The proposed model achieves the lowest
+error in every band, and the improvement is largest in the red-edge bands, where the spectral term of
+the score allows the model to exploit the strong correlation with the near-infrared band. As shown in
+Fig. 1, the advantage over linear interpolation grows as the proportion of missing observations increases,
+which suggests that the spectral information becomes more valuable when long temporal gaps occur.</p>
+
+<figure>
+  <figcaption style="text-align:center; margin: 0 0 2pt">TABLE I<br>Mean Absolute Error per Band (&times;10<sup>&minus;3</sup>, Synthetic Data)</figcaption>
+  <table>
+    <thead><tr><th>Method</th><th>Blue</th><th>Green</th><th>Red</th><th>Red edge</th><th>NIR</th></tr></thead>
+    <tbody>
+      <tr><td>Linear interpolation</td><td>9.8</td><td>11.2</td><td>13.5</td><td>17.9</td><td>21.4</td></tr>
+      <tr><td>Harmonic fit</td><td>9.1</td><td>10.6</td><td>12.8</td><td>16.2</td><td>19.7</td></tr>
+      <tr><td>Proposed</td><td>8.6</td><td>9.7</td><td>11.4</td><td>13.1</td><td>17.5</td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<p>We also examined the learned parameters. The ratio &gamma;/&lambda; converged to similar values in
+repeated runs, indicating that the balance between temporal and spectral information is a stable property
+of the data rather than an artefact of initialization. Nevertheless, the model may still produce biased
+estimates when a gap coincides with an abrupt change, such as a harvest, that is not observed in any
+neighbouring date.</p>
+
+<h2>V. Conclusion</h2>
+<p>We have presented a compact attention model for filling cloud-induced gaps in multispectral time
+series. By combining temporal proximity with spectral similarity, the model reconstructs missing
+reflectance more accurately than conventional interpolation, and it does so with only a handful of
+parameters. Future work will extend the scoring function to include spatial neighbours and will assess the
+method on real acquisitions.</p>
+
+<h2>References</h2>
+<div class="refs">
+  <p>[1] A. Placeholder and B. Example, &ldquo;Smoothing functions for irregular vegetation time series
+  (fictional reference),&rdquo; <i>Demonstration Notes on Remote Sensing</i>, vol. 0, pp. 1&ndash;8, 2026.</p>
+  <p>[2] C. Sample, &ldquo;A recurrent model for cloud gap reconstruction (fictional reference),&rdquo;
+  <i>Demonstration Notes on Remote Sensing</i>, vol. 0, pp. 9&ndash;16, 2026.</p>
+  <p>[3] D. Instance and E. Mock, &ldquo;Learning seasonal patterns from incomplete observations (fictional
+  reference),&rdquo; <i>Demonstration Notes on Remote Sensing</i>, vol. 0, pp. 17&ndash;24, 2026.</p>
+</div>
+
+</div>
+</body>
+</html>

@@ -119,9 +119,12 @@ export function OcrFallbackPanel({
 
   return (
     <div className="ocr-fallback-panel">
-      <button type="button" className="ocr-request-button" onClick={onRequestPaddleOcr} disabled={paddleBusy}>
-        {paddleButtonLabel}
-      </button>
+      <div className="ocr-request-row">
+        <span className="ocr-request-hint">取り出した文字が崩れている・欠けているときは</span>
+        <button type="button" className="ocr-request-button" onClick={onRequestPaddleOcr} disabled={paddleBusy}>
+          {paddleButtonLabel}
+        </button>
+      </div>
 
       {candidateCount > 0 && (
         <details

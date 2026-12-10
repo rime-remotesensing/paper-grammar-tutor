@@ -1,126 +1,653 @@
-/* Prototype 2.6G2.7C part D: the outer workspace uses nearly the entire viewport at ordinary
-   desktop widths -- distinct from any inner PROSE column, which keeps its own readable
-   line-length constraint separately (see .source-reference-text / .ocr-candidate-text below).
-   `max-width` here is only an extremely high safety cap for ultra-wide monitors, never a
-   target width in itself -- at a normal 1500-1900px viewport this never engages, so the shell
-   is effectively `100% - (2 * padding)`, no vw-based math (and its scrollbar-inclusion
-   pitfalls) required. */
+/* Paper Grammar Tutor -- layout and components.
+
+   The workspace is locked to the viewport: a slim top bar, then the PDF and the analysis as two
+   panes that scroll independently (side-by-side layout), so reading the analysis never scrolls the
+   paper away. Text mode is its own three-column workspace (sentence and skeleton | Structure Tree |
+   vocabulary, expressions, translation). Stacked layout scrolls as one column. Tokens: index.css. */
+
+/* ---- App shell ------------------------------------------------------------------------- */
+
 .app-shell {
-  max-width: 2600px;
-  margin: 0 auto;
-  padding: 0.6rem 1rem;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  background: var(--bg-app);
 }
 
-/* Prototype 2.6G2.7C part C: a two-zone compact header -- identity (title + subtitle) and
-   settings (Ollama URL/connection/model) sit side by side on a wide screen instead of each
-   occupying their own full-width row, and wrap naturally on a narrow one (no forced single
-   row beyond viewport width -- C2). Reduced padding/gaps throughout (C3) claw back the header
-   height the user reported as excessive vertical dead space. */
 .app-header {
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.3rem 1.5rem;
-  padding-bottom: 0.5rem;
+  gap: 0.875rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 1.25rem;
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
-}
-
-.app-header-identity {
-  display: flex;
-  align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.15rem 0.6rem;
-  min-width: 0;
 }
 
-.app-header-identity h1 {
-  margin: 0;
-  font-size: 1.15rem;
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5625rem;
+  margin-right: 0.75rem;
+  color: var(--text);
+}
+
+.app-brand-mark {
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--accent);
+}
+
+.app-brand h1 {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
-.subtitle {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--fs-control);
+.app-header-spacer {
+  flex: 1;
 }
 
-.app-header-settings {
-  display: flex;
-  flex-wrap: wrap;
+.button-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+
+.floating-button.is-active {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Segmented controls (input mode, layout) */
+.input-mode-selector,
+.layout-mode-selector {
+  display: inline-flex;
   align-items: center;
-  gap: 0.3rem 1.25rem;
-  min-width: 0;
-}
-
-.settings-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.settings-row input {
-  min-width: 200px;
-  padding: 0.25rem 0.5rem;
+  gap: 2px;
+  padding: 3px;
   border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--bg);
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+
+.layout-mode-label {
+  padding: 0 0.5rem 0 0.625rem;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+.input-mode-button,
+.layout-mode-button {
+  min-height: var(--control-h-sm);
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-base);
+}
+
+.layout-mode-button {
+  padding: 0 0.6875rem;
+  font-size: var(--fs-md);
+}
+
+.input-mode-button:hover:not(:disabled),
+.layout-mode-button:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: transparent;
   color: var(--text);
+}
+
+.input-mode-button.is-selected,
+.layout-mode-button.is-selected {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(20, 24, 30, 0.08);
+}
+
+/* Connection / model menu */
+.connection-menu {
+  position: relative;
+}
+
+.connection-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5625rem;
+  min-height: var(--control-h);
+  max-width: 20rem;
+  padding: 0 0.8125rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--fs-md);
+  color: var(--text-2);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.connection-chip::-webkit-details-marker {
+  display: none;
+}
+
+.connection-chip:hover,
+.connection-menu[open] > .connection-chip {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.connection-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip-caret {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+  color: var(--text-3);
+}
+
+.status-dot {
+  display: inline-block;
+  flex: none;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.is-ok > .status-dot {
+  background: var(--success);
+}
+
+.is-checking > .status-dot,
+.is-warning > .status-dot {
+  background: var(--pending);
+}
+
+.is-error > .status-dot {
+  background: var(--danger);
+}
+
+.connection-chip.is-error {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.connection-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  width: 27rem;
+  max-width: calc(100vw - 1.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1.125rem 1.25rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-md);
+}
+
+.connection-panel-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--fs-md);
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.settings-field label,
+.model-selector label {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.settings-inline {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.settings-inline input {
+  flex: 1;
+  min-width: 0;
 }
 
 .connection-status {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: var(--fs-control);
-  color: var(--text-muted);
+  gap: 0.5rem;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
 }
 
-.status-dot {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  display: inline-block;
+.connection-status-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.connection-status button,
+.model-selector button {
+  min-height: var(--control-h-sm);
+  font-size: var(--fs-sm);
 }
 
 .model-selector {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.375rem 0.5rem;
   align-items: center;
-  gap: 0.4rem;
-  font-size: var(--fs-control);
+}
+
+.model-selector label {
+  grid-column: 1 / -1;
 }
 
 .model-selector select {
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.settings-note {
+  margin: 0;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+.model-advisory {
+  margin: 0;
+  padding: 0.5rem 0.625rem;
+  border-left: 3px solid var(--warning-line);
   border-radius: 4px;
-  background: var(--bg);
+  background: var(--warning-bg);
+  font-size: var(--fs-sm);
   color: var(--text);
-  min-width: 180px;
 }
 
-.app-main {
+/* ---- Workspace ------------------------------------------------------------------------- */
+
+/* Prototype 2.6G2.7A item 8/9/16 -- `.app-main-pdf` always carries exactly one of
+   `.layout-side-by-side` / `.layout-stacked` (resolved from the viewport in JS, see
+   useWorkspaceLayout.ts), so a manual layout choice can override the automatic one. */
+.app-main-pdf {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
 }
 
-@media (min-width: 900px) {
-  .app-main {
-    grid-template-columns: 1fr 1.4fr;
-    align-items: start;
+.app-main-pdf.layout-side-by-side {
+  grid-template-columns: minmax(0, 1.6fr) minmax(460px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.app-main-pdf.layout-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  overflow-y: auto;
+}
+
+/* Floating Analysis: the analysis lives in its own window; the PDF takes the whole width. */
+.app-main-pdf.floating-mode {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Text mode's PDF pane stays mounted but `hidden`; the analysis takes the whole window (below). */
+.app-main-pdf.text-only-mode {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.app-main-pdf.layout-stacked {
+  grid-template-rows: auto;
+}
+
+.pdf-pane {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pdf-pane[hidden] {
+  display: none;
+}
+
+.layout-side-by-side .pdf-pane {
+  border-right: 1px solid var(--border);
+}
+
+.side-pane {
+  --pane-pad: 1.5rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  container-type: inline-size;
+}
+
+.layout-side-by-side:not(.floating-mode):not(.text-only-mode) .side-pane {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.layout-stacked .side-pane {
+  border-top: 1px solid var(--border);
+}
+
+/* one scrolling column: the pane takes its content's height (never clamped to the grid row) */
+.layout-stacked .side-pane {
+  align-self: start;
+}
+
+/* ---- Text mode workspace ----------------------------------------------------------------
+   Three columns, each scrolling on its own: the sentence (editor, then the analyzed sentence with
+   the Tree highlight) and its skeleton | the Structure Tree and its reading note | the reference
+   material (vocabulary following the Tree, expressions, memo, translation). The result wrappers
+   are display: contents so the input and the result columns share one grid. */
+.side-pane.text-workspace {
+  --pane-pad: 1.75rem;
+  display: grid;
+  grid-template-columns: minmax(21rem, 0.95fr) minmax(0, 1.6fr) minmax(22rem, 1.05fr);
+  grid-template-rows: fit-content(75%) minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.text-workspace > .result-pane,
+.text-workspace .analysis-result.is-columns {
+  display: contents;
+}
+
+.text-workspace > .input-pane {
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.25rem var(--pane-pad) 1.125rem;
+  border-bottom: 0;
+  border-right: 1px solid var(--border);
+}
+
+/* before the first analysis the editor has the whole column */
+.text-workspace:not(:has(.analysis-overview)) > .input-pane {
+  grid-row: 1 / -1;
+}
+
+.text-workspace .analysis-column,
+.text-workspace .text-empty-main,
+.text-workspace .text-empty-aside,
+.text-workspace .result-pending {
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 0 var(--pane-pad) 2.5rem;
+}
+
+.text-workspace .analysis-overview {
+  grid-column: 1;
+  grid-row: 2;
+  border-right: 1px solid var(--border);
+  background: var(--surface-2);
+  padding-top: 0.25rem;
+}
+
+.text-workspace .analysis-structure,
+.text-workspace .text-empty-main,
+.text-workspace .result-pending {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  padding-top: 1.25rem;
+}
+
+.text-workspace .analysis-aside,
+.text-workspace .text-empty-aside {
+  grid-column: 3;
+  grid-row: 1 / -1;
+  border-left: 1px solid var(--border);
+  background: var(--surface-2);
+  padding-top: 1.25rem;
+}
+
+.text-workspace .result-pending {
+  grid-column: 2 / -1;
+}
+
+/* the analyzed sentence heads the first column: the folded editor is just its label and 編集 */
+.text-workspace .sentence-input-panel.is-folded .sentence-input-controls,
+.text-workspace .sentence-input-panel.is-folded + .sentence-input-hint,
+.text-workspace .sentence-input-panel.is-folded .sentence-input-hint {
+  display: none;
+}
+
+.text-workspace .analysis-overview .source-reference {
+  position: static;
+  margin: 0;
+  padding: 0 0 1rem;
+  background: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.text-workspace .analysis-overview .source-reference h2 {
+  display: none;
+}
+
+.text-workspace .analysis-overview .source-reference-text {
+  max-height: 45vh;
+  font-size: var(--fs-source);
+  line-height: 1.7;
+}
+
+.text-workspace .analysis-structure .structure-heading {
+  margin-top: 0 !important;
+}
+
+.text-workspace .analysis-aside > section:first-child,
+.text-workspace .analysis-aside .contextual-vocabulary {
+  padding-top: 0;
+  margin-top: 0;
+}
+
+/* a sticky element keeps clear of its scroller's padding: the Tree column ends flush, so the
+   reading note sits on the column's bottom edge; the room after the Tree is the section's */
+.text-workspace .analysis-structure {
+  padding-bottom: 0;
+}
+
+.text-workspace .analysis-structure > .structure-section {
+  padding-bottom: 2rem;
+}
+
+.text-workspace .analysis-structure .tree-reading-context {
+  margin-top: 1.25rem;
+}
+
+/* each column sizes its own lists (vocabulary in two columns only when its column is wide) */
+.text-workspace .analysis-column {
+  container-type: inline-size;
+}
+
+.text-workspace .analysis-overview > .translation-section {
+  padding-top: 1.25rem;
+}
+
+.text-workspace .analysis-overview .translation-details {
+  border-top: 0;
+}
+
+/* examples before the first analysis: the bundled sentences, one click fills the editor */
+.sample-list-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 2.25rem 0 0.5rem;
+  font-size: var(--fs-md);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+
+.sample-list-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.sample-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2 26rem;
+  column-gap: 2rem;
+}
+
+.sample-list li {
+  break-inside: avoid;
+}
+
+.sample-list-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: calc(100% + 1.25rem);
+  min-height: 0;
+  padding: 0.5rem 0.625rem;
+  margin: 0 -0.625rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  white-space: normal;
+}
+
+.sample-list-item:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.sample-list-text {
+  font-family: var(--font-read);
+  font-size: var(--fs-read);
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.sample-list-id {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.text-workspace .math-preview {
+  max-height: 22rem;
+}
+
+.text-empty-main {
+  padding-top: 1.25rem;
+}
+
+.text-empty-main .result-empty-title {
+  margin: 0.25rem 0 0.875rem;
+  font-size: var(--fs-prose);
+  font-weight: 600;
+}
+
+.text-empty-main .result-empty-steps {
+  font-size: var(--fs-base);
+  color: var(--text-2);
+}
+
+.text-empty-aside-title {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-md);
+  font-weight: 650;
+  color: var(--text-2);
+}
+
+/* narrower windows: the same blocks as one comfortable scrolling column */
+@media (max-width: 1199px) {
+  .app-main-pdf.text-only-mode {
+    overflow-y: auto;
+    grid-template-rows: auto;
+  }
+
+  .side-pane.text-workspace {
+    display: block;
+    width: 100%;
+    max-width: 60rem;
+    margin: 0 auto;
+    overflow: visible;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+
+  .text-workspace > .result-pane,
+  .text-workspace .analysis-result.is-columns {
+    display: block;
+  }
+
+  .text-workspace > .input-pane {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .text-workspace .analysis-column,
+  .text-workspace .text-empty-main,
+  .text-workspace .text-empty-aside,
+  .text-workspace .result-pending {
+    overflow: visible;
+    border: 0;
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .text-workspace .analysis-aside,
+  .text-workspace .text-empty-aside {
+    border-top: 1px solid var(--border);
   }
 }
+
+/* ---- Input ----------------------------------------------------------------------------- */
 
 .input-pane {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  padding: 1.125rem var(--pane-pad) 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.pdf-source-note {
+  margin: 0 0 -0.25rem;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 
 .sentence-input-panel {
@@ -129,310 +656,547 @@
   gap: 0.5rem;
 }
 
+.sentence-input-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sentence-input-label label {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.sentence-input-syntax {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
 .sentence-input-panel textarea {
   width: 100%;
-  padding: 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text);
+  padding: 0.625rem 0.8125rem;
+  font-family: var(--font-ui);
+  font-size: var(--fs-prose);
+  line-height: 1.65;
   resize: vertical;
 }
 
 .sentence-input-controls {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
+  margin-top: 0.25rem;
 }
 
-.sentence-input-controls select {
-  flex: 1;
-  min-width: 200px;
-  padding: 0.4rem;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--bg);
-  color: var(--text);
+.sentence-input-controls .is-primary {
+  min-width: 8.5rem;
+  min-height: 2.5rem;
+  font-size: var(--fs-base);
 }
 
-.sentence-input-controls button {
-  padding: 0.4rem 1rem;
-  border-radius: 4px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: #fff;
+.sample-select {
+  flex: 0 1 14rem;
+  min-width: 9rem;
+  margin-left: auto;
+  font-size: var(--fs-sm) !important;
+  color: var(--text-2) !important;
 }
 
-.sentence-input-controls button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.sentence-input-panel textarea[hidden] {
+  display: none;
 }
 
-.result-pane {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 1rem;
-  background: var(--bg-subtle);
+.sentence-input-summary {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-read);
+  font-size: var(--fs-read);
+  color: var(--text-2);
 }
 
-.analysis-result section {
-  margin-bottom: 1.1rem;
-}
-
-.reveal-details-button {
-  padding: 0.4rem 1rem;
-  border-radius: 4px;
-  border: 1px solid var(--accent);
-  background: var(--bg);
+.sentence-edit-button {
+  min-height: 1.875rem;
+  padding: 0 0.625rem;
+  font-size: var(--fs-md);
   color: var(--accent);
-  margin-bottom: 1.1rem;
-  cursor: pointer;
 }
 
-/* Pure display aid marking where the baseline/high-res OCR candidates differ
-   (Prototype 1.5I) — never changes either candidate's underlying text. */
-.ocr-diff-mark {
-  background: #fff2a8;
-  color: inherit;
-  border-radius: 2px;
-  padding: 0 1px;
-}
-
-.analysis-result dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.15rem 0.75rem;
+.sentence-input-hint {
   margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-3);
 }
 
-.analysis-result dt {
-  color: var(--text-muted);
-  font-size: var(--fs-label);
-}
-
-.analysis-result dd {
-  margin: 0;
-}
-
-.analysis-result textarea {
-  width: 100%;
-  padding: 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text);
-  resize: vertical;
-}
-
-.card-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* Re-read of a garbled selection (never auto-runs; candidates are adopted explicitly) */
+.ocr-fallback-panel {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.card-list li {
+.ocr-request-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ocr-request-hint {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+.ocr-request-button {
+  min-height: var(--control-h-sm);
+  font-size: var(--fs-sm);
+}
+
+.ocr-candidate-panel > summary {
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  margin-bottom: 0.375rem;
+}
+
+.ocr-candidate-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.ocr-candidate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 0.875rem;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0.5rem 0.7rem;
-  background: var(--bg);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
-.card-list p {
-  margin: 0.15rem 0;
+.ocr-candidate + .ocr-candidate {
+  margin-top: 0.375rem;
 }
 
-.card-title {
+.ocr-candidate-label {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.ocr-candidate-text {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: var(--font-read);
+  font-size: var(--fs-read);
+  line-height: 1.6;
+}
+
+.ocr-highres-loading {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+/* Pure display aid marking where two read candidates differ (Prototype 1.5I) */
+.ocr-diff-mark {
+  background: var(--highlight);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* ---- Results --------------------------------------------------------------------------- */
+
+.result-pane {
+  padding: 0.25rem var(--pane-pad) 2.5rem;
+}
+
+.result-empty {
+  padding: 1.75rem 0.25rem;
+  color: var(--text-2);
+  font-size: var(--fs-base);
+}
+
+.result-empty-title {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.result-empty-steps {
+  margin: 0 0 1.125rem;
+  padding-left: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  line-height: 1.65;
+}
+
+.result-empty-steps li::marker {
+  color: var(--accent);
   font-weight: 600;
 }
 
-/* Compact S/V/O/C/pattern display (Prototype 2.2) — a tight label/value grid rather than
-   the old long-form 縦長 list; rows for absent optional fields (IO/O/C) simply aren't
-   rendered, so this never grows taller than the sentence actually needs. */
+.result-empty-note {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.7;
+  color: var(--text-3);
+}
+
+.analysis-result > section,
+.analysis-column > section {
+  padding-top: 1.75rem;
+}
+
+/* Section headings: small, quiet labels followed by a hairline, so the content -- not the
+   chrome -- carries the visual weight. */
+.analysis-result h2,
+.tree-reading-context h3,
+.contextual-vocabulary h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.875rem;
+  font-size: var(--fs-md);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+
+.analysis-result h2::after,
+.contextual-vocabulary h3::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.empty-note {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--fs-md);
+  line-height: 1.65;
+}
+
+/* Loading lines carry a small, quiet spinner */
+.empty-note[role='status']::before {
+  content: '';
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-right: 0.5em;
+  vertical-align: -0.05em;
+  border: 1.5px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: pgt-spin 0.9s linear infinite;
+}
+
+@keyframes pgt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.analysis-warning {
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border-left: 3px solid var(--warning-line);
+  border-radius: 4px;
+  background: var(--warning-bg);
+  color: var(--text);
+  font-size: var(--fs-base);
+  line-height: 1.65;
+}
+
+.pdf-selection-warning {
+  margin: 0.625rem 1rem;
+}
+
+.retry-button {
+  margin-top: 0.625rem;
+  min-height: var(--control-h-sm);
+  font-size: var(--fs-sm);
+}
+
+/* Basic skeleton */
+.syntax-kind {
+  margin: 0 0 0.75rem;
+  font-size: var(--fs-md);
+  color: var(--text-2);
+}
+
+.syntax-kind strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.skeleton-section > .empty-note {
+  margin-bottom: 0.625rem;
+  font-size: var(--fs-md);
+}
+
+.syntax-clause-heading {
+  margin: 0.375rem 0;
+  font-size: var(--fs-md);
+  color: var(--text-3);
+}
+
 .core-compact {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.2rem 0.75rem;
-  margin: 0 0 0.6rem;
+  gap: 0.5rem 0.875rem;
+  margin: 0;
+  align-items: baseline;
 }
 
 .core-compact dt {
-  font-weight: 600;
-  color: var(--text-muted);
-  font-size: var(--fs-control);
+  justify-self: start;
+  min-width: 2rem;
+  padding: 0 0.4375rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 1.55;
+  text-align: center;
+  color: var(--text-2);
+  white-space: nowrap;
 }
 
 .core-compact dd {
   margin: 0;
+  font-family: var(--font-read);
+  font-size: var(--fs-read);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-/* Phase 5: the connector of a coordinated predicate in the Basic Skeleton ("but also"), and the
-   first part of a correlative pair before the first verb ("not only") */
 .core-connector {
-  color: var(--text-muted);
+  color: var(--text-3);
   font-style: italic;
   margin-right: 0.1em;
 }
 
 .core-subject-head {
-  color: var(--text-muted);
-  font-size: var(--fs-control);
-  font-weight: normal;
-}
-
-/* Phase 2B: input kind line, clause heading, and grammatically implied elements (no source text). */
-.syntax-kind {
-  margin: 0 0 0.4rem;
-}
-
-.syntax-clause-heading {
-  margin: 0.2rem 0;
-  font-size: var(--fs-control);
-  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 
 .core-implied-element {
-  color: var(--text-muted);
+  color: var(--text-3);
   font-style: italic;
 }
 
-/* 2D sentence structure tree (Prototype 2.2) — plain nested lists + indentation/border,
-   not canvas or a graph library, so the hierarchy stays selectable/readable text (item
-   8/9). Each nested <ul> draws one vertical guide line down its own level of nesting. */
-.structure-tree {
-  list-style: none;
-  margin: 0.5rem 0 0;
-  padding: 0;
+/* Source sentence with the highlight of the hovered / pinned Tree row. In the scrolling analysis
+   pane it stays at the top while the Tree, the reading note and the vocabulary scroll under it. */
+.source-reference {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 calc(-1 * var(--pane-pad)) 0.25rem;
+  padding: 1rem var(--pane-pad) 0.875rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
-.structure-tree ul {
-  list-style: none;
-  margin: 0.15rem 0 0.15rem 0.5rem;
-  padding: 0 0 0 0.75rem;
-  border-left: 2px solid var(--border);
+.source-reference h2 {
+  margin-bottom: 0.5rem;
 }
 
-.structure-tree li {
-  padding: 0.1rem 0;
+.source-reference-text {
+  position: relative;
+  margin: 0;
+  max-width: 75ch;
+  max-height: 11rem;
+  overflow-y: auto;
+  font-family: var(--font-read);
+  font-size: var(--fs-source);
+  line-height: 1.65;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.structure-tree-node {
-  width: auto;
+.source-active-span {
+  padding: 0.05em 0.1em;
+  border-radius: 2px;
+  background: var(--highlight);
+  box-shadow: inset 0 -2px 0 var(--highlight-line);
+  color: inherit;
+}
+
+.source-reference-note {
+  margin: 0.5rem 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.structure-section {
+  padding-top: 0 !important;
+}
+
+.structure-heading {
+  margin-top: 1.25rem !important;
+}
+
+/* 2D sentence structure tree (Prototype 2.2) -- plain nested lists, one hairline guide per level */
+.structure-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.structure-tree ul,
+.structure-tree .structure-tree {
+  margin: 0.125rem 0 0.125rem 0.6875rem;
+  padding: 0 0 0 0.875rem;
+  border-left: 1px solid var(--border-strong);
+}
+
+.structure-tree li {
+  padding: 0.125rem 0;
+  overflow-wrap: anywhere;
+}
+
+.structure-tree-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.1875rem;
   max-width: 100%;
+}
+
+.structure-tree-node {
+  display: inline;
+  min-height: 0;
+  max-width: 100%;
+  padding: 0.1875rem 0.5rem;
   border: 1px solid transparent;
   border-radius: 5px;
-  padding: 0.15rem 0.3rem;
   background: transparent;
   color: inherit;
-  font: inherit;
+  font-family: var(--font-read);
+  font-size: var(--fs-read);
+  line-height: 1.55;
   text-align: left;
+  white-space: normal;
   cursor: pointer;
 }
 
 .structure-tree-node:disabled {
-  opacity: 1;
+  color: inherit;
+  background: transparent;
   cursor: default;
 }
 
 .structure-tree-node:not(:disabled):hover,
 .structure-tree-node:not(:disabled):focus-visible,
 .structure-tree-node.is-active {
-  background: var(--bg-subtle);
+  background: var(--surface-2);
   border-color: var(--border);
   outline: none;
 }
 
-.structure-tree-node.is-pinned {
+.structure-tree-node:not(:disabled):focus-visible {
+  border-color: var(--accent);
+}
+
+.structure-tree-node.is-pinned,
+.structure-tree-node.is-pinned:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .structure-tree-text {
-  font-weight: 600;
+  font-weight: 500;
 }
 
-/* Prototype 2.6G2.5B: a clause-introducing marker (if/because/.../infinitival "to"),
-   rendered inline before the clause's own text -- see StructureTreeView's TreeNodeButton. */
+/* a clause-introducing marker (if / because / infinitival "to") before the clause's text */
 .structure-tree-marker {
-  margin-right: 0.35rem;
+  margin-right: 0.375rem;
   font-weight: 600;
   font-style: italic;
-  color: var(--text-muted);
+  color: var(--text-2);
 }
 
-/* Prototype 2.6G2.6C6: a coordinated predicate's inherited auxiliary scope (e.g. "were" shown
-   before "converted" in "were collected and converted..."). Visually distinct from
-   .structure-tree-marker (a different grammatical concept -- inherited auxiliary, not a
-   clause-introducing subordinator) via a lighter weight and reduced opacity, signalling
-   "understood here, not literally repeated in the source". */
+/* a coordinated predicate's inherited auxiliary ("were" before "converted"): understood, not repeated */
 .structure-tree-shared-auxiliary {
-  margin-right: 0.35rem;
+  margin-right: 0.375rem;
   font-style: italic;
   font-weight: 400;
-  color: var(--text-muted);
-  opacity: 0.85;
+  color: var(--text-3);
 }
 
-
-/* Phase 5: expand / collapse toggle before a Tree row, and the header row of a clause-level node
-   (marker + clause label; its children show the clause content). */
-.structure-tree-row {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.15rem;
-  max-width: 100%;
+.structure-tree-toggle,
+.structure-tree-toggle-spacer {
+  flex: none;
+  width: 1.375rem;
 }
 
 .structure-tree-toggle {
-  flex: none;
-  width: 1.2rem;
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 0.4375rem;
+  justify-content: center;
+  min-height: 1.375rem;
   padding: 0;
   border: none;
+  border-radius: 4px;
   background: transparent;
-  color: var(--text-muted);
-  font: inherit;
+  color: var(--text-3);
+  font-size: 0.875rem;
   line-height: 1;
-  cursor: pointer;
 }
 
-.structure-tree-toggle:hover,
+.structure-tree-toggle:hover:not(:disabled),
 .structure-tree-toggle:focus-visible {
-  color: inherit;
+  background: var(--surface-2);
+  border: none;
+  color: var(--text);
 }
 
-.structure-tree-toggle-spacer {
-  flex: none;
-  width: 1.2rem;
+.structure-tree-role {
+  margin-left: 0.625rem;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.structure-tree-role.is-core {
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .structure-tree-clause-label {
   margin-left: 0;
-  padding: 0.05rem 0.35rem;
+  padding: 0.0625rem 0.5625rem;
   border: 1px solid var(--border);
-  border-radius: 4px;
-  color: inherit;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-weight: 500;
 }
 
-.structure-tree-role {
-  margin-left: 0.5rem;
-  font-size: var(--fs-label);
-  color: var(--text-muted);
-}
-
-/* Prototype 2.3M — antecedent <-> relative-pronoun visual pairing (item 8/9/10/25/26/27).
-   Same accent color on both ends of the relation, never a loud fill across the whole
-   relative clause (item 9) — just a subtle underline on the antecedent's own text and on
-   the relative pronoun itself, so "this pronoun refers back to this phrase" reads visually
-   without needing an arrow/connector line (item 27) or color-only signaling (item 10: the
-   pronoun is also wrapped in its own inline element, so a screen reader / no-CSS view
-   still sees it as a distinct span, not just a color difference). */
+/* Prototype 2.3M -- antecedent <-> relative pronoun pairing: the same accent underline on both
+   ends; the pronoun is also its own element, so the pairing never relies on color alone. */
 .relative-antecedent {
   text-decoration: underline;
   text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
 }
 
 .relative-marker {
@@ -441,34 +1205,20 @@
   text-decoration: underline;
   text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
 }
 
-/* Prototype 2.6G2.6C item 9-12: the relative-marker's own bold/underline/accent styling on
-   the pronoun is PERMANENT (an antecedent-link affordance, unrelated to interaction state --
-   see the doc comment on NodeText above) and was, on its own, visually read as "only the
-   pronoun is interactive" even though the whole button (TreeNodeButton) already receives
-   hover/focus/pin state across its full row. This makes that existing full-row interactivity
-   visible on the REST of a relative clause's own text too, not just its background box, so
-   hovering/focusing/pinning any part of the clause reads as one consistent interactive unit
-   rather than "one highlighted word plus a separately-lit box". Deliberately a lighter/neutral
-   underline (not the accent color used by the permanent antecedent link), and only present
-   during interaction, so it can never be mistaken for the always-on antecedent marker. */
+/* the whole row reads as one interactive unit while hovered / focused / pinned */
 .structure-tree-node:not(:disabled):hover .structure-tree-text,
 .structure-tree-node:not(:disabled):focus-visible .structure-tree-text,
 .structure-tree-node.is-active .structure-tree-text,
 .structure-tree-node.is-pinned .structure-tree-text {
   text-decoration: underline;
-  text-decoration-color: var(--border);
+  text-decoration-color: var(--border-strong);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 
-/* Prototype 2.3O item 20-22: multi-relation sentences distinguish each antecedent<->
-   relativeWord pair with a small superscript index rather than a second/third color —
-   reuses the same single --accent token, never introduces new hardcoded colors, and never
-   relies on color alone (the index is also a distinct DOM element/character, readable with
-   CSS off). Only rendered when a sentence has more than one relation. */
 .relation-marker-index {
   margin-left: 0.05em;
   font-size: 0.7em;
@@ -476,489 +1226,471 @@
   color: var(--accent);
 }
 
-/* Prototype 2.3E — visual coordination groups (presentation-only; no new semantic tree
-   field). One light box holds ALL of a coordination group's full member subtrees (item 5:
-   whole subtrees, not just the top text) — never split into separate cards per member
-   (item 16). Used identically for predicate/dependent coordination AND the internal
-   subject-modifier list (item 11 — same visual language everywhere), so nested
-   indentation/border-left guides (.structure-tree ul) still read correctly inside a group
-   (item 18).
-
-   Two connector presentations share this same box, depending on caller (Prototype 2.5ZA):
-   - CoordinationGroupView (NodeText's own single-node-text coordination list, e.g. "of X, Y
-     and Z" inside one leaf's text): the connector is a corner badge, legend-style,
-     overlapping the top border — group-level metadata (.coordination-group-badge below).
-   - StructureTreeView's own sibling-group rendering (predicate/dependent/clause-child
-     coordination): the connector renders as its own small row immediately before the
-     member it precedes (.coordination-group-connector below) — accurate for 3+ members,
-     where a single corner badge would wrongly read as labelling the whole group "and"
-     rather than just the final boundary. */
+/* Coordination groups: one light box around all members, connector words on their own rows */
 .coordination-group {
   position: relative;
-  background: var(--bg-subtle);
+  margin: 0.375rem 0;
+  padding: 0.625rem 0.625rem 0.5rem 0.3125rem;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0.7rem 0.6rem 0.55rem;
-  margin: 0.5rem 0;
+  border-radius: var(--radius);
+  background: var(--surface-2);
 }
 
-/* Extra top spacing when a coordination box follows a plain text prefix (e.g. "of") on
-   the line above it (item 10), so the box doesn't crowd the prefix. */
 .structure-tree-text + .coordination-group {
-  margin-top: 0.4rem;
+  margin-top: 0.375rem;
 }
 
 .coordination-group-badge {
   position: absolute;
   top: -0.6em;
   left: 0.6rem;
-  background: var(--bg);
-  color: var(--text-muted);
+  padding: 0 0.375rem;
   border: 1px solid var(--border);
   border-radius: 4px;
-  padding: 0 0.4rem;
-  font-size: var(--fs-label);
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
   line-height: 1.3;
 }
 
-.coordination-group-members {
+.coordination-group-members,
+.structure-tree ul.coordination-group-members {
   list-style: none;
   margin: 0;
   padding: 0;
+  border: 0;
 }
 
 .coordination-group-members > li {
-  padding: 0.1rem 0;
+  padding: 0.125rem 0;
 }
 
-/* A little vertical breathing room between members (item 19). */
-.coordination-group-members > li + li {
-  margin-top: 0.35rem;
-}
-
-/* Prototype 2.5ZA — the connector word as its own small row, immediately before the member
-   it precedes (StructureTreeView's sibling-group rendering only — see the box comment
-   above). Distinct from a member row: smaller, muted, no role label, no children — reads as
-   a joining word, not tree content, while staying real visible DOM text (item 32:
-   accessibility — never CSS-only). */
 .coordination-group-connector {
-  font-size: var(--fs-label);
-  color: var(--text-muted);
+  padding: 0 0 0 1.875rem !important;
+  font-family: var(--font-read);
+  font-size: var(--fs-base);
   font-style: italic;
-  padding: 0.05rem 0;
+  color: var(--text-3);
 }
 
-/* Up to MAX_STRUCTURE_POINTS_SHOWN short bullets directly under the tree — replaces the
-   old standalone "文の組み立て・つながり" card list, which duplicated what the tree
-   already shows visually (Prototype 2.2 item 11). */
-.structure-points {
-  margin: 0.5rem 0 0;
-  padding-left: 1.25rem;
-  font-size: var(--fs-body);
-  color: var(--text-muted);
+/* Reading note of the hovered / pinned Tree row. Sticks to the bottom of the pane while the
+   Tree scrolls, so the note stays next to the row being read. */
+.tree-reading-context {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  margin: 1rem calc(-1 * var(--pane-pad)) 0;
+  padding: 0.875rem var(--pane-pad) 1rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 12px -10px rgba(20, 24, 30, 0.25);
+  /* a long note never takes over the pane: it scrolls inside, the Tree stays in view above it */
+  max-height: 40vh;
+  overflow-y: auto;
 }
 
-/* Collapsible read-candidate panel (Prototype 2.2 item 21) — a controlled <details>, so
-   auto-open-on-generate/auto-close-on-adopt (driven from React state) and manual
-   click-to-toggle both work without losing any candidate/diff content underneath. */
-.ocr-candidate-panel > summary {
-  cursor: pointer;
-  font-size: var(--fs-control);
-  color: var(--text-muted);
-  margin-bottom: 0.4rem;
+.tree-reading-context h3 {
+  margin-bottom: 0.5rem;
+  color: var(--accent);
 }
 
-.ocr-candidate-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+.tree-reading-context .empty-note {
+  font-size: var(--fs-md);
 }
 
-/* Reading Guide (Prototype 2.1) — compact vertical flow of left-to-right reading steps,
-   reusing .card-list's bordered-item look rather than introducing a separate visual style. */
 .reading-steps {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
 }
 
 .reading-steps li {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0.5rem 0.7rem;
-  background: var(--bg);
+  padding: 0;
 }
 
 .reading-steps p {
-  margin: 0.15rem 0;
+  margin: 0;
+}
+
+.contextual-cards .card-title {
+  margin-bottom: 0.375rem;
+  font-family: var(--font-read);
+  font-size: var(--fs-read);
+  font-weight: 600;
+}
+
+.contextual-cards p:not(.card-title) {
+  font-size: var(--fs-prose);
+  line-height: 1.8;
 }
 
 .reading-step-cue {
-  font-size: var(--fs-label);
-  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 
-.tree-reading-context {
-  margin-top: 0.75rem;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg-subtle);
-}
-
-.source-reference {
-  margin-bottom: 0.9rem;
-}
-
-.source-reference-text {
-  margin: 0.35rem 0 0;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  line-height: 1.7;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  /* Prototype 2.6G2.7A item 13: the WORKSPACE may use the full screen width (the analysis
-     pane itself is nearly full-width in STACKED mode), but this specific prose block keeps
-     a readable line length regardless -- unused horizontal space should shrink outer
-     margins/panes, never stretch a paragraph to 200-character lines. */
-  max-width: 75ch;
-}
-
-.source-active-span {
-  padding: 0.05em 0.12em;
-  border: 1px solid var(--accent);
-  border-radius: 3px;
-  background: var(--bg-subtle);
-  color: inherit;
-}
-
-.source-reference-note {
-  margin: 0.2rem 0 0;
-  color: var(--text-muted);
-  font-size: var(--fs-label);
-}
-
-.tree-reading-context h3 {
-  margin: 0.2rem 0 0.45rem;
-  font-size: var(--fs-heading);
-}
-
-.contextual-cards .is-active {
-  border-color: var(--accent);
-}
-
-.expression-cards li {
-  padding: 0.4rem 0.6rem;
-}
-
-.expression-examples {
-  margin-top: 0.15rem;
-  font-size: var(--fs-label);
-  color: var(--text-muted);
-}
-
+/* Vocabulary: a compact list rather than tall cards -- word and part of speech on one line, the
+   contextual meaning, then its role in the sentence. Two columns when the pane is wide. */
 .contextual-vocabulary {
-  margin-top: 0.75rem;
+  margin-top: 1.75rem;
 }
 
-.contextual-vocabulary h3 {
-  margin: 0 0 0.45rem;
-  font-size: var(--fs-heading);
+.card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.card-list p {
+  margin: 0;
+}
+
+.card-title {
+  font-weight: 600;
 }
 
 .vocabulary-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 0.4rem;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 2rem;
+}
+
+@container (min-width: 780px) {
+  .vocabulary-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.vocabulary-cards li {
+  padding: 0.75rem 0 0.8125rem;
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
 }
 
 .vocabulary-card-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.125rem 0.75rem;
+  margin-bottom: 0.1875rem !important;
+}
+
+.vocabulary-card-heading .card-title {
+  font-family: var(--font-read);
+  font-size: var(--fs-read);
 }
 
 .vocabulary-pos {
-  /* Phase 5: a long part-of-speech label wraps inside the card instead of overflowing it */
-  flex: 0 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--text-muted);
-  font-size: var(--fs-label);
-  font-weight: 500;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 
-.reading-advice {
-  margin: 0.5rem 0 0;
-  padding-left: 1.25rem;
+.vocabulary-meaning {
+  font-size: var(--fs-prose);
+  line-height: 1.7;
+  color: var(--text);
 }
 
-.chunk-line {
-  line-height: 2;
+.vocabulary-role {
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--text-3);
 }
 
-.empty-note {
-  color: var(--text-muted);
-  font-size: var(--fs-body);
+/* Expressions and usage */
+.expression-cards li {
+  padding: 0.8125rem 0 0.875rem;
+  border-bottom: 1px solid var(--border);
 }
 
-.analysis-warning {
-  background: var(--warning-bg);
-  border: 1px solid var(--warning-border);
-  border-radius: 6px;
-  padding: 0.5rem 0.75rem;
-  font-size: var(--fs-body);
+.expression-cards li:first-child {
+  padding-top: 0.25rem;
+}
+
+.expression-cards .card-title {
+  margin-bottom: 0.1875rem !important;
+}
+
+.expression-cards .card-title {
+  font-family: var(--font-read);
+  font-size: var(--fs-read);
+}
+
+.expression-meaning {
+  font-size: var(--fs-prose);
+  line-height: 1.7;
+}
+
+.expression-function {
+  font-size: var(--fs-md);
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.expression-examples {
+  margin-top: 0.25rem !important;
+  font-family: var(--font-read);
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  font-style: italic;
+  color: var(--text-3);
+}
+
+/* Note and reference translation */
+.note-section textarea {
+  width: 100%;
+  padding: 0.625rem 0.8125rem;
+  font-size: var(--fs-prose);
+  line-height: 1.7;
+  resize: vertical;
+  background: var(--surface);
+}
+
+.translation-details,
+.meta-details {
+  border-top: 1px solid var(--border);
+}
+
+.translation-details > summary,
+.meta-details > summary {
+  padding: 0.875rem 0;
+  cursor: pointer;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.translation-details > summary:hover,
+.meta-details > summary:hover {
+  color: var(--text);
+}
+
+.translation-details[open] > summary {
+  color: var(--accent);
+}
+
+.translation-text {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-prose);
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+
+.translation-source {
+  margin-bottom: 0.75rem;
+  font-size: var(--fs-xs) !important;
 }
 
 .meta-details {
-  font-size: var(--fs-label);
-  color: var(--text-muted);
+  margin-top: 1.25rem;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 
-.model-advisory {
-  margin: 0;
-  font-size: var(--fs-label);
-  color: var(--warning-border);
+.meta-details > summary {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--text-3);
 }
+
+.meta-details dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.125rem 0.75rem;
+  margin: 0 0 0.5rem;
+}
+
+.meta-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Footer ---------------------------------------------------------------------------- */
 
 .app-footer {
-  border-top: 1px solid var(--border);
-  padding-top: 0.5rem;
-  font-size: var(--fs-label);
-  color: var(--text-muted);
+  flex: none;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 0.4rem 1rem;
+  gap: 0.25rem 1.25rem;
+  padding: 0.4375rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
 }
 
 .app-footer p {
   margin: 0;
 }
 
+.app-footer code {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+}
+
 .legal-links {
   display: flex;
-  gap: 0.75rem;
+  gap: 1.125rem;
 }
 
 .legal-links a {
   color: inherit;
+  text-decoration: none;
 }
 
-/* --- PDF integration (Prototype 1) --- */
-
-/* Prototype 2.6G2.7A -- compact segmented control for the reading-workspace layout mode
-   (自動/横並び/縦並び), placed above the PDF/analysis workspace itself (never buried inside
-   grammar-analysis settings). */
-.workspace-controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+.legal-links a:hover {
+  color: var(--accent);
+  text-decoration: underline;
 }
 
-.layout-mode-selector {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  font-size: var(--fs-control);
-}
-
-.layout-mode-label {
-  color: var(--text-muted);
-  margin-right: 0.15rem;
-}
-
-.layout-mode-button {
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--text);
-}
-
-.layout-mode-button.is-selected {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
-  font-weight: 600;
-}
-
-.input-mode-selector {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  font-size: var(--fs-control);
-}
-
-.input-mode-button {
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--text);
-}
-
-.input-mode-button.is-selected {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
-  font-weight: 600;
-}
-
-/* Prototype 2.6G2.7A item 8/9/16 -- `.app-main-pdf` always carries exactly one of
-   `.layout-side-by-side` / `.layout-stacked` (set from JS-resolved viewport geometry, see
-   useWorkspaceLayout.ts), never a plain CSS media-query breakpoint -- this is what lets a
-   manual layout choice override automatic geometry (a media query alone could never do
-   that). The base rule below is the shared (mode-independent) layout; the two mode-specific
-   blocks that follow are the only place column count/ratio is decided. */
-.app-main-pdf {
-  display: grid;
-  gap: 1.25rem;
-  align-items: start;
-}
-
-.app-main-pdf.layout-side-by-side {
-  /* Prototype 2.6G2.7C part D: PDF pane gets ~70% of the row, analysis ~30% (up from ~63%/
-     37%) -- `minmax(380px, 1fr)` guarantees the analysis column never shrinks below a usable
-     floor even as the workspace grows very wide, rather than a brittle fixed percentage. */
-  grid-template-columns: minmax(0, 2.3fr) minmax(380px, 1fr);
-}
-
-.app-main-pdf.layout-stacked {
-  grid-template-columns: 1fr;
-}
-
-.app-main-pdf.floating-mode {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-/* Text mode's PDF pane is present but `hidden` (never unmounted, see App.tsx), so it must
-   not keep reserving grid track space meant for the PDF/analysis split above. */
-.app-main-pdf.text-only-mode {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.side-pane {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-}
-
-.pdf-source-note {
-  margin: 0;
-  font-size: var(--fs-label);
-  color: var(--text-muted);
-}
-
-.ocr-fallback-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.ocr-request-button {
-  align-self: flex-start;
-  padding: 0.35rem 0.8rem;
-  border-radius: 4px;
-  border: 1px solid var(--border);
-  background: var(--bg-subtle);
-  color: var(--text);
-}
-
-.ocr-request-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.ocr-candidate {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0.5rem 0.7rem;
-  background: var(--bg-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.ocr-candidate-label {
-  margin: 0;
-  font-size: var(--fs-label);
-  color: var(--text-muted);
-}
-
-.ocr-candidate-text {
-  margin: 0;
-  white-space: pre-wrap;
-}
+/* ---- PDF viewer ------------------------------------------------------------------------ */
 
 .pdf-viewer {
+  position: relative;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-subtle);
-  padding: 0.75rem;
   min-width: 0;
 }
 
 .pdf-toolbar {
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.pdf-open-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  min-height: var(--control-h);
+  padding: 0 0.9375rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--fs-md);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pdf-open-button:hover {
+  background: var(--surface-2);
+  border-color: var(--text-3);
+}
+
+input:focus-visible + .pdf-open-button,
+.pdf-toolbar:has(input:focus-visible) .pdf-open-button {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.pdf-open-button.is-primary {
+  min-height: 2.625rem;
+  padding: 0 1.5rem;
+  font-size: var(--fs-base);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.pdf-open-button.is-primary:hover {
+  background: var(--accent-hover);
+}
+
+.pdf-file-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 28rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-md);
+  color: var(--text-2);
+  margin-right: auto;
 }
 
 .pdf-page-indicator {
-  font-size: var(--fs-body);
-  color: var(--text-muted);
-  min-width: 3.5rem;
+  min-width: 4.5rem;
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
   text-align: center;
+  color: var(--text-2);
 }
 
-/* Prototype 2.4B item 55: the PDF pane owns its own scroll (overflow-y here) -- this is what
-   keeps the outer page (and therefore the side-pane's analysis UI) from needing to scroll
-   along with a long document, without any separate "sticky panel" CSS of its own (item
-   53/54). Prototype 2.6G2.10: the actual height is no longer a fixed CSS value here at
-   all -- it is set inline from PdfViewer's own `viewportHeight` state (user-draggable via
-   `.pdf-viewport-resize-handle` below, persisted to localStorage), defaulting to
-   approximately the same size the old fixed `75vh` used to produce. Deliberately the SAME
-   height in both layout modes now (one persisted preference, not two) -- previously stacked
-   mode used a smaller fixed 55vh so the analysis pane below stayed reachable without first
-   scrolling the whole document; the user can now just drag this shorter themselves in that
-   layout if they want the same effect, rather than the app silently choosing for them. */
+.pdf-zoom {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.pdf-zoom-step {
+  min-width: 2.375rem;
+  min-height: calc(var(--control-h) - 2px);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  font-size: 1.125rem;
+}
+
+.pdf-zoom-step:hover:not(:disabled) {
+  border: none;
+}
+
+.pdf-zoom-step:disabled {
+  background: var(--surface);
+}
+
+.pdf-zoom-value {
+  min-width: 3.75rem;
+  padding: 0 0.375rem;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+  line-height: calc(var(--control-h) - 2px);
+  text-align: center;
+  color: var(--text-2);
+}
+
+/* Prototype 2.4B item 55: the PDF scrolls inside this area. Its height comes inline from
+   PdfViewer's own `viewportHeight` state (user-draggable via the handle below, persisted). In the
+   side-by-side layout the area instead fills the pane (see the layout rules below). */
 .pdf-canvas-area {
   overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: #575757;
+  background: var(--surface-sunken);
   padding: 1rem;
 }
 
-/* Prototype 2.6G2.10 -- the drag handle for `.pdf-canvas-area`'s own height, directly below
-   it. A thin, low-contrast strip with a small centered grip mark rather than a full-width
-   loud bar -- discoverable on hover/focus without competing visually with the PDF/toolbar
-   above it. `touch-action: none` stops the browser's own touchmove scroll/pan gesture from
-   fighting the pointer-drag handlers on touch devices. */
+.layout-side-by-side .pdf-viewer .pdf-canvas-area,
+.floating-mode .pdf-viewer .pdf-canvas-area {
+  flex: 1;
+  height: auto !important;
+  min-height: 0;
+}
+
+/* Prototype 2.6G2.10 -- drag handle for `.pdf-canvas-area`'s own height (stacked layout) */
 .pdf-viewport-resize-handle {
+  flex: none;
   height: 10px;
-  margin: -0.5px 0 0.25rem;
-  border-radius: 0 0 4px 4px;
   cursor: ns-resize;
   touch-action: none;
   position: relative;
-  background: transparent;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
 .pdf-viewport-resize-handle::before {
@@ -968,9 +1700,9 @@
   top: 50%;
   transform: translate(-50%, -50%);
   width: 2.5rem;
-  height: 4px;
+  height: 3px;
   border-radius: 999px;
-  background: var(--border);
+  background: var(--border-strong);
 }
 
 .pdf-viewport-resize-handle:hover::before,
@@ -983,8 +1715,77 @@
   outline-offset: -2px;
 }
 
-/* Prototype 2.4B item 9: pages stack vertically with a small gap, centered horizontally --
-   replaces the single hardcoded page area from Prototype 1-2.4A. */
+.layout-side-by-side .pdf-viewport-resize-handle,
+.floating-mode .pdf-viewport-resize-handle {
+  display: none;
+}
+
+.pdf-empty {
+  max-width: 30rem;
+  margin: 12vh auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.pdf-empty-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  color: var(--text-3);
+}
+
+.pdf-empty-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.pdf-empty-text {
+  margin: 0 0 0.625rem;
+  font-size: var(--fs-base);
+  line-height: 1.75;
+}
+
+.pdf-loading {
+  margin: 1rem;
+}
+
+/* Formula recognition progress: a small notice over the bottom of the PDF, never in the flow */
+.pdf-status-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  z-index: 10;
+  margin: 0;
+  padding: 0.5rem 1.125rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-md);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.pdf-status-toast::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.5em;
+  vertical-align: -0.05em;
+  border: 1.5px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: pgt-spin 0.9s linear infinite;
+}
+
+/* Prototype 2.4B item 9: pages stack vertically with a small gap, centered horizontally */
 .pdf-scroll-container {
   display: flex;
   flex-direction: column;
@@ -995,7 +1796,7 @@
 .pdf-page-container {
   position: relative;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-page);
   flex-shrink: 0;
 }
 
@@ -1003,14 +1804,11 @@
   display: block;
 }
 
-/* Prototype 2.4B item 9: lightweight placeholder shown before a page's own canvas/text
-   layer has lazily rendered (item 13/68) -- sized by the wrapper's own inline width/height
-   (the measured or estimated page size), so the scrollbar/layout never jumps once the real
-   canvas replaces it. */
+/* placeholder before a page's canvas / text layer has lazily rendered (same size, no jump) */
 .pdf-page-placeholder {
   width: 100%;
   height: 100%;
-  background: repeating-linear-gradient(135deg, #f0f0f0, #f0f0f0 10px, #e6e6e6 10px, #e6e6e6 20px);
+  background: #f4f3f0;
 }
 
 /* Minimal reimplementation of pdf.js's own text-layer CSS (pdfjs-dist/web/pdf_viewer.css),
@@ -1055,46 +1853,104 @@
 }
 
 .textLayer ::selection {
-  background: rgba(41, 128, 255, 0.35);
+  background: rgba(43, 90, 135, 0.3);
 }
 
-/* Phase 6.2: rendered formulas -- the preview under the English editor and every display */
+/* ---- Formulas -------------------------------------------------------------------------- */
+
+/* Phase 6.2: the rendered preview under the English editor */
 .math-preview {
-  margin-top: 0.4rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px dashed var(--border);
-  border-radius: 6px;
-  background: var(--bg-subtle);
-  line-height: 1.9;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-line);
+  border-radius: 4px;
+  background: var(--surface);
+  font-family: var(--font-read);
+  font-size: var(--fs-read);
+  line-height: 1.85;
   overflow-x: auto;
+  max-height: 16rem;
+  overflow-y: auto;
 }
+
 .math-preview-heading {
   margin: 0 0 0.25rem;
-  font-size: var(--fs-label);
-  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
+
 .math-preview-body .math-display {
   display: block;
-  margin: 0.3rem 0;
+  margin: 0.25rem 0;
   overflow-x: auto;
 }
+
 .math-preview-notices {
-  margin: 0.4rem 0 0;
-  padding-left: 1.2rem;
-  font-size: var(--fs-control);
-  color: #b00020;
+  margin: 0.375rem 0 0;
+  padding-left: 1.125rem;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  color: var(--danger);
 }
+
 .math-error {
-  color: #b00020;
-  background: #fde8e8;
+  color: var(--danger);
+  background: var(--danger-bg);
   border-radius: 3px;
   padding: 0 0.15em;
-  font-family: ui-monospace, monospace;
-  font-size: 0.9em;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
 }
+
 .math-unrecognized {
-  color: #b00020;
+  color: var(--danger);
 }
+
 .math-inline .katex {
-  font-size: 1.05em;
+  font-size: 1.02em;
+}
+
+/* ---- Floating Analysis window ---------------------------------------------------------- */
+
+.floating-window,
+.floating-window body {
+  height: 100%;
+  margin: 0;
+}
+
+.floating-window body {
+  overflow-y: auto;
+  background: var(--surface);
+}
+
+.floating-window .side-pane {
+  --pane-pad: 1.25rem;
+  min-height: 100%;
+}
+
+/* the small window keeps the pinned sentence short, so the Tree has room between it and the note */
+.floating-window .source-reference-text {
+  max-height: 7.5rem;
+}
+
+.floating-window .tree-reading-context {
+  max-height: 34vh;
+}
+
+/* Short windows: the sticky source / reading note would leave too little room for the Tree */
+@media (max-height: 700px) {
+  .source-reference,
+  .tree-reading-context {
+    position: static;
+    box-shadow: none;
+  }
+}
+
+.floating-elsewhere {
+  align-self: start;
+  justify-self: center;
+  margin: 18vh 1.5rem 0;
+  font-size: var(--fs-base);
+  color: var(--text-3);
 }
