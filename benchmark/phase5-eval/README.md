@@ -19,4 +19,4 @@ product image checks of `final-check/`. Conditions of the previous model and con
 | `attachment-check.ts` | parent / child check of the Tree against the dependency parse it was built from (every modifier placed under what it attaches to) |
 
 Run against the product's `stanza-syntax` service (port 8010) with the working copy as `--src`;
-commands: `../README.md`. The service's own tests run inside its image (`docs/GETTING_STARTED.md`).
+commands: `../README.md`. The service's own tests run inside its image (`CONTRIBUTING.md`, "テスト").
