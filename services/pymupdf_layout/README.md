@@ -66,16 +66,22 @@ docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/servic
 
 After a change, rebuild and restart the service with `.\scripts\start.ps1 -Rebuild -Service pymupdf-layout`.
 
-`tests/test_service.py` (synthetic PDFs, always runs) covers the core API. `tests/test_fixtures.py`
-additionally validates against real personal papers that are never committed to the
-repository — each fixture's path comes from an environment variable, and its test skips
-cleanly (not fails) if that variable is unset or the file isn't present.
+`tests/test_service.py` (synthetic PDFs, always runs) covers the core API. The validation
+against real published papers (`test_fixtures.py`) is not part of the repository: its expected
+values are the papers' own text, so it is kept on the developer's machine only, in
+`benchmark/local-data/real-pdf-tests/` (ignored by Git), together with the papers. Each paper's
+path comes from an environment variable, and its tests skip cleanly (not fail) if that variable
+is unset or the file isn't present. The synthetic tests in `tests/` reproduce the same failure
+shapes with original text.
 
-Mount the papers into the test container and pass the variables, e.g.:
+To run it locally, mount the papers and the test file into the test container and pass the
+variables, e.g.:
 
 ```powershell
-docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/services/pymupdf_layout:/app:ro" -v "<folder with the papers>:/papers:ro" -e PGT_FIXTURE_SOENEN_PDF=/papers/soenen-2005-scs-c.pdf -e PGT_FIXTURE_ELSEVIER_PDF=/papers/elsevier-paper.pdf -e PGT_FIXTURE_MDPI_PDF=/papers/mdpi-paper.pdf -e PADDLE_OCR_URL=http://paddle-ocr:8008 -w /app pymupdf-layout python -m pytest -q -p no:cacheprovider tests
+docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/app -v "${PWD}/services/pymupdf_layout:/app:ro" -v "${PWD}/benchmark/local-data/real-pdf-tests:/real-pdf-tests:ro" -v "<folder with the papers>:/papers:ro" -e PGT_FIXTURE_SOENEN_PDF=/papers/soenen-2005-scs-c.pdf -e PGT_FIXTURE_ELSEVIER_PDF=/papers/elsevier-paper.pdf -e PGT_FIXTURE_MDPI_PDF=/papers/mdpi-paper.pdf -e PADDLE_OCR_URL=http://paddle-ocr:8008 -w /app pymupdf-layout python -m pytest -q -p no:cacheprovider /real-pdf-tests
 ```
+
+Below, `test_fixtures.py` refers to that local file.
 
 The real Soenen "k"/"θ" missing-glyph recovery tests (`test_soenen_missing_k_glyph_selection_recovered`, `test_soenen_theta_glyph_selection_recovered`) additionally require the real Paddle OCR service (`paddle-ocr` on the compose network) — they are not mocked, unlike `test_equation_guard.py`'s synthetic-PDF OCR-path tests (which always run, Paddle or not). `tests/test_cross_equation_continuation.py` (Prototype 2.5J, synthetic-PDF/mocked-OCR, always runs) covers the cross-equation continuation routing/corridor logic; the real Soenen equation (6) regression is in `test_fixtures.py`. `tests/test_equation_region_suppression.py` (Prototype 2.5L, always runs — most fixtures use hand-built `PageBlocks` injected directly into the document cache rather than relying on PyMuPDF's own block segmentation of freshly-synthesized text, which proved too fragile to control precisely via coordinates alone) covers both the parenthesized-gap candidacy rule and display-equation region suppression; the real Soenen "(a)"/"(b)"/"(i)" and equation (8)/(9) regressions are in `test_fixtures.py`. The real Soenen COMPOUND case (Prototype 2.5N: "(b)"/"(a)" prose → equation (8) → prose → equation (9) as the selection's own endpoint) is `test_soenen_compound_equation_eight_then_equation_nine_endpoint`/`..._paddle_unavailable_is_safe_failure` in `test_fixtures.py`, with explicit route-assertion regressions (`_resolve_equation_aware_selection` monkeypatched to fail if entered) for Failure A and an ordinary equation-free same-corridor cross-block selection alongside it. `test_soenen_compound_with_literal_captured_browser_request` (Prototype 2.5P/2.5Q) is the SAME compound case but with the LITERAL request captured via the `PGT_LAYOUT_TRACE=1` trace facility (real coordinates, real `boundaryText` including the whitespace-fused paren shape and the "C (9)" end boundary) — never an approximation; this is the authoritative regression for the live-reported failure. `test_equation_region_suppression.py` has two synthetic, mocked-OCR equivalents: `test_parenthesized_glyph_recovered_with_browser_style_fused_boundary_text` (2.5O's own zero-width fused shape, still a valid input variant) and `test_parenthesized_glyph_recovered_with_whitespace_fused_boundary_text` (2.5Q's whitespace-fused shape, the one that actually matches real browser behavior).
 

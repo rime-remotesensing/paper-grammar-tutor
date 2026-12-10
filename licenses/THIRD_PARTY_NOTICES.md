@@ -47,6 +47,17 @@ web の本番ビルドに組み込まれる KaTeX と SCOWL の単語リスト�
 - `licenses/katex-LICENSE`：KaTeX 0.19.1 の `LICENSE`（MIT）。パッケージの原文と同一です。
 - `licenses/wordlist-english-Copyright`：`wordlist-english` 1.2.1 に含まれる SCOWL の `Copyright`。パッケージの原文と同一です。
 
+### デモ用論文のフォント
+
+README と文書のスクリーンショットに使うデモ用の架空の論文（`docs/demo/demo-paper.html`、`docs/demo/demo-paper.pdf`）は、次のオープンフォントだけで組版しています。フォントファイルは `docs/demo/fonts/` に同梱し、`demo-paper.pdf` にはそのサブセットが埋め込まれています。アプリケーション本体の画面では使用していません。
+
+| Font | Version | Upstream（取得したファイル） | License | Copyright |
+| --- | --- | --- | --- | --- |
+| STIX Two Text（Regular、Italic）、STIX Two Math | 2.13 b171 | <https://github.com/stipub/stixfonts/tree/v2.13b171>（`fonts/static_ttf_woff2/`） | SIL Open Font License 1.1（`licenses/STIXTwo-OFL.txt`） | Copyright 2001-2021 The STIX Fonts Project Authors, with Reserved Font Name "TM Math". STIX Fonts™ is a trademark of The Institute of Electrical and Electronics Engineers, Inc. |
+| Noto Sans（Regular、Bold） | 2.015 | <https://github.com/notofonts/latin-greek-cyrillic/releases/tag/NotoSans-v2.015>（`NotoSans/unhinted/ttf/`） | SIL Open Font License 1.1（`licenses/NotoSans-OFL.txt`） | Copyright 2022 The Noto Project Authors |
+
+ライセンス原文は、各配布元の `OFL.txt` を改変せず保存しています。フォントファイルは配布元のものを改変せず同梱しています。
+
 ### PLaMo Community License の原文
 
 - `licenses/plamo/LICENSE-ja.txt`、`licenses/plamo/LICENSE-en.txt`：PFN 公式リポジトリの原文を改変せず保存しています。モデルそのものは同梱していません（[4.](#4-利用者が任意に追加するモデル)）。
@@ -186,3 +197,4 @@ Ollama のイメージに含まれる推論エンジン（llama.cpp など）や
   | UD English GUMReddit | アノテーションは CC BY 4.0。原文は別途取得 | <https://universaldependencies.org/treebanks/en_gumreddit/> |
 
   論文 PDF の条件は各出版元で確認してください。
+- 実在する論文の本文（評価用の英文、その解析結果や翻訳を含む評価記録、論文 PDF に対する回帰テスト）は Git に含めず、`benchmark/local-data/` に置きます。Git に含める評価ケースとテストの英文は、本プロジェクトが作成したものです。
