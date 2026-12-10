@@ -17,7 +17,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { PHASE7_CASES } from './cases-phase7.ts'
 // the same detector for every run (the product's list); --judge-src points at another src, default: this checkout's
-const judgeSrc = process.argv.includes('--judge-src') ? process.argv[process.argv.indexOf('--judge-src') + 1]! : fileURLToPath(new URL('../../src', import.meta.url))
+const judgeSrc = process.argv.includes('--judge-src') ? process.argv[process.argv.indexOf('--judge-src') + 1]! : fileURLToPath(new URL('../../web/src', import.meta.url))
 const { containsSimplifiedChineseCharacters } = await import(pathToFileURL(path.join(judgeSrc, 'features/grammar/domain/japaneseLanguagePurity.ts')).href)
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined }

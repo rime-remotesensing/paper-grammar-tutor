@@ -1,0 +1,10 @@
+{
+  "name": "paper-grammar-tutor-benchmark",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "typecheck": "node ../web/node_modules/typescript/bin/tsc -p tsconfig.json",
+    "lint": "node ../web/node_modules/oxlint/bin/oxlint -c ../web/.oxlintrc.json ."
+  }
+}

@@ -17,7 +17,7 @@
    | 翻訳用 Ollama（PLaMo） | 11436 |
    | Web | 5173 |
 
-2. repository root で `npm ci` を実行します。評価スクリプトは host の Node.js で、作業中の `src` を直接読み込みます（`--src src`）。Windows では大文字のドライブ文字のパスから実行してください（`CONTRIBUTING.md`）。
+2. `web/` で `npm ci` を実行します。評価スクリプトは repository root から host の Node.js で実行し、作業中の画面のソース `web/src` を直接読み込みます（`--src web/src`）。評価スクリプト自体は Node.js の組み込みモジュールだけを使い、読み込んだ製品のコードが使うライブラリは `web/node_modules` から解決されます。評価用の追加のインストールは不要です。`benchmark/package.json` は、評価スクリプトを ES モジュールとして扱わせるためと、型検査・lint のコマンドのためのもので、依存ライブラリはありません。Windows では大文字のドライブ文字のパスから実行してください（`docs/CONTRIBUTING.md`）。
 3. 出力（一時ファイル）は `benchmark/results/` に置きます（Git 管理外）。報告に使う記録だけを、各ディレクトリの `results/` または `baselines/` に入れます。
 4. Git に入れられない入力は `benchmark/local-data/`（Git 管理外）に置きます。
 
@@ -25,6 +25,16 @@
    | --- | --- | --- |
    | `benchmark/local-data/papers/` | PDF 選択・数式の評価に使う論文 PDF：`1312.6114.pdf`、`1412.6980.pdf`、`1502.03167.pdf`、`1512.03385.pdf`、`1609.02907.pdf`（arXiv）、`ocab280.pdf` | 各出版元 |
    | `benchmark/local-data/ud/` | `UD_English-EWT_master_en_ewt-ud-test.conllu`、`UD_English-GUM_master_en_gum-ud-test.conllu` | Universal Dependencies の公式 GitHub（UD_English-EWT、UD_English-GUM の master） |
+
+## 型検査と lint
+
+評価スクリプト（TypeScript）は、画面とは別に `benchmark/` で検査します。`web/` の TypeScript と Oxlint（`web/.oxlintrc.json` の設定）を使うため、先に `web/` で `npm ci` を実行しておきます。
+
+```powershell
+cd benchmark
+npm run typecheck
+npm run lint
+```
 
 ## 評価の一覧
 
@@ -43,12 +53,12 @@
 
 ```powershell
 $R = "benchmark/results/syntax"; $B5 = "benchmark/baselines/phase5-2026-12-08"
-node --no-warnings benchmark/parser-eval/build-inputs.ts --src src --out $R/inputs.json
+node --no-warnings benchmark/parser-eval/build-inputs.ts --src web/src --out $R/inputs.json
 node --no-warnings benchmark/parser-eval/run-parse.ts --base http://127.0.0.1:8010 --inputs $R/inputs.json --out $R/raw-Bt.jsonl --label Bt
 $env:VITE_PGT_STANZA_MODEL = "accurate-dep"
-node --no-warnings benchmark/phase5-eval/display-eval.ts --src src --parser Bt --raw $R/raw-Bt.jsonl --cases $B5/dev-cases.json --out $R/dev.json
+node --no-warnings benchmark/phase5-eval/display-eval.ts --src web/src --parser Bt --raw $R/raw-Bt.jsonl --cases $B5/dev-cases.json --out $R/dev.json
 node --no-warnings benchmark/phase5-eval/compare.ts --a $B5/final-check/dev-B2.json --b $R/dev.json --out $R/diff-dev.json
-node --no-warnings benchmark/phase5-eval/display-eval.ts --src src --parser Bt --raw $R/heldout-raw.jsonl --live http://127.0.0.1:8010 --live-out $R/heldout-raw.jsonl --cases $B5/heldout-cases.json --out $R/heldout.json
+node --no-warnings benchmark/phase5-eval/display-eval.ts --src web/src --parser Bt --raw $R/heldout-raw.jsonl --live http://127.0.0.1:8010 --live-out $R/heldout-raw.jsonl --cases $B5/heldout-cases.json --out $R/heldout.json
 node --no-warnings benchmark/phase5-eval/score-heldout.ts --runs B2=$B5/final-check/heldout-B2.json,now=$R/heldout.json --out $R/heldout-score.json
 node --no-warnings benchmark/parser-eval/ud-score.ts --base http://127.0.0.1:8010 --conllu benchmark/local-data/ud/UD_English-GUM_master_en_gum-ud-test.conllu --label now --out $R/ud-gum.json --tokenize
 node --no-warnings benchmark/parser-eval/burst.ts --base http://127.0.0.1:8010 --inputs $R/inputs.json --n 50 --out $R/burst.json
@@ -68,9 +78,9 @@ node --no-warnings benchmark/phase6-eval/tree-math-check.ts --url http://127.0.0
 
 ```powershell
 $env:VITE_PGT_STANZA_MODEL = "accurate-dep"; $env:PGT_TRANSLATION_URL = "http://127.0.0.1:11436"
-node --no-warnings benchmark/safety-eval/learning-run.ts --src src --set phase7-dev --out benchmark/results/learning-dev.jsonl
+node --no-warnings benchmark/safety-eval/learning-run.ts --src web/src --set phase7-dev --out benchmark/results/learning-dev.jsonl
 node --no-warnings benchmark/safety-eval/score-phase7.ts --runs ref=benchmark/phase7-eval/results/plamo-phase7-dev.jsonl,now=benchmark/results/learning-dev.jsonl --out benchmark/results/score.json --review benchmark/results/review.md
-node --no-warnings benchmark/phase7-eval/term-run.ts --src src --split dev --conditions A,T --out benchmark/results/terms
+node --no-warnings benchmark/phase7-eval/term-run.ts --src web/src --split dev --conditions A,T --out benchmark/results/terms
 node --no-warnings benchmark/phase7-eval/learning-check.ts --url http://127.0.0.1:5173 --out benchmark/results/learning-check.json
 node --no-warnings benchmark/phase7-eval/fallback-retry-check.ts --url http://127.0.0.1:5173 --compose-dir . --out benchmark/results/fallback.json
 ```

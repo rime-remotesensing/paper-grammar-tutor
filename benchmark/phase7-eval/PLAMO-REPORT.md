@@ -186,7 +186,7 @@
 # 単体での比較（PLaMo だけ）
 node --no-warnings benchmark/phase7-eval/plamo-run.ts --host <ollama> --judge-src <src> --split dev|final|new --out <dir> [--p7 <A jsonl>]
 # 製品の処理（条件 T）
-node --no-warnings benchmark/phase7-eval/term-run.ts --src <phase7/plamo-translate>/src --split dev --conditions T --out <dir>
+node --no-warnings benchmark/phase7-eval/term-run.ts --src <src> --split dev --conditions T --out <dir>
 # 退行の確認
 PGT_TRANSLATION_URL=http://127.0.0.1:11436 VITE_PGT_STANZA_MODEL=accurate-dep node --no-warnings benchmark/safety-eval/learning-run.ts --variant phase3 --src <src> --set phase7-dev --out <jsonl>
 ```
