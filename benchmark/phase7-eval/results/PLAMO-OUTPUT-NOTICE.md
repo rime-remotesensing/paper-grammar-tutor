@@ -12,8 +12,8 @@
 
 | ファイル | 含まれる生成物 |
 | --- | --- |
-| `plamo/`（このディレクトリ以下のすべて） | 用語セット・Phase 7 dev の原文に対する PLaMo の全文訳と用語の訳。製品の処理を通した結果（`track/`、`track-warm/`） |
-| `plamo-phase7-dev.jsonl` | Phase 7 dev の 22 文を、製品の処理（Qwen + PLaMo）で解析した記録。参考訳と専門用語の訳が PLaMo の出力 |
+| `plamo/`（このディレクトリ以下のすべて。実在する論文の文を含む dev／final の記録は `benchmark/local-data/phase7-eval/results/plamo/` にのみあります） | 用語セット・Phase 7 dev の原文に対する PLaMo の全文訳と用語の訳。製品の処理を通した結果（`track/`、`track-warm/`） |
+| `plamo-phase7-dev.jsonl`（`benchmark/local-data/phase7-eval/results/` にのみあります） | Phase 7 dev の 22 文を、製品の処理（Qwen + PLaMo）で解析した記録。参考訳と専門用語の訳が PLaMo の出力 |
 | `browser-check-plamo.json`、`browser-check-plamo-license.json`、`fallback-retry-check.json` | 実際の画面に表示された参考訳と語彙。参考訳と専門用語の訳が PLaMo の出力（`fallback-retry-check.json` の手順 1 は Qwen の出力） |
 | `../PLAMO-REPORT.md` | 評価結果のなかで引用した PLaMo の訳 |
 

@@ -5,7 +5,7 @@
  * the English editor (#sentence-input) finally holds, compared with the expected text.
  *
  * node --no-warnings benchmark/phase6-eval/pdf-select.ts --url http://127.0.0.1:5188 --papers <dir>
- *   --scenarios benchmark/phase6-eval/pdf-scenarios.json --out <results.json> [--only id1,id2]
+ *   --scenarios benchmark/local-data/phase6-eval/pdf-scenarios.json --out <results.json> [--only id1,id2]
  *   [--floating]  (also run with the analysis area in the Floating Analysis window)
  */
 import { readFileSync, writeFileSync } from 'node:fs'

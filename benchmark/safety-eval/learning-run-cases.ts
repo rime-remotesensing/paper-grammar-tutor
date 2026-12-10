@@ -1,13 +1,10 @@
 /** Every case of the evaluation sets, by id (learning-run.ts, parser-eval/build-inputs.ts):
- * the frozen regression sentences of earlier phases (cases-regression.json) and the Phase 7 sets. */
-import { readFileSync } from 'node:fs'
-import { PHASE7_CONFIRM, PHASE7_DEV, PHASE7_FINAL } from './cases-phase7.ts'
+ * the frozen regression sentences of earlier phases (cases-regression.json) and the Phase 7 sets,
+ * both kept in benchmark/local-data/ (local-cases.ts). */
+import { loadPhase7Cases, loadRegressionCases } from './local-cases.ts'
 
-interface RegressionData {
-  qualityIds: string[]
-  cases: Array<{ id: string; set: string; text: string }>
-}
-const regression = JSON.parse(readFileSync(new URL('./cases-regression.json', import.meta.url), 'utf8')) as RegressionData
+const { PHASE7_CONFIRM, PHASE7_DEV, PHASE7_FINAL } = await loadPhase7Cases()
+const regression = loadRegressionCases()
 
 export const ALL_CASES = [
   ...regression.cases,

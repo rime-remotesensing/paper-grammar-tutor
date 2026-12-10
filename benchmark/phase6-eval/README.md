@@ -16,9 +16,9 @@
 ```sh
 # 製品環境（http://127.0.0.1:5173）に対して実行する
 node --no-warnings benchmark/phase6-eval/pdf-select.ts --url http://127.0.0.1:5173 --papers benchmark/local-data/papers \
-  --scenarios benchmark/phase6-eval/pdf-scenarios.json --out <out.json> [--floating]
+  --scenarios benchmark/local-data/phase6-eval/pdf-scenarios.json --out <out.json> [--floating]
 node --no-warnings benchmark/phase6-eval/pdf-select.ts --url http://127.0.0.1:5173 --papers benchmark/local-data/papers \
-  --scenarios benchmark/phase6-eval/math-scenarios.json --out <out.json>
+  --scenarios benchmark/local-data/phase6-eval/math-scenarios.json --out <out.json>
 ```
 
 論文 PDF（arXiv 1502.03167、1512.03385、1412.6980、1312.6114、1609.02907 と ocab280）はリポジトリに含めず、`benchmark/local-data/papers/` に置きます（`../README.md`）。

@@ -25,6 +25,15 @@
    | --- | --- | --- |
    | `benchmark/local-data/papers/` | PDF 選択・数式の評価に使う論文 PDF：`1312.6114.pdf`、`1412.6980.pdf`、`1502.03167.pdf`、`1512.03385.pdf`、`1609.02907.pdf`（arXiv）、`ocab280.pdf` | 各出版元 |
    | `benchmark/local-data/ud/` | `UD_English-EWT_master_en_ewt-ud-test.conllu`、`UD_English-GUM_master_en_gum-ud-test.conllu` | Universal Dependencies の公式 GitHub（UD_English-EWT、UD_English-GUM の master） |
+   | `benchmark/local-data/` の下、`benchmark/` と同じ相対パス | 実在する論文の本文を含む評価ケースと記録（下記） | 評価を実施した開発者の手元にのみあります |
+   | `benchmark/local-data/real-pdf-tests/` | 論文 PDF に対する PDF レイアウトサービスの回帰テスト（`test_fixtures.py`） | 同上。実行方法は `services/pymupdf_layout/README.md` |
+
+   評価の英文の多くは、上記の論文から取った文です。論文の本文（その解析結果・翻訳を含む記録を含む）は公開できないため、次のファイルは Git に含めず、`benchmark/local-data/` の下に `benchmark/` と同じ相対パスで置いています。報告書がこれらのファイル名を挙げている場合は、その場所を指します。
+
+   - 評価ケース：`safety-eval/cases-phase7.ts`、`safety-eval/cases-phase7-terms.ts`、`safety-eval/cases-regression.json`（スクリプトは `safety-eval/local-cases.ts` で読み込みます）、`phase6-eval/pdf-scenarios.json`、`phase6-eval/math-scenarios.json`、`phase6-eval/confirm-scenarios.json`、`phase6-eval/analysis-cases.json`、`baselines/phase4-2026-12-08/inputs.json`、`baselines/phase5-2026-12-08/dev-cases.json`
+   - 記録：`baselines/phase4-2026-12-08/` の `raw/`、`measure/Bt-cpu.jsonl`、`baselines/phase5-2026-12-08/` の `dev-B1.json` と `final-check/`（`browser-check.json`、`dev-B2.json`、`inner-structure-cases.json`、`stages-*.txt`）、`phase6-eval/results/` の選択・確認・数式の記録、`phase7-eval/results/` の実行記録（`*.jsonl`）・レビュー（`review-*.md`）・PLaMo と用語の dev／final の記録
+
+   Git に残る評価ケース（`parser-eval/cases-phase4.ts`、`phase5-eval/cases-phase5-heldout.ts` など）と集計結果は、本プロジェクトが作成した英文と数値だけを含みます。
 
 ## 型検査と lint
 
@@ -56,8 +65,8 @@ $R = "benchmark/results/syntax"; $B5 = "benchmark/baselines/phase5-2026-12-08"
 node --no-warnings benchmark/parser-eval/build-inputs.ts --src web/src --out $R/inputs.json
 node --no-warnings benchmark/parser-eval/run-parse.ts --base http://127.0.0.1:8010 --inputs $R/inputs.json --out $R/raw-Bt.jsonl --label Bt
 $env:VITE_PGT_STANZA_MODEL = "accurate-dep"
-node --no-warnings benchmark/phase5-eval/display-eval.ts --src web/src --parser Bt --raw $R/raw-Bt.jsonl --cases $B5/dev-cases.json --out $R/dev.json
-node --no-warnings benchmark/phase5-eval/compare.ts --a $B5/final-check/dev-B2.json --b $R/dev.json --out $R/diff-dev.json
+node --no-warnings benchmark/phase5-eval/display-eval.ts --src web/src --parser Bt --raw $R/raw-Bt.jsonl --cases benchmark/local-data/baselines/phase5-2026-12-08/dev-cases.json --out $R/dev.json
+node --no-warnings benchmark/phase5-eval/compare.ts --a benchmark/local-data/baselines/phase5-2026-12-08/final-check/dev-B2.json --b $R/dev.json --out $R/diff-dev.json
 node --no-warnings benchmark/phase5-eval/display-eval.ts --src web/src --parser Bt --raw $R/heldout-raw.jsonl --live http://127.0.0.1:8010 --live-out $R/heldout-raw.jsonl --cases $B5/heldout-cases.json --out $R/heldout.json
 node --no-warnings benchmark/phase5-eval/score-heldout.ts --runs B2=$B5/final-check/heldout-B2.json,now=$R/heldout.json --out $R/heldout-score.json
 node --no-warnings benchmark/parser-eval/ud-score.ts --base http://127.0.0.1:8010 --conllu benchmark/local-data/ud/UD_English-GUM_master_en_gum-ud-test.conllu --label now --out $R/ud-gum.json --tokenize
@@ -69,8 +78,8 @@ node --no-warnings benchmark/parser-eval/burst.ts --base http://127.0.0.1:8010 -
 ### PDF 選択・数式
 
 ```powershell
-node --no-warnings benchmark/phase6-eval/pdf-select.ts --url http://127.0.0.1:5173 --papers benchmark/local-data/papers --scenarios benchmark/phase6-eval/pdf-scenarios.json --out benchmark/results/pdf-select.json [--floating]
-node --no-warnings benchmark/phase6-eval/pdf-select.ts --url http://127.0.0.1:5173 --papers benchmark/local-data/papers --scenarios benchmark/phase6-eval/math-scenarios.json --out benchmark/results/math.json
+node --no-warnings benchmark/phase6-eval/pdf-select.ts --url http://127.0.0.1:5173 --papers benchmark/local-data/papers --scenarios benchmark/local-data/phase6-eval/pdf-scenarios.json --out benchmark/results/pdf-select.json [--floating]
+node --no-warnings benchmark/phase6-eval/pdf-select.ts --url http://127.0.0.1:5173 --papers benchmark/local-data/papers --scenarios benchmark/local-data/phase6-eval/math-scenarios.json --out benchmark/results/math.json
 node --no-warnings benchmark/phase6-eval/tree-math-check.ts --url http://127.0.0.1:5173 --out benchmark/results/tree-math.json
 ```
 
@@ -79,7 +88,7 @@ node --no-warnings benchmark/phase6-eval/tree-math-check.ts --url http://127.0.0
 ```powershell
 $env:VITE_PGT_STANZA_MODEL = "accurate-dep"; $env:PGT_TRANSLATION_URL = "http://127.0.0.1:11436"
 node --no-warnings benchmark/safety-eval/learning-run.ts --src web/src --set phase7-dev --out benchmark/results/learning-dev.jsonl
-node --no-warnings benchmark/safety-eval/score-phase7.ts --runs ref=benchmark/phase7-eval/results/plamo-phase7-dev.jsonl,now=benchmark/results/learning-dev.jsonl --out benchmark/results/score.json --review benchmark/results/review.md
+node --no-warnings benchmark/safety-eval/score-phase7.ts --runs ref=benchmark/local-data/phase7-eval/results/plamo-phase7-dev.jsonl,now=benchmark/results/learning-dev.jsonl --out benchmark/results/score.json --review benchmark/results/review.md
 node --no-warnings benchmark/phase7-eval/term-run.ts --src web/src --split dev --conditions A,T --out benchmark/results/terms
 node --no-warnings benchmark/phase7-eval/learning-check.ts --url http://127.0.0.1:5173 --out benchmark/results/learning-check.json
 node --no-warnings benchmark/phase7-eval/fallback-retry-check.ts --url http://127.0.0.1:5173 --compose-dir . --out benchmark/results/fallback.json

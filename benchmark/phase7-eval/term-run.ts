@@ -11,7 +11,9 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { PHASE7_TERM_CASES, type TermCase, type TermExpectation } from '../safety-eval/cases-phase7-terms.ts'
+import { loadPhase7TermCases, type TermCase, type TermExpectation } from '../safety-eval/local-cases.ts'
+
+const PHASE7_TERM_CASES = await loadPhase7TermCases()
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined }
 const src = arg('src')!, split = arg('split')!, out = arg('out')!

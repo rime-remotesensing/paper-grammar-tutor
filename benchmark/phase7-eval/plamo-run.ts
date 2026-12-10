@@ -8,8 +8,10 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { PHASE7_TERM_CASES, type TermExpectation } from '../safety-eval/cases-phase7-terms.ts'
-import { PHASE7_DEV } from '../safety-eval/cases-phase7.ts'
+import { loadPhase7Cases, loadPhase7TermCases, type TermExpectation } from '../safety-eval/local-cases.ts'
+
+const PHASE7_TERM_CASES = await loadPhase7TermCases()
+const { PHASE7_DEV } = await loadPhase7Cases()
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined }
 const judgeSrc = arg('judge-src')!, split = arg('split')!, out = arg('out')!, p7 = arg('p7')
