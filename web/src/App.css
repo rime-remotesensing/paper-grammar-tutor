@@ -362,12 +362,12 @@
   align-self: start;
 }
 
-/* ---- Text mode workspace ----------------------------------------------------------------
+/* ---- Column workspace (Text mode, and PDF mode below the PDF on a wide portrait screen) ------
    Three columns, each scrolling on its own: the sentence (editor, then the analyzed sentence with
    the Tree highlight) and its skeleton | the Structure Tree and its reading note | the reference
    material (vocabulary following the Tree, expressions, memo, translation). The result wrappers
    are display: contents so the input and the result columns share one grid. */
-.side-pane.text-workspace {
+.side-pane.columns-workspace {
   --pane-pad: 1.75rem;
   display: grid;
   grid-template-columns: minmax(21rem, 0.95fr) minmax(0, 1.6fr) minmax(22rem, 1.05fr);
@@ -376,12 +376,12 @@
   overflow: hidden;
 }
 
-.text-workspace > .result-pane,
-.text-workspace .analysis-result.is-columns {
+.columns-workspace > .result-pane,
+.columns-workspace .analysis-result.is-columns {
   display: contents;
 }
 
-.text-workspace > .input-pane {
+.columns-workspace > .input-pane {
   grid-column: 1;
   grid-row: 1;
   min-height: 0;
@@ -392,14 +392,14 @@
 }
 
 /* before the first analysis the editor has the whole column */
-.text-workspace:not(:has(.analysis-overview)) > .input-pane {
+.columns-workspace:not(:has(.analysis-overview)) > .input-pane {
   grid-row: 1 / -1;
 }
 
-.text-workspace .analysis-column,
-.text-workspace .text-empty-main,
-.text-workspace .text-empty-aside,
-.text-workspace .result-pending {
+.columns-workspace .analysis-column,
+.columns-workspace .text-empty-main,
+.columns-workspace .text-empty-aside,
+.columns-workspace .result-pending {
   min-height: 0;
   min-width: 0;
   overflow-y: auto;
@@ -407,7 +407,7 @@
   padding: 0 var(--pane-pad) 2.5rem;
 }
 
-.text-workspace .analysis-overview {
+.columns-workspace .analysis-overview {
   grid-column: 1;
   grid-row: 2;
   border-right: 1px solid var(--border);
@@ -415,16 +415,16 @@
   padding-top: 0.25rem;
 }
 
-.text-workspace .analysis-structure,
-.text-workspace .text-empty-main,
-.text-workspace .result-pending {
+.columns-workspace .analysis-structure,
+.columns-workspace .text-empty-main,
+.columns-workspace .result-pending {
   grid-column: 2;
   grid-row: 1 / -1;
   padding-top: 1.25rem;
 }
 
-.text-workspace .analysis-aside,
-.text-workspace .text-empty-aside {
+.columns-workspace .analysis-aside,
+.columns-workspace .text-empty-aside {
   grid-column: 3;
   grid-row: 1 / -1;
   border-left: 1px solid var(--border);
@@ -432,18 +432,18 @@
   padding-top: 1.25rem;
 }
 
-.text-workspace .result-pending {
+.columns-workspace .result-pending {
   grid-column: 2 / -1;
 }
 
 /* the analyzed sentence heads the first column: the folded editor is just its label and 編集 */
-.text-workspace .sentence-input-panel.is-folded .sentence-input-controls,
-.text-workspace .sentence-input-panel.is-folded + .sentence-input-hint,
-.text-workspace .sentence-input-panel.is-folded .sentence-input-hint {
+.columns-workspace .sentence-input-panel.is-folded .sentence-input-controls,
+.columns-workspace .sentence-input-panel.is-folded + .sentence-input-hint,
+.columns-workspace .sentence-input-panel.is-folded .sentence-input-hint {
   display: none;
 }
 
-.text-workspace .analysis-overview .source-reference {
+.columns-workspace .analysis-overview .source-reference {
   position: static;
   margin: 0;
   padding: 0 0 1rem;
@@ -451,50 +451,50 @@
   border-bottom: 1px solid var(--border);
 }
 
-.text-workspace .analysis-overview .source-reference h2 {
+.columns-workspace .analysis-overview .source-reference h2 {
   display: none;
 }
 
-.text-workspace .analysis-overview .source-reference-text {
+.columns-workspace .analysis-overview .source-reference-text {
   max-height: 45vh;
   font-size: var(--fs-source);
   line-height: 1.7;
 }
 
-.text-workspace .analysis-structure .structure-heading {
+.columns-workspace .analysis-structure .structure-heading {
   margin-top: 0 !important;
 }
 
-.text-workspace .analysis-aside > section:first-child,
-.text-workspace .analysis-aside .contextual-vocabulary {
+.columns-workspace .analysis-aside > section:first-child,
+.columns-workspace .analysis-aside .contextual-vocabulary {
   padding-top: 0;
   margin-top: 0;
 }
 
 /* a sticky element keeps clear of its scroller's padding: the Tree column ends flush, so the
    reading note sits on the column's bottom edge; the room after the Tree is the section's */
-.text-workspace .analysis-structure {
+.columns-workspace .analysis-structure {
   padding-bottom: 0;
 }
 
-.text-workspace .analysis-structure > .structure-section {
+.columns-workspace .analysis-structure > .structure-section {
   padding-bottom: 2rem;
 }
 
-.text-workspace .analysis-structure .tree-reading-context {
+.columns-workspace .analysis-structure .tree-reading-context {
   margin-top: 1.25rem;
 }
 
 /* each column sizes its own lists (vocabulary in two columns only when its column is wide) */
-.text-workspace .analysis-column {
+.columns-workspace .analysis-column {
   container-type: inline-size;
 }
 
-.text-workspace .analysis-overview > .translation-section {
+.columns-workspace .analysis-overview > .translation-section {
   padding-top: 1.25rem;
 }
 
-.text-workspace .analysis-overview .translation-details {
+.columns-workspace .analysis-overview .translation-details {
   border-top: 0;
 }
 
@@ -564,7 +564,7 @@
   color: var(--text-3);
 }
 
-.text-workspace .math-preview {
+.columns-workspace .math-preview {
   max-height: 22rem;
 }
 
@@ -590,9 +590,129 @@
   color: var(--text-2);
 }
 
+/* PDF reading, stacked (portrait windows): the PDF on top at its own draggable height, the
+   analysis taking all the height left, so the two read as one workspace down to the footer. A
+   short analysis no longer ends partway down with the page background under it. */
+.app-main-pdf.layout-stacked:not(.text-only-mode):not(.floating-mode) {
+  grid-template-rows: max-content 1fr;
+  align-content: stretch;
+}
+
+.app-main-pdf.layout-stacked:not(.text-only-mode) > .side-pane {
+  align-self: stretch;
+}
+
+/* ... and on a wide portrait screen the analysis is the three-column workspace in a band that
+   always stays below the PDF: each column scrolls on its own, the PDF never scrolls away */
+.app-main-pdf.layout-stacked:not(.text-only-mode):has(> .side-pane.columns-workspace) {
+  grid-template-rows: max-content minmax(20rem, 1fr);
+}
+
+.app-main-pdf.layout-stacked > .side-pane.columns-workspace {
+  min-height: 0;
+}
+
+.columns-workspace .result-empty {
+  grid-column: 2 / -1;
+  grid-row: 1 / -1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.5rem var(--pane-pad);
+}
+
+/* Text mode fills the window in every layout: a tall window resolves to layout-stacked, whose
+   rules (auto rows, a top-aligned pane) are for PDF reading and would leave the workspace only as
+   tall as its content, with an empty band below it. */
+.app-main-pdf.text-only-mode:is(.layout-stacked, .layout-side-by-side) {
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+  overflow: hidden;
+}
+
+.text-only-mode .side-pane.text-workspace {
+  align-self: stretch;
+  border-top: 0;
+}
+
+.text-empty-step-layout.is-single,
+.sample-list-more {
+  display: none;
+}
+
+/* Very tall windows (portrait monitors): three full-height columns would leave each one mostly
+   empty below its content. The sentence and the Structure Tree stay side by side on top, so the
+   Tree highlight and the source are still seen together; the vocabulary and expressions take the
+   full width underneath, the vocabulary two to a row, still in view while the Tree is pointed at.
+   Windows only moderately taller than wide (e.g. 1280x1500) keep the three columns, where the
+   whole Tree and the vocabulary fit side by side. */
+@media (min-width: 1200px) and (max-aspect-ratio: 3/4) {
+  .side-pane.text-workspace {
+    /* the margins grow with the screen (2.25rem at 1440px wide, 3rem from about 1900px) */
+    --pane-pad: clamp(1.75rem, 2.5vw, 3rem);
+    grid-template-columns: minmax(22rem, 0.75fr) minmax(0, 1.45fr);
+    /* the top band is as tall as the sentence and the Tree need (capped), the rest is the
+       vocabulary's; a band too short for a large Tree scrolls in its own column */
+    grid-template-rows: auto fit-content(60%) minmax(28%, 1fr);
+  }
+
+  /* the editor (folded to its label row once analyzed) heads the whole workspace, so no block
+     spans rows and the band below is sized by the sentence and the Tree alone */
+  .text-workspace > .input-pane,
+  .text-workspace:not(:has(.analysis-overview)) > .input-pane {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .text-workspace .analysis-overview {
+    grid-row: 2;
+  }
+
+  .text-workspace .analysis-structure {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .text-workspace .result-pending {
+    grid-column: 1 / -1;
+    grid-row: 2 / -1;
+  }
+
+  .text-workspace .analysis-aside {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    column-gap: 3rem;
+    align-items: start;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  /* as many vocabulary cards to a row as fit at a comfortable measure (two at 1440px, three on a
+     4K portrait screen) */
+  .text-workspace .analysis-aside .vocabulary-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  }
+
+  /* fixed places, so the expressions never move when the vocabulary arrives after the parse */
+  .text-workspace .analysis-aside > .vocabulary-section {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .text-workspace .analysis-aside > .expression-section {
+    grid-column: 2;
+    grid-row: 1;
+    padding-top: 0;
+    margin-top: 0;
+  }
+}
+
 /* narrower windows: the same blocks as one comfortable scrolling column */
 @media (max-width: 1199px) {
-  .app-main-pdf.text-only-mode {
+  .app-main-pdf.text-only-mode:is(.layout-stacked, .layout-side-by-side) {
     overflow-y: auto;
     grid-template-rows: auto;
   }
@@ -630,6 +750,237 @@
   .text-workspace .analysis-aside,
   .text-workspace .text-empty-aside {
     border-top: 1px solid var(--border);
+  }
+}
+
+/* Tall or narrow windows, before the first analysis: one centered workspace instead of three
+   sparse columns -- the guide (what to do, in three steps), the editor as the one raised card,
+   then a short list of examples. The column-specific wording and the vocabulary column's note
+   give way to one line naming what the result shows. */
+@media (max-width: 1199px), (max-aspect-ratio: 5/4) {
+  .app-main-pdf.text-only-mode:is(.layout-stacked, .layout-side-by-side):has(.text-empty-main) {
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .side-pane.text-workspace:has(.text-empty-main) {
+    display: grid;
+    grid-template-columns: minmax(0, clamp(54rem, 64vw, 76rem));
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+    justify-content: center;
+    align-content: start;
+    row-gap: 1.5rem;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    /* the block (about 62rem tall) sits a little over the middle -- a third of the spare height
+       above it -- and on very tall screens stays near the top instead of floating mid-page */
+    padding: clamp(1.5rem, calc((100dvh - 64rem) / 3), 12rem) 1.5rem 3rem;
+    border: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable both-edges;
+    background: var(--bg-app);
+  }
+
+  .text-workspace:has(.text-empty-main) > .result-pane,
+  .text-workspace .text-empty-main {
+    display: contents;
+  }
+
+  .text-workspace .text-empty-intro {
+    order: 0;
+  }
+
+  .text-workspace:has(.text-empty-main) > .input-pane {
+    order: 1;
+    grid-row: auto;
+    grid-column: auto;
+    min-height: auto;
+    overflow: visible;
+    padding: 1.375rem 1.625rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 3px);
+    background: var(--surface);
+    box-shadow: var(--shadow-page);
+  }
+
+  .text-workspace .text-empty-samples {
+    order: 2;
+  }
+
+  .text-workspace .text-empty-aside,
+  .text-workspace .text-empty-step-layout.is-columns {
+    display: none;
+  }
+
+  .text-workspace .text-empty-step-layout.is-single {
+    display: block;
+  }
+
+  .text-workspace .text-empty-intro .result-empty-title {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    color: var(--text);
+  }
+
+  /* the three steps read left to right, each behind a numbered badge */
+  .text-workspace .text-empty-intro .result-empty-steps {
+    counter-reset: step;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.75rem 1.5rem;
+    margin: 0 0 0.875rem;
+    padding: 0;
+    list-style: none;
+    line-height: 1.6;
+  }
+
+  .text-workspace .text-empty-intro .result-empty-steps li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 2.25rem;
+  }
+
+  .text-workspace .text-empty-intro .result-empty-steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0.05rem;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: var(--fs-sm);
+    font-weight: 650;
+  }
+
+  .text-workspace .text-empty-intro .result-empty-note {
+    font-size: var(--fs-md);
+  }
+
+  .text-workspace .text-empty-samples .sample-list-heading {
+    margin-top: 0.25rem;
+  }
+
+  /* examples as light cards, two per row while they fit; the first few until "すべて表示" */
+  .text-workspace .text-empty-samples .sample-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 0.5rem;
+    columns: auto;
+  }
+
+  .text-workspace .text-empty-samples:not(.is-expanded) .sample-list li.is-extra {
+    display: none;
+  }
+
+  .text-workspace .text-empty-samples .sample-list-item {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.25rem;
+    padding: 0.625rem 0.875rem 0.5rem;
+    border-color: var(--border);
+    background: var(--surface);
+  }
+
+  .text-workspace .text-empty-samples .sample-list-item:hover:not(:disabled) {
+    border-color: var(--accent-line);
+    background: var(--surface);
+  }
+
+  .text-workspace .sample-list-more {
+    display: inline-flex;
+    margin: 0.625rem 0 0 -0.5rem;
+    color: var(--accent);
+  }
+}
+
+/* the steps stack once the workspace is too narrow to read three across */
+@container (max-width: 44rem) {
+  .text-workspace .text-empty-intro .result-empty-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+}
+
+/* Large portrait screens, before the first analysis: the same grid as after it. The input band
+   runs across the top (the guide in the sentence column, the editor in the Tree column), and the
+   result area below holds the examples -- after "解析する" the band folds to its label row and the
+   results take that area. All the examples are listed: there is room for them here. */
+@media (min-width: 1200px) and (max-aspect-ratio: 3/4) {
+  .side-pane.text-workspace:has(.text-empty-main) {
+    grid-template-columns: minmax(22rem, 0.75fr) minmax(0, 1.45fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-auto-rows: auto;
+    justify-content: stretch;
+    align-content: stretch;
+    row-gap: 0;
+    padding: 0;
+    overflow: hidden;
+    scrollbar-gutter: auto;
+    background: var(--surface);
+  }
+
+  .text-workspace .text-empty-intro,
+  .text-workspace:has(.text-empty-main) > .input-pane {
+    grid-row: 1;
+    padding: 2.25rem var(--pane-pad) 2rem;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--surface-2);
+  }
+
+  .text-workspace .text-empty-intro {
+    grid-column: 1;
+  }
+
+  .text-workspace:has(.text-empty-main) > .input-pane {
+    grid-column: 2;
+  }
+
+  .text-workspace:has(.text-empty-main) #sentence-input {
+    min-height: clamp(10rem, 12vh, 20rem);
+  }
+
+  .text-workspace .text-empty-intro .result-empty-title {
+    font-size: 1.375rem;
+  }
+
+  .text-workspace .text-empty-intro .result-empty-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  .text-workspace .text-empty-samples {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1.75rem var(--pane-pad) 2.5rem;
+  }
+
+  .text-workspace .text-empty-samples .sample-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  }
+
+  .text-workspace .text-empty-samples:not(.is-expanded) .sample-list li.is-extra {
+    display: list-item;
+  }
+
+  .text-workspace .sample-list-more {
+    display: none;
   }
 }
 

@@ -5,6 +5,7 @@ import {
   clampPdfViewportHeight,
   computeDefaultPdfViewportHeight,
   computePdfViewportMaxHeight,
+  isLargePortraitWindow,
   readStoredPdfViewportHeight,
   writeStoredPdfViewportHeight,
 } from '../../src/features/pdf/domain/pdfViewportHeight.ts'
@@ -62,6 +63,28 @@ describe('Prototype 2.6G2.10 -- computeDefaultPdfViewportHeight', () => {
   it('never drops below the min bound for a short window', () => {
     expect(computeDefaultPdfViewportHeight(300)).toBe(PDF_VIEWPORT_MIN_HEIGHT)
   })
+
+  it('starts at 55% of the window height on a large portrait screen (about 60% PDF / 40% analysis of the workspace)', () => {
+    expect(computeDefaultPdfViewportHeight(2560, 1440)).toBeCloseTo(1408)
+    expect(computeDefaultPdfViewportHeight(3840, 2160)).toBeCloseTo(2112)
+  })
+
+  it('keeps 75% for landscape windows, narrow portrait windows, and callers that pass no width', () => {
+    expect(computeDefaultPdfViewportHeight(1000, 1680)).toBeCloseTo(750)
+    expect(computeDefaultPdfViewportHeight(1200, 800)).toBeCloseTo(900)
+    expect(computeDefaultPdfViewportHeight(1500, 1280)).toBeCloseTo(1125)
+    expect(computeDefaultPdfViewportHeight(2560)).toBeCloseTo(1920)
+  })
+})
+
+describe('isLargePortraitWindow', () => {
+  it('is at least 1200px wide and no wider than 3/4 of the height (the App.css portrait workspace line)', () => {
+    expect(isLargePortraitWindow(1440, 2560)).toBe(true)
+    expect(isLargePortraitWindow(1200, 1600)).toBe(true)
+    expect(isLargePortraitWindow(1199, 2560)).toBe(false)
+    expect(isLargePortraitWindow(1280, 1500)).toBe(false)
+    expect(isLargePortraitWindow(1680, 1000)).toBe(false)
+  })
 })
 
 describe('Prototype 2.6G2.10 -- readStoredPdfViewportHeight / writeStoredPdfViewportHeight', () => {
@@ -84,6 +107,12 @@ describe('Prototype 2.6G2.10 -- readStoredPdfViewportHeight / writeStoredPdfView
   it('clamps a stored value that no longer fits the current window (e.g. moved to a smaller monitor)', () => {
     const storage = fakeStorage({ 'paperGrammarTutor.pdfViewportHeight': '5000' })
     expect(readStoredPdfViewportHeight(1000, storage)).toBe(computePdfViewportMaxHeight(1000))
+  })
+
+  it('on a large portrait screen, uses the portrait default only when nothing is stored', () => {
+    expect(readStoredPdfViewportHeight(2560, fakeStorage(), 1440)).toBeCloseTo(1408)
+    const stored = fakeStorage({ 'paperGrammarTutor.pdfViewportHeight': '1900' })
+    expect(readStoredPdfViewportHeight(2560, stored, 1440)).toBe(1900)
   })
 
   it('returns the computed default and never throws when storage is unavailable', () => {
@@ -149,8 +178,14 @@ describe('Prototype 2.6G2.10 -- PdfViewer.tsx resize-handle integration invarian
     const end = source.indexOf('const docRef = useRef<PDFDocumentProxy | null>(null)')
     expect(start).toBeGreaterThan(-1)
     const block = source.slice(start, end)
-    expect(block).toContain('computeDefaultPdfViewportHeight(window.innerHeight)')
+    expect(block).toContain('computeDefaultPdfViewportHeight(window.innerHeight, window.innerWidth)')
     expect(block).toContain('writeStoredPdfViewportHeight')
+  })
+
+  it('the resize handle tells how to use it on hover: drag to resize, double-click to reset', () => {
+    const start = source.indexOf('className="pdf-viewport-resize-handle"')
+    const block = source.slice(start, source.indexOf('/>', start))
+    expect(block).toContain("title={'ドラッグで高さを調整\\nダブルクリックで初期の高さに戻す'}")
   })
 
   it('the height dragged/persisted is clamped through clampPdfViewportHeight, never applied raw', () => {
