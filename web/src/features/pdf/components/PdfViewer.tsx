@@ -512,7 +512,9 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
   // re-measures current-page/fit-width on ANY box-size change, including height alone, so
   // dragging this handle needs no separate wiring into that logic at all.
   const [viewportHeight, setViewportHeight] = useState<number>(() =>
-    readStoredPdfViewportHeight(typeof window !== 'undefined' ? window.innerHeight : 800),
+    typeof window !== 'undefined'
+      ? readStoredPdfViewportHeight(window.innerHeight, undefined, window.innerWidth)
+      : readStoredPdfViewportHeight(800),
   )
   const viewportHeightRef = useRef(viewportHeight)
   useEffect(() => {
@@ -547,7 +549,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     writeStoredPdfViewportHeight(viewportHeightRef.current)
   }, [])
   const handleViewportResizeDoubleClick = useCallback(() => {
-    const next = computeDefaultPdfViewportHeight(window.innerHeight)
+    const next = computeDefaultPdfViewportHeight(window.innerHeight, window.innerWidth)
     setViewportHeight(next)
     writeStoredPdfViewportHeight(next)
   }, [])
@@ -1220,6 +1222,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         role="separator"
         aria-orientation="horizontal"
         aria-label="PDF表示エリアの高さ"
+        title={'ドラッグで高さを調整\nダブルクリックで初期の高さに戻す'}
         tabIndex={0}
         onPointerDown={handleViewportResizePointerDown}
         onPointerMove={handleViewportResizePointerMove}

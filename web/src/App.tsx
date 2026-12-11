@@ -15,7 +15,7 @@ import {
 } from './config/settings'
 import { AnalysisResultPanel } from './features/grammar/components/AnalysisResultPanel'
 import { SentenceInputPanel, type AnalyzePhase } from './features/grammar/components/SentenceInputPanel'
-import { SAMPLE_SENTENCES } from './features/grammar/domain/sampleSentences'
+import { SampleSentenceList } from './features/grammar/components/SampleSentenceList'
 import { useFloatingAnalysis } from './features/grammar/hooks/useFloatingAnalysis'
 import { isSyntaxPending, reduceAnalysisSession } from './features/grammar/domain/analysisSession'
 import { runAnalysisSession, runGrammarAttempt, sessionLearningSupportContext, sessionVocabularyCandidates, type AnalysisSessionDeps } from './features/grammar/domain/analysisSessionController'
@@ -37,6 +37,7 @@ import { combineFragments, type SelectionFragment } from './features/pdf/domain/
 import { LayoutModeSelector } from './features/layout/components/LayoutModeSelector'
 import { DEFAULT_INPUT_MODE, InputModeSelector, type InputMode } from './features/layout/components/InputModeSelector'
 import { useWorkspaceLayout } from './features/layout/domain/useWorkspaceLayout.ts'
+import { useMediaQuery } from './features/layout/domain/useMediaQuery'
 import { OllamaProvider } from './llm/providers/ollama/OllamaProvider'
 import { PlamoTranslator } from './llm/providers/ollama/PlamoTranslator'
 import type { HealthStatus, ModelInfo } from './llm/types'
@@ -105,6 +106,8 @@ export default function App() {
   }
 
   const workspaceLayout = useWorkspaceLayout()
+  // wide enough for the three-column workspace (the same 1200px line as App.css)
+  const wideViewport = useMediaQuery('(min-width: 1200px)')
 
   const pdfViewerRef = useRef<PdfViewerHandle>(null)
   // Bumped on every new PDF load; scopes the OCR page cache to "this document" (a
@@ -435,9 +438,13 @@ export default function App() {
   // Text mode in the main window is its own wide workspace (three columns, App.css), where the
   // PDF-only layout switch has nothing to act on.
   const textWorkspace = inputMode === 'text' && !floatingAnalysis.isFloating
+  // PDF reading on a wide portrait screen: the PDF across the top, the analysis below it in the
+  // same three columns as Text mode, instead of one very wide column (App.css).
+  const pdfColumns = inputMode === 'pdf' && !floatingAnalysis.isFloating && workspaceLayout.effective === 'stacked' && wideViewport
+  const columnsWorkspace = textWorkspace || pdfColumns
 
   const analysisWorkspace = (
-    <section className={`side-pane${textWorkspace ? ' text-workspace' : ''}`}>
+    <section className={`side-pane${columnsWorkspace ? ' columns-workspace' : ''}${textWorkspace ? ' text-workspace' : ''}`}>
       <div className="input-pane">
         {inputMode === 'pdf' && selectionPageNumber !== null && (
           <p className="pdf-source-note">
@@ -457,7 +464,7 @@ export default function App() {
           placeholder={inputMode === 'text' ? '解析したい英語の1文を入力または貼り付けてください' : 'PDFで英文をドラッグして選択するか、ここに英文を入力してください。'}
           idleLabel={inputMode === 'text' ? '解析する' : undefined}
           rows={inputMode === 'text' ? 7 : 3}
-          foldedSummary={!textWorkspace}
+          foldedSummary={!columnsWorkspace}
           analyzed={session !== null && session.sourceText === trimSentenceForAnalysis(inputMode === 'text' ? textDraft : sentence)}
           hint={inputMode === 'text'
             ? '現在は1文の解析に対応しています。複数文を貼り付けた場合も、自動分割はせず1つの入力としてまとめて解析します。'
@@ -505,31 +512,26 @@ export default function App() {
             model={selectedModel}
             onRetryGrammar={handleRetryGrammar}
             onNoteChange={handleNoteChange}
-            arrangement={textWorkspace ? 'columns' : 'single'}
+            arrangement={columnsWorkspace ? 'columns' : 'single'}
           />
         ) : session ? (
           <p className="empty-note result-pending" role="status">構文を解析中…</p>
         ) : textWorkspace ? (
+          // Wide windows: these blocks sit in the three result columns. Tall or narrow windows: the
+          // workspace becomes one centered column -- guide, editor, examples (App.css).
           <>
             <div className="text-empty-main">
-              <p className="result-empty-title">英文を入力して「解析する」を押してください</p>
-              <ol className="result-empty-steps">
-                <li>左の欄に英文を入力または貼り付ける（数式は $…$、独立した数式は $$…$$ で囲む）</li>
-                <li>「解析する」を押す</li>
-                <li>この列の文の構造（Structure Tree）で行を指すかクリックして、その部分の読み方を確認する</li>
-              </ol>
-              <p className="result-empty-note">左の列には英文・基本の骨格・自分の解釈（メモ）・参考訳、右の列には語彙と表現・語法が表示されます。</p>
-              <h2 className="sample-list-heading">例文から始める</h2>
-              <ul className="sample-list">
-                {SAMPLE_SENTENCES.map((s) => (
-                  <li key={s.id}>
-                    <button type="button" className="sample-list-item" onClick={() => setTextDraft(s.text)}>
-                      <span className="sample-list-text">{s.text}</span>
-                      <span className="sample-list-id">{s.id}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <div className="text-empty-intro">
+                <p className="result-empty-title">英文を入力して「解析する」を押してください</p>
+                <ol className="result-empty-steps">
+                  <li><span className="text-empty-step-layout is-columns">左の欄に</span>英文を入力または貼り付ける（数式は $…$、独立した数式は $$…$$ で囲む）</li>
+                  <li>「解析する」を押す</li>
+                  <li><span className="text-empty-step-layout is-columns">この列の</span>文の構造（Structure Tree）で行を指すかクリックして、その部分の読み方を確認する</li>
+                </ol>
+                <p className="result-empty-note text-empty-step-layout is-columns">左の列には英文・基本の骨格・自分の解釈（メモ）・参考訳、右の列には語彙と表現・語法が表示されます。</p>
+                <p className="result-empty-note text-empty-step-layout is-single">解析結果には、英文・基本の骨格・自分の解釈（メモ）・参考訳、語彙と表現・語法が続きます。</p>
+              </div>
+              <SampleSentenceList onSelect={setTextDraft} />
             </div>
             <div className="text-empty-aside">
               <p className="text-empty-aside-title">語彙・表現・語法</p>
