@@ -101,25 +101,25 @@ export function removeCitationMarkersFromProjection(input: Projection): Projecti
  * digit as a Unicode superscript ("¹") only when PyMuPDF marks its span as superscript (raised
  * baseline and smaller type, `_apply_superscript_encoding`), so a plain "3" is never touched here.
  *
- * A superscript after a word is a citation or an exponent, and no list of terms can tell which
- * (NDVI², NIR², SST², RMSE², ΔNDVI², distance² are exponents; GDT³³, TensorFlow⁷⁰ are citations).
- * The decision uses only what is general, and keeps the superscript whenever it stays open --
- * a meaningful number lost is worse than a citation left in:
- *  - the run itself: an exponent is one small number -- in practice a square or a cube; a list
- *    ("¹,²", "¹, ²"), a range ("³⁻⁵", "³–⁵", "³-⁵") or a number of two digits or more ("³³") is a
- *    reference, never an exponent;
- *  - mathematics around it: an operator before the word or after the run ("NDVI² = 0.5",
- *    "NIR² + Red²", "∝ distance²"), a relational expression the analysis shields, a LaTeX formula,
- *    a Greek letter in the word ("ΔNDVI²", "Cα²"), a single letter ("x²", "R²"), a number
- *    ("10⁵"), a unit ("km²", "m s⁻¹") or a function ("sin²θ") -- the superscript is kept;
- *  - punctuation before it: an exponent is never written after a full stop, comma, colon or
- *    closing quote, so "models.¹²", "regions,³", "‘problem’⁸" are citations;
- *  - the word: after a word of prose ("models", "Landsat") any run but a lone square or cube is
- *    a citation ("previously⁹", "work¹⁰"; "distance²" and "regions³" stay open and are kept);
- *    after anything else that is not mathematics -- an acronym ("NDVI", "GDT"), a name
- *    ("TensorFlow", "Uniclust30"), a parenthesis of words ("(CASP14)"), a word right after a
- *    number ("100 pixels") -- only a list, a range or a number of two digits or more is a citation.
- * Kept as well: charges and isotopes ("Ca²⁺", "Ca²+", "CO3²-", "¹⁴C") and element symbols ("Fe³").
+ * A superscript after a word is a citation or an exponent. Safety comes first: a meaningful
+ * number lost is worse than a citation left in, so a superscript is removed only on clear evidence
+ * and kept whenever it stays open (NDVI², NIR², SST², RMSE², ΔNDVI², distance², km², Ca²⁺ ...).
+ * Neither the number of digits nor the size of the number decides anything.
+ *  1. The PDF proves it: the layout service reports the runs that are links to their entry in the
+ *     reference list (`linkedCitations`, "word" + run, e.g. "acquisitions⁴", "(CASP14)¹⁵").
+ *  2. Without a link, only a citation format settles it:
+ *     - a list ("¹,²", "¹, ²") or a range ("³⁻⁵", "³–⁵", "³-⁵") attached to a word, an acronym, a
+ *       name or a parenthesis of words -- an exponent is one number, never a list or a range;
+ *     - a run after a full stop, comma, colon, semicolon or closing quote that follows a word
+ *       ("models.¹²", "regions,³", "‘problem’⁸") -- an exponent is never written there.
+ *     A single number attached to a word ("acquisitions⁴", "GDT³³") is kept: only a link tells it
+ *     apart from an exponent.
+ *  Mathematics around the run keeps it in every case: an operator before the word or after the
+ *  run ("NDVI² = 0.5", "NIR² + Red²", "∝ distance²"), a relational expression the analysis
+ *  shields, a LaTeX formula, a Greek letter in the word, a single letter ("x²", "R²"), a number
+ *  ("10⁵"), a unit ("km²", "m s⁻¹"), a function ("sin²θ"), a charge or an isotope ("Ca²⁺", "Ca²+",
+ *  "CO3²-", "¹⁴C") or an element symbol ("Fe³"). Rule 2's math checks do not apply to rule 1, where
+ *  the link is the evidence ("lDDT-Cα³⁴"), but a run inside a formula is never removed.
  * The run is removed alone (it is attached to the word, so no space is involved) and recorded as a
  * removed 'citation' source range, like the bracket citations above: the source text, the PDF and
  * every highlight keep it.
@@ -140,9 +140,9 @@ const GREEK = /\p{Script=Greek}/u
 
 type Attachment = 'prose' | 'other' | 'math'
 
-/** A run that can only be a reference: a list, a range, or a number of two digits or more. */
+/** A run that can only be a reference: a list or a range of numbers. */
 function isReferenceShapedRun(run: string): boolean {
-  return /[,\-‐‑–—⁻]/.test(run) || run.length >= 2
+  return /[,\-‐‑–—⁻]/.test(run)
 }
 
 /** What the token ending at text[end] (letters, or letters then digits) is, for a superscript after it. */
@@ -183,9 +183,7 @@ export function isSuperscriptCitationAt(text: string, start: number, end: number
   const run = text.slice(start, end)
   const prev = text[start - 1]!
   if (/[\p{L}0-9]/u.test(prev)) {
-    const kind = tokenBefore(text, start)
-    if (kind === 'prose') return !/^[²³]$/.test(run) // a lone square or cube may be an exponent
-    return kind === 'other' && isReferenceShapedRun(run)
+    return tokenBefore(text, start) !== 'math' && isReferenceShapedRun(run)
   }
   if (prev === ')') return isWordParenthesisBefore(text, start - 1) && isReferenceShapedRun(run)
   if (/[.,;:’”"]/u.test(prev)) {
@@ -199,8 +197,25 @@ export function isSuperscriptCitationAt(text: string, start: number, end: number
   return false
 }
 
-/** The superscript citations of `text`, as [start, end) ranges (inside no LaTeX formula). */
-export function findSuperscriptCitations(text: string): Array<{ start: number; end: number }> {
+const LIGATURES: Record<string, string> = { 'ﬀ': 'ff', 'ﬁ': 'fi', 'ﬂ': 'fl', 'ﬃ': 'ffi', 'ﬄ': 'ffl' }
+const spellLigatures = (s: string) => s.replace(/[ﬀﬁﬂﬃﬄ]/gu, (c) => LIGATURES[c]!)
+
+/** Whether the run text[start, end) is one the PDF links to its reference: the text before it, back
+ *  to whitespace, followed by the run ends with one of `linked` (word + run, as the layout service
+ *  reads them on the PDF line; a line may hold only the end of a hyphenated word). */
+function isLinkedCitationAt(text: string, start: number, end: number, linked: readonly string[]): boolean {
+  if (linked.length === 0) return false
+  let from = start
+  while (from > 0 && !/\s/u.test(text[from - 1]!)) from--
+  const word = spellLigatures(text.slice(from, start))
+  const run = text.slice(start, end)
+  return word.length > 0 && linked.some((a) => a.endsWith(run) && a.length > run.length && (word + run).endsWith(spellLigatures(a)) &&
+    !SUPERSCRIPT_DIGITS.includes(a[a.length - run.length - 1]!))
+}
+
+/** The superscript citations of `text`, as [start, end) ranges (inside no LaTeX formula).
+ *  `linked`: the runs the PDF links to their reference (see the module comment). */
+export function findSuperscriptCitations(text: string, linked: readonly string[] = []): Array<{ start: number; end: number }> {
   const formulas = mathRanges(text)
   // a relational expression the analysis shields as MATH_EXPR ("NDVI² = 0.5"): its superscripts are mathematics
   const relations = detectMathRuns(text).filter((run) => containsRelationalOperator(run.text))
@@ -210,18 +225,19 @@ export function findSuperscriptCitations(text: string): Array<{ start: number; e
     const end = start + match[0].length
     if (formulas.some((f) => start < f.end && f.start < end)) continue
     if (relations.some((r) => start < r.end && r.start < end)) continue
-    if (isSuperscriptCitationAt(text, start, end)) out.push({ start, end })
+    if (isLinkedCitationAt(text, start, end, linked) || isSuperscriptCitationAt(text, start, end)) out.push({ start, end })
   }
   return out
 }
 
 /**
  * Removes the superscript citations of the source text from the analysis projection, by source
- * position (decided on `sourceText`, where the formulas and the words around each run are intact).
+ * position (decided on `sourceText`, where the formulas and the words around each run are intact,
+ * and on the links the PDF proves, `linked`).
  * A run whose characters are no longer all present, in order, in `input` is left alone.
  */
-export function removeSuperscriptCitationsFromProjection(input: Projection, sourceText: string): Projection {
-  const citations = findSuperscriptCitations(sourceText)
+export function removeSuperscriptCitationsFromProjection(input: Projection, sourceText: string, linked: readonly string[] = []): Projection {
+  const citations = findSuperscriptCitations(sourceText, linked)
   if (citations.length === 0) return input
   const analysisIndexOf = new Map<number, number>()
   input.sourceIndexOf.forEach((s, i) => { if (s !== null) analysisIndexOf.set(s, i) })

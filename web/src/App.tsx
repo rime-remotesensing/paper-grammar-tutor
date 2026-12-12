@@ -218,6 +218,10 @@ export default function App() {
       await runAnalysisSession({
         requestId,
         sourceText: trimSentenceForAnalysis(inputSentence),
+        // only for the text that came from the PDF selection (never for text mode)
+        linkedCitations: sentenceOverride === undefined && inputMode === 'pdf'
+          ? [...new Set(crossPageFragments.flatMap((f) => f.citationSuperscripts ?? []))]
+          : [],
         provider,
         model: selectedModel,
         temperature: DEFAULT_TEMPERATURE,

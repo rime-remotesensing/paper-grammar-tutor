@@ -32,7 +32,7 @@ import { learningSupportContextOf, type LearningSupportContext } from './learnin
  * generating. Stale results are still discarded centrally (isCurrent + the reducer).
  */
 export interface AnalysisSessionDeps {
-  selectProjections: (sourceText: string) => Promise<GrammarAnalysisProjections>
+  selectProjections: (sourceText: string, linkedCitations?: readonly string[]) => Promise<GrammarAnalysisProjections>
   analyzeSyntax: (options: SyntaxTrackOptions) => Promise<SyntaxTrackResult>
   analyzeGrammar: (options: LearningSupportTrackOptions) => Promise<LearningSupportTrackOutcome>
   now: () => number
@@ -41,6 +41,8 @@ export interface AnalysisSessionDeps {
 export interface RunAnalysisParams {
   requestId: number
   sourceText: string
+  /** Superscript citations proven by the PDF's links (SelectionFragment.citationSuperscripts). */
+  linkedCitations?: readonly string[]
   provider: LLMProvider
   model: string
   temperature: number
@@ -59,14 +61,15 @@ export const CANDIDATE_WAIT_MS = 1500
 
 export async function runAnalysisSession(params: RunAnalysisParams): Promise<void> {
   const { requestId, sourceText, dispatch, isCurrent, deps } = params
+  const linkedCitations = params.linkedCitations ?? []
   dispatch({ type: 'start', requestId, sourceText, at: deps.now() })
 
   let projections: Pick<GrammarAnalysisProjections, 'projection' | 'llmProjection'>
   try {
-    projections = await deps.selectProjections(sourceText)
+    projections = await deps.selectProjections(sourceText, linkedCitations)
   } catch {
     // the default (surrogate) representation, exactly as when a selection parse is unavailable
-    projections = { projection: projectSentenceForGrammarAnalysis(sourceText), llmProjection: projectSentenceForLearningSupport(sourceText) }
+    projections = { projection: projectSentenceForGrammarAnalysis(sourceText, linkedCitations), llmProjection: projectSentenceForLearningSupport(sourceText, linkedCitations) }
   }
   if (!isCurrent(requestId)) return
   const { projection, llmProjection } = projections
