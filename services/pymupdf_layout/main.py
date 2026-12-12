@@ -121,7 +121,7 @@ from pydantic import BaseModel
 
 import math_regions
 
-SERVICE_VERSION = "prototype-2.5q"
+SERVICE_VERSION = "prototype-2.5r"
 
 # Prototype 2.5P: dev-only diagnostic trace for /layout/selection -- default OFF, mirrors
 # the frontend's own existing "[PGT-TRACE]" convention (web/src/features/pdf/components/
@@ -548,10 +548,14 @@ def _prefer_trusted_line_text_for_boundary(boundary_text: str, own_line: Line) -
     that succeeds (a wrong-shape attempt is expected to show far more than
     `_MAX_TOLERATED_BOUNDARY_CORRECTIONS` differences and abstain on its own), or
     `boundary_text` unchanged if neither alignment succeeds."""
-    for from_end in (True, False):
-        aligned = _try_align_boundary_to_trusted_line(boundary_text, own_line.text, from_end)
-        if aligned is not None:
-            return aligned
+    # the browser's text layer spells a ligature ("ﬁ") as its letters: compare with them spelled out
+    # too, else every line holding one ("gap-ﬁlling") kept the browser's flattened superscripts
+    spelled = "".join(_LIGATURES.get(c, c) for c in own_line.text)
+    for own_text in dict.fromkeys((own_line.text, spelled)):
+        for from_end in (True, False):
+            aligned = _try_align_boundary_to_trusted_line(boundary_text, own_text, from_end)
+            if aligned is not None:
+                return aligned
     return boundary_text
 
 
@@ -1244,6 +1248,25 @@ def _single_line_selection_text(line_text: str, start_boundary: str, end_boundar
     start = len(line_text) - len(start_boundary) if start_boundary and line_text.endswith(start_boundary) else 0
     end = len(end_boundary) if end_boundary and line_text.startswith(end_boundary) else len(line_text)
     return line_text[start:end] if start < end else line_text
+
+
+_PLAIN_DIGITS_OF_SUPERSCRIPT = str.maketrans(_SUPERSCRIPT_DIGIT_TO_PLAIN)
+
+
+def _superscript_line_selection_text(line: Line, start_boundary: str, end_boundary: str) -> Optional[str]:
+    """The selected part of ONE line holding superscript digits, from PyMuPDF's own text (which
+    keeps them as "¹" ... ) -- or None, so the caller keeps the browser's native text, when the
+    line holds none or when either boundary (the browser's text, with plain digits) is not exactly
+    the line's end / start: no guessed or widened selection."""
+    if not start_boundary or not end_boundary or not any(c in _SUPERSCRIPT_DIGIT_TO_PLAIN for c in line.text):
+        return None
+    text = "".join(_LIGATURES.get(c, c) for c in line.text)  # spelled out, as in the browser's text
+    plain = text.translate(_PLAIN_DIGITS_OF_SUPERSCRIPT)  # one character for one: same offsets
+    if not plain.endswith(start_boundary) or not plain.startswith(end_boundary):
+        return None
+    start = len(plain) - len(start_boundary)
+    end = len(end_boundary)
+    return text[start:end] if start < end else None
 
 
 def _equation_token_or_region(page_number: int, page_blocks: PageBlocks, eq_block: Block, corridor_reference: Block) -> str:
@@ -2598,23 +2621,39 @@ def _column_of(block: Block) -> str:
 
 def _is_two_column_page(page_blocks: PageBlocks) -> bool:
     """A gutter runs down the middle of the page: lines of paragraph width lie on both sides of
-    it, and (almost) none crosses it. Decided on LINES, not blocks: PyMuPDF can break a single-
+    it, and (almost) none crosses it where the two columns stand side by side. Decided on LINES, not blocks: PyMuPDF can break a single-
     column prose line into several blocks around inline math, and narrow blocks (the pieces of a
     centred display formula, an equation number) must never make a page two-column."""
-    left = right = crossing = 0
+    left: list[float] = []
+    right: list[float] = []
+    crossing: list[float] = []  # vertical centres
     for block in page_blocks.blocks:
         for line in block.lines:
-            x0, _, x1, _ = line.bbox
+            x0, y0, x1, y1 = line.bbox
             if x1 - x0 < COLUMN_MIN_WIDTH:
                 continue
             if x0 < COLUMN_SPLIT - 0.02 and x1 > COLUMN_SPLIT + 0.02:
-                crossing += 1
+                crossing.append((y0 + y1) / 2)
             elif x1 <= COLUMN_SPLIT + COLUMN_GUTTER:
-                left += 1
+                left.append((y0 + y1) / 2)
             else:
-                right += 1
-    sided = left + right
-    return left >= TWO_COLUMN_MIN_LINES and right >= TWO_COLUMN_MIN_LINES and crossing <= 0.15 * (sided + crossing)
+                right.append((y0 + y1) / 2)
+    if len(left) < TWO_COLUMN_MIN_LINES or len(right) < TWO_COLUMN_MIN_LINES:
+        return False
+    sided = len(left) + len(right)
+    if len(crossing) <= 0.15 * (sided + len(crossing)):
+        return True
+    # A full-width title / author / abstract block above the columns (or a note below them) is not
+    # evidence against two columns: on a first page with a long front matter it can outnumber the
+    # 15 % above although no line crosses the gutter where the columns stand side by side. Count
+    # only the crossing lines inside the height range both columns share; the reading order then
+    # keeps the full-width lines as dividers (`_reading_order_lines`).
+    top = max(min(left), min(right))
+    bottom = min(max(left), max(right))
+    if top >= bottom:
+        return False
+    inside = sum(1 for y in crossing if top <= y <= bottom)
+    return inside <= 0.15 * (sided + inside)
 
 
 def _reading_order_blocks(page_blocks: PageBlocks) -> list[Block]:
@@ -3372,6 +3411,12 @@ def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":
             if _math_collector.get() is not None and _lines_have_math(start_page, selected_lines):
                 text = _single_line_selection_text(selected_lines[0].text, lo_boundary, hi_boundary)
                 text = _with_math(req.start.pageNumber, start_page, selected_lines, [text])[0]
+                return SelectionResponse(startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=True, reconstructedText=text, fragments=[_build_fragment(req.start.pageNumber, text)])
+            # a line with superscript digits (a citation "³⁻⁵", a unit "m²") is read from PyMuPDF too: the
+            # browser's text layer flattens them to plain digits, so the client could no longer tell them
+            # apart -- only when both ends are placed exactly, else the native text as before
+            text = _superscript_line_selection_text(selected_lines[0], lo_boundary, hi_boundary)
+            if text is not None:
                 return SelectionResponse(startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=True, reconstructedText=text, fragments=[_build_fragment(req.start.pageNumber, text)])
             return SelectionResponse(startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=True, reconstructedText=None, fragments=[])
         line_texts = [l.text for l in selected_lines]

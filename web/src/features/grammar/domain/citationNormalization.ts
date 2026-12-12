@@ -19,7 +19,8 @@
  * whitespace character, so removal never leaves double spaces or a dangling leading space
  * before trailing punctuation (item 7/19).
  */
-import { collapseInternalSpaces, removeMatches, type Projection } from './textProjection.ts'
+import { mathRanges } from '../../math/latexText.ts'
+import { collapseInternalSpaces, ProjectionBuilder, removeMatches, type Projection } from './textProjection.ts'
 
 const CITATION_TOKEN = '\\[\\d{1,4}\\]'
 const CITATION_CONNECTOR = '(?:\\s*[\\u2013-]\\s*|\\s*,\\s*)' // en dash (–) or hyphen for ranges; comma for lists
@@ -91,4 +92,132 @@ export function removeCitationMarkersFromProjection(input: Projection): Projecti
   result = removeMatches(result, new RegExp(`^${AUTHOR_YEAR_CITATION_SOURCE}\\s*`, 'gu'), 'citation')
   result = collapseInternalSpaces(result)
   return result
+}
+
+/*
+ * Superscript numeric citations ("... acquisitions³⁻⁵, and ...", "... was high.¹²"). Their
+ * evidence comes from the PDF, not from a pattern on plain digits: the layout service writes a
+ * digit as a Unicode superscript ("¹") only when PyMuPDF marks its span as superscript (raised
+ * baseline and smaller type, `_apply_superscript_encoding`), so a plain "3" is never touched here.
+ * Whether a superscript run is a citation is then decided from what it is attached to, and every
+ * shape with another meaning is kept -- in doubt, keep:
+ *  - a citation follows a word of prose ("models³", two letters or more, lowercase after the
+ *    first), a name ("TensorFlow⁷⁰", "HHBlits⁶¹", "Uniclust30³⁶": mixed case of four letters or
+ *    more, or letters then digits with three letters or more), an acronym of three capitals or
+ *    more ("GDT³³"), the punctuation or closing quote after one ("models.¹²", "regions,³",
+ *    "‘problem’⁸"), or a parenthesis of words ("(CASP14)¹⁵", "(TM-score)²⁷");
+ *  - kept: an exponent of a number ("10⁵") or of a single-letter symbol ("x²", "R²", "χ²", "Cα²"), a
+ *    unit ("km²", "m s⁻¹", "5 ha²"), a function power ("sin²θ", "log² n", "(sin x)²"), a squared
+ *    statistic ("RMSE²"), a charge or isotope ("Ca²⁺", "Ca²+", "CO3²-", "¹⁴C"), an element symbol
+ *    ("Fe³"), a bracket holding an expression or a symbol ("(x + 1)²", "(ab)²", "[x]²"), an
+ *    identifier opening with a digit ("6Y4F⁷⁷"), and anything inside a LaTeX formula;
+ *  - a run can list ("¹,²", "¹, ²") or range ("³⁻⁵", "³–⁵", "³-⁵") several numbers.
+ * The run is removed alone (it is attached to the word, so no space is involved) and recorded as a
+ * removed 'citation' source range, like the bracket citations above: the source text, the PDF and
+ * every highlight keep it.
+ */
+const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+const SUPERSCRIPT_RUN = new RegExp(`[${SUPERSCRIPT_DIGITS}]+(?:(?:\\s?,\\s?|[-‐‑–—⁻])[${SUPERSCRIPT_DIGITS}]+)*`, 'gu')
+/** Units written before a superscript (multi-letter ones: a single letter is kept anyway). */
+const UNIT_WORDS = new Set([
+  'km', 'cm', 'mm', 'µm', 'μm', 'nm', 'pm', 'dm', 'Mm', 'Gm', 'ms', 'µs', 'μs', 'ns', 'kg', 'mg', 'µg', 'μg', 'ng', 'ha', 'sr', 'rad',
+  'mol', 'Pa', 'kPa', 'MPa', 'hPa', 'Hz', 'kHz', 'MHz', 'GHz', 'kW', 'MW', 'kJ', 'MJ', 'eV', 'keV', 'MeV', 'ft', 'in', 'mi', 'yd', 'px', 'deg', 'yr', 'day', 'min', 'mL', 'ml',
+])
+/** Functions whose power is written as a superscript ("sin²θ", "log² n"). */
+const FUNCTION_WORDS = new Set(['sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'sinh', 'cosh', 'tanh', 'arcsin', 'arccos', 'arctan', 'log', 'ln', 'lg', 'exp', 'max', 'min', 'det', 'var', 'Var', 'cov', 'Cov'])
+/** Acronyms of statistics that are squared ("RMSE²"). */
+const SQUARED_STATISTICS = new Set(['RMSE', 'MSE', 'RMS', 'SSE', 'SST', 'SSR', 'MAE'])
+const CITATION_FOLLOWER = /^(?:$|\s|[.,;:!?)\]'"’”—–])/u
+const PROSE_WORD = /^\p{L}\p{Ll}+$/u
+const MIXED_CASE_NAME = /^(?=.*\p{Ll})(?=.\p{L}*\p{Lu})\p{L}{4,}$/u
+const ACRONYM = /^\p{Lu}{3,}$/u
+const EXPRESSION_CHARS = /[=+×·*/^<>±−√∑∫∈≤≥≈∝∂∇]/u
+
+/** Whether the token ending at text[end] (letters, or letters then digits) is one a citation follows. */
+function isCitedTokenBefore(text: string, end: number): boolean {
+  let start = end
+  while (start > 0 && /[\p{L}0-9]/u.test(text[start - 1]!)) start--
+  const token = text.slice(start, end)
+  const letters = token.replace(/[0-9]/g, '')
+  // a token joined to a digit or symbol before it ("5km²", "x·cm²") is not a word
+  if (start > 0 && !/[\s([{"'“‘—–/-]/u.test(text[start - 1]!)) return false
+  if (letters !== token) {
+    // a name with digits ("Uniclust30", "MMseqs2", "PDB70"); never one opening with a digit ("6Y4F")
+    return /^\p{L}/u.test(token) && letters.length >= 3 && !FUNCTION_WORDS.has(letters) && !UNIT_WORDS.has(letters)
+  }
+  if (UNIT_WORDS.has(token) || FUNCTION_WORDS.has(token)) return false
+  if (ACRONYM.test(token)) return !SQUARED_STATISTICS.has(token)
+  if (MIXED_CASE_NAME.test(token)) return true
+  if (!PROSE_WORD.test(token)) return false
+  // an element symbol ("Fe³", "Ca²") -- a capitalised two-letter word is rarely cited prose
+  if (token.length === 2 && /^\p{Lu}/u.test(token)) return false
+  // an unknown short unit after a number ("5 ha²", "3 kt²") -- a word of prose is rarely that short there
+  if (token.length <= 3 && /\d\s?$/.test(text.slice(0, start))) return false
+  return true
+}
+
+/** "(CASP14)¹⁵", "(TM-score)²⁷": a parenthesis holding words, never an expression or a symbol. */
+function isWordParenthesisBefore(text: string, close: number): boolean {
+  const open = text.lastIndexOf('(', close)
+  if (open < 0 || close - open > 80) return false
+  const inside = text.slice(open + 1, close)
+  if (inside.includes(')') || EXPRESSION_CHARS.test(inside)) return false
+  const words = inside.match(/\p{L}{3,}/gu) ?? []
+  return words.length > 0 && words.every((w) => !FUNCTION_WORDS.has(w))
+}
+
+/** Whether the superscript run text[start, end) is a citation (see above); in doubt, false. */
+export function isSuperscriptCitationAt(text: string, start: number, end: number): boolean {
+  if (start === 0 || !CITATION_FOLLOWER.test(text.slice(end, end + 1))) return false
+  const prev = text[start - 1]!
+  // a number ("10⁵") has no letters, so it is never a cited token
+  if (/[\p{L}0-9]/u.test(prev)) return isCitedTokenBefore(text, start)
+  if (prev === ')') return isWordParenthesisBefore(text, start - 1)
+  if (/[.,;:’”"]/u.test(prev)) {
+    // "models.¹²", "regions,³", "‘problem’⁸": the mark closes a word, not a number ("5.²") or a symbol
+    if (start < 2) return false
+    const before = text[start - 2]!
+    if (/[’”"]/u.test(prev) && /[.,!?]/.test(before)) return start >= 3 && /\p{L}/u.test(text[start - 3]!) && isCitedTokenBefore(text, start - 2)
+    return /\p{L}/u.test(before) && isCitedTokenBefore(text, start - 1)
+  }
+  return false
+}
+
+/** The superscript citations of `text`, as [start, end) ranges (inside no LaTeX formula). */
+export function findSuperscriptCitations(text: string): Array<{ start: number; end: number }> {
+  const formulas = mathRanges(text)
+  const out: Array<{ start: number; end: number }> = []
+  for (const match of text.matchAll(SUPERSCRIPT_RUN)) {
+    const start = match.index
+    const end = start + match[0].length
+    if (formulas.some((f) => start < f.end && f.start < end)) continue
+    if (isSuperscriptCitationAt(text, start, end)) out.push({ start, end })
+  }
+  return out
+}
+
+/**
+ * Removes the superscript citations of the source text from the analysis projection, by source
+ * position (decided on `sourceText`, where the formulas and the words around each run are intact).
+ * A run whose characters are no longer all present, in order, in `input` is left alone.
+ */
+export function removeSuperscriptCitationsFromProjection(input: Projection, sourceText: string): Projection {
+  const citations = findSuperscriptCitations(sourceText)
+  if (citations.length === 0) return input
+  const analysisIndexOf = new Map<number, number>()
+  input.sourceIndexOf.forEach((s, i) => { if (s !== null) analysisIndexOf.set(s, i) })
+  const b = new ProjectionBuilder(input)
+  let cursor = 0
+  for (const c of citations) {
+    const from = analysisIndexOf.get(c.start)
+    if (from === undefined || from < cursor) continue
+    let intact = true
+    for (let k = 0; k < c.end - c.start; k++) if (input.sourceIndexOf[from + k] !== c.start + k) { intact = false; break }
+    if (!intact) continue
+    b.copy(cursor, from)
+    b.recordRemoved(from, from + (c.end - c.start), 'citation')
+    cursor = from + (c.end - c.start)
+  }
+  b.copy(cursor, input.text.length)
+  return b.build()
 }

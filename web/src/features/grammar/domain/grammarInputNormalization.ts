@@ -7,7 +7,7 @@
  * after the placeholder has its final "[EQUATION_N]" analysis-facing spelling):
  *
  *   source text
- *   -> remove citation markers
+ *   -> remove citation markers (bracketed, author-year, superscript numbers)
  *   -> normalize equation placeholders ("[式 (N)]" -> "[EQUATION_N]")
  *   -> shield display equations for Stanza (Prototype 2.6G2.8A)
  *   -> analysis text
@@ -16,7 +16,7 @@
  * scattered regex replacements across components, that decides what Stanza/the grammar
  * pipeline actually sees. The source textarea/PDF display is never touched by this pipeline.
  */
-import { removeCitationMarkersFromProjection } from './citationNormalization.ts'
+import { removeCitationMarkersFromProjection, removeSuperscriptCitationsFromProjection } from './citationNormalization.ts'
 import { normalizeEquationPlaceholdersInProjection } from './equationPlaceholder.ts'
 import { shieldRelationalMathRuns } from './mathRunProjection.ts'
 import { shieldDisplayEquationsInProjection } from './scientificTextShielding.ts'
@@ -138,7 +138,8 @@ export function projectSentenceForReadingGuide(sourceText: string): Projection {
   // Phase 6.2: display LaTeX formulas -> display-equation placeholders before anything else (a
   // citation pattern never reads inside a formula); inline LaTeX stays as written for the LLM
   const latexDisplay = joinDisplayFormulasToSentence(shieldLatexFormulas(projectionFromSource(sourceText), sourceText, false), sourceText)
-  const citationsRemoved = removeCitationMarkersFromProjection(latexDisplay)
+  // superscript citation numbers ("acquisitions³⁻⁵") go with the bracketed ones, by source position
+  const citationsRemoved = removeSuperscriptCitationsFromProjection(removeCitationMarkersFromProjection(latexDisplay), sourceText)
   const equationsNamed = normalizeEquationPlaceholdersInProjection(citationsRemoved)
   return shieldDisplayEquationsInProjection(equationsNamed, { keepFollowingSentences: mathRanges(sourceText).some((r) => r.display) })
 }
