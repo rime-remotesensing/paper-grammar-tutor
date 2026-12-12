@@ -94,9 +94,9 @@ export function chooseEquationRepresentation(
  * equation representation chosen as described in the module doc. If either parse is
  * unavailable, the default surrogate representation is kept.
  */
-export async function selectGrammarAnalysisProjections(sourceText: string): Promise<GrammarAnalysisProjections> {
-  const projection = projectSentenceForGrammarAnalysis(sourceText)
-  const llmProjection = projectSentenceForLearningSupport(sourceText)
+export async function selectGrammarAnalysisProjections(sourceText: string, linkedCitations: readonly string[] = []): Promise<GrammarAnalysisProjections> {
+  const projection = projectSentenceForGrammarAnalysis(sourceText, linkedCitations)
+  const llmProjection = projectSentenceForLearningSupport(sourceText, linkedCitations)
   if (!hasEquationSurrogate(projection)) return { projection, llmProjection, representation: 'none' }
 
   const dropped = withoutEquationSurrogates(projection)

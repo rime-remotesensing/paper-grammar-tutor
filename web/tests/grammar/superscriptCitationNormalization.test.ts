@@ -14,9 +14,7 @@ const removed = (s: string) => findSuperscriptCitations(s).map((c) => s.slice(c.
 
 describe('superscript citations: removed from the analysis text', () => {
   it.each([
-    ['one number after a word', 'Clouds mask many acquisitions⁴ in humid regions.', 'Clouds mask many acquisitions in humid regions.'],
     ['a square after punctuation (no exponent follows a comma)', 'In humid regions,² clouds persist.', 'In humid regions, clouds persist.'],
-    ['two digits', 'as reported previously¹² for crops.', 'as reported previously for crops.'],
     ['a comma list', 'gap-filling methods¹,² are fast.', 'gap-filling methods are fast.'],
     ['a comma list with a space', 'gap-filling methods¹, ² are fast.', 'gap-filling methods are fast.'],
     ['a hyphen range', 'deep networks³-⁵ are slow.', 'deep networks are slow.'],
@@ -25,21 +23,63 @@ describe('superscript citations: removed from the analysis text', () => {
     ['a range and a list', 'several studies¹⁻³,⁷ agree.', 'several studies agree.'],
     ['after a full stop', 'The error was low.¹² The model is small.', 'The error was low. The model is small.'],
     ['after a comma', 'In humid regions,³ clouds persist.', 'In humid regions, clouds persist.'],
-    ['before a comma', 'Clouds mask acquisitions⁴, and gaps remain.', 'Clouds mask acquisitions, and gaps remain.'],
     ['after "et al."', 'Smith et al.⁸ proposed a spline.', 'Smith et al. proposed a spline.'],
-    ['a capitalised word', 'as in Landsat¹⁴ archives.', 'as in Landsat archives.'],
-    ['after a mixed-case name', 'implemented in TensorFlow⁷⁰ and run.', 'implemented in TensorFlow and run.'],
-    ['after a name with digits', 'sequences from Uniclust30³⁶ were used.', 'sequences from Uniclust30 were used.'],
-    ['after an acronym', 'reported as GDT³³ scores.', 'reported as GDT scores.'],
-    ['after a parenthesis of words', 'the Critical Assessment (CASP14)¹⁵, which grows.', 'the Critical Assessment (CASP14), which grows.'],
     ['after a closing quote', 'the ‘protein folding problem’⁸—has stood.', 'the ‘protein folding problem’—has stood.'],
     ['after a quote closing a sentence', 'it was called “unsolved.”⁹ Today it is not.', 'it was called “unsolved.” Today it is not.'],
-    // a lone square after a name may be an exponent as well: "Lee²" stays (in doubt, keep)
-    ['an author affiliation list', 'John Smith¹,⁴, Ann Lee² and Bo Kim¹', 'John Smith, Ann Lee² and Bo Kim.'],
+    // only the list is a citation format: a single number after a name ("Lee²", "Kim¹") stays (in doubt, keep)
+    ['an author affiliation list', 'John Smith¹,⁴, Ann Lee² and Bo Kim¹', 'John Smith, Ann Lee² and Bo Kim¹.'],
     ['a list after an acronym', 'the NDVI¹,² products were used.', 'the NDVI products were used.'],
-    ['at the end','This agrees with earlier work¹⁰', 'This agrees with earlier work.'], // the closing period is the pipeline's own,
+    ['a list at the end', 'This agrees with earlier work¹⁰,¹¹', 'This agrees with earlier work.'], // the closing period is the pipeline's own
   ])('%s', (_name, source, expected) => {
     expect(normalizeSentenceForGrammarAnalysis(source)).toBe(expected)
+  })
+})
+
+// Without a link from the PDF, a single number attached to a word is not told apart from an exponent
+// by its digits or its size: it is kept. (These were removed before the safety-first policy.)
+const SINGLE_NUMBERS_AFTER_WORDS: Array<[string, string, string, string]> = [
+  // name, source, the run as the PDF links it ("word" + run), the analysis text once linked
+  ['one number after a word', 'Clouds mask many acquisitions⁴ in humid regions.', 'acquisitions⁴', 'Clouds mask many acquisitions in humid regions.'],
+  ['two digits', 'as reported previously¹² for crops.', 'previously¹²', 'as reported previously for crops.'],
+  ['before a comma', 'Clouds mask acquisitions⁴, and gaps remain.', 'acquisitions⁴', 'Clouds mask acquisitions, and gaps remain.'],
+  ['a capitalised word', 'as in Landsat¹⁴ archives.', 'Landsat¹⁴', 'as in Landsat archives.'],
+  ['after a mixed-case name', 'implemented in TensorFlow⁷⁰ and run.', 'TensorFlow⁷⁰', 'implemented in TensorFlow and run.'],
+  ['after a name with digits', 'sequences from Uniclust30³⁶ were used.', 'Uniclust30³⁶', 'sequences from Uniclust30 were used.'],
+  ['after an acronym', 'reported as GDT³³ scores.', 'GDT³³', 'reported as GDT scores.'],
+  ['after a parenthesis of words', 'the Critical Assessment (CASP14)¹⁵, which grows.', '(CASP14)¹⁵', 'the Critical Assessment (CASP14), which grows.'],
+  ['after a Greek letter (a link is the evidence)', 'the lDDT-Cα³⁴ was used.', 'lDDT-Cα³⁴', 'the lDDT-Cα was used.'],
+  ['at the end', 'This agrees with earlier work¹⁰', 'work¹⁰', 'This agrees with earlier work.'],
+]
+
+describe('superscript citations: a single number after a word', () => {
+  it.each(SINGLE_NUMBERS_AFTER_WORDS)('%s: kept without a link', (_name, source) => {
+    expect(removed(source)).toEqual([])
+  })
+
+  it.each(SINGLE_NUMBERS_AFTER_WORDS)('%s: removed when the PDF links it to its reference', (_name, source, linked, expected) => {
+    expect(projectSentenceForGrammarAnalysis(source, [linked]).text).toBe(expected)
+  })
+})
+
+describe('superscript citations: link evidence', () => {
+  const removedWith = (s: string, linked: string[]) => findSuperscriptCitations(s, linked).map((c) => s.slice(c.start, c.end))
+
+  it('applies only to the linked word and run', () => {
+    expect(removedWith('The NDVI² of acquisitions⁴ rose.', ['acquisitions⁴'])).toEqual(['⁴'])
+    expect(removedWith('The NDVI² of acquisitions⁴ rose.', ['NDVI⁴', 'acquisitions²'])).toEqual([])
+    expect(removedWith('as in earlier work¹⁰ here.', ['work¹'])).toEqual([])
+    expect(removedWith('as in earlier work¹ here.', ['work¹⁰'])).toEqual([])
+    expect(removedWith('as in other work¹ here.', ['framework¹'])).toEqual([])
+  })
+
+  it('matches the end of a word hyphenated across PDF lines, and spelled-out ligatures', () => {
+    expect(removedWith('pairwise observations²⁰⁻²⁴ agree.', ['tions²⁰⁻²⁴'])).toEqual(['²⁰⁻²⁴'])
+    expect(removedWith('a classification⁵ task.', ['classiﬁcation⁵'])).toEqual(['⁵'])
+    expect(removedWith('a classiﬁcation⁵ task.', ['classification⁵'])).toEqual(['⁵'])
+  })
+
+  it('never removes a run inside a formula', () => {
+    expect(removedWith('the loss $x⁴ + y$ is convex.', ['$x⁴'])).toEqual([])
   })
 })
 
@@ -135,6 +175,18 @@ describe('superscript citations: source mapping', () => {
     // a span across the citation highlights the source on both sides of it, the citation itself staying unhighlighted
     expect(projectAnalysisSpanToSourceHighlight(source, p, { start: from, end: p.text.indexOf(' and') + 4 }).activeRuns)
       .toEqual([{ start: source.indexOf('many'), end: source.indexOf('³') }, { start: source.indexOf(','), end: source.indexOf(' and') + 4 }])
+  })
+
+  it('keeps the mapping exact for a linked single number', () => {
+    const text = 'Clouds mask acquisitions⁴ and the area is 5 m² here.'
+    const p = projectSentenceForGrammarAnalysis(text, ['acquisitions⁴'])
+    expect(p.text).toBe('Clouds mask acquisitions and the area is 5 m² here.')
+    const at = text.indexOf('⁴')
+    expect(p.removedSourceRanges).toEqual([{ sourceStart: at, sourceEnd: at + 1, kind: 'citation' }])
+    p.sourceIndexOf.forEach((s, i) => {
+      if (s !== null) expect(text[s]).toBe(p.text[i])
+    })
+    expect(projectSentenceForLearningSupport(text, ['acquisitions⁴']).text).toBe('Clouds mask acquisitions and the area is 5 m² here.')
   })
 
   it('goes together with bracketed citations', () => {

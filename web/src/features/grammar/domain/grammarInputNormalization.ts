@@ -113,10 +113,10 @@ export function normalizeSentenceForGrammarAnalysis(sourceText: string): string 
  * the order no longer matters for their validity; MATH_EXPR shielding still runs last because
  * detection works on the raw source and needs the run's characters intact in the analysis text.
  */
-export function projectSentenceForGrammarAnalysis(sourceText: string): Projection {
+export function projectSentenceForGrammarAnalysis(sourceText: string, linkedCitations: readonly string[] = []): Projection {
   // Phase 6.2: inline LaTeX formulas -> MATH_EXPR first; relational-run detection then abstains
   // inside them (their source characters are no longer contiguous in the analysis text)
-  return shieldRelationalMathRuns(shieldLatexFormulas(projectSentenceForReadingGuide(sourceText), sourceText, true), sourceText)
+  return shieldRelationalMathRuns(shieldLatexFormulas(projectSentenceForReadingGuide(sourceText, linkedCitations), sourceText, true), sourceText)
 }
 
 /**
@@ -134,12 +134,13 @@ export function projectSentenceForGrammarAnalysis(sourceText: string): Projectio
  * e.g. an expression that contains the display-equation surrogate is shown with the source
  * equation instead of the surrogate wording.
  */
-export function projectSentenceForReadingGuide(sourceText: string): Projection {
+export function projectSentenceForReadingGuide(sourceText: string, linkedCitations: readonly string[] = []): Projection {
   // Phase 6.2: display LaTeX formulas -> display-equation placeholders before anything else (a
   // citation pattern never reads inside a formula); inline LaTeX stays as written for the LLM
   const latexDisplay = joinDisplayFormulasToSentence(shieldLatexFormulas(projectionFromSource(sourceText), sourceText, false), sourceText)
-  // superscript citation numbers ("acquisitions³⁻⁵") go with the bracketed ones, by source position
-  const citationsRemoved = removeSuperscriptCitationsFromProjection(removeCitationMarkersFromProjection(latexDisplay), sourceText)
+  // superscript citation numbers ("acquisitions³⁻⁵") go with the bracketed ones, by source position;
+  // `linkedCitations` are the ones the PDF proves by a link to its reference list
+  const citationsRemoved = removeSuperscriptCitationsFromProjection(removeCitationMarkersFromProjection(latexDisplay), sourceText, linkedCitations)
   const equationsNamed = normalizeEquationPlaceholdersInProjection(citationsRemoved)
   return shieldDisplayEquationsInProjection(equationsNamed, { keepFollowingSentences: mathRanges(sourceText).some((r) => r.display) })
 }

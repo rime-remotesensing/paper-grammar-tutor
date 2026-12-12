@@ -121,7 +121,7 @@ from pydantic import BaseModel
 
 import math_regions
 
-SERVICE_VERSION = "prototype-2.5r"
+SERVICE_VERSION = "prototype-2.5s"
 
 # Prototype 2.5P: dev-only diagnostic trace for /layout/selection -- default OFF, mirrors
 # the frontend's own existing "[PGT-TRACE]" convention (web/src/features/pdf/components/
@@ -254,6 +254,8 @@ class _DocumentState:
     def __init__(self, doc: "pymupdf.Document"):
         self.doc = doc
         self.page_cache: dict[int, "PageBlocks"] = {}
+        self.citation_link_rects: dict[int, list[tuple[float, float, float, float]]] = {}
+        self.resolved_names: Optional[dict] = None
 
 
 class _ServiceState:
@@ -398,6 +400,10 @@ class SelectionResponse(BaseModel):
     sameBlock: bool
     reconstructedText: Optional[str]
     fragments: list[Fragment]
+    # Superscript citations proven by the PDF itself (see `_linked_superscript_citations`): each
+    # is the text before the superscript run on its line (back to the previous whitespace) followed by
+    # the run, as it is written in the selection text ("acquisitions³⁻⁵", "models.¹²").
+    citationSuperscripts: list[str] = []
 
 
 class CloseRequest(BaseModel):
@@ -3358,8 +3364,129 @@ def layout_selection(req: SelectionRequest):
         # only the regions whose placeholder survived into the returned text
         text = response.reconstructedText or ""
         response.mathRegions = [r for r in collector.regions if r.placeholder in text]
+    first_page, last_page = sorted((req.start.pageNumber, req.end.pageNumber))
+    response.citationSuperscripts = [a for n in range(first_page, last_page + 1) for a in _linked_superscript_citations(req.documentId, n)]
     _trace("RESPONSE", startBlockId=response.startBlockId, endBlockId=response.endBlockId, sameBlock=response.sameBlock, reconstructedText=response.reconstructedText)
     return response
+
+
+# --- Superscript citations proven by internal links ------------------------------------
+#
+# A superscript number after a word is a citation or an exponent, and its text alone cannot
+# always tell which. Many PDFs settle it: a citation is an internal link to its reference. A
+# link counts as that proof only when
+#  - its named destination is a LaTeX/hyperref citation ("cite.<key>"), or
+#  - its destination is a line of the reference list numbered like the link ("12." or "[12]"
+#    starting the line at the destination point, "12" being the first number under the link).
+# Links to figures, equations, footnotes ("Hfootnote.1"), sections or pages prove nothing and
+# leave the superscript to the text rules of the analysis, which keep it when in doubt.
+_REFERENCE_ENTRY_NUMBER = re.compile(r"^\s*\[?(\d{1,4})[.\])]")
+_SUPERSCRIPT_CITATION_RUN = re.compile("[⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:(?:\\s?,\\s?|[-‐‑–—⁻])[⁰¹²³⁴⁵⁶⁷⁸⁹]+)*")
+
+
+def _repaired_destination_name(name: str) -> Optional[str]:
+    """Named destinations written as UTF-8 come back from MuPDF decoded as Latin-1."""
+    try:
+        return name.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return None
+
+
+def _link_destination(doc_state: _DocumentState, link: dict) -> tuple[int, Optional["pymupdf.Point"]]:
+    page_index, to = link.get("page", -1), link.get("to")
+    name = link.get("nameddest") or ""
+    if (page_index is None or page_index < 0) and name:
+        if doc_state.resolved_names is None:
+            try:
+                doc_state.resolved_names = doc_state.doc.resolve_names()
+            except Exception:
+                doc_state.resolved_names = {}
+        dest = doc_state.resolved_names.get(name) or doc_state.resolved_names.get(_repaired_destination_name(name) or "")
+        if dest:
+            page_index = dest.get("page", -1)
+            to = pymupdf.Point(dest["to"]) if dest.get("to") else None
+    return (page_index if page_index is not None else -1), to
+
+
+def _is_reference_entry_at(document_id: str, page_index: int, to: Optional["pymupdf.Point"], number: int) -> bool:
+    """Whether a line starting with reference number `number` sits at the destination point. The
+    point's y is read both ways up (MuPDF gives resolved names in PDF space, bottom-up)."""
+    if to is None or page_index < 0 or page_index >= _get_document_state(document_id).doc.page_count:
+        return False
+    page_blocks = _extract_page_blocks(document_id, page_index + 1)
+    width, height = page_blocks.width, page_blocks.height
+    for block in page_blocks.blocks:
+        for line in block.lines:
+            x0, y0, _, y1 = line.bbox[0] * width, line.bbox[1] * height, line.bbox[2] * width, line.bbox[3] * height
+            if to.x > x0 + 40:
+                continue
+            if not any(y0 - 14 <= y <= y1 + 14 for y in (to.y, height - to.y)):
+                continue
+            match = _REFERENCE_ENTRY_NUMBER.match(line.text.translate(_PLAIN_DIGITS_OF_SUPERSCRIPT))
+            if match and int(match.group(1)) == number:
+                return True
+    return False
+
+
+def _citation_link_rects(document_id: str, page_number: int) -> list[tuple[float, float, float, float]]:
+    doc_state = _get_document_state(document_id)
+    cached = doc_state.citation_link_rects.get(page_number)
+    if cached is not None:
+        return cached
+    rects: list[tuple[float, float, float, float]] = []
+    page = doc_state.doc[page_number - 1]
+    try:
+        links = page.get_links()
+    except Exception:
+        links = []
+    for link in links:
+        if link.get("kind") not in (pymupdf.LINK_GOTO, pymupdf.LINK_NAMED) or not link.get("from"):
+            continue
+        rect = pymupdf.Rect(link["from"])
+        if (link.get("nameddest") or "").startswith("cite."):
+            rects.append(tuple(rect))
+            continue
+        number = re.search(r"\d+", page.get_textbox(rect).translate(_PLAIN_DIGITS_OF_SUPERSCRIPT))
+        if not number:
+            continue
+        page_index, to = _link_destination(doc_state, link)
+        if _is_reference_entry_at(document_id, page_index, to, int(number.group())):
+            rects.append(tuple(rect))
+    doc_state.citation_link_rects[page_number] = rects
+    return rects
+
+
+def _linked_superscript_citations(document_id: str, page_number: int) -> list[str]:
+    """The superscript runs of a page that lie under a citation link, written as the text before
+    the run on its line (back to the previous whitespace, ligatures spelled out) followed by the run."""
+    rects = _citation_link_rects(document_id, page_number)
+    if not rects:
+        return []
+    page_blocks = _extract_page_blocks(document_id, page_number)
+    width, height = page_blocks.width, page_blocks.height
+    anchors: list[str] = []
+    for block in page_blocks.blocks:
+        for line in block.lines:
+            linked_offsets: set[int] = set()
+            offset = 0
+            for span in line.spans:
+                if any(c in _SUPERSCRIPT_DIGIT_TO_PLAIN for c in span.text):
+                    sx0, sy0, sx1, sy1 = span.bbox[0] * width, span.bbox[1] * height, span.bbox[2] * width, span.bbox[3] * height
+                    if any(sx0 < rx1 and rx0 < sx1 and sy0 < ry1 and ry0 < sy1 for rx0, ry0, rx1, ry1 in rects):
+                        linked_offsets.update(range(offset, offset + len(span.text)))
+                offset += len(span.text)
+            if not linked_offsets:
+                continue
+            for run in _SUPERSCRIPT_CITATION_RUN.finditer(line.text):
+                if not linked_offsets.intersection(range(run.start(), run.end())):
+                    continue
+                word = re.split(r"\s", line.text[: run.start()])[-1]
+                if not word:
+                    continue
+                anchor = "".join(_LIGATURES.get(c, c) for c in word) + run.group()
+                if anchor not in anchors:
+                    anchors.append(anchor)
+    return anchors
 
 
 def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":

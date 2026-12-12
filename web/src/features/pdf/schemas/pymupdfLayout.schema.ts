@@ -50,6 +50,8 @@ export const pymupdfSelectionResponseSchema = z.object({
     // LaTeX the service wrote from the PDF's own text (a simple inline formula): no recognition
     latex: z.string().nullable().optional(),
   })).optional().default([]),
+  // superscript runs the PDF links to their reference entry, as "word" + run ("acquisitions³⁻⁵")
+  citationSuperscripts: z.array(z.string()).optional().default([]),
 })
 export type PymupdfSelectionResponse = z.infer<typeof pymupdfSelectionResponseSchema>
 
