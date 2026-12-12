@@ -15,9 +15,9 @@ export interface SelectionFragment {
   pageNumber: number
   selection: PdfSelectionResult
   filteredText: string
-  /** Superscript citations the PDF itself proves by a link to the reference list (layout
-   *  service `citationSuperscripts`): "word" + run, e.g. "acquisitions³⁻⁵". */
-  citationSuperscripts?: string[]
+  /** The superscript runs of `selection.rawText` (the layout service's fragment text) the PDF links
+   *  to their reference, by their order among its superscript runs (`Fragment.citationRuns`). */
+  citationRuns?: number[]
 }
 
 /**

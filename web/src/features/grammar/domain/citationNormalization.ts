@@ -105,8 +105,11 @@ export function removeCitationMarkersFromProjection(input: Projection): Projecti
  * number lost is worse than a citation left in, so a superscript is removed only on clear evidence
  * and kept whenever it stays open (NDVI², NIR², SST², RMSE², ΔNDVI², distance², km², Ca²⁺ ...).
  * Neither the number of digits nor the size of the number decides anything.
- *  1. The PDF proves it: the layout service reports the runs that are links to their entry in the
- *     reference list (`linkedCitations`, "word" + run, e.g. "acquisitions⁴", "(CASP14)¹⁵").
+ *  1. The PDF proves it: the layout service reports, for the very runs it read, those under a link
+ *     to their entry in the reference list (`Fragment.citationRuns`); they reach the analysis as
+ *     source ranges (`linkedCitations`, see `locateLinkedSuperscriptCitations`) and remove exactly
+ *     those runs -- the same word and number elsewhere ("acquisitions⁴" twice, "reacquisitions⁴")
+ *     are not touched.
  *  2. Without a link, only a citation format settles it:
  *     - a list ("¹,²", "¹, ²") or a range ("³⁻⁵", "³–⁵", "³-⁵") attached to a word, an acronym, a
  *       name or a parenthesis of words -- an exponent is one number, never a list or a range;
@@ -197,35 +200,80 @@ export function isSuperscriptCitationAt(text: string, start: number, end: number
   return false
 }
 
-const LIGATURES: Record<string, string> = { 'ﬀ': 'ff', 'ﬁ': 'fi', 'ﬂ': 'fl', 'ﬃ': 'ffi', 'ﬄ': 'ffl' }
-const spellLigatures = (s: string) => s.replace(/[ﬀﬁﬂﬃﬄ]/gu, (c) => LIGATURES[c]!)
+export interface SourceRange {
+  start: number
+  end: number
+}
 
-/** Whether the run text[start, end) is one the PDF links to its reference: the text before it, back
- *  to whitespace, followed by the run ends with one of `linked` (word + run, as the layout service
- *  reads them on the PDF line; a line may hold only the end of a hyphenated word). */
-function isLinkedCitationAt(text: string, start: number, end: number, linked: readonly string[]): boolean {
-  if (linked.length === 0) return false
-  let from = start
-  while (from > 0 && !/\s/u.test(text[from - 1]!)) from--
-  const word = spellLigatures(text.slice(from, start))
-  const run = text.slice(start, end)
-  return word.length > 0 && linked.some((a) => a.endsWith(run) && a.length > run.length && (word + run).endsWith(spellLigatures(a)) &&
-    !SUPERSCRIPT_DIGITS.includes(a[a.length - run.length - 1]!))
+/** The PDF fragments of a selection, as the editor text was built from them. */
+export interface LinkedCitationFragment {
+  /** the layout service's fragment text, which `citationRuns` count in */
+  rawText: string
+  /** the same text once its nuisance lines are dropped and it is normalized for the editor */
+  filteredText: string
+  citationRuns?: readonly number[]
+}
+
+const runsOf = (text: string) => [...text.matchAll(SUPERSCRIPT_RUN)]
+const sameRuns = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((r, i) => r.replace(/\s/g, '') === b[i]!.replace(/\s/g, ''))
+
+/**
+ * Where the runs the PDF links to their reference (`citationRuns`, counted in each fragment's text)
+ * are in `text`, the editor text built from the fragments. Every step from the service's text to
+ * the editor text must keep every superscript run, in order: the fragment texts once filtered hold
+ * the same runs, and `text` holds exactly the runs of the filtered texts, one after the other (a
+ * formula written in, a dropped line, anything else that adds or removes a run: no evidence at all).
+ */
+export function locateLinkedSuperscriptCitations(fragments: readonly LinkedCitationFragment[], text: string): SourceRange[] {
+  const linked: boolean[] = []
+  const expected: string[] = []
+  for (const f of fragments) {
+    const raw = runsOf(f.rawText).map((m) => m[0])
+    const filtered = runsOf(f.filteredText).map((m) => m[0])
+    if (!sameRuns(raw, filtered)) return []
+    const cited = new Set(f.citationRuns ?? [])
+    if ([...cited].some((n) => n >= raw.length)) return []
+    filtered.forEach((r, n) => { expected.push(r); linked.push(cited.has(n)) })
+  }
+  if (!linked.includes(true)) return []
+  const found = runsOf(text)
+  if (!sameRuns(found.map((m) => m[0]), expected)) return []
+  return found.filter((_, n) => linked[n]).map((m) => ({ start: m.index, end: m.index + m[0].length }))
+}
+
+/** The link evidence of a PDF selection: the editor text it was found in, and where. */
+export interface LinkedCitationEvidence {
+  text: string
+  ranges: readonly SourceRange[]
+}
+
+/**
+ * The linked runs, as ranges of the analysed (trimmed) text -- only while the editor holds exactly
+ * the text of the selection: after any edit the evidence no longer says where its runs are, and
+ * none is used.
+ */
+export function linkedCitationsForAnalysis(evidence: LinkedCitationEvidence | null, editorText: string): SourceRange[] {
+  if (evidence === null || evidence.ranges.length === 0 || evidence.text !== editorText) return []
+  const offset = editorText.length - editorText.trimStart().length
+  const length = editorText.trim().length
+  return evidence.ranges
+    .map((r) => ({ start: r.start - offset, end: r.end - offset }))
+    .filter((r) => r.start >= 0 && r.end <= length)
 }
 
 /** The superscript citations of `text`, as [start, end) ranges (inside no LaTeX formula).
- *  `linked`: the runs the PDF links to their reference (see the module comment). */
-export function findSuperscriptCitations(text: string, linked: readonly string[] = []): Array<{ start: number; end: number }> {
+ *  `linked`: the runs of `text` the PDF links to their reference (see the module comment). */
+export function findSuperscriptCitations(text: string, linked: readonly SourceRange[] = []): SourceRange[] {
   const formulas = mathRanges(text)
   // a relational expression the analysis shields as MATH_EXPR ("NDVI² = 0.5"): its superscripts are mathematics
   const relations = detectMathRuns(text).filter((run) => containsRelationalOperator(run.text))
-  const out: Array<{ start: number; end: number }> = []
+  const out: SourceRange[] = []
   for (const match of text.matchAll(SUPERSCRIPT_RUN)) {
     const start = match.index
     const end = start + match[0].length
     if (formulas.some((f) => start < f.end && f.start < end)) continue
     if (relations.some((r) => start < r.end && r.start < end)) continue
-    if (isLinkedCitationAt(text, start, end, linked) || isSuperscriptCitationAt(text, start, end)) out.push({ start, end })
+    if (linked.some((r) => r.start === start && r.end === end) || isSuperscriptCitationAt(text, start, end)) out.push({ start, end })
   }
   return out
 }
@@ -236,7 +284,7 @@ export function findSuperscriptCitations(text: string, linked: readonly string[]
  * and on the links the PDF proves, `linked`).
  * A run whose characters are no longer all present, in order, in `input` is left alone.
  */
-export function removeSuperscriptCitationsFromProjection(input: Projection, sourceText: string, linked: readonly string[] = []): Projection {
+export function removeSuperscriptCitationsFromProjection(input: Projection, sourceText: string, linked: readonly SourceRange[] = []): Projection {
   const citations = findSuperscriptCitations(sourceText, linked)
   if (citations.length === 0) return input
   const analysisIndexOf = new Map<number, number>()

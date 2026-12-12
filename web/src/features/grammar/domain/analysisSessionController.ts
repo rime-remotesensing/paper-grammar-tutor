@@ -3,6 +3,7 @@ import type { AnalysisSessionAction } from './analysisSession.ts'
 import { restoreEquationPlaceholdersInFreeText } from './equationPlaceholder.ts'
 import type { GrammarAnalysisProjections } from './equationRepresentationSelection.ts'
 import { projectSentenceForGrammarAnalysis } from './grammarInputNormalization.ts'
+import type { SourceRange } from './citationNormalization.ts'
 import { projectSentenceForLearningSupport } from './llmInputProjection.ts'
 import { LEARNING_SUPPORT_GENERIC_ERROR, type LearningSupportTrackOptions, type LearningSupportTrackOutcome } from './learningSupportTrack.ts'
 import type { SyntaxTrackOptions, SyntaxTrackResult } from './syntaxTrack.ts'
@@ -32,7 +33,7 @@ import { learningSupportContextOf, type LearningSupportContext } from './learnin
  * generating. Stale results are still discarded centrally (isCurrent + the reducer).
  */
 export interface AnalysisSessionDeps {
-  selectProjections: (sourceText: string, linkedCitations?: readonly string[]) => Promise<GrammarAnalysisProjections>
+  selectProjections: (sourceText: string, linkedCitations?: readonly SourceRange[]) => Promise<GrammarAnalysisProjections>
   analyzeSyntax: (options: SyntaxTrackOptions) => Promise<SyntaxTrackResult>
   analyzeGrammar: (options: LearningSupportTrackOptions) => Promise<LearningSupportTrackOutcome>
   now: () => number
@@ -41,8 +42,9 @@ export interface AnalysisSessionDeps {
 export interface RunAnalysisParams {
   requestId: number
   sourceText: string
-  /** Superscript citations proven by the PDF's links (SelectionFragment.citationSuperscripts). */
-  linkedCitations?: readonly string[]
+  /** The superscript runs of `sourceText` (source ranges) the PDF proves to be citations by a link
+   *  to their reference (see `linkedCitationsForAnalysis`). */
+  linkedCitations?: readonly SourceRange[]
   provider: LLMProvider
   model: string
   temperature: number

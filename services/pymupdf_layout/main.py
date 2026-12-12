@@ -121,7 +121,7 @@ from pydantic import BaseModel
 
 import math_regions
 
-SERVICE_VERSION = "prototype-2.5s"
+SERVICE_VERSION = "prototype-2.5t"
 
 # Prototype 2.5P: dev-only diagnostic trace for /layout/selection -- default OFF, mirrors
 # the frontend's own existing "[PGT-TRACE]" convention (web/src/features/pdf/components/
@@ -384,6 +384,10 @@ class Fragment(BaseModel):
     pageNumber: int
     text: str
     mathRuns: list[MathRun] = []
+    # The superscript runs of `text` the PDF proves to be citations (a link over them to their
+    # reference, see `_fragment_citation_runs`), by their order among the superscript runs of `text`
+    # (0 = the first); empty when there is none or when the runs cannot be traced back to the PDF.
+    citationRuns: list[int] = []
 
 
 class SelectionResponse(BaseModel):
@@ -400,10 +404,6 @@ class SelectionResponse(BaseModel):
     sameBlock: bool
     reconstructedText: Optional[str]
     fragments: list[Fragment]
-    # Superscript citations proven by the PDF itself (see `_linked_superscript_citations`): each
-    # is the text before the superscript run on its line (back to the previous whitespace) followed by
-    # the run, as it is written in the selection text ("acquisitions³⁻⁵", "models.¹²").
-    citationSuperscripts: list[str] = []
 
 
 class CloseRequest(BaseModel):
@@ -3353,6 +3353,8 @@ def layout_selection(req: SelectionRequest):
     )
     collector = _MathCollector() if req.mathRegions else None
     token = _math_collector.set(collector)
+    selected: dict[int, list[tuple[list["Line"], list[str], bool, bool]]] = {}
+    selected_token = _selected_lines.set(selected)
     try:
         response = (_formula_only_selection(req) if collector is not None else None) or _layout_selection_impl(req)
     except HTTPException as exc:
@@ -3360,12 +3362,13 @@ def layout_selection(req: SelectionRequest):
         raise
     finally:
         _math_collector.reset(token)
+        _selected_lines.reset(selected_token)
     if collector is not None and collector.regions:
         # only the regions whose placeholder survived into the returned text
         text = response.reconstructedText or ""
         response.mathRegions = [r for r in collector.regions if r.placeholder in text]
-    first_page, last_page = sorted((req.start.pageNumber, req.end.pageNumber))
-    response.citationSuperscripts = [a for n in range(first_page, last_page + 1) for a in _linked_superscript_citations(req.documentId, n)]
+    for fragment in response.fragments:
+        fragment.citationRuns = _fragment_citation_runs(req.documentId, fragment, selected.get(fragment.pageNumber, []))
     _trace("RESPONSE", startBlockId=response.startBlockId, endBlockId=response.endBlockId, sameBlock=response.sameBlock, reconstructedText=response.reconstructedText)
     return response
 
@@ -3456,37 +3459,71 @@ def _citation_link_rects(document_id: str, page_number: int) -> list[tuple[float
     return rects
 
 
-def _linked_superscript_citations(document_id: str, page_number: int) -> list[str]:
-    """The superscript runs of a page that lie under a citation link, written as the text before
-    the run on its line (back to the previous whitespace, ligatures spelled out) followed by the run."""
-    rects = _citation_link_rects(document_id, page_number)
+def _line_run_links(document_id: str, page_number: int, line: "Line") -> list[bool]:
+    """For each superscript run of `line.text`, in order: whether a citation link lies over it."""
+    runs = list(_SUPERSCRIPT_CITATION_RUN.finditer(line.text))
+    rects = _citation_link_rects(document_id, page_number) if runs else []
     if not rects:
-        return []
+        return [False] * len(runs)
     page_blocks = _extract_page_blocks(document_id, page_number)
     width, height = page_blocks.width, page_blocks.height
-    anchors: list[str] = []
-    for block in page_blocks.blocks:
-        for line in block.lines:
-            linked_offsets: set[int] = set()
-            offset = 0
-            for span in line.spans:
-                if any(c in _SUPERSCRIPT_DIGIT_TO_PLAIN for c in span.text):
-                    sx0, sy0, sx1, sy1 = span.bbox[0] * width, span.bbox[1] * height, span.bbox[2] * width, span.bbox[3] * height
-                    if any(sx0 < rx1 and rx0 < sx1 and sy0 < ry1 and ry0 < sy1 for rx0, ry0, rx1, ry1 in rects):
-                        linked_offsets.update(range(offset, offset + len(span.text)))
-                offset += len(span.text)
-            if not linked_offsets:
+    linked_offsets: set[int] = set()
+    offset = 0
+    for span in line.spans:
+        if any(c in _SUPERSCRIPT_DIGIT_TO_PLAIN for c in span.text):
+            sx0, sy0, sx1, sy1 = span.bbox[0] * width, span.bbox[1] * height, span.bbox[2] * width, span.bbox[3] * height
+            if any(sx0 < rx1 and rx0 < sx1 and sy0 < ry1 and ry0 < sy1 for rx0, ry0, rx1, ry1 in rects):
+                linked_offsets.update(range(offset, offset + len(span.text)))
+        offset += len(span.text)
+    return [bool(linked_offsets.intersection(range(run.start(), run.end()))) for run in runs]
+
+
+# The lines each selection assembled, per page: (lines, their texts as cut by the selection, whether
+# the first line is cut at its start, whether the last line is cut at its end).
+_selected_lines: contextvars.ContextVar[Optional[dict]] = contextvars.ContextVar("selected_lines", default=None)
+
+
+def _note_selected_lines(page_number: int, lines: list["Line"], texts: list[str], cut_start: bool, cut_end: bool) -> None:
+    selected = _selected_lines.get()
+    if selected is not None:
+        selected.setdefault(page_number, []).append((list(lines), list(texts), cut_start, cut_end))
+
+
+def _fragment_citation_runs(document_id: str, fragment: "Fragment", noted: list) -> list[int]:
+    """The superscript runs of `fragment.text` that lie under a citation link, by their order among
+    its superscript runs. Each run is traced back to the PDF line it was read from: the runs of each
+    selected line's text must be the same runs, in the same order, as on the line (all of them, or
+    the last ones of a line cut at its start, or the first ones of a line cut at its end), and the
+    runs of the fragment must be exactly the runs of its lines. Anything else -- a formula, a
+    recovered glyph, a run read twice on one line -- gives no evidence at all (an empty list)."""
+    runs: list[str] = []
+    links: list[bool] = []
+    for lines, texts, cut_start, cut_end in noted:
+        for i, (line, text) in enumerate(zip(lines, texts)):
+            text_runs = [m.group() for m in _SUPERSCRIPT_CITATION_RUN.finditer(text)]
+            if not text_runs:
                 continue
-            for run in _SUPERSCRIPT_CITATION_RUN.finditer(line.text):
-                if not linked_offsets.intersection(range(run.start(), run.end())):
-                    continue
-                word = re.split(r"\s", line.text[: run.start()])[-1]
-                if not word:
-                    continue
-                anchor = "".join(_LIGATURES.get(c, c) for c in word) + run.group()
-                if anchor not in anchors:
-                    anchors.append(anchor)
-    return anchors
+            line_runs = [m.group() for m in _SUPERSCRIPT_CITATION_RUN.finditer(line.text)]
+            first, last = cut_start and i == 0, cut_end and i == len(lines) - 1
+            k = len(text_runs)
+            if first and last:
+                starts = [s for s in range(len(line_runs) - k + 1) if line_runs[s : s + k] == text_runs]
+                if len(starts) != 1:
+                    return []
+                at = starts[0]
+            elif first:
+                at = len(line_runs) - k
+            elif last:
+                at = 0
+            else:
+                at = 0 if k == len(line_runs) else -1
+            if at < 0 or line_runs[at : at + k] != text_runs:
+                return []
+            runs += text_runs
+            links += _line_run_links(document_id, fragment.pageNumber, line)[at : at + k]
+    if [m.group() for m in _SUPERSCRIPT_CITATION_RUN.finditer(fragment.text)] != runs:
+        return []
+    return [n for n, linked in enumerate(links) if linked]
 
 
 def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":
@@ -3544,6 +3581,7 @@ def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":
             # apart -- only when both ends are placed exactly, else the native text as before
             text = _superscript_line_selection_text(selected_lines[0], lo_boundary, hi_boundary)
             if text is not None:
+                _note_selected_lines(req.start.pageNumber, selected_lines, [text], True, True)
                 return SelectionResponse(startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=True, reconstructedText=text, fragments=[_build_fragment(req.start.pageNumber, text)])
             return SelectionResponse(startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=True, reconstructedText=None, fragments=[])
         line_texts = [l.text for l in selected_lines]
@@ -3567,6 +3605,7 @@ def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":
             _clip_backward_boundary_overreach(hi_boundary, list(reversed(selected_lines[:-1]))), selected_lines[-1]
         )
         line_texts = _with_math(req.start.pageNumber, start_page, selected_lines, line_texts)
+        _note_selected_lines(req.start.pageNumber, selected_lines, line_texts, True, True)
         repaired = _assemble_lines_with_gap_recovery(doc_state.doc, req.start.pageNumber, start_page, selected_lines, line_texts, check_trailing_gap=True, check_leading_gap=True)
         return SelectionResponse(
             startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=True, reconstructedText=repaired, fragments=[_build_fragment(req.start.pageNumber, repaired)]
@@ -3641,6 +3680,7 @@ def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":
             if page_number == first_page and len(lines) == 1:
                 texts[0] = _single_line_selection_text(lines[0].text, first_boundary, last_boundary)
         texts = _with_math(page_number, page_blocks, lines, texts)
+        _note_selected_lines(page_number, lines, texts, page_number == first_page, page_number == last_page)
         text = _assemble_lines_with_gap_recovery(
             doc_state.doc, page_number, page_blocks, lines, texts, check_trailing_gap=page_number == last_page, check_leading_gap=page_number == first_page
         )
