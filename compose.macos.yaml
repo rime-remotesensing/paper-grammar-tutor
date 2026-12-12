@@ -1,0 +1,16 @@
+# Apply with compose.yaml and the macOS launcher.
+services:
+  web:
+    platform: linux/arm64
+  pymupdf-layout:
+    platform: linux/arm64
+    environment:
+      PGT_PADDLE_OCR_URL: http://host.docker.internal:8008
+  stanza-syntax:
+    platform: linux/arm64
+  ollama-translate:
+    platform: linux/arm64
+  paddle-ocr:
+    profiles: [container-gpu]
+  ollama:
+    profiles: [container-gpu]
