@@ -8,7 +8,7 @@ services:
       args:
         # Phase 5: must match the stanza-syntax service model (same variable)
         VITE_PGT_STANZA_MODEL: ${PGT_STANZA_MODEL:-accurate-dep}
-        # Phase 7: the Ollama model the app selects by default (the one scripts/start.ps1 pulls)
+        # Phase 7: the Ollama model the app selects by default (the one scripts/start.ps1 / start.sh pulls)
         VITE_PGT_OLLAMA_MODEL: ${PGT_OLLAMA_MODEL:-qwen2.5:7b-instruct}
         # Phase 7: the translation model (ollama-translate; 'off' = Qwen alone) and where the browser reaches it
         VITE_PGT_TRANSLATION_MODEL: ${PGT_TRANSLATION_MODEL:-hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M}
@@ -120,8 +120,9 @@ services:
   # Its own Ollama: PLaMo 3 needs a llama.cpp with the plamo3 tokenizer (not in 0.32.9), and the Qwen
   # service stays on the version it was evaluated with. CPU only (no GPU reservation): ~2 GB RAM, no VRAM,
   # 0.3-2 s per call, so Qwen and PaddleOCR keep the GPU. The model is not bundled: after reading and
-  # accepting the PLaMo Community License (licenses/plamo/), scripts/start.ps1 -AcceptPlamoLicense (or
-  # PGT_PLAMO_LICENSE=accept) downloads it from PFN's official distribution, as does
+  # accepting the PLaMo Community License (licenses/plamo/), scripts/start.ps1 -AcceptPlamoLicense or
+  # scripts/start.sh --accept-plamo-license (or PGT_PLAMO_LICENSE=accept) downloads it from PFN's
+  # official distribution, as does
   #   docker compose exec ollama-translate ollama pull hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M
   # If the service is absent or the model is missing, the app falls back to Qwen's translation.
   ollama-translate:

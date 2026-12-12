@@ -27,7 +27,7 @@ line bbox response shape (`rec_boxes` / `text_word_boxes` being pre-computed axi
 
 ## Running
 
-The service is started by `.\scripts\start.ps1` (`docker compose up`). Model weights are not in
+The service is started by `.\scripts\start.ps1` or `./scripts/start.sh` (`docker compose up`). Model weights are not in
 the repository or the image: the first request downloads them into the `paddle-models` volume
 (`/root/.paddlex`); every request after that runs entirely offline — no document, page image, or
 extracted text is ever sent anywhere outside this machine (see "Local-only / security" below).
@@ -38,7 +38,7 @@ curl http://127.0.0.1:8008/health
 
 Check the response before relying on it for OCR — `status`, `gpuAvailable`,
 `modelLoaded` must all be truthy/`"ok"` and `device` must be `"gpu"` (see `GET /health`
-below); the app and `start.ps1` apply this same "actually usable" check, not just a bare HTTP 200.
+below); the app and the start scripts apply this same "actually usable" check, not just a bare HTTP 200.
 
 Tests run inside the product image, against the working copy mounted read-only (no host Python
 or venv), from the repository root:
@@ -47,7 +47,7 @@ or venv), from the repository root:
 docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/services/paddle_ocr:/app:ro" -w /app paddle-ocr python -m pytest -q -p no:cacheprovider tests
 ```
 
-After a change, rebuild and restart the service with `.\scripts\start.ps1 -Rebuild -Service paddle-ocr`.
+After a change, rebuild and restart the service with `.\scripts\start.ps1 -Rebuild -Service paddle-ocr` (Linux: `./scripts/start.sh --rebuild --service paddle-ocr`).
 
 ## API
 

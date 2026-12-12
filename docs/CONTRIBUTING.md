@@ -7,7 +7,7 @@
 | `web/` | 画面（React と TypeScript）。ソース（`src/`）、静的アセット（`public/`）、単体テスト（`tests/`）、npm と TypeScript・Vite・Vitest・Oxlint の設定 |
 | `services/` | Python のサービス（pymupdf_layout、paddle_ocr、stanza_syntax）。ソースとテスト |
 | `docker/` | 各サービスの Dockerfile と、web の nginx 設定 |
-| `scripts/` | 起動・停止・状態確認の PowerShell スクリプト |
+| `scripts/` | 起動・停止・状態確認のスクリプト。Windows 用の PowerShell（`*.ps1`）と Linux 用の bash（`*.sh`、共通の関数は `common.sh`） |
 | `docs/` | 利用者と開発者向けの文書 |
 | `licenses/` | 第三者ライセンスの一覧（`THIRD_PARTY_NOTICES.md`）と原文 |
 | `compose.yaml` | Docker Compose の構成（ビルドコンテキストはリポジトリ直下） |
@@ -17,7 +17,9 @@
 
 ## 実行環境
 
-製品の実行環境は Docker だけです。`compose.yaml` の 6 つのサービス（web、pymupdf-layout、paddle-ocr、stanza-syntax、Qwen 用の ollama、PLaMo 用の ollama-translate）を、`scripts/start.ps1` と `scripts/stop.ps1` で起動・停止します。通常の起動では既存のイメージを再ビルドしません。再ビルドは `-Rebuild` で明示します（変更したサービスだけなら `-Service` を付けます）。Docker を使わない実行方法は追加しないでください。
+製品の実行環境は Docker だけです。`compose.yaml` の 6 つのサービス（web、pymupdf-layout、paddle-ocr、stanza-syntax、Qwen 用の ollama、PLaMo 用の ollama-translate）を、`scripts/start.ps1` と `scripts/stop.ps1`（Linux では `scripts/start.sh` と `scripts/stop.sh`）で起動・停止します。通常の起動では既存のイメージを再ビルドしません。再ビルドは `-Rebuild`（`--rebuild`）で明示します（変更したサービスだけなら `-Service`（`--service`）を付けます）。Docker を使わない実行方法は追加しないでください。
+
+Windows と Linux は、同じ `compose.yaml`、Dockerfile、サービスのコードを使います。OS ごとに異なるのは起動・停止・状態確認のスクリプトだけです。起動の手順や確認の内容を変えるときは、`*.ps1` と `*.sh` の両方を同じように変更してください。`*.sh` は `.gitattributes` で常に LF にしています。
 
 開発用の道具だけをホストで使います。画面（TypeScript）の型検査・lint・単体テスト・本番ビルドはホストの Node.js で実行します。Node.js のバージョンは、Docker のビルドと同じ 24.19.0 を推奨します。Python のサービスは、それぞれの製品イメージの中でテストします。ホストに Python や venv は不要です。
 
@@ -44,7 +46,7 @@ docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/servic
 docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/services/paddle_ocr:/app:ro" -w /app paddle-ocr python -m pytest -q -p no:cacheprovider tests
 ```
 
-ソースを変更したサービスは、確認後に `.\scripts\start.ps1 -Rebuild -Service <service>` で製品イメージへ反映します。各サービスの詳細は `services/*/README.md`、評価の方法は `develop` ブランチの `benchmark/README.md` にあります。
+ソースを変更したサービスは、確認後に `.\scripts\start.ps1 -Rebuild -Service <service>`（Linux では `./scripts/start.sh --rebuild --service <service>`）で製品イメージへ反映します。各サービスの詳細は `services/*/README.md`、評価の方法は `develop` ブランチの `benchmark/README.md` にあります。
 
 ## ブランチ
 

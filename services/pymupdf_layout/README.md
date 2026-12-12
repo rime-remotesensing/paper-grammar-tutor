@@ -8,7 +8,7 @@ differ. Same-block selections continue to use the browser's own native selection
 directly — this service is never consulted for those. It also locates display formulas and
 asks the PaddleOCR service to recognize them as LaTeX.
 
-It runs as the `pymupdf-layout` compose service, started by `.\scripts\start.ps1`.
+It runs as the `pymupdf-layout` compose service, started by `.\scripts\start.ps1` or `./scripts/start.sh`.
 
 ## Why a separate Python service
 
@@ -44,7 +44,7 @@ curl http://127.0.0.1:8009/health
 
 `serviceVersion` exists so a stale container from an earlier code change can be told apart from
 a freshly rebuilt one — bump it whenever `main.py`'s selection-reconstruction logic changes, and
-re-check it after `.\scripts\start.ps1 -Rebuild -Service pymupdf-layout`.
+re-check it after `.\scripts\start.ps1 -Rebuild -Service pymupdf-layout` (Linux: `./scripts/start.sh --rebuild --service pymupdf-layout`).
 
 ### Diagnostic request trace (dev-only, default OFF)
 
@@ -64,7 +64,7 @@ or venv), from the repository root:
 docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/services/pymupdf_layout:/app:ro" -w /app pymupdf-layout python -m pytest -q -p no:cacheprovider tests
 ```
 
-After a change, rebuild and restart the service with `.\scripts\start.ps1 -Rebuild -Service pymupdf-layout`.
+After a change, rebuild and restart the service with `.\scripts\start.ps1 -Rebuild -Service pymupdf-layout` (Linux: `./scripts/start.sh --rebuild --service pymupdf-layout`).
 
 `tests/test_service.py` (synthetic PDFs, always runs) covers the core API. The validation
 against real published papers (`test_fixtures.py`) is not part of the repository: its expected

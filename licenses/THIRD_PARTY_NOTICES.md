@@ -160,7 +160,7 @@ Ollama のイメージに含まれる推論エンジン（llama.cpp など）や
 
 ## 3. 初回起動時に取得するモデル
 
-`.\scripts\start.ps1` が公式配布元から取得し、Docker ボリュームに保存します。
+起動スクリプト（`.\scripts\start.ps1` または `./scripts/start.sh`）が公式配布元から取得し、Docker ボリュームに保存します。
 
 | Model | 用途 | Source | License |
 | --- | --- | --- | --- |
@@ -176,7 +176,7 @@ Ollama のイメージに含まれる推論エンジン（llama.cpp など）や
 - Official distribution: <https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF>
 - License: PLaMo Community License（2026年11月17日改定版）。AGPL-3.0-only ではありません。
 - License texts: `licenses/plamo/LICENSE-ja.txt`、`licenses/plamo/LICENSE-en.txt`（PFN 公式リポジトリの原文を改変せず保存）。出典と取得日、利用条件の要約は [`licenses/plamo/README.md`](plamo/README.md) にあります。
-- Model weights: このリポジトリにも Docker イメージにも含めず、再配布しません。利用者がライセンスに同意したうえで（`.\scripts\start.ps1 -AcceptPlamoLicense` または `PGT_PLAMO_LICENSE=accept`）、公式配布元から取得します。
+- Model weights: このリポジトリにも Docker イメージにも含めず、再配布しません。利用者がライセンスに同意したうえで（`.\scripts\start.ps1 -AcceptPlamoLicense`、`./scripts/start.sh --accept-plamo-license` または `PGT_PLAMO_LICENSE=accept`）、公式配布元から取得します。
 - Runtime: 翻訳用の Ollama（`ollama/ollama:0.40.21`、CPU）で実行します。
 
 ### 画面で選ぶ他の Ollama モデル
