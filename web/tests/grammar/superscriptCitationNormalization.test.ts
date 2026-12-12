@@ -14,7 +14,8 @@ const removed = (s: string) => findSuperscriptCitations(s).map((c) => s.slice(c.
 
 describe('superscript citations: removed from the analysis text', () => {
   it.each([
-    ['one number after a word', 'Clouds mask many acquisitions³ in humid regions.', 'Clouds mask many acquisitions in humid regions.'],
+    ['one number after a word', 'Clouds mask many acquisitions⁴ in humid regions.', 'Clouds mask many acquisitions in humid regions.'],
+    ['a square after punctuation (no exponent follows a comma)', 'In humid regions,² clouds persist.', 'In humid regions, clouds persist.'],
     ['two digits', 'as reported previously¹² for crops.', 'as reported previously for crops.'],
     ['a comma list', 'gap-filling methods¹,² are fast.', 'gap-filling methods are fast.'],
     ['a comma list with a space', 'gap-filling methods¹, ² are fast.', 'gap-filling methods are fast.'],
@@ -30,11 +31,12 @@ describe('superscript citations: removed from the analysis text', () => {
     ['after a mixed-case name', 'implemented in TensorFlow⁷⁰ and run.', 'implemented in TensorFlow and run.'],
     ['after a name with digits', 'sequences from Uniclust30³⁶ were used.', 'sequences from Uniclust30 were used.'],
     ['after an acronym', 'reported as GDT³³ scores.', 'reported as GDT scores.'],
-    ['after a name joined by a slash', 'clustered using MMseqs2/Linclust⁶³ again.', 'clustered using MMseqs2/Linclust again.'],
-    ['after a parenthesis of words', 'the Protein Data Bank (PDB)⁵, which grows.', 'the Protein Data Bank (PDB), which grows.'],
+    ['after a parenthesis of words', 'the Critical Assessment (CASP14)¹⁵, which grows.', 'the Critical Assessment (CASP14), which grows.'],
     ['after a closing quote', 'the ‘protein folding problem’⁸—has stood.', 'the ‘protein folding problem’—has stood.'],
     ['after a quote closing a sentence', 'it was called “unsolved.”⁹ Today it is not.', 'it was called “unsolved.” Today it is not.'],
-    ['an author affiliation list', 'John Smith¹,⁴, Ann Lee² and Bo Kim¹', 'John Smith, Ann Lee and Bo Kim.'],
+    // a lone square after a name may be an exponent as well: "Lee²" stays (in doubt, keep)
+    ['an author affiliation list', 'John Smith¹,⁴, Ann Lee² and Bo Kim¹', 'John Smith, Ann Lee² and Bo Kim.'],
+    ['a list after an acronym', 'the NDVI¹,² products were used.', 'the NDVI products were used.'],
     ['at the end','This agrees with earlier work¹⁰', 'This agrees with earlier work.'], // the closing period is the pipeline's own,
   ])('%s', (_name, source, expected) => {
     expect(normalizeSentenceForGrammarAnalysis(source)).toBe(expected)
@@ -43,6 +45,23 @@ describe('superscript citations: removed from the analysis text', () => {
 
 describe('superscripts with a meaning: kept', () => {
   it.each([
+    // exponents of acronyms and variables: no list of terms, general signals only
+    ['an index squared', 'The NDVI² was computed for each parcel.'],
+    ['a band squared', 'We used NIR² as a feature.'],
+    ['a statistic squared', 'The SST² term dominates.'],
+    ['an error squared', 'The RMSE² was reported.'],
+    ['a difference (Greek letter in the word)', 'The ΔNDVI² increased.'],
+    ['a mixed-case index squared', 'the ratio NIRv² was used.'],
+    ['an index cubed', 'the NDVI³ term was used.'],
+    ['an operator after the run', 'where NDVI² = 0.5 holds.'],
+    ['operators on both sides', 'the sum NIR² + Red² is used.'],
+    ['a word squared before a coordination', 'the sum of NIR² and red² is used.'],
+    ['an operator before the word', 'the force ∝ distance² decays.'],
+    ['a lone square after a word of prose', 'proportional to distance² in all cases.'],
+    ['a lone cube after a word of prose', 'Clouds mask many acquisitions³ in humid regions.'],
+    ['a word right after a number', 'an area of 100 pixels² was used.'],
+    ['a one-digit run after a parenthesis of words', 'the Protein Data Bank (PDB)⁵, which grows.'],
+    ['a division slash', 'clustered using MMseqs2/Linclust⁶³ again.'],
     ['an exponent of a number', 'The area is 10⁵ pixels.'],
     ['a power of a number', 'There are 2³ combinations.'],
     ['a variable exponent', 'The loss grows with x² for large errors.'],
