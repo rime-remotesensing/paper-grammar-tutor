@@ -20,6 +20,7 @@
  * before trailing punctuation (item 7/19).
  */
 import { mathRanges } from '../../math/latexText.ts'
+import { containsRelationalOperator, detectMathRuns } from './mathRunDetection.ts'
 import { collapseInternalSpaces, ProjectionBuilder, removeMatches, type Projection } from './textProjection.ts'
 
 const CITATION_TOKEN = '\\[\\d{1,4}\\]'
@@ -99,19 +100,26 @@ export function removeCitationMarkersFromProjection(input: Projection): Projecti
  * evidence comes from the PDF, not from a pattern on plain digits: the layout service writes a
  * digit as a Unicode superscript ("¹") only when PyMuPDF marks its span as superscript (raised
  * baseline and smaller type, `_apply_superscript_encoding`), so a plain "3" is never touched here.
- * Whether a superscript run is a citation is then decided from what it is attached to, and every
- * shape with another meaning is kept -- in doubt, keep:
- *  - a citation follows a word of prose ("models³", two letters or more, lowercase after the
- *    first), a name ("TensorFlow⁷⁰", "HHBlits⁶¹", "Uniclust30³⁶": mixed case of four letters or
- *    more, or letters then digits with three letters or more), an acronym of three capitals or
- *    more ("GDT³³"), the punctuation or closing quote after one ("models.¹²", "regions,³",
- *    "‘problem’⁸"), or a parenthesis of words ("(CASP14)¹⁵", "(TM-score)²⁷");
- *  - kept: an exponent of a number ("10⁵") or of a single-letter symbol ("x²", "R²", "χ²", "Cα²"), a
- *    unit ("km²", "m s⁻¹", "5 ha²"), a function power ("sin²θ", "log² n", "(sin x)²"), a squared
- *    statistic ("RMSE²"), a charge or isotope ("Ca²⁺", "Ca²+", "CO3²-", "¹⁴C"), an element symbol
- *    ("Fe³"), a bracket holding an expression or a symbol ("(x + 1)²", "(ab)²", "[x]²"), an
- *    identifier opening with a digit ("6Y4F⁷⁷"), and anything inside a LaTeX formula;
- *  - a run can list ("¹,²", "¹, ²") or range ("³⁻⁵", "³–⁵", "³-⁵") several numbers.
+ *
+ * A superscript after a word is a citation or an exponent, and no list of terms can tell which
+ * (NDVI², NIR², SST², RMSE², ΔNDVI², distance² are exponents; GDT³³, TensorFlow⁷⁰ are citations).
+ * The decision uses only what is general, and keeps the superscript whenever it stays open --
+ * a meaningful number lost is worse than a citation left in:
+ *  - the run itself: an exponent is one small number -- in practice a square or a cube; a list
+ *    ("¹,²", "¹, ²"), a range ("³⁻⁵", "³–⁵", "³-⁵") or a number of two digits or more ("³³") is a
+ *    reference, never an exponent;
+ *  - mathematics around it: an operator before the word or after the run ("NDVI² = 0.5",
+ *    "NIR² + Red²", "∝ distance²"), a relational expression the analysis shields, a LaTeX formula,
+ *    a Greek letter in the word ("ΔNDVI²", "Cα²"), a single letter ("x²", "R²"), a number
+ *    ("10⁵"), a unit ("km²", "m s⁻¹") or a function ("sin²θ") -- the superscript is kept;
+ *  - punctuation before it: an exponent is never written after a full stop, comma, colon or
+ *    closing quote, so "models.¹²", "regions,³", "‘problem’⁸" are citations;
+ *  - the word: after a word of prose ("models", "Landsat") any run but a lone square or cube is
+ *    a citation ("previously⁹", "work¹⁰"; "distance²" and "regions³" stay open and are kept);
+ *    after anything else that is not mathematics -- an acronym ("NDVI", "GDT"), a name
+ *    ("TensorFlow", "Uniclust30"), a parenthesis of words ("(CASP14)"), a word right after a
+ *    number ("100 pixels") -- only a list, a range or a number of two digits or more is a citation.
+ * Kept as well: charges and isotopes ("Ca²⁺", "Ca²+", "CO3²-", "¹⁴C") and element symbols ("Fe³").
  * The run is removed alone (it is attached to the word, so no space is involved) and recorded as a
  * removed 'citation' source range, like the bracket citations above: the source text, the PDF and
  * every highlight keep it.
@@ -125,35 +133,36 @@ const UNIT_WORDS = new Set([
 ])
 /** Functions whose power is written as a superscript ("sin²θ", "log² n"). */
 const FUNCTION_WORDS = new Set(['sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'sinh', 'cosh', 'tanh', 'arcsin', 'arccos', 'arctan', 'log', 'ln', 'lg', 'exp', 'max', 'min', 'det', 'var', 'Var', 'cov', 'Cov'])
-/** Acronyms of statistics that are squared ("RMSE²"). */
-const SQUARED_STATISTICS = new Set(['RMSE', 'MSE', 'RMS', 'SSE', 'SST', 'SSR', 'MAE'])
 const CITATION_FOLLOWER = /^(?:$|\s|[.,;:!?)\]'"’”—–])/u
 const PROSE_WORD = /^\p{L}\p{Ll}+$/u
-const MIXED_CASE_NAME = /^(?=.*\p{Ll})(?=.\p{L}*\p{Lu})\p{L}{4,}$/u
-const ACRONYM = /^\p{Lu}{3,}$/u
-const EXPRESSION_CHARS = /[=+×·*/^<>±−√∑∫∈≤≥≈∝∂∇]/u
+const EXPRESSION_CHARS = /[=+×·*/^<>±−√∑∫∈≤≥≈∝∂∇~]/u
+const GREEK = /\p{Script=Greek}/u
 
-/** Whether the token ending at text[end] (letters, or letters then digits) is one a citation follows. */
-function isCitedTokenBefore(text: string, end: number): boolean {
+type Attachment = 'prose' | 'other' | 'math'
+
+/** A run that can only be a reference: a list, a range, or a number of two digits or more. */
+function isReferenceShapedRun(run: string): boolean {
+  return /[,\-‐‑–—⁻]/.test(run) || run.length >= 2
+}
+
+/** What the token ending at text[end] (letters, or letters then digits) is, for a superscript after it. */
+function tokenBefore(text: string, end: number): Attachment {
   let start = end
   while (start > 0 && /[\p{L}0-9]/u.test(text[start - 1]!)) start--
   const token = text.slice(start, end)
   const letters = token.replace(/[0-9]/g, '')
-  // a token joined to a digit or symbol before it ("5km²", "x·cm²") is not a word
-  if (start > 0 && !/[\s([{"'“‘—–/-]/u.test(text[start - 1]!)) return false
-  if (letters !== token) {
-    // a name with digits ("Uniclust30", "MMseqs2", "PDB70"); never one opening with a digit ("6Y4F")
-    return /^\p{L}/u.test(token) && letters.length >= 3 && !FUNCTION_WORDS.has(letters) && !UNIT_WORDS.has(letters)
-  }
-  if (UNIT_WORDS.has(token) || FUNCTION_WORDS.has(token)) return false
-  if (ACRONYM.test(token)) return !SQUARED_STATISTICS.has(token)
-  if (MIXED_CASE_NAME.test(token)) return true
-  if (!PROSE_WORD.test(token)) return false
-  // an element symbol ("Fe³", "Ca²") -- a capitalised two-letter word is rarely cited prose
-  if (token.length === 2 && /^\p{Lu}/u.test(token)) return false
-  // an unknown short unit after a number ("5 ha²", "3 kt²") -- a word of prose is rarely that short there
-  if (token.length <= 3 && /\d\s?$/.test(text.slice(0, start))) return false
-  return true
+  const before = text.slice(0, start)
+  // joined to a digit or symbol before it ("5km²", "x·cm²"), or an operator before it ("∝ distance²", "/ m²")
+  if (start > 0 && !/[\s([{"'“‘—–-]/u.test(text[start - 1]!)) return 'math'
+  if (EXPRESSION_CHARS.test(before.trimEnd().slice(-1))) return 'math'
+  if (letters.length <= 1 || GREEK.test(token)) return 'math' // "x²", "R²", "10⁵", "ΔNDVI²", "Cα²"
+  if (UNIT_WORDS.has(letters) || FUNCTION_WORDS.has(letters)) return 'math'
+  if (!/^\p{L}/u.test(token)) return 'math' // an identifier opening with a digit ("6Y4F")
+  if (letters === token && token.length === 2 && /^\p{Lu}\p{Ll}$/u.test(token)) return 'math' // an element symbol ("Fe³")
+  if (letters !== token || !PROSE_WORD.test(token)) return 'other' // a name, an acronym
+  // a word right after a number ("100 pixels²", "5 ha²") may be a unit
+  if (/\d\s?$/.test(before)) return 'other'
+  return 'prose'
 }
 
 /** "(CASP14)¹⁵", "(TM-score)²⁷": a parenthesis holding words, never an expression or a symbol. */
@@ -161,7 +170,7 @@ function isWordParenthesisBefore(text: string, close: number): boolean {
   const open = text.lastIndexOf('(', close)
   if (open < 0 || close - open > 80) return false
   const inside = text.slice(open + 1, close)
-  if (inside.includes(')') || EXPRESSION_CHARS.test(inside)) return false
+  if (inside.includes(')') || EXPRESSION_CHARS.test(inside) || GREEK.test(inside)) return false
   const words = inside.match(/\p{L}{3,}/gu) ?? []
   return words.length > 0 && words.every((w) => !FUNCTION_WORDS.has(w))
 }
@@ -169,16 +178,23 @@ function isWordParenthesisBefore(text: string, close: number): boolean {
 /** Whether the superscript run text[start, end) is a citation (see above); in doubt, false. */
 export function isSuperscriptCitationAt(text: string, start: number, end: number): boolean {
   if (start === 0 || !CITATION_FOLLOWER.test(text.slice(end, end + 1))) return false
+  // an operator after the run ("NDVI² = 0.5", "NIR² + Red²")
+  if (EXPRESSION_CHARS.test(text.slice(end).trimStart().slice(0, 1))) return false
+  const run = text.slice(start, end)
   const prev = text[start - 1]!
-  // a number ("10⁵") has no letters, so it is never a cited token
-  if (/[\p{L}0-9]/u.test(prev)) return isCitedTokenBefore(text, start)
-  if (prev === ')') return isWordParenthesisBefore(text, start - 1)
+  if (/[\p{L}0-9]/u.test(prev)) {
+    const kind = tokenBefore(text, start)
+    if (kind === 'prose') return !/^[²³]$/.test(run) // a lone square or cube may be an exponent
+    return kind === 'other' && isReferenceShapedRun(run)
+  }
+  if (prev === ')') return isWordParenthesisBefore(text, start - 1) && isReferenceShapedRun(run)
   if (/[.,;:’”"]/u.test(prev)) {
-    // "models.¹²", "regions,³", "‘problem’⁸": the mark closes a word, not a number ("5.²") or a symbol
+    // "models.¹²", "regions,³", "‘problem’⁸": no exponent follows a mark closing a word -- but never
+    // after a number ("5.²") or a symbol ("f’²", "x,²")
     if (start < 2) return false
-    const before = text[start - 2]!
-    if (/[’”"]/u.test(prev) && /[.,!?]/.test(before)) return start >= 3 && /\p{L}/u.test(text[start - 3]!) && isCitedTokenBefore(text, start - 2)
-    return /\p{L}/u.test(before) && isCitedTokenBefore(text, start - 1)
+    let at = start - 1
+    if (/[’”"]/u.test(prev) && /[.,!?]/.test(text[start - 2]!)) at = start - 2
+    return at >= 1 && /\p{L}/u.test(text[at - 1]!) && tokenBefore(text, at) !== 'math'
   }
   return false
 }
@@ -186,11 +202,14 @@ export function isSuperscriptCitationAt(text: string, start: number, end: number
 /** The superscript citations of `text`, as [start, end) ranges (inside no LaTeX formula). */
 export function findSuperscriptCitations(text: string): Array<{ start: number; end: number }> {
   const formulas = mathRanges(text)
+  // a relational expression the analysis shields as MATH_EXPR ("NDVI² = 0.5"): its superscripts are mathematics
+  const relations = detectMathRuns(text).filter((run) => containsRelationalOperator(run.text))
   const out: Array<{ start: number; end: number }> = []
   for (const match of text.matchAll(SUPERSCRIPT_RUN)) {
     const start = match.index
     const end = start + match[0].length
     if (formulas.some((f) => start < f.end && f.start < end)) continue
+    if (relations.some((r) => start < r.end && r.start < end)) continue
     if (isSuperscriptCitationAt(text, start, end)) out.push({ start, end })
   }
   return out
