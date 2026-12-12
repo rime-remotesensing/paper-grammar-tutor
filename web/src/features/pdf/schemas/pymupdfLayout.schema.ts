@@ -24,6 +24,9 @@ export type PymupdfRegisterResponse = z.infer<typeof pymupdfRegisterResponseSche
 export const pymupdfFragmentSchema = z.object({
   pageNumber: z.number().int().positive(),
   text: z.string(),
+  // the superscript runs of `text` the PDF links to their reference, by their order among its
+  // superscript runs (0 = the first)
+  citationRuns: z.array(z.number().int().nonnegative()).optional().default([]),
 })
 export type PymupdfFragment = z.infer<typeof pymupdfFragmentSchema>
 

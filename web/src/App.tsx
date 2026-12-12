@@ -20,6 +20,7 @@ import { useFloatingAnalysis } from './features/grammar/hooks/useFloatingAnalysi
 import { isSyntaxPending, reduceAnalysisSession } from './features/grammar/domain/analysisSession'
 import { runAnalysisSession, runGrammarAttempt, sessionLearningSupportContext, sessionVocabularyCandidates, type AnalysisSessionDeps } from './features/grammar/domain/analysisSessionController'
 import { selectGrammarAnalysisProjections } from './features/grammar/domain/equationRepresentationSelection'
+import { linkedCitationsForAnalysis, locateLinkedSuperscriptCitations, type LinkedCitationEvidence } from './features/grammar/domain/citationNormalization'
 import { canStartAnalysis, trimSentenceForAnalysis } from './features/grammar/domain/grammarInputNormalization'
 import { analyzeLearningSupportTrack } from './features/grammar/domain/learningSupportTrack'
 import { getModelSizeAdvisory } from './features/grammar/domain/modelSizeAdvisory'
@@ -128,6 +129,8 @@ export default function App() {
   // is kept purely as UI provenance (the "Nページから選択" note, and gating OCR to
   // single-page selections only) — App.tsx no longer builds fragments itself.
   const [crossPageFragments, setCrossPageFragments] = useState<SelectionFragment[]>([])
+  // where the selection's superscript citations proven by PDF links are in the text it put in the editor
+  const [linkedCitationEvidence, setLinkedCitationEvidence] = useState<LinkedCitationEvidence | null>(null)
 
   // PaddleOCR is the OCR engine. "unavailable"/"alignmentFailed" are distinct terminal states,
   // not folded into "error" — the UI needs to tell them apart (unavailable offers "再確認").
@@ -218,6 +221,8 @@ export default function App() {
       await runAnalysisSession({
         requestId,
         sourceText: trimSentenceForAnalysis(inputSentence),
+        // the PDF's link evidence, only for the unedited text of the PDF selection (never for text mode)
+        linkedCitations: sentenceOverride === undefined && inputMode === 'pdf' ? linkedCitationsForAnalysis(linkedCitationEvidence, inputSentence) : [],
         provider,
         model: selectedModel,
         temperature: DEFAULT_TEMPERATURE,
@@ -276,7 +281,9 @@ export default function App() {
     if (fragments.length === 0) return
     setSelectionFailedMessage(null)
     // Phase 6.1: the viewer joins the fragments with the document's hyphenation lexicon
-    setSentence(combinedText ?? combineFragments(fragments))
+    const text = combinedText ?? combineFragments(fragments)
+    setSentence(text)
+    setLinkedCitationEvidence({ text, ranges: locateLinkedSuperscriptCitations(fragments.map((f) => ({ rawText: f.selection.rawText, filteredText: f.filteredText, citationRuns: f.citationRuns })), text) })
     setSelectionPageNumber(fragments[0].pageNumber)
     dispatchSession({ type: 'clear' })
     setAnalyzeError(null)
@@ -304,6 +311,7 @@ export default function App() {
     setAnalyzeError(null)
     setSelectionMetadata(null)
     setCrossPageFragments([])
+    setLinkedCitationEvidence(null)
     setSelectionFailedMessage(null)
     clearOcrState()
     ocrRequestGuardRef.current.next()
@@ -331,6 +339,7 @@ export default function App() {
     setSelectionMetadata(null)
     // Item 64: a new PDF's fragment provenance never carries over.
     setCrossPageFragments([])
+    setLinkedCitationEvidence(null)
     setSelectionFailedMessage(null)
     clearOcrState()
     ocrRequestGuardRef.current.next()
