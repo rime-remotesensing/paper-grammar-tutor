@@ -30,11 +30,13 @@
 | Docker | Docker Desktop（WSL2 backend） | Docker Engine、Docker Compose（v2）、NVIDIA Container Toolkit |
 | GPU | NVIDIA GPU と NVIDIA ドライバ（検証機：VRAM 12 GB と 16 GB） | NVIDIA GPU と NVIDIA ドライバ（CUDA 12.9 対応、R575 以降） |
 
-製品は Docker でのみ動作します。Node.js、Python、Ollama などを個別にインストールする必要はありません。Windows と Linux は同じ Docker イメージとモデルを使います。
+Windows と Linux の製品版は Docker で動作します。Node.js、Python、Ollama などを個別にインストールする必要はありません。Windows と Linux は同じ Docker イメージとモデルを使います。
 
 Linux 対応は試験対応です。対象は、Ubuntu 22.04 LTS / 24.04 LTS（x86-64）で NVIDIA GPU を搭載した環境です。Windows 上の WSL2 の Docker Engine と Ubuntu 22.04 / 24.04 のユーザーランドで検証しましたが、**ネイティブの Linux 実機では未検証**です（[詳細](docs/GETTING_STARTED.md#動作環境)）。
 
 ## Quick Start
+
+Apple Silicon版の開発・実機検証手順は [macOS対応](docs/MACOS.md) を参照してください。
 
 ### Windows
 
