@@ -36,7 +36,7 @@ Linux 対応は試験対応です。対象は、Ubuntu 22.04 LTS / 24.04 LTS（x
 
 ## Quick Start
 
-Apple Silicon版の開発・実機検証手順は [macOS対応](docs/MACOS.md) を参照してください。
+Apple Silicon向けmacOS版は、Windows・Linux版と同じCPU・GPUの役割分担を目標とした、実機未検証の開発版です。macOS実機での動作、GPU配置、処理速度、認識精度は未検証で、動作保証はありません。導入・実機検証手順は [macOS対応](docs/MACOS.md) を参照してください。
 
 ### Windows
 

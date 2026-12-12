@@ -25,6 +25,17 @@ ocr=app.paper-grammar-tutor.ocr
 qwen=app.paper-grammar-tutor.qwen
 ocr_url=http://127.0.0.1:8008
 qwen_url=http://127.0.0.1:11434
+qwen_evaluated_version=0.32.9
+model="$(pgt_config PGT_OLLAMA_MODEL qwen2.5:7b-instruct)"
+
+report_qwen_version() {
+    local actual
+    actual="$(pgt_http_get "$qwen_url/api/version" | "$py" -c 'import json,sys; print(json.load(sys.stdin)["version"])')" || return
+    pgt_info "Native Qwen Ollama: $actual (evaluated product version: $qwen_evaluated_version)"
+    if [ "$actual" != "$qwen_evaluated_version" ]; then
+        pgt_warn 'Native Ollama differs from the evaluated product version. macOS behavior is unverified.'
+    fi
+}
 
 compose() {
     docker compose -p paper-grammar-tutor-macos -f compose.yaml -f compose.macos.yaml "$@"
@@ -86,18 +97,35 @@ case "$action" in
         compose ps -a || { pgt_warn 'Docker service status unavailable'; status=1; }
         pgt_http_get "$ocr_url/health" || { pgt_warn 'Native OCR unavailable'; status=1; }
         printf '\n'
-        pgt_http_get "$qwen_url/api/version" || { pgt_warn 'Native Qwen Ollama unavailable'; status=1; }
+        if [ -x "$py" ]; then
+            report_qwen_version || { pgt_warn 'Native Qwen Ollama unavailable'; status=1; }
+        else
+            pgt_http_get "$qwen_url/api/version" || { pgt_warn 'Native Qwen Ollama unavailable'; status=1; }
+        fi
         printf '\n'; exit "$status" ;;
     models) setup_runtime; exit ;;
     diagnose)
+        status=0
+        pgt_title 'Qwen GPU usage (Ollama loaded model)'
+        report_qwen_version || { pgt_warn 'Native Ollama version unavailable'; status=1; }
+        pgt_http_get "$qwen_url/api/ps" | "$py" -c '
+import json,sys
+models = json.load(sys.stdin)["models"]
+match = next((m for m in models if sys.argv[1] in (m.get("name"), m.get("model"))), None)
+if match is None:
+    print(f"{sys.argv[1]} is not loaded. Run an analysis and diagnose again.")
+else:
+    print(json.dumps({key: match.get(key) for key in ("name", "size", "size_vram")}, indent=2))
+' "$model" || { pgt_warn 'Qwen runtime status unavailable'; status=1; }
+        pgt_title 'OCR and formula GPU placement (Core ML diagnostics)'
         if [ -n "$formula_image" ]; then
-            curl -fsS --max-time 420 -F "files=@$formula_image" "$ocr_url/formula"
+            curl -fsS --max-time 420 -F "files=@$formula_image" "$ocr_url/formula" ||
+                { pgt_warn 'Formula inference request failed'; status=1; }
             printf '\n'
         fi
-        pgt_http_get "$qwen_url/api/ps" || pgt_warn 'Qwen Ollama unavailable'
-        printf '\n'
-        pgt_http_get "$ocr_url/health" | "$py" -c 'import json,sys; state=json.load(sys.stdin); print(json.dumps(state,indent=2)); sys.exit(not(state.get("gpuPlacement") and state.get("formulaGpuPlacement")))'
-        exit ;;
+        pgt_http_get "$ocr_url/health" | "$py" -m json.tool ||
+            { pgt_warn 'OCR runtime status unavailable'; status=1; }
+        exit "$status" ;;
     start|update) ;;
     *) pgt_die 'Usage: bash scripts/macos.sh {start|rebuild|update|status|stop|models|diagnose} [--no-browser] [--accept-plamo-license]' ;;
 esac
@@ -119,7 +147,7 @@ if ! pgt_http_get "$qwen_url/api/version" >/dev/null 2>&1; then
     fi
     wait_http "$qwen_url/api/version" 90
 fi
-model="$(pgt_config PGT_OLLAMA_MODEL qwen2.5:7b-instruct)"
+report_qwen_version || pgt_warn 'Native Ollama version unavailable'
 if ! pgt_http_get "$qwen_url/api/tags" | "$py" -c 'import json,sys; sys.exit(not any(m["name"]==sys.argv[1] for m in json.load(sys.stdin)["models"]))' "$model"; then
     "$py" -c 'import json,sys,urllib.request as u; req=u.Request(sys.argv[1]+"/api/pull",json.dumps({"model":sys.argv[2],"stream":False}).encode(),{"Content-Type":"application/json"}); print(json.load(u.urlopen(req,timeout=3600))["status"])' "$qwen_url" "$model"
 fi

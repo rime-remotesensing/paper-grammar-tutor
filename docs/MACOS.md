@@ -1,6 +1,6 @@
 # Apple Silicon版のセットアップと検証
 
-開発用の起動経路です。macOSでのGPU配置と通し動作の確認が完了してから対応版として扱います。
+Windows・Linux版と同じCPU・GPUの役割分担を目標とした、Apple Silicon向けの開発版です。macOS実機での動作、GPU配置、処理速度、認識精度は未検証で、動作保証はありません。
 
 | 処理 | 実行環境 |
 |---|---|
@@ -10,10 +10,10 @@
 
 ## 起動
 
-Core MLのGPU診断に macOS 14.4 以降の Apple Silicon が必要です。Apple Silicon版Docker DesktopとmacOS版Ollamaをインストールし、Docker Desktopを起動してください。作業ブランチの検証では以下のコマンドで取得します。初回起動は専用のPython環境、OCRモデル、Qwenのモデルを準備し、Dockerイメージのビルド時にStanzaのモデルを取得します。[Core ML Compute Plan の対応条件](https://github.com/microsoft/onnxruntime/blob/main/onnxruntime/core/providers/coreml/model/model.mm)
+Core MLのGPU診断に macOS 14.4 以降の Apple Silicon が必要です。Apple Silicon版Docker DesktopとmacOS版Ollamaをインストールし、Docker Desktopを起動してください。初回起動は専用のPython環境、OCRモデル、Qwenのモデルを準備し、Dockerイメージのビルド時にStanzaのモデルを取得します。[Core ML Compute Plan の対応条件](https://github.com/microsoft/onnxruntime/blob/main/onnxruntime/core/providers/coreml/model/model.mm)
 
 ```sh
-git clone --branch feature/macos-apple-gpu https://github.com/rime-remotesensing/paper-grammar-tutor.git
+git clone https://github.com/rime-remotesensing/paper-grammar-tutor.git
 cd paper-grammar-tutor
 bash scripts/macos.sh start
 bash scripts/macos.sh status
@@ -27,7 +27,8 @@ bash scripts/macos.sh models
 
 - Webは `localhost:5173`、OCRは `127.0.0.1:8008`、Qwenは `localhost:11434` を使用します。PyMuPDFからOCRへの接続先は `host.docker.internal:8008` です。起動処理がDocker側からヘルスを確認します。
 - 専用ランタイム、モデル、ログは `~/Library/Application Support/Paper Grammar Tutor/` に置きます。Dockerプロジェクト名は `paper-grammar-tutor-macos` です。停止時はモデルとボリュームを保持し、ランチャー管理外のOllamaは終了しません。
-- `diagnose` はOCRのモデルごとのGPU診断、数式の遅延ロード結果、Ollamaの稼働中モデルを出力します。数式ファイルを渡すと、実際の `/formula` 要求でロードとAPI動作を確認できます。QwenのGPU状況は、アプリで解析後にOllamaの `size_vram` とモデル状態を確認してください。
+- 起動時と診断時にネイティブOllamaの版を取得し、Windows・LinuxのQwenで評価済みの `0.32.9` と異なる場合に通知します。異なる版でも起動を続けます。
+- `diagnose` はQwenのロード状態と `size_vram`、OCR・数式のCore ML配置診断を別々に表示します。Qwenはアプリで解析した直後に確認してください。数式画像を渡すと `/formula` で遅延ロードと推論を実行します。
 - `models` は停止中に実行でき、文字OCRと数式ONNXを取得します。数式モデルは公開後、初回の `start` または `rebuild` でも自動取得されます。公開前は文字OCRを起動でき、数式APIは利用不可を返します。起動中の環境へ数式モデルを追加する場合は `rebuild` を実行します。
 
 ## 数式ONNXの配布
@@ -39,6 +40,8 @@ bash scripts/macos.sh models
 承認後、検証したコミットを指す上記タグのリリースに `encoder.onnx`、`decoder.onnx`、`interface.json`、`inference.yml`、`manifest.json`、`LICENSE.txt`、`NOTICE.txt` を添付します。`LICENSE.txt` は [Apacheの公式テキスト](https://www.apache.org/licenses/LICENSE-2.0.txt)、`NOTICE.txt` は [変換の変更通知](../licenses/pp-formulanet-plus-m-NOTICE.txt) を使用します。モデル取得側はコード内のタグと SHA-256 を使用し、ライセンスと変更通知を含む全ファイルを検証してからキャッシュを切り替えます。ファイルを更新する際は新しいタグとハッシュをコミットし、新版を別のリリースとして公開します。公開前の開発者検証では `PGT_MACOS_FORMULA_ARTIFACT` で検証済みディレクトリを指定できます。
 
 ## 数式ONNXの開発側ビルド
+
+変換と比較評価のスクリプトは `develop` にあります。
 
 公式の [PP-FormulaNet_plus-M](https://huggingface.co/PaddlePaddle/PP-FormulaNet_plus-M/tree/712e6e2e4c313b1ea163be5c350127b82662c58d) の `inference.json`、`inference.pdiparams`、`inference.yml` を同じフォルダーに取得します。変換はLinux AMD64上のPython 3.12、PaddlePaddle 3.3.1、Paddle2ONNX 2.1.0、ONNX 1.17.0で検証しました。Debian slimでは `libgomp1` とPythonの `packaging` が必要でした。出力は要求したopset 17から、変換ツールによりopset 18になりました。
 
