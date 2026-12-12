@@ -27,7 +27,7 @@ Paper Grammar Tutor は、参考訳と専門用語の訳に、株式会社Prefer
 | Ollama での名前 | `hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M` |
 
 - Paper Grammar Tutor のリポジトリ、Docker イメージ、配布物には、PLaMo のモデルの重みも Docker ボリュームも含めていません。
-- 利用者がライセンスを確認して同意した場合に限り、利用者自身が公式配布元から取得します。同意の方法は `.\scripts\start.ps1 -AcceptPlamoLicense`、または `.env` に `PGT_PLAMO_LICENSE=accept` を書いて `.\scripts\start.ps1` を実行することです。
+- 利用者がライセンスを確認して同意した場合に限り、利用者自身が公式配布元から取得します。同意の方法は `.\scripts\start.ps1 -AcceptPlamoLicense`（Linux では `./scripts/start.sh --accept-plamo-license`）、または `.env` に `PGT_PLAMO_LICENSE=accept` を書いて起動スクリプトを実行することです。
 - 取得したモデルは、利用者の Docker ボリューム（`ollama-translate-models`）に保存されます。
 - 同意しない場合、PLaMo は取得されず、参考訳と専門用語の訳は Qwen が作成します。実際に使われた翻訳モデルは、画面の「参考訳」欄に表示されます。
 

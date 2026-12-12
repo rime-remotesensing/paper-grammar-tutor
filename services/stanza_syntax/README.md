@@ -73,7 +73,7 @@ or venv), from the repository root:
 docker compose run --rm --no-deps -e PYTHONDONTWRITEBYTECODE=1 -v "${PWD}/services/stanza_syntax:/app:ro" -w /app stanza-syntax python -m pytest -q -p no:cacheprovider tests
 ```
 
-After a change, rebuild and restart the service with `.\scripts\start.ps1 -Rebuild -Service stanza-syntax`.
+After a change, rebuild and restart the service with `.\scripts\start.ps1 -Rebuild -Service stanza-syntax` (Linux: `./scripts/start.sh --rebuild --service stanza-syntax`).
 
 ## Local-only / security
 
