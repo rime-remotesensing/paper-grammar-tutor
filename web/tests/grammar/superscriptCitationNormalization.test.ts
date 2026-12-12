@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findSuperscriptCitations } from '../../src/features/grammar/domain/citationNormalization.ts'
+import { findSuperscriptCitations, type SourceRange } from '../../src/features/grammar/domain/citationNormalization.ts'
 import {
   normalizeSentenceForGrammarAnalysis,
   normalizeSentenceForReadingGuide,
@@ -11,6 +11,13 @@ import { projectAnalysisSpanToSourceHighlight } from '../../src/features/grammar
 // Superscript digits reach the editor only from the layout service, which writes "¹" for a digit
 // PyMuPDF marks as superscript (raised and smaller); a plain digit is never read as a citation.
 const removed = (s: string) => findSuperscriptCitations(s).map((c) => s.slice(c.start, c.end))
+/** The source range of the n-th occurrence of `run` in `s` (the last one by default). */
+function at(s: string, run: string, n = -1): SourceRange {
+  const starts: number[] = []
+  for (let i = s.indexOf(run); i >= 0; i = s.indexOf(run, i + 1)) starts.push(i)
+  const start = starts.at(n)!
+  return { start, end: start + run.length }
+}
 
 describe('superscript citations: removed from the analysis text', () => {
   it.each([
@@ -38,17 +45,17 @@ describe('superscript citations: removed from the analysis text', () => {
 // Without a link from the PDF, a single number attached to a word is not told apart from an exponent
 // by its digits or its size: it is kept. (These were removed before the safety-first policy.)
 const SINGLE_NUMBERS_AFTER_WORDS: Array<[string, string, string, string]> = [
-  // name, source, the run as the PDF links it ("word" + run), the analysis text once linked
-  ['one number after a word', 'Clouds mask many acquisitions⁴ in humid regions.', 'acquisitions⁴', 'Clouds mask many acquisitions in humid regions.'],
-  ['two digits', 'as reported previously¹² for crops.', 'previously¹²', 'as reported previously for crops.'],
-  ['before a comma', 'Clouds mask acquisitions⁴, and gaps remain.', 'acquisitions⁴', 'Clouds mask acquisitions, and gaps remain.'],
-  ['a capitalised word', 'as in Landsat¹⁴ archives.', 'Landsat¹⁴', 'as in Landsat archives.'],
-  ['after a mixed-case name', 'implemented in TensorFlow⁷⁰ and run.', 'TensorFlow⁷⁰', 'implemented in TensorFlow and run.'],
-  ['after a name with digits', 'sequences from Uniclust30³⁶ were used.', 'Uniclust30³⁶', 'sequences from Uniclust30 were used.'],
-  ['after an acronym', 'reported as GDT³³ scores.', 'GDT³³', 'reported as GDT scores.'],
-  ['after a parenthesis of words', 'the Critical Assessment (CASP14)¹⁵, which grows.', '(CASP14)¹⁵', 'the Critical Assessment (CASP14), which grows.'],
-  ['after a Greek letter (a link is the evidence)', 'the lDDT-Cα³⁴ was used.', 'lDDT-Cα³⁴', 'the lDDT-Cα was used.'],
-  ['at the end', 'This agrees with earlier work¹⁰', 'work¹⁰', 'This agrees with earlier work.'],
+  // name, source, the linked run (its last occurrence in the source), the analysis text once linked
+  ['one number after a word', 'Clouds mask many acquisitions⁴ in humid regions.', '⁴', 'Clouds mask many acquisitions in humid regions.'],
+  ['two digits', 'as reported previously¹² for crops.', '¹²', 'as reported previously for crops.'],
+  ['before a comma', 'Clouds mask acquisitions⁴, and gaps remain.', '⁴', 'Clouds mask acquisitions, and gaps remain.'],
+  ['a capitalised word', 'as in Landsat¹⁴ archives.', '¹⁴', 'as in Landsat archives.'],
+  ['after a mixed-case name', 'implemented in TensorFlow⁷⁰ and run.', '⁷⁰', 'implemented in TensorFlow and run.'],
+  ['after a name with digits', 'sequences from Uniclust30³⁶ were used.', '³⁶', 'sequences from Uniclust30 were used.'],
+  ['after an acronym', 'reported as GDT³³ scores.', '³³', 'reported as GDT scores.'],
+  ['after a parenthesis of words', 'the Critical Assessment (CASP14)¹⁵, which grows.', '¹⁵', 'the Critical Assessment (CASP14), which grows.'],
+  ['after a Greek letter (a link is the evidence)', 'the lDDT-Cα³⁴ was used.', '³⁴', 'the lDDT-Cα was used.'],
+  ['at the end', 'This agrees with earlier work¹⁰', '¹⁰', 'This agrees with earlier work.'],
 ]
 
 describe('superscript citations: a single number after a word', () => {
@@ -56,30 +63,32 @@ describe('superscript citations: a single number after a word', () => {
     expect(removed(source)).toEqual([])
   })
 
-  it.each(SINGLE_NUMBERS_AFTER_WORDS)('%s: removed when the PDF links it to its reference', (_name, source, linked, expected) => {
-    expect(projectSentenceForGrammarAnalysis(source, [linked]).text).toBe(expected)
+  it.each(SINGLE_NUMBERS_AFTER_WORDS)('%s: removed when the PDF links it to its reference', (_name, source, run, expected) => {
+    expect(projectSentenceForGrammarAnalysis(source, [at(source, run)]).text).toBe(expected)
   })
 })
 
 describe('superscript citations: link evidence', () => {
-  const removedWith = (s: string, linked: string[]) => findSuperscriptCitations(s, linked).map((c) => s.slice(c.start, c.end))
+  const removedWith = (s: string, linked: SourceRange[]) => findSuperscriptCitations(s, linked).map((c) => [c.start, s.slice(c.start, c.end)])
 
-  it('applies only to the linked word and run', () => {
-    expect(removedWith('The NDVI² of acquisitions⁴ rose.', ['acquisitions⁴'])).toEqual(['⁴'])
-    expect(removedWith('The NDVI² of acquisitions⁴ rose.', ['NDVI⁴', 'acquisitions²'])).toEqual([])
-    expect(removedWith('as in earlier work¹⁰ here.', ['work¹'])).toEqual([])
-    expect(removedWith('as in earlier work¹ here.', ['work¹⁰'])).toEqual([])
-    expect(removedWith('as in other work¹ here.', ['framework¹'])).toEqual([])
+  it('applies to the linked position only, never to the same word and number elsewhere', () => {
+    const s = 'acquisitions⁴ rose, the acquisitions⁴ fell and the reacquisitions⁴ stayed, with 5 m² in all.'
+    const first = at(s, '⁴', 0)
+    expect(removedWith(s, [first])).toEqual([[first.start, '⁴']])
+    const third = at(s, '⁴', 2)
+    expect(removedWith(s, [third])).toEqual([[third.start, '⁴']])
   })
 
-  it('matches the end of a word hyphenated across PDF lines, and spelled-out ligatures', () => {
-    expect(removedWith('pairwise observations²⁰⁻²⁴ agree.', ['tions²⁰⁻²⁴'])).toEqual(['²⁰⁻²⁴'])
-    expect(removedWith('a classification⁵ task.', ['classiﬁcation⁵'])).toEqual(['⁵'])
-    expect(removedWith('a classiﬁcation⁵ task.', ['classification⁵'])).toEqual(['⁵'])
+  it('needs the exact run: a range that is not one does nothing', () => {
+    const s = 'as in earlier work¹⁰ here.'
+    const run = at(s, '¹⁰')
+    expect(removedWith(s, [{ start: run.start, end: run.start + 1 }])).toEqual([])
+    expect(removedWith(s, [{ start: run.start - 1, end: run.end }])).toEqual([])
   })
 
   it('never removes a run inside a formula', () => {
-    expect(removedWith('the loss $x⁴ + y$ is convex.', ['$x⁴'])).toEqual([])
+    const s = 'the loss $x⁴ + y$ is convex.'
+    expect(removedWith(s, [at(s, '⁴')])).toEqual([])
   })
 })
 
@@ -179,14 +188,14 @@ describe('superscript citations: source mapping', () => {
 
   it('keeps the mapping exact for a linked single number', () => {
     const text = 'Clouds mask acquisitions⁴ and the area is 5 m² here.'
-    const p = projectSentenceForGrammarAnalysis(text, ['acquisitions⁴'])
+    const p = projectSentenceForGrammarAnalysis(text, [at(text, '⁴')])
     expect(p.text).toBe('Clouds mask acquisitions and the area is 5 m² here.')
-    const at = text.indexOf('⁴')
-    expect(p.removedSourceRanges).toEqual([{ sourceStart: at, sourceEnd: at + 1, kind: 'citation' }])
+    const sup = text.indexOf('⁴')
+    expect(p.removedSourceRanges).toEqual([{ sourceStart: sup, sourceEnd: sup + 1, kind: 'citation' }])
     p.sourceIndexOf.forEach((s, i) => {
       if (s !== null) expect(text[s]).toBe(p.text[i])
     })
-    expect(projectSentenceForLearningSupport(text, ['acquisitions⁴']).text).toBe('Clouds mask acquisitions and the area is 5 m² here.')
+    expect(projectSentenceForLearningSupport(text, [at(text, '⁴')]).text).toBe('Clouds mask acquisitions and the area is 5 m² here.')
   })
 
   it('goes together with bracketed citations', () => {
