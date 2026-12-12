@@ -67,10 +67,10 @@ def split(source, target):
             helper.make_model(piece, ir_version=model.ir_version, opset_imports=model.opset_import),
             target / f"{name}.onnx",
         )
-    (target / "interface.json").write_text(json.dumps({
+    (target / "interface.json").write_bytes(json.dumps({
         "tokensIndex": list(loop.output).index(graph.output[0].name),
         "states": states,
-    }, indent=2), encoding="utf-8")
+    }, indent=2).encode("utf-8"))
     shutil.copyfile(source / "inference.yml", target / "inference.yml")
 
 

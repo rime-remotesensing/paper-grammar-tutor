@@ -1,5 +1,6 @@
 # PFN official PLaMo license texts are kept byte-for-byte as published
 licenses/plamo/LICENSE-*.txt -text
+licenses/pp-formulanet-plus-m-NOTICE.txt text eol=lf
 
 # Linux scripts run under bash: always LF, also in a Windows checkout
 *.sh text eol=lf

@@ -6,6 +6,7 @@ import os
 import shutil
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 DET = "PP-OCRv6_medium_det"
@@ -15,6 +16,20 @@ FORMULA_WEIGHTS = "f16ef9b5c8227da70d3ec969a5195f4d62c1154427b883f4d6cff07633654
 FORMULA_ONNX = "a1156de374089ec2edddd0aecf5e4255df65ffe94eb126f4d5d81e95aa520c6f"
 FORMULA_GRAPH = "8333a7f650766a748e273c550d278601dd19dfeee1c4b01038ff632f134d9884"
 FORMULA_CONFIG = "87b5f3d7f2b2fe553627d77b37f496608ca150ebd0ef62d362591edca47b5538"
+FORMULA_RELEASE = "formula-onnx-pp-formulanet-plus-m-v1"
+FORMULA_RELEASE_MANIFEST = "9f8efdce05fd4760e929d2431d1e6777121d6d3fde60bbd5922b815eba044f33"
+FORMULA_RELEASE_URL = (
+    "https://github.com/rime-remotesensing/paper-grammar-tutor/releases/download/"
+    + FORMULA_RELEASE
+)
+FORMULA_RELEASE_FILES = {
+    "LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "NOTICE.txt": "cd560132604d3d8b883e7a497231658d876454cc165a0d721e351359f6300eef",
+    "encoder.onnx": "179c146bcf95cbcbbdff46adea40bac8eaed7d54c10f86a6262fe3b408eb4f9d",
+    "decoder.onnx": "c0268744154010f167d920815e9bf4ce240827888f004409e1e96d8788c15406",
+    "interface.json": "374fa1cbf72b5284f58f2c6eae145cd4007fcd52343c3b2964a51b96f1df9fe4",
+    "inference.yml": FORMULA_CONFIG,
+}
 OCR_ARTIFACTS = {
     DET: ("61323801669c338b7891481ec7bac61ce31b576a", {
         "inference.onnx": "eb13b44b25bb36f89528b68720af8a61d9cf381176107f465db1757b65d086e1",
@@ -28,8 +43,11 @@ OCR_ARTIFACTS = {
 
 
 def sha256(path):
+    digest = hashlib.sha256()
     with Path(path).open("rb") as source:
-        return hashlib.file_digest(source, "sha256").hexdigest()
+        while chunk := source.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def fetch_ocr_models(root):
@@ -88,6 +106,9 @@ def install_formula(source, root):
         candidate.mkdir()
         for name in (*formula_artifact_files(source), "inference.yml", "manifest.json"):
             shutil.copyfile(source / name, candidate / name)
+        for name in ("LICENSE.txt", "NOTICE.txt"):
+            if (source / name).is_file():
+                shutil.copyfile(source / name, candidate / name)
         verify_formula(candidate)
         backup = Path(scratch) / "previous"
         if destination.exists():
@@ -100,11 +121,42 @@ def install_formula(source, root):
             raise
 
 
+def fetch_formula_release(root, *, optional=False):
+    destination = root / FORMULA
+    pinned_files = {**FORMULA_RELEASE_FILES, "manifest.json": FORMULA_RELEASE_MANIFEST}
+    if all((destination / name).is_file() and sha256(destination / name) == digest
+           for name, digest in pinned_files.items()):
+        return
+    # Fetch the small manifest first so an unpublished release does not trigger large requests.
+    with TemporaryDirectory(dir=root, prefix="formula-release-") as scratch:
+        candidate = Path(scratch)
+        try:
+            with urlopen(f"{FORMULA_RELEASE_URL}/manifest.json", timeout=30) as response:
+                (candidate / "manifest.json").write_bytes(response.read(65536))
+        except HTTPError as exc:
+            if exc.code != 404 or not optional:
+                raise
+            print(f"Formula release {FORMULA_RELEASE} is not available. See docs/MACOS.md.")
+            return
+        if sha256(candidate / "manifest.json") != FORMULA_RELEASE_MANIFEST:
+            raise ValueError("SHA-256 mismatch: manifest.json")
+        for name, digest in FORMULA_RELEASE_FILES.items():
+            target = candidate / name
+            with urlopen(f"{FORMULA_RELEASE_URL}/{name}", timeout=120) as response, target.open("wb") as output:
+                shutil.copyfileobj(response, output, length=1024 * 1024)
+            if sha256(target) != digest:
+                raise ValueError(f"SHA-256 mismatch: {name}")
+        install_formula(candidate, root)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--formula-artifact", type=Path)
+    parser.add_argument("--fetch-formula", choices=["optional", "required"])
     args = parser.parse_args()
     root = Path(os.environ["PGT_APPLE_MODEL_DIR"])
     fetch_ocr_models(root)
     if args.formula_artifact is not None:
         install_formula(args.formula_artifact, root)
+    elif args.fetch_formula:
+        fetch_formula_release(root, optional=args.fetch_formula == "optional")

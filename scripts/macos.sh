@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$PGT_REPO_ROOT"
 action="${1:-start}"
 [ "$#" -eq 0 ] || shift
+[ "$action" != rebuild ] || action=update
 browser=1 accept=0 formula_image=
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -68,22 +69,29 @@ setup_runtime() {
         printf '%s\n' "$fingerprint" > "$root/requirements.sha256"
     fi
     formula_artifact="$(pgt_config PGT_MACOS_FORMULA_ARTIFACT '')"
-    if [ -n "$formula_artifact" ] && { [ "$action" = update ] || [ ! -f "$root/models/PP-FormulaNet_plus-M/manifest.json" ]; }; then
-        if managed "$ocr"; then pgt_die 'Use update to install a formula artifact while OCR is running'; fi
+    if managed "$ocr"; then
+        [ "$action" != models ] || pgt_die 'Stop OCR before fetching models'
+    elif [ -n "$formula_artifact" ]; then
         PGT_APPLE_MODEL_DIR="$root/models" "$py" "$svc/apple_models.py" --formula-artifact "$formula_artifact"
     else
-        PGT_APPLE_MODEL_DIR="$root/models" "$py" "$svc/apple_models.py"
+        local mode=optional
+        [ "$action" != models ] || mode=required
+        PGT_APPLE_MODEL_DIR="$root/models" "$py" "$svc/apple_models.py" --fetch-formula "$mode"
     fi
 }
 case "$action" in
     stop) stop_native; compose down; exit ;;
     status)
-        compose ps
-        pgt_http_get "$ocr_url/health"; printf '\n'
-        pgt_http_get "$qwen_url/api/version"; printf '\n'; exit ;;
+        status=0
+        compose ps -a || { pgt_warn 'Docker service status unavailable'; status=1; }
+        pgt_http_get "$ocr_url/health" || { pgt_warn 'Native OCR unavailable'; status=1; }
+        printf '\n'
+        pgt_http_get "$qwen_url/api/version" || { pgt_warn 'Native Qwen Ollama unavailable'; status=1; }
+        printf '\n'; exit "$status" ;;
+    models) setup_runtime; exit ;;
     diagnose)
         if [ -n "$formula_image" ]; then
-            curl -sS --max-time 420 -F "files=@$formula_image" "$ocr_url/formula"
+            curl -fsS --max-time 420 -F "files=@$formula_image" "$ocr_url/formula"
             printf '\n'
         fi
         pgt_http_get "$qwen_url/api/ps" || pgt_warn 'Qwen Ollama unavailable'
@@ -91,7 +99,7 @@ case "$action" in
         pgt_http_get "$ocr_url/health" | "$py" -c 'import json,sys; state=json.load(sys.stdin); print(json.dumps(state,indent=2)); sys.exit(not(state.get("gpuPlacement") and state.get("formulaGpuPlacement")))'
         exit ;;
     start|update) ;;
-    *) pgt_die 'Usage: bash scripts/macos.sh {start|update|status|stop|diagnose} [--no-browser] [--accept-plamo-license]' ;;
+    *) pgt_die 'Usage: bash scripts/macos.sh {start|rebuild|update|status|stop|models|diagnose} [--no-browser] [--accept-plamo-license]' ;;
 esac
 
 pgt_require_docker
