@@ -27,6 +27,7 @@ from pydantic import BaseModel
 MODEL_DET = "PP-OCRv6_medium_det"
 MODEL_REC = "PP-OCRv6_medium_rec"
 DEVICE = "gpu"
+APPLE_BACKEND = os.environ.get("PGT_PADDLE_BACKEND") == "coreml"
 # Phase 6.2: formula recognition (image -> LaTeX). PP-FormulaNet_plus-M was selected by measurement
 # (benchmark/phase6-eval on the evaluation branch): every display formula of the test set rendered,
 # median ~0.5 s per formula on the RTX 5070, ~0.5 GB GPU memory (L: same accuracy, ~0.8 GB; S:
@@ -44,6 +45,8 @@ class _EngineState:
     init_error: Optional[str] = None
     formula_model: Optional[object] = None
     formula_error: Optional[str] = None
+    gpu_placement: Optional[dict] = None
+    formula_gpu_placement: Optional[dict] = None
     formula_lock = threading.Lock()
     formula_predict_lock = threading.Lock()
 
@@ -58,6 +61,15 @@ def _detect_gpu() -> bool:
 
 
 def _init_engine() -> None:
+    if APPLE_BACKEND:
+        try:
+            from apple_backend import create_apple_ocr
+
+            state.engine, state.gpu_placement = create_apple_ocr()
+            state.gpu_available = True
+        except Exception as exc:
+            state.init_error = f"Apple GPU OCR unavailable: {exc}"
+        return
     try:
         state.gpu_available = _detect_gpu()
     except Exception as exc:  # defensive: paddle import/detection itself failing
@@ -159,6 +171,11 @@ def health():
         "formulaModel": FORMULA_MODEL,
         "formulaModelLoaded": state.formula_model is not None,
         "formulaError": state.formula_error,
+        **({
+            "backend": "coreml",
+            "gpuPlacement": state.gpu_placement,
+            "formulaGpuPlacement": state.formula_gpu_placement,
+        } if APPLE_BACKEND else {}),
     }
 
 
@@ -330,9 +347,16 @@ def _formula_model():
                 state.formula_error = state.init_error or "GPU not available"
             else:
                 try:
-                    from paddlex import create_model
+                    if APPLE_BACKEND:
+                        from apple_backend import create_apple_formula
 
-                    state.formula_model = create_model(model_name=FORMULA_MODEL, device=DEVICE)
+                        if FORMULA_MODEL != "PP-FormulaNet_plus-M":
+                            raise ValueError("Apple GPU formula inference requires PP-FormulaNet_plus-M")
+                        state.formula_model, state.formula_gpu_placement = create_apple_formula()
+                    else:
+                        from paddlex import create_model
+
+                        state.formula_model = create_model(model_name=FORMULA_MODEL, device=DEVICE)
                 except Exception as exc:  # missing dependency / model download failure
                     state.formula_error = f"formula model unavailable: {exc}"
         return state.formula_model

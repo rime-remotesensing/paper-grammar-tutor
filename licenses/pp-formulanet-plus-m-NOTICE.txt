@@ -1,0 +1,8 @@
+PP-FormulaNet_plus-M by PaddlePaddle
+Source: https://huggingface.co/PaddlePaddle/PP-FormulaNet_plus-M/tree/712e6e2e4c313b1ea163be5c350127b82662c58d
+License: Apache License, Version 2.0 (LICENSE.txt).
+
+Paper Grammar Tutor converted the Paddle inference graph and weights to ONNX
+and split inference into encoder.onnx and decoder.onnx. The ONNX graphs are
+modified files. inference.yml is the unchanged upstream configuration.
+interface.json and manifest.json are Paper Grammar Tutor packaging metadata.
