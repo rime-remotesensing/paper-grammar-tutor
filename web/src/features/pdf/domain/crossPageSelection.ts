@@ -15,6 +15,9 @@ export interface SelectionFragment {
   pageNumber: number
   selection: PdfSelectionResult
   filteredText: string
+  /** The superscript runs of `selection.rawText` (the layout service's fragment text) the PDF links
+   *  to their reference, by their order among its superscript runs (`Fragment.citationRuns`). */
+  citationRuns?: number[]
 }
 
 /**

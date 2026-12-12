@@ -1058,7 +1058,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
           // fragment's rects/tokens are never used (the OCR panel gates on fragment count in
           // the host app), so they are left empty here, same as the retired custom path did.
           const selectionResult: PdfSelectionResult = { rawText: frag.text, normalizedText, pageNumber: frag.pageNumber, ocrRects: [] }
-          fragments.push({ pageNumber: frag.pageNumber, selection: selectionResult, filteredText })
+          fragments.push({ pageNumber: frag.pageNumber, selection: selectionResult, filteredText, citationRuns: frag.citationRuns })
         }
 
         if (TRACE_ENABLED) console.log('[PGT-TRACE] final text (preview via combineFragments):', combineFragments(fragments))

@@ -1,0 +1,396 @@
+{
+ "summary": {
+  "scenarios": 12,
+  "runs": 24,
+  "okRuns": 24,
+  "firstRun": {
+   "runs": 24,
+   "failedRuns": 12,
+   "failedScenarios": [
+    "syn-cross-column",
+    "syn-cross-column-reverse",
+    "syn-cross-page",
+    "syn-edited-prepend",
+    "syn-edited-word",
+    "syn-repeated-and-lookalike"
+   ],
+   "cause": "scenario end points stopped before the final superscript, so the run was not selected (the editor text shows it); corrected end points"
+  },
+  "rerun": {
+   "scenarios": 6,
+   "runs": 12,
+   "failedRuns": 0
+  },
+  "note": "real-paper rows (real-*) carry no paper text here; their full records are kept outside Git (benchmark/local-data)"
+ },
+ "rows": [
+  {
+   "id": "syn-same-page-mixed",
+   "mode": "normal",
+   "run": "first",
+   "ok": true,
+   "problems": [],
+   "editor": "Clouds mask many acquisitions⁴ and the area is 5 m² in all.",
+   "stanza": [
+    "Clouds mask many acquisitions and the area is 5 m² in all."
+   ],
+   "plamoInput": [
+    "Clouds mask many acquisitions and the area is 5 m² in all."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 7,
+   "pinnedRow": "many acquisitions目的語",
+   "highlightContext": "Clouds mask ⟦many acquisitions⟧"
+  },
+  {
+   "id": "syn-same-page-mixed",
+   "mode": "floating",
+   "run": "first",
+   "ok": true,
+   "problems": [],
+   "editor": "Clouds mask many acquisitions⁴ and the area is 5 m² in all.",
+   "stanza": [
+    "Clouds mask many acquisitions and the area is 5 m² in all."
+   ],
+   "plamoInput": [
+    "Clouds mask many acquisitions and the area is 5 m² in all."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 7,
+   "pinnedRow": "many acquisitions目的語",
+   "highlightContext": "Clouds mask ⟦many acquisitions⟧"
+  },
+  {
+   "id": "syn-repeated-and-lookalike",
+   "mode": "normal",
+   "run": "rerun",
+   "ok": true,
+   "problems": [],
+   "editor": "Clouds mask many acquisitions⁴ and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷",
+   "stanza": [
+    "Clouds mask many acquisitions and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models."
+   ],
+   "plamoInput": [
+    "Clouds mask many acquisitions and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 13,
+   "pinnedRow": "as models修飾",
+   "highlightContext": "Clouds mask many acquisitions⁴ and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, ⟦as models⟧"
+  },
+  {
+   "id": "syn-repeated-and-lookalike",
+   "mode": "floating",
+   "run": "rerun",
+   "ok": true,
+   "problems": [],
+   "editor": "Clouds mask many acquisitions⁴ and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷",
+   "stanza": [
+    "Clouds mask many acquisitions and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models."
+   ],
+   "plamoInput": [
+    "Clouds mask many acquisitions and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 13,
+   "pinnedRow": "as models修飾",
+   "highlightContext": "Clouds mask many acquisitions⁴ and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, ⟦as models⟧"
+  },
+  {
+   "id": "syn-link-outside-selection",
+   "mode": "normal",
+   "run": "first",
+   "ok": true,
+   "problems": [],
+   "editor": "Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept",
+   "stanza": [
+    "Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept."
+   ],
+   "plamoInput": [
+    "Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 5,
+   "pinnedRow": "the acquisitions主語",
+   "highlightContext": "Later ⟦the acquisitions⟧"
+  },
+  {
+   "id": "syn-link-outside-selection",
+   "mode": "floating",
+   "run": "first",
+   "ok": true,
+   "problems": [],
+   "editor": "Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept",
+   "stanza": [
+    "Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept."
+   ],
+   "plamoInput": [
+    "Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 5,
+   "pinnedRow": "the acquisitions主語",
+   "highlightContext": "Later ⟦the acquisitions⟧"
+  },
+  {
+   "id": "syn-cross-column",
+   "mode": "normal",
+   "run": "rerun",
+   "ok": true,
+   "problems": [],
+   "editor": "Yet NDVI² and earlier work⁸ end and notes¹ and a figure³ too. The right column goes on with work⁹",
+   "stanza": [
+    "Yet NDVI² and earlier work end and notes¹ and a figure³ too. The right column goes on with work."
+   ],
+   "plamoInput": [
+    "Yet NDVI² and earlier work end and notes¹ and a figure³ too. The right column goes on with work."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 9,
+   "pinnedRow": "earlier work並列要素",
+   "highlightContext": "Yet NDVI² and ⟦earlier work⟧"
+  },
+  {
+   "id": "syn-cross-column",
+   "mode": "floating",
+   "run": "rerun",
+   "ok": true,
+   "problems": [],
+   "editor": "Yet NDVI² and earlier work⁸ end and notes¹ and a figure³ too. The right column goes on with work⁹",
+   "stanza": [
+    "Yet NDVI² and earlier work end and notes¹ and a figure³ too. The right column goes on with work."
+   ],
+   "plamoInput": [
+    "Yet NDVI² and earlier work end and notes¹ and a figure³ too. The right column goes on with work."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 9,
+   "pinnedRow": "earlier work並列要素",
+   "highlightContext": "Yet NDVI² and ⟦earlier work⟧"
+  },
+  {
+   "id": "syn-cross-column-reverse",
+   "mode": "normal",
+   "run": "rerun",
+   "ok": true,
+   "problems": [],
+   "editor": "Yet NDVI² and earlier work⁸ end and notes¹ and a figure³ too. The right column goes on with work⁹",
+   "stanza": [
+    "Yet NDVI² and earlier work end and notes¹ and a figure³ too. The right column goes on with work."
+   ],
+   "plamoInput": [
+    "Yet NDVI² and earlier work end and notes¹ and a figure³ too. The right column goes on with work."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 9,
+   "pinnedRow": "earlier work並列要素",
+   "highlightContext": "Yet NDVI² and ⟦earlier work⟧"
+  },
+  {
+   "id": "syn-cross-column-reverse",
+   "mode": "floating",
+   "run": "rerun",
+   "ok": true,
+   "problems": [],
+   "editor": "Yet NDVI² and earlier work⁸ end and notes¹ and a figure³ too. The right column goes on with work⁹",
+   "stanza": [
+    "Yet NDVI² and earlier work end and notes¹ and a figure³ too. The right column goes on with work."
+   ],
+   "plamoInput": [
+    "Yet NDVI² and earlier work end and notes¹ and a figure³ too. The right column goes on with work."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 9,
+   "pinnedRow": "earlier work並列要素",
+   "highlightContext": "Yet NDVI² and ⟦earlier work⟧"
+  },
+  {
+   "id": "syn-cross-page",
+   "mode": "normal",
+   "run": "rerun",
+   "ok": true,
+   "problems": [],
+   "editor": "the end of the right column at last. The next page continues with acquisitions⁴ now. and the next page ends here with acquisitions⁴",
+   "stanza": [
+    "the end of the right column at last. The next page continues with acquisitions now. and the next page ends here with acquisitions⁴."
+   ],
+   "plamoInput": [
+    "the end of the right column at last. The next page continues with acquisitions now. and the next page ends here with acquisitions⁴."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 11,
+   "pinnedRow": "continues述語",
+   "highlightContext": "the end of the right column at last. The next page ⟦continues⟧"
+  },
+  {
+   "id": "syn-cross-page",
+   "mode": "floating",
+   "run": "rerun",
+   "ok": true,
+   "problems": [],
+   "editor": "the end of the right column at last. The next page continues with acquisitions⁴ now. and the next page ends here with acquisitions⁴",
+   "stanza": [
+    "the end of the right column at last. The next page continues with acquisitions now. and the next page ends here with acquisitions⁴."
+   ],
+   "plamoInput": [
+    "the end of the right column at last. The next page continues with acquisitions now. and the next page ends here with acquisitions⁴."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 11,
+   "pinnedRow": "continues述語",
+   "highlightContext": "the end of the right column at last. The next page ⟦continues⟧"
+  },
+  {
+   "id": "syn-edited-prepend",
+   "mode": "normal",
+   "run": "rerun",
+   "ok": true,
+   "problems": [],
+   "editor": "Also, Clouds mask many acquisitions⁴ and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷",
+   "stanza": [
+    "Also, Clouds mask many acquisitions⁴ and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷."
+   ],
+   "plamoInput": [
+    "Also, Clouds mask many acquisitions⁴ and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 14,
+   "pinnedRow": "as models⁷修飾",
+   "highlightContext": "Also, Clouds mask many acquisitions⁴ and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, ⟦as models⁷⟧"
+  },
+  {
+   "id": "syn-edited-prepend",
+   "mode": "floating",
+   "run": "rerun",
+   "ok": true,
+   "problems": [],
+   "editor": "Also, Clouds mask many acquisitions⁴ and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷",
+   "stanza": [
+    "Also, Clouds mask many acquisitions⁴ and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷."
+   ],
+   "plamoInput": [
+    "Also, Clouds mask many acquisitions⁴ and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 14,
+   "pinnedRow": "as models⁷修飾",
+   "highlightContext": "Also, Clouds mask many acquisitions⁴ and the area is 5 m² in all. Later the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, ⟦as models⁷⟧"
+  },
+  {
+   "id": "syn-edited-word",
+   "mode": "normal",
+   "run": "rerun",
+   "ok": true,
+   "problems": [],
+   "editor": "Clouds mask many acquisitions⁴ and the area is 5 m² in all. Then the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷",
+   "stanza": [
+    "Clouds mask many acquisitions⁴ and the area is 5 m² in all. Then the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷."
+   ],
+   "plamoInput": [
+    "Clouds mask many acquisitions⁴ and the area is 5 m² in all. Then the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 13,
+   "pinnedRow": "as models⁷修飾",
+   "highlightContext": "Clouds mask many acquisitions⁴ and the area is 5 m² in all. Then the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, ⟦as models⁷⟧"
+  },
+  {
+   "id": "syn-edited-word",
+   "mode": "floating",
+   "run": "rerun",
+   "ok": true,
+   "problems": [],
+   "editor": "Clouds mask many acquisitions⁴ and the area is 5 m² in all. Then the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷",
+   "stanza": [
+    "Clouds mask many acquisitions⁴ and the area is 5 m² in all. Then the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷."
+   ],
+   "plamoInput": [
+    "Clouds mask many acquisitions⁴ and the area is 5 m² in all. Then the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, as models⁷."
+   ],
+   "qwenRequests": 2,
+   "treeRows": 13,
+   "pinnedRow": "as models⁷修飾",
+   "highlightContext": "Clouds mask many acquisitions⁴ and the area is 5 m² in all. Then the acquisitions⁴ were dropped and the reacquisitions⁴ were kept, ⟦as models⁷⟧"
+  },
+  {
+   "id": "real-alphafold-progress",
+   "mode": "normal",
+   "run": "first",
+   "ok": true,
+   "problems": [],
+   "qwenRequests": 2,
+   "plamoRequests": 1,
+   "stanzaRequests": 1
+  },
+  {
+   "id": "real-alphafold-progress",
+   "mode": "floating",
+   "run": "first",
+   "ok": true,
+   "problems": [],
+   "qwenRequests": 2,
+   "plamoRequests": 1,
+   "stanzaRequests": 1
+  },
+  {
+   "id": "real-alphafold-pdb",
+   "mode": "normal",
+   "run": "first",
+   "ok": true,
+   "problems": [],
+   "qwenRequests": 2,
+   "plamoRequests": 1,
+   "stanzaRequests": 1
+  },
+  {
+   "id": "real-alphafold-pdb",
+   "mode": "floating",
+   "run": "first",
+   "ok": true,
+   "problems": [],
+   "qwenRequests": 2,
+   "plamoRequests": 1,
+   "stanzaRequests": 1
+  },
+  {
+   "id": "real-alphafold-cross-page",
+   "mode": "normal",
+   "run": "first",
+   "ok": true,
+   "problems": [],
+   "qwenRequests": 2,
+   "plamoRequests": 1,
+   "stanzaRequests": 1
+  },
+  {
+   "id": "real-alphafold-cross-page",
+   "mode": "floating",
+   "run": "first",
+   "ok": true,
+   "problems": [],
+   "qwenRequests": 2,
+   "plamoRequests": 1,
+   "stanzaRequests": 1
+  },
+  {
+   "id": "real-alphafold-tmscore",
+   "mode": "normal",
+   "run": "first",
+   "ok": true,
+   "problems": [],
+   "qwenRequests": 2,
+   "plamoRequests": 1,
+   "stanzaRequests": 1
+  },
+  {
+   "id": "real-alphafold-tmscore",
+   "mode": "floating",
+   "run": "first",
+   "ok": true,
+   "problems": [],
+   "qwenRequests": 2,
+   "plamoRequests": 1,
+   "stanzaRequests": 1
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+[
+ {
+  "id": "demo-p1-paragraph",
+  "file": "demo-paper.pdf",
+  "start": {
+   "page": 1,
+   "text": "Dense time series"
+  },
+  "end": {
+   "page": 1,
+   "text": "the missing values."
+  },
+  "expected": "Dense time series of optical satellite images make it possible to follow the growth of vegetation throughout a season, but they are rarely complete. Clouds, haze and cloud shadows mask a large fraction of the acquisitions in humid regions, and the remaining clear observations are irregularly spaced in time. Downstream tasks such as crop classification and phenology estimation therefore depend on a reliable reconstruction of the missing values."
+ },
+ {
+  "id": "demo-p1-paragraph-reverse",
+  "file": "demo-paper.pdf",
+  "reverse": true,
+  "start": {
+   "page": 1,
+   "text": "Dense time series"
+  },
+  "end": {
+   "page": 1,
+   "text": "the missing values."
+  },
+  "expected": "Dense time series of optical satellite images make it possible to follow the growth of vegetation throughout a season, but they are rarely complete. Clouds, haze and cloud shadows mask a large fraction of the acquisitions in humid regions, and the remaining clear observations are irregularly spaced in time. Downstream tasks such as crop classification and phenology estimation therefore depend on a reliable reconstruction of the missing values."
+ },
+ {
+  "id": "demo-p1-cross-column",
+  "file": "demo-paper.pdf",
+  "start": {
+   "page": 1,
+   "text": "Our model lies between"
+  },
+  "end": {
+   "page": 1,
+   "text": "deep recurrent network."
+  },
+  "expected": "Our model lies between these two families: it learns only a small number of parameters, which makes its behaviour easier to interpret than that of a deep recurrent network."
+ },
+ {
+  "id": "demo-cross-page",
+  "file": "demo-paper.pdf",
+  "start": {
+   "page": 1,
+   "text": "Since the parameters are shared"
+  },
+  "end": {
+   "page": 2,
+   "text": "48 acquisition dates."
+  },
+  "expected": "Since the parameters are shared by all pixels, the model can be trained on a few thousand sequences in less than a minute. To evaluate the method under controlled conditions, we generated a synthetic benchmark of 1,200 agricultural parcels with six spectral bands and 48 acquisition dates."
+ },
+ {
+  "id": "demo-math-inline",
+  "file": "demo-paper.pdf",
+  "start": {
+   "page": 1,
+   "text": "Let x"
+  },
+  "end": {
+   "page": 1,
+   "text": "of the clear observations:"
+  },
+  "expected": "Let x_{t,b} denote the reflectance of a pixel at date t in band b, and let m_t ∈ {0, 1} be a cloud mask that equals 1 when the observation is clear. For every masked observation, the model estimates the missing value as a weighted sum of the clear observations:"
+ },
+ {
+  "id": "demo-math-display-eq1",
+  "file": "demo-paper.pdf",
+  "start": {
+   "page": 1,
+   "text": "observation is clear. For"
+  },
+  "end": {
+   "page": 1,
+   "text": "over the clear observations."
+  },
+  "expected": "observation is clear. For every masked observation, the model estimates the missing value as a weighted sum of the clear observations: [equation (1)] where the weights α are normalized so that they sum to one over the clear observations."
+ },
+ {
+  "id": "demo-math-display-eq2-3",
+  "file": "demo-paper.pdf",
+  "start": {
+   "page": 1,
+   "text": "softmax over scores"
+  },
+  "end": {
+   "page": 1,
+   "text": "estimated from clear data,"
+  },
+  "expected": "softmax over scores that decrease with the temporal distance and increase with the spectral similarity: [equations (2), (3)] where ρbb′ is the correlation between bands b and b′ estimated from clear data,"
+ },
+ {
+  "id": "demo-p1-cross-column-v2",
+  "file": "demo-paper.pdf",
+  "start": {
+   "page": 1,
+   "text": "Our model lies between"
+  },
+  "end": {
+   "page": 1,
+   "text": "easier to interpret"
+  },
+  "expected": "Our model lies between these two families: it learns only a small number of parameters, which makes its behaviour easier to interpret"
+ },
+ {
+  "id": "demo-math-inline-v2",
+  "file": "demo-paper.pdf",
+  "start": {
+   "page": 1,
+   "text": "Let x"
+  },
+  "end": {
+   "page": 1,
+   "text": "observation is clear."
+  },
+  "expected": "Let x_{t,b} denote the reflectance of a pixel at date t in band b, and let m_t ∈ {0, 1} be a cloud mask that equals 1 when the observation is clear."
+ }
+]

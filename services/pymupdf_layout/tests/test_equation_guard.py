@@ -213,7 +213,7 @@ def test_equation_number_selected_alone_returns_placeholder_without_prepending_p
     # Prototype 2.6G2.8M2: the placeholder itself is now also surfaced as its own
     # classification="display" MathRun -- see test_math_run_detection.py for dedicated
     # coverage.
-    assert body["fragments"] == [{"pageNumber": 1, "text": "[式 (5)]", "mathRuns": [{"start": 0, "end": 7, "text": "[式 (5)]", "classification": "display"}]}]
+    assert body["fragments"] == [{"pageNumber": 1, "text": "[式 (5)]", "mathRuns": [{"start": 0, "end": 7, "text": "[式 (5)]", "classification": "display"}], "citationRuns": []}]
 
 
 def test_endpoint_coordinate_on_equation_number_recovered_by_exact_prose_anchor(client, registered_doc):

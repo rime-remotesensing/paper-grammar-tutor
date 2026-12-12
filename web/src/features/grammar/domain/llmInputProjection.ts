@@ -1,4 +1,5 @@
 import { projectSentenceForReadingGuide } from './grammarInputNormalization.ts'
+import type { SourceRange } from './citationNormalization.ts'
 import { ProjectionBuilder, type Projection } from './textProjection.ts'
 
 const DISPLAY_PLACEHOLDER = /\[式\s*(?:\((\d{1,3})\))?\]/g
@@ -23,8 +24,8 @@ const DISPLAY_PLACEHOLDER = /\[式\s*(?:\((\d{1,3})\))?\]/g
  * sentence that itself says "the formula" keeps those words: only recorded surrogate ranges are
  * replaced, by position. The mapping stays exact: each placeholder records its source range.
  */
-export function projectSentenceForLearningSupport(sourceText: string): Projection {
-  const base = projectSentenceForReadingGuide(sourceText)
+export function projectSentenceForLearningSupport(sourceText: string, linkedCitations: readonly SourceRange[] = []): Projection {
+  const base = projectSentenceForReadingGuide(sourceText, linkedCitations)
   const surrogates = (base.syntheticRunSourceRanges ?? []).filter((r) => r.kind === 'equation-surrogate')
   if (surrogates.length === 0) return base
   const b = new ProjectionBuilder(base)

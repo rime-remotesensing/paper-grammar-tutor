@@ -1,0 +1,155 @@
+[
+ {
+  "id": "demo-p1-paragraph",
+  "floating": false,
+  "ok": true,
+  "actual": "Dense time series of optical satellite images make it possible to follow the growth of vegetation throughout a season, but they are rarely complete. Clouds, haze and cloud shadows mask a large fraction of the acquisitions in humid regions, and the remaining clear observations are irregularly spaced in time. Downstream tasks such as crop classification and phenology estimation therefore depend on a reliable reconstruction of the missing values.",
+  "failure": null,
+  "exact": true,
+  "missing": [],
+  "extra": [],
+  "ms": 563,
+  "errors": []
+ },
+ {
+  "id": "demo-p1-paragraph-reverse",
+  "floating": false,
+  "ok": true,
+  "actual": "Dense time series of optical satellite images make it possible to follow the growth of vegetation throughout a season, but they are rarely complete. Clouds, haze and cloud shadows mask a large fraction of the acquisitions in humid regions, and the remaining clear observations are irregularly spaced in time. Downstream tasks such as crop classification and phenology estimation therefore depend on a reliable reconstruction of the missing values.",
+  "failure": null,
+  "exact": true,
+  "missing": [],
+  "extra": [],
+  "ms": 561,
+  "errors": []
+ },
+ {
+  "id": "demo-p1-cross-column",
+  "floating": false,
+  "ok": false,
+  "actual": null,
+  "failure": "Error: page error: Error: text not found on page 1: deep recurrent network.\n    at window.__locate (<anonymous>:12:21)",
+  "ms": 168,
+  "errors": []
+ },
+ {
+  "id": "demo-cross-page",
+  "floating": false,
+  "ok": false,
+  "actual": "Since the parameters are shared by all pixels, the model can be trained on a few thousand sequences in less than a minute. IV. Experiments A. Synthetic Benchmark TABLE I Mean Absolute Error per Band (×10−³, Synthetic Data) To evaluate the method under controlled conditions, we generated a synthetic benchmark of 1,200 agricultural parcels with six spectral bands and 48 acquisition dates.",
+  "failure": null,
+  "exact": false,
+  "missing": [],
+  "extra": [
+   "IV.",
+   "Experiments",
+   "A.",
+   "Synthetic",
+   "Synthetic",
+   "Benchmark",
+   "TABLE",
+   "I",
+   "Mean",
+   "Absolute",
+   "Error",
+   "per",
+   "Band",
+   "(×10−³,",
+   "Data)"
+  ],
+  "ms": 887,
+  "errors": []
+ },
+ {
+  "id": "demo-math-inline",
+  "floating": false,
+  "ok": false,
+  "actual": null,
+  "failure": "Error: page error: Error: text not found on page 1: of the clear observations:\n    at window.__locate (<anonymous>:12:21)",
+  "ms": 181,
+  "errors": []
+ },
+ {
+  "id": "demo-math-display-eq1",
+  "floating": false,
+  "ok": false,
+  "actual": "observation is clear. For every masked observation, the model estimates the missing value as a weighted sum of the clear observations: $$\\hat{x}_{t,b}=\\sum{}_{t^{\\prime},b^{\\prime}}\\alpha_{t^{\\prime}b^{\\prime}}m_{t^{\\prime}}x_{t^{\\prime},b^{\\prime}}, \\tag{1}$$ where the weights α are normalized so that they sum to one over the clear observations.",
+  "failure": null,
+  "exact": false,
+  "missing": [
+   "[equation",
+   "(1)]"
+  ],
+  "extra": [
+   "$$\\hat{x}_{t,b}=\\sum{}_{t^{\\prime},b^{\\prime}}\\alpha_{t^{\\prime}b^{\\prime}}m_{t^{\\prime}}x_{t^{\\prime},b^{\\prime}},",
+   "\\tag{1}$$"
+  ],
+  "ms": 1381,
+  "errors": []
+ },
+ {
+  "id": "demo-math-display-eq2-3",
+  "floating": false,
+  "ok": false,
+  "actual": "softmax over scores that decrease with the temporal distance and increase with the spectral similarity: exp(st′b′) αt′b′ = (2) $\\sum$ exp(suc) , st′b′ = −λ|t − t′| + γ ρbb′, (3) where ρbb′ is the correlation between bands b and b′ estimated from clear data,",
+  "failure": null,
+  "exact": false,
+  "missing": [
+   "[equations",
+   "(2),",
+   "(3)]"
+  ],
+  "extra": [
+   "exp(st′b′)",
+   "αt′b′",
+   "=",
+   "=",
+   "(2)",
+   "$\\sum$",
+   "exp(suc)",
+   ",",
+   "st′b′",
+   "−λ|t",
+   "−",
+   "t′|",
+   "+",
+   "γ",
+   "ρbb′,",
+   "(3)"
+  ],
+  "ms": 694,
+  "errors": []
+ },
+ {
+  "id": "demo-p1-cross-column-v2",
+  "floating": false,
+  "ok": true,
+  "actual": "Our model lies between these two families: it learns only a small number of parameters, which makes its behaviour easier to interpret",
+  "failure": null,
+  "exact": true,
+  "missing": [],
+  "extra": [],
+  "ms": 517,
+  "errors": []
+ },
+ {
+  "id": "demo-math-inline-v2",
+  "floating": false,
+  "ok": false,
+  "actual": "Let xt,b denote the reflectance of a pixel at date t in band b, and let mt $\\in$ {0, 1} be a cloud mask that equals 1 when the observation is clear.",
+  "failure": null,
+  "exact": false,
+  "missing": [
+   "x_{t,b}",
+   "m_t",
+   "∈"
+  ],
+  "extra": [
+   "xt,b",
+   "mt",
+   "$\\in$"
+  ],
+  "ms": 578,
+  "errors": []
+ }
+]

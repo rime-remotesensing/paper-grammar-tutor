@@ -24,6 +24,7 @@
  */
 import { analyzeSyntaxAuthority } from './analyzeSyntaxAuthority.ts'
 import { projectSentenceForGrammarAnalysis } from './grammarInputNormalization.ts'
+import type { SourceRange } from './citationNormalization.ts'
 import { projectSentenceForLearningSupport } from './llmInputProjection.ts'
 import { withoutEquationSurrogates } from './scientificTextShielding.ts'
 import type { StanzaToken } from './stanzaSyntaxAuthority.ts'
@@ -94,9 +95,9 @@ export function chooseEquationRepresentation(
  * equation representation chosen as described in the module doc. If either parse is
  * unavailable, the default surrogate representation is kept.
  */
-export async function selectGrammarAnalysisProjections(sourceText: string): Promise<GrammarAnalysisProjections> {
-  const projection = projectSentenceForGrammarAnalysis(sourceText)
-  const llmProjection = projectSentenceForLearningSupport(sourceText)
+export async function selectGrammarAnalysisProjections(sourceText: string, linkedCitations: readonly SourceRange[] = []): Promise<GrammarAnalysisProjections> {
+  const projection = projectSentenceForGrammarAnalysis(sourceText, linkedCitations)
+  const llmProjection = projectSentenceForLearningSupport(sourceText, linkedCitations)
   if (!hasEquationSurrogate(projection)) return { projection, llmProjection, representation: 'none' }
 
   const dropped = withoutEquationSurrogates(projection)

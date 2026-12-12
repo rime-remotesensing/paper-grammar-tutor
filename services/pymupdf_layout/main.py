@@ -121,7 +121,7 @@ from pydantic import BaseModel
 
 import math_regions
 
-SERVICE_VERSION = "prototype-2.5q"
+SERVICE_VERSION = "prototype-2.5t"
 
 # Prototype 2.5P: dev-only diagnostic trace for /layout/selection -- default OFF, mirrors
 # the frontend's own existing "[PGT-TRACE]" convention (web/src/features/pdf/components/
@@ -254,6 +254,8 @@ class _DocumentState:
     def __init__(self, doc: "pymupdf.Document"):
         self.doc = doc
         self.page_cache: dict[int, "PageBlocks"] = {}
+        self.citation_link_rects: dict[int, list[tuple[float, float, float, float]]] = {}
+        self.resolved_names: Optional[dict] = None
 
 
 class _ServiceState:
@@ -382,6 +384,10 @@ class Fragment(BaseModel):
     pageNumber: int
     text: str
     mathRuns: list[MathRun] = []
+    # The superscript runs of `text` the PDF proves to be citations (a link over them to their
+    # reference, see `_fragment_citation_runs`), by their order among the superscript runs of `text`
+    # (0 = the first); empty when there is none or when the runs cannot be traced back to the PDF.
+    citationRuns: list[int] = []
 
 
 class SelectionResponse(BaseModel):
@@ -548,10 +554,14 @@ def _prefer_trusted_line_text_for_boundary(boundary_text: str, own_line: Line) -
     that succeeds (a wrong-shape attempt is expected to show far more than
     `_MAX_TOLERATED_BOUNDARY_CORRECTIONS` differences and abstain on its own), or
     `boundary_text` unchanged if neither alignment succeeds."""
-    for from_end in (True, False):
-        aligned = _try_align_boundary_to_trusted_line(boundary_text, own_line.text, from_end)
-        if aligned is not None:
-            return aligned
+    # the browser's text layer spells a ligature ("ﬁ") as its letters: compare with them spelled out
+    # too, else every line holding one ("gap-ﬁlling") kept the browser's flattened superscripts
+    spelled = "".join(_LIGATURES.get(c, c) for c in own_line.text)
+    for own_text in dict.fromkeys((own_line.text, spelled)):
+        for from_end in (True, False):
+            aligned = _try_align_boundary_to_trusted_line(boundary_text, own_text, from_end)
+            if aligned is not None:
+                return aligned
     return boundary_text
 
 
@@ -1244,6 +1254,25 @@ def _single_line_selection_text(line_text: str, start_boundary: str, end_boundar
     start = len(line_text) - len(start_boundary) if start_boundary and line_text.endswith(start_boundary) else 0
     end = len(end_boundary) if end_boundary and line_text.startswith(end_boundary) else len(line_text)
     return line_text[start:end] if start < end else line_text
+
+
+_PLAIN_DIGITS_OF_SUPERSCRIPT = str.maketrans(_SUPERSCRIPT_DIGIT_TO_PLAIN)
+
+
+def _superscript_line_selection_text(line: Line, start_boundary: str, end_boundary: str) -> Optional[str]:
+    """The selected part of ONE line holding superscript digits, from PyMuPDF's own text (which
+    keeps them as "¹" ... ) -- or None, so the caller keeps the browser's native text, when the
+    line holds none or when either boundary (the browser's text, with plain digits) is not exactly
+    the line's end / start: no guessed or widened selection."""
+    if not start_boundary or not end_boundary or not any(c in _SUPERSCRIPT_DIGIT_TO_PLAIN for c in line.text):
+        return None
+    text = "".join(_LIGATURES.get(c, c) for c in line.text)  # spelled out, as in the browser's text
+    plain = text.translate(_PLAIN_DIGITS_OF_SUPERSCRIPT)  # one character for one: same offsets
+    if not plain.endswith(start_boundary) or not plain.startswith(end_boundary):
+        return None
+    start = len(plain) - len(start_boundary)
+    end = len(end_boundary)
+    return text[start:end] if start < end else None
 
 
 def _equation_token_or_region(page_number: int, page_blocks: PageBlocks, eq_block: Block, corridor_reference: Block) -> str:
@@ -2598,23 +2627,39 @@ def _column_of(block: Block) -> str:
 
 def _is_two_column_page(page_blocks: PageBlocks) -> bool:
     """A gutter runs down the middle of the page: lines of paragraph width lie on both sides of
-    it, and (almost) none crosses it. Decided on LINES, not blocks: PyMuPDF can break a single-
+    it, and (almost) none crosses it where the two columns stand side by side. Decided on LINES, not blocks: PyMuPDF can break a single-
     column prose line into several blocks around inline math, and narrow blocks (the pieces of a
     centred display formula, an equation number) must never make a page two-column."""
-    left = right = crossing = 0
+    left: list[float] = []
+    right: list[float] = []
+    crossing: list[float] = []  # vertical centres
     for block in page_blocks.blocks:
         for line in block.lines:
-            x0, _, x1, _ = line.bbox
+            x0, y0, x1, y1 = line.bbox
             if x1 - x0 < COLUMN_MIN_WIDTH:
                 continue
             if x0 < COLUMN_SPLIT - 0.02 and x1 > COLUMN_SPLIT + 0.02:
-                crossing += 1
+                crossing.append((y0 + y1) / 2)
             elif x1 <= COLUMN_SPLIT + COLUMN_GUTTER:
-                left += 1
+                left.append((y0 + y1) / 2)
             else:
-                right += 1
-    sided = left + right
-    return left >= TWO_COLUMN_MIN_LINES and right >= TWO_COLUMN_MIN_LINES and crossing <= 0.15 * (sided + crossing)
+                right.append((y0 + y1) / 2)
+    if len(left) < TWO_COLUMN_MIN_LINES or len(right) < TWO_COLUMN_MIN_LINES:
+        return False
+    sided = len(left) + len(right)
+    if len(crossing) <= 0.15 * (sided + len(crossing)):
+        return True
+    # A full-width title / author / abstract block above the columns (or a note below them) is not
+    # evidence against two columns: on a first page with a long front matter it can outnumber the
+    # 15 % above although no line crosses the gutter where the columns stand side by side. Count
+    # only the crossing lines inside the height range both columns share; the reading order then
+    # keeps the full-width lines as dividers (`_reading_order_lines`).
+    top = max(min(left), min(right))
+    bottom = min(max(left), max(right))
+    if top >= bottom:
+        return False
+    inside = sum(1 for y in crossing if top <= y <= bottom)
+    return inside <= 0.15 * (sided + inside)
 
 
 def _reading_order_blocks(page_blocks: PageBlocks) -> list[Block]:
@@ -3308,6 +3353,8 @@ def layout_selection(req: SelectionRequest):
     )
     collector = _MathCollector() if req.mathRegions else None
     token = _math_collector.set(collector)
+    selected: dict[int, list[tuple[list["Line"], list[str], bool, bool]]] = {}
+    selected_token = _selected_lines.set(selected)
     try:
         response = (_formula_only_selection(req) if collector is not None else None) or _layout_selection_impl(req)
     except HTTPException as exc:
@@ -3315,12 +3362,168 @@ def layout_selection(req: SelectionRequest):
         raise
     finally:
         _math_collector.reset(token)
+        _selected_lines.reset(selected_token)
     if collector is not None and collector.regions:
         # only the regions whose placeholder survived into the returned text
         text = response.reconstructedText or ""
         response.mathRegions = [r for r in collector.regions if r.placeholder in text]
+    for fragment in response.fragments:
+        fragment.citationRuns = _fragment_citation_runs(req.documentId, fragment, selected.get(fragment.pageNumber, []))
     _trace("RESPONSE", startBlockId=response.startBlockId, endBlockId=response.endBlockId, sameBlock=response.sameBlock, reconstructedText=response.reconstructedText)
     return response
+
+
+# --- Superscript citations proven by internal links ------------------------------------
+#
+# A superscript number after a word is a citation or an exponent, and its text alone cannot
+# always tell which. Many PDFs settle it: a citation is an internal link to its reference. A
+# link counts as that proof only when
+#  - its named destination is a LaTeX/hyperref citation ("cite.<key>"), or
+#  - its destination is a line of the reference list numbered like the link ("12." or "[12]"
+#    starting the line at the destination point, "12" being the first number under the link).
+# Links to figures, equations, footnotes ("Hfootnote.1"), sections or pages prove nothing and
+# leave the superscript to the text rules of the analysis, which keep it when in doubt.
+_REFERENCE_ENTRY_NUMBER = re.compile(r"^\s*\[?(\d{1,4})[.\])]")
+_SUPERSCRIPT_CITATION_RUN = re.compile("[⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:(?:\\s?,\\s?|[-‐‑–—⁻])[⁰¹²³⁴⁵⁶⁷⁸⁹]+)*")
+
+
+def _repaired_destination_name(name: str) -> Optional[str]:
+    """Named destinations written as UTF-8 come back from MuPDF decoded as Latin-1."""
+    try:
+        return name.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return None
+
+
+def _link_destination(doc_state: _DocumentState, link: dict) -> tuple[int, Optional["pymupdf.Point"]]:
+    page_index, to = link.get("page", -1), link.get("to")
+    name = link.get("nameddest") or ""
+    if (page_index is None or page_index < 0) and name:
+        if doc_state.resolved_names is None:
+            try:
+                doc_state.resolved_names = doc_state.doc.resolve_names()
+            except Exception:
+                doc_state.resolved_names = {}
+        dest = doc_state.resolved_names.get(name) or doc_state.resolved_names.get(_repaired_destination_name(name) or "")
+        if dest:
+            page_index = dest.get("page", -1)
+            to = pymupdf.Point(dest["to"]) if dest.get("to") else None
+    return (page_index if page_index is not None else -1), to
+
+
+def _is_reference_entry_at(document_id: str, page_index: int, to: Optional["pymupdf.Point"], number: int) -> bool:
+    """Whether a line starting with reference number `number` sits at the destination point. The
+    point's y is read both ways up (MuPDF gives resolved names in PDF space, bottom-up)."""
+    if to is None or page_index < 0 or page_index >= _get_document_state(document_id).doc.page_count:
+        return False
+    page_blocks = _extract_page_blocks(document_id, page_index + 1)
+    width, height = page_blocks.width, page_blocks.height
+    for block in page_blocks.blocks:
+        for line in block.lines:
+            x0, y0, _, y1 = line.bbox[0] * width, line.bbox[1] * height, line.bbox[2] * width, line.bbox[3] * height
+            if to.x > x0 + 40:
+                continue
+            if not any(y0 - 14 <= y <= y1 + 14 for y in (to.y, height - to.y)):
+                continue
+            match = _REFERENCE_ENTRY_NUMBER.match(line.text.translate(_PLAIN_DIGITS_OF_SUPERSCRIPT))
+            if match and int(match.group(1)) == number:
+                return True
+    return False
+
+
+def _citation_link_rects(document_id: str, page_number: int) -> list[tuple[float, float, float, float]]:
+    doc_state = _get_document_state(document_id)
+    cached = doc_state.citation_link_rects.get(page_number)
+    if cached is not None:
+        return cached
+    rects: list[tuple[float, float, float, float]] = []
+    page = doc_state.doc[page_number - 1]
+    try:
+        links = page.get_links()
+    except Exception:
+        links = []
+    for link in links:
+        if link.get("kind") not in (pymupdf.LINK_GOTO, pymupdf.LINK_NAMED) or not link.get("from"):
+            continue
+        rect = pymupdf.Rect(link["from"])
+        if (link.get("nameddest") or "").startswith("cite."):
+            rects.append(tuple(rect))
+            continue
+        number = re.search(r"\d+", page.get_textbox(rect).translate(_PLAIN_DIGITS_OF_SUPERSCRIPT))
+        if not number:
+            continue
+        page_index, to = _link_destination(doc_state, link)
+        if _is_reference_entry_at(document_id, page_index, to, int(number.group())):
+            rects.append(tuple(rect))
+    doc_state.citation_link_rects[page_number] = rects
+    return rects
+
+
+def _line_run_links(document_id: str, page_number: int, line: "Line") -> list[bool]:
+    """For each superscript run of `line.text`, in order: whether a citation link lies over it."""
+    runs = list(_SUPERSCRIPT_CITATION_RUN.finditer(line.text))
+    rects = _citation_link_rects(document_id, page_number) if runs else []
+    if not rects:
+        return [False] * len(runs)
+    page_blocks = _extract_page_blocks(document_id, page_number)
+    width, height = page_blocks.width, page_blocks.height
+    linked_offsets: set[int] = set()
+    offset = 0
+    for span in line.spans:
+        if any(c in _SUPERSCRIPT_DIGIT_TO_PLAIN for c in span.text):
+            sx0, sy0, sx1, sy1 = span.bbox[0] * width, span.bbox[1] * height, span.bbox[2] * width, span.bbox[3] * height
+            if any(sx0 < rx1 and rx0 < sx1 and sy0 < ry1 and ry0 < sy1 for rx0, ry0, rx1, ry1 in rects):
+                linked_offsets.update(range(offset, offset + len(span.text)))
+        offset += len(span.text)
+    return [bool(linked_offsets.intersection(range(run.start(), run.end()))) for run in runs]
+
+
+# The lines each selection assembled, per page: (lines, their texts as cut by the selection, whether
+# the first line is cut at its start, whether the last line is cut at its end).
+_selected_lines: contextvars.ContextVar[Optional[dict]] = contextvars.ContextVar("selected_lines", default=None)
+
+
+def _note_selected_lines(page_number: int, lines: list["Line"], texts: list[str], cut_start: bool, cut_end: bool) -> None:
+    selected = _selected_lines.get()
+    if selected is not None:
+        selected.setdefault(page_number, []).append((list(lines), list(texts), cut_start, cut_end))
+
+
+def _fragment_citation_runs(document_id: str, fragment: "Fragment", noted: list) -> list[int]:
+    """The superscript runs of `fragment.text` that lie under a citation link, by their order among
+    its superscript runs. Each run is traced back to the PDF line it was read from: the runs of each
+    selected line's text must be the same runs, in the same order, as on the line (all of them, or
+    the last ones of a line cut at its start, or the first ones of a line cut at its end), and the
+    runs of the fragment must be exactly the runs of its lines. Anything else -- a formula, a
+    recovered glyph, a run read twice on one line -- gives no evidence at all (an empty list)."""
+    runs: list[str] = []
+    links: list[bool] = []
+    for lines, texts, cut_start, cut_end in noted:
+        for i, (line, text) in enumerate(zip(lines, texts)):
+            text_runs = [m.group() for m in _SUPERSCRIPT_CITATION_RUN.finditer(text)]
+            if not text_runs:
+                continue
+            line_runs = [m.group() for m in _SUPERSCRIPT_CITATION_RUN.finditer(line.text)]
+            first, last = cut_start and i == 0, cut_end and i == len(lines) - 1
+            k = len(text_runs)
+            if first and last:
+                starts = [s for s in range(len(line_runs) - k + 1) if line_runs[s : s + k] == text_runs]
+                if len(starts) != 1:
+                    return []
+                at = starts[0]
+            elif first:
+                at = len(line_runs) - k
+            elif last:
+                at = 0
+            else:
+                at = 0 if k == len(line_runs) else -1
+            if at < 0 or line_runs[at : at + k] != text_runs:
+                return []
+            runs += text_runs
+            links += _line_run_links(document_id, fragment.pageNumber, line)[at : at + k]
+    if [m.group() for m in _SUPERSCRIPT_CITATION_RUN.finditer(fragment.text)] != runs:
+        return []
+    return [n for n, linked in enumerate(links) if linked]
 
 
 def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":
@@ -3373,6 +3576,13 @@ def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":
                 text = _single_line_selection_text(selected_lines[0].text, lo_boundary, hi_boundary)
                 text = _with_math(req.start.pageNumber, start_page, selected_lines, [text])[0]
                 return SelectionResponse(startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=True, reconstructedText=text, fragments=[_build_fragment(req.start.pageNumber, text)])
+            # a line with superscript digits (a citation "³⁻⁵", a unit "m²") is read from PyMuPDF too: the
+            # browser's text layer flattens them to plain digits, so the client could no longer tell them
+            # apart -- only when both ends are placed exactly, else the native text as before
+            text = _superscript_line_selection_text(selected_lines[0], lo_boundary, hi_boundary)
+            if text is not None:
+                _note_selected_lines(req.start.pageNumber, selected_lines, [text], True, True)
+                return SelectionResponse(startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=True, reconstructedText=text, fragments=[_build_fragment(req.start.pageNumber, text)])
             return SelectionResponse(startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=True, reconstructedText=None, fragments=[])
         line_texts = [l.text for l in selected_lines]
         # A native DOM Range omits pdf.js's visual <br> elements from Range.toString(), so
@@ -3395,6 +3605,7 @@ def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":
             _clip_backward_boundary_overreach(hi_boundary, list(reversed(selected_lines[:-1]))), selected_lines[-1]
         )
         line_texts = _with_math(req.start.pageNumber, start_page, selected_lines, line_texts)
+        _note_selected_lines(req.start.pageNumber, selected_lines, line_texts, True, True)
         repaired = _assemble_lines_with_gap_recovery(doc_state.doc, req.start.pageNumber, start_page, selected_lines, line_texts, check_trailing_gap=True, check_leading_gap=True)
         return SelectionResponse(
             startBlockId=start_block.blockId, endBlockId=end_block.blockId, sameBlock=True, reconstructedText=repaired, fragments=[_build_fragment(req.start.pageNumber, repaired)]
@@ -3469,6 +3680,7 @@ def _layout_selection_impl(req: SelectionRequest) -> "SelectionResponse":
             if page_number == first_page and len(lines) == 1:
                 texts[0] = _single_line_selection_text(lines[0].text, first_boundary, last_boundary)
         texts = _with_math(page_number, page_blocks, lines, texts)
+        _note_selected_lines(page_number, lines, texts, page_number == first_page, page_number == last_page)
         text = _assemble_lines_with_gap_recovery(
             doc_state.doc, page_number, page_blocks, lines, texts, check_trailing_gap=page_number == last_page, check_leading_gap=page_number == first_page
         )
