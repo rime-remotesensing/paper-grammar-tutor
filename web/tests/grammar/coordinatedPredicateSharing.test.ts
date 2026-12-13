@@ -259,3 +259,26 @@ describe('the rendered Structure Tree', () => {
     expect(html).not.toContain('修飾先: We')
   })
 })
+
+describe('a further predicate after the sharing ones', () => {
+  it('"identified and removed outliers and then interpolated ...": the shared object stays inside the predicates\' box, every connector shown', () => {
+    const { nodes, view } = analyse('x06')
+    expect(view.clause!.verb).toBe('identified')
+    expect(view.clause!.coordinated.map((p) => [p.verb, p.object, p.shared.map((x) => `${x.slot}:${x.text}:${x.sharedBy}`)])).toEqual([
+      ['removed', null, ['O:outliers:identified・removed']],
+      ['interpolated', 'the missing values', []],
+    ])
+    const items = layoutSiblingsWithCoordinationGroups(predicateLevel(nodes))
+    expect(items).toHaveLength(1)
+    const group = items[0]!.kind === 'group' ? items[0]!.group : null
+    expect(group!.members.map(row)).toEqual(['identified', 'removed', 'outliers', 'interpolated'])
+    expect(group!.boundaryConnectors).toEqual([null, 'and', null, 'and'])
+    expect(structureNodeLabel(group!.members[2]!)).toBe('共通目的語（identified・removed）')
+    expect(childRows(byRow(nodes, 'interpolated'))).toEqual(['then', 'the missing values'])
+  })
+
+  it('a shared element after the last predicate stays outside the box', () => {
+    const items = layoutSiblingsWithCoordinationGroups(predicateLevel(analyse('c2').nodes))
+    expect(items.map((i) => i.kind)).toEqual(['group', 'node'])
+  })
+})

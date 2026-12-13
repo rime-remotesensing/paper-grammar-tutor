@@ -289,6 +289,20 @@
       [9,"used","use","VERB","VBD","Mood=Ind|Number=Plur|Person=1|Tense=Past|VerbForm=Fin",0,"root",36,40],
       [10,"Python","python","PROPN","NNP","Number=Sing",9,"obj",41,47],
       [11,".",".","PUNCT",".",null,9,"punct",47,48]
+    ]},
+    {"id": "x06", "source": "We identified and removed outliers and then interpolated the missing values.", "analysis": "We identified and removed outliers and then interpolated the missing values.", "tokens": [
+      [1,"We","we","PRON","PRP","Case=Nom|Number=Plur|Person=1|PronType=Prs",2,"nsubj",0,2],
+      [2,"identified","identify","VERB","VBD","Mood=Ind|Number=Plur|Person=1|Tense=Past|VerbForm=Fin",0,"root",3,13],
+      [3,"and","and","CCONJ","CC",null,4,"cc",14,17],
+      [4,"removed","remove","VERB","VBD","Mood=Ind|Number=Plur|Person=1|Tense=Past|VerbForm=Fin",2,"conj",18,25],
+      [5,"outliers","outlier","NOUN","NNS","Number=Plur",2,"obj",26,34],
+      [6,"and","and","CCONJ","CC",null,8,"cc",35,38],
+      [7,"then","then","ADV","RB","PronType=Dem",8,"advmod",39,43],
+      [8,"interpolated","interpolate","VERB","VBD","Mood=Ind|Number=Plur|Person=1|Tense=Past|VerbForm=Fin",2,"conj",44,56],
+      [9,"the","the","DET","DT","Definite=Def|PronType=Art",11,"det",57,60],
+      [10,"missing","miss","VERB","VBG","VerbForm=Ger",11,"amod",61,68],
+      [11,"values","value","NOUN","NNS","Number=Plur",8,"obj",69,75],
+      [12,".",".","PUNCT",".",null,2,"punct",75,76]
     ]}
   ]
 }
