@@ -1,4 +1,4 @@
-import { PADDLE_HEALTH_TIMEOUT_MS, PADDLE_OCR_TIMEOUT_MS, PADDLE_SERVICE_URL } from '../../../config/settings'
+import { COMPUTE_MODE, PADDLE_HEALTH_TIMEOUT_MS, PADDLE_OCR_TIMEOUT_MS, PADDLE_SERVICE_URL } from '../../../config/settings'
 import { paddlePageResultSchema, type PaddlePageResult } from '../schemas/paddleOcr.schema'
 import { checkPaddleHealth, requestPaddleOcr, type PaddleAvailability } from './paddleOcrClient'
 import type { OcrPageCacheKey } from './ocrTypes'
@@ -9,7 +9,7 @@ export type { PaddleAvailability }
  * not remembered as "available" from an earlier click (see docs/design-notes.md,
  * Prototype 1.4B, "explicit fallback" design). */
 export async function checkPaddleAvailability(): Promise<PaddleAvailability> {
-  return checkPaddleHealth(PADDLE_SERVICE_URL, PADDLE_HEALTH_TIMEOUT_MS)
+  return checkPaddleHealth(PADDLE_SERVICE_URL, PADDLE_HEALTH_TIMEOUT_MS, COMPUTE_MODE)
 }
 
 /**

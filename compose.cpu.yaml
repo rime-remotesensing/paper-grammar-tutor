@@ -1,0 +1,67 @@
+# CPU mode: every service runs on the CPU, with no GPU device reserved (Windows, Linux and macOS,
+# linux/amd64 and linux/arm64). Applied on top of compose.yaml by scripts/start.ps1 -CPU and
+# scripts/start.sh --cpu (or PGT_COMPUTE_MODE=cpu):
+#   docker compose -f compose.yaml -f compose.cpu.yaml up -d
+# The models, prompts and inference settings are those of the GPU mode; the same volumes hold the
+# models, so switching modes downloads nothing again. Images that differ from the GPU mode get a
+# :cpu tag, so the GPU images are never overwritten.
+services:
+  web:
+    image: ${COMPOSE_PROJECT_NAME}-web:cpu
+    build:
+      args:
+        # CPU inference takes longer: the app waits longer for Qwen, OCR and formulas
+        # (web/src/config/settings.ts). It also expects the CPU OCR service, not a GPU one.
+        VITE_PGT_COMPUTE_MODE: cpu
+    labels:
+      app.paper-grammar-tutor.compute: cpu
+
+  pymupdf-layout:
+    environment:
+      PGT_PADDLE_OCR_TIMEOUT_S: ${PGT_CPU_PADDLE_OCR_TIMEOUT_S:-60}
+      PGT_FORMULA_TIMEOUT_S: ${PGT_CPU_FORMULA_TIMEOUT_S:-600}
+    labels:
+      app.paper-grammar-tutor.compute: cpu
+
+  paddle-ocr:
+    image: ${COMPOSE_PROJECT_NAME}-paddle-ocr:cpu
+    build:
+      args:
+        PGT_COMPUTE: cpu
+    environment:
+      PGT_PADDLE_CPU_THREADS: ${PGT_CPU_PADDLE_THREADS:-}
+    deploy: !reset {}
+    labels:
+      app.paper-grammar-tutor.compute: cpu
+    healthcheck:
+      # Healthy = the OCR model is loaded on the CPU. gpuAvailable is not checked: it truthfully reports
+      # False in the CPU image.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json, urllib.request; data=json.load(urllib.request.urlopen('http://127.0.0.1:8008/health', timeout=5)); assert data.get('status') == 'ok' and data.get('modelLoaded') is True and data.get('device') == 'cpu'"
+
+  stanza-syntax:
+    labels:
+      app.paper-grammar-tutor.compute: cpu
+
+  ollama:
+    # Qwen on the CPU: Ollama's CPU runners, no GPU reserved. The image asks the NVIDIA runtime for every
+    # GPU (NVIDIA_VISIBLE_DEVICES=all), which a Docker using nvidia as its default runtime would honour
+    # even without a reservation: hide the GPUs from the container and from Ollama.
+    deploy: !reset {}
+    environment:
+      NVIDIA_VISIBLE_DEVICES: void
+      OLLAMA_VULKAN: "false"
+      CUDA_VISIBLE_DEVICES: "-1"
+    labels:
+      app.paper-grammar-tutor.compute: cpu
+
+  ollama-translate:
+    environment:
+      NVIDIA_VISIBLE_DEVICES: void
+      OLLAMA_VULKAN: "false"
+      CUDA_VISIBLE_DEVICES: "-1"
+    labels:
+      app.paper-grammar-tutor.compute: cpu

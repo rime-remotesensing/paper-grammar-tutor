@@ -131,6 +131,9 @@ else:
 esac
 
 pgt_require_docker
+if [ -n "$(docker compose ps -q 2>/dev/null)" ]; then
+    pgt_die 'CPU mode is running. Stop it with bash scripts/stop.sh before starting the Apple GPU mode.'
+fi
 [ "$(pgt_config PGT_PADDLE_PORT 8008)" = 8008 ] || pgt_die 'macOS OCR requires port 8008'
 [ "$(pgt_config PGT_OLLAMA_PORT 11434)" = 11434 ] || pgt_die 'macOS Qwen requires port 11434'
 [ "$(pgt_config PGT_WEB_PORT 5173)" = 5173 ] || pgt_die 'macOS Web requires port 5173'

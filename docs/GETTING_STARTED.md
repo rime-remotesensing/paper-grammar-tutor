@@ -22,7 +22,7 @@ Linux 版の検証の範囲は次のとおりです。
 - 処理速度：解析サービスはどちらも同じ Docker Engine（WSL2）で動かし、Linux と Windows のクライアントから同じサービスに要求して比べたものです。ネイティブの Linux 実機での処理速度は測っていません。
 - 未検証：ネイティブの Linux 実機（Linux カーネル上で直接動く Docker Engine、Linux 版の NVIDIA ドライバと NVIDIA Container Toolkit、Linux のデスクトップに表示したブラウザ）での動作は確認していません。
 
-macOS、AMD・Intel の GPU、ARM、GPU のない環境は検証していません。OCR と数式認識には NVIDIA GPU が必要です。
+上の表は GPU モードの動作環境です。AMD・Intel の GPU は検証していません。GPU のない環境では、すべての処理を Docker の CPU で実行する CPU モード（`.\scripts\start.ps1 -CPU`、`./scripts/start.sh --cpu`）を使えます。CPU モードは Windows・Linux・macOS の x86-64 と ARM64 を対象とし、Windows（x86-64）で検証しました。Linux と macOS の実機、Windows の ARM64 の実機では未検証です。必要なメモリや処理時間は [CPU モード](CPU_MODE.md) を参照してください。
 
 ## Windows の準備
 
@@ -78,6 +78,7 @@ Ubuntu 22.04 / 24.04 での手順です。各ソフトウェアの導入方法�
 | 再ビルド | `.\scripts\start.ps1 -Rebuild` | `./scripts/start.sh --rebuild` | ソースを更新した後、すべてのイメージを再ビルドして起動します。 |
 | 一部の再ビルド | `.\scripts\start.ps1 -Rebuild -Service web,stanza-syntax` | `./scripts/start.sh --rebuild --service web,stanza-syntax` | 指定したサービスだけを再ビルドします。 |
 | ブラウザを開かない | `.\scripts\start.ps1 -NoBrowser` | `./scripts/start.sh --no-browser` | 起動だけを行います。 |
+| CPU モード | `.\scripts\start.ps1 -CPU` | `./scripts/start.sh --cpu` | GPU を使わず、すべてを CPU で実行します（[CPU モード](CPU_MODE.md)）。ほかのオプションと組み合わせられます。 |
 
 Linux の起動スクリプトのオプションは `./scripts/start.sh --help` で確認できます。
 
@@ -90,9 +91,11 @@ Linux の起動スクリプトのオプションは `./scripts/start.sh --help` 
 | 停止 | `.\scripts\stop.ps1` | `./scripts/stop.sh` |
 | 状態確認 | `.\scripts\status.ps1` | `./scripts/status.sh` |
 
-停止スクリプトは `docker compose down` を実行します。`-v` は付けないため、モデルを保存したボリュームは残ります。状態確認スクリプトは、各サービスの状態と、取得済みのモデルを表示します。
+停止スクリプトは `docker compose down` を実行します。`-v` は付けないため、モデルを保存したボリュームは残ります。状態確認スクリプトは、実行モード（GPU モードまたは CPU モード）、各サービスの状態、取得済みのモデルを表示します。停止と状態確認は、動いているモードを自動で判定します。
 
 ## サービスとポート
+
+GPU モードの構成です。CPU モードでは、PaddleOCR と Ollama（Qwen）も CPU で実行します。
 
 | サービス | URL・ポート | 実行 |
 | --- | --- | --- |
@@ -113,6 +116,7 @@ Linux の起動スクリプトのオプションは `./scripts/start.sh --help` 
 | 画面の配信 | `nginx:1.29.1-alpine` |
 | PyMuPDF | `python:3.12.3-slim-bookworm` + `pymupdf==1.28.2` |
 | PaddleOCR | `paddlepaddle/paddle:3.3.1-gpu-cuda12.9-cudnn9.9` + `paddleocr==3.7.0` + `paddlex==3.7.2` |
+| PaddleOCR（CPU モード） | `python:3.12.3-slim-bookworm` + `paddlepaddle==3.2.2`（CPU 版） + `paddleocr==3.7.0` + `paddlex==3.7.2` |
 | Stanza | `python:3.12.3-slim-bookworm` + `stanza==1.14.0` + `torch==2.15.0+cpu`（CPU 専用） |
 | Ollama | `ollama/ollama:0.32.9` |
 | 翻訳用 Ollama | `ollama/ollama:0.40.21`（PLaMo 3 の読み込みに 0.40 系が必要） |
@@ -160,7 +164,7 @@ docker compose exec ollama ollama list
 
 ### OCR・数式認識が使えない
 
-`http://127.0.0.1:8008/health` の `gpuAvailable`、`modelLoaded`、`error` を確認してください。PaddleOCR は CPU では動作しません。Windows では Docker Desktop の GPU 設定と NVIDIA ドライバを、Linux では NVIDIA ドライバと NVIDIA Container Toolkit の設定（[Linux の準備](#linux-の準備)の 4.）を確認し、復旧後に画面の「再確認」を押します。
+`http://127.0.0.1:8008/health` の `device`、`gpuAvailable`、`modelLoaded`、`error` を確認してください。CPU モードでは `device` が `cpu`、`gpuAvailable` が `false` で正常です（`modelLoaded` が `true` であることを確認します）。GPU モードでは `gpuAvailable` が `true` である必要があります。Windows では Docker Desktop の GPU 設定と NVIDIA ドライバを、Linux では NVIDIA ドライバと NVIDIA Container Toolkit の設定（[Linux の準備](#linux-の準備)の 4.）を確認し、復旧後に画面の「再確認」を押します。
 
 ### 複数の段・ページにまたがる選択ができない
 

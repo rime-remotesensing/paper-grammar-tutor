@@ -1,10 +1,11 @@
 """Prototype 1.4A -- PaddleOCR local OCR service (technical spike).
 
 Not wired into the production "OCRで読み直す" flow. Runs entirely on localhost, loads
-PP-OCRv6 medium once at startup on GPU, and reuses the same engine instance for every
-request. Deliberately refuses to fall back to CPU if the configured GPU is unavailable
-(see `_init_engine`) -- CPU inference for this model takes 27-60s/page (Prototype 1.3),
-which would be a silent, unacceptable regression for anyone expecting "the GPU service".
+PP-OCRv6 medium once at startup on the configured device, and reuses the same engine instance for
+every request. The device is fixed when the service starts (PGT_PADDLE_DEVICE): "gpu" (compose.yaml,
+the CUDA image) or "cpu" (compose.cpu.yaml, the CPU image). A GPU service deliberately refuses to
+fall back to the CPU if its GPU is unavailable (see `_init_engine`): the slower CPU inference would
+be a silent regression for anyone expecting "the GPU service". CPU mode is chosen explicitly instead.
 
 Local-only by design: published on 127.0.0.1 only (compose.yaml), never writes the uploaded page
 image to disk, and discards decoded buffers as soon as each request is done.
@@ -26,7 +27,12 @@ from pydantic import BaseModel
 
 MODEL_DET = "PP-OCRv6_medium_det"
 MODEL_REC = "PP-OCRv6_medium_rec"
-DEVICE = "gpu"
+DEVICE = os.environ.get("PGT_PADDLE_DEVICE", "gpu")
+if DEVICE not in ("gpu", "cpu"):
+    raise RuntimeError(f"PGT_PADDLE_DEVICE must be 'gpu' or 'cpu', not {DEVICE!r}")
+# CPU mode: the threads of the OCR and formula inference (PaddlePaddle's cpu_threads); unset = Paddle's
+# default. Not used on the GPU.
+CPU_THREADS = int(os.environ.get("PGT_PADDLE_CPU_THREADS") or 0) or None
 APPLE_BACKEND = os.environ.get("PGT_PADDLE_BACKEND") == "coreml"
 # Phase 6.2: formula recognition (image -> LaTeX). PP-FormulaNet_plus-M was selected by measurement
 # (benchmark/phase6-eval on the evaluation branch): every display formula of the test set rendered,
@@ -60,6 +66,10 @@ def _detect_gpu() -> bool:
     return bool(paddle.device.is_compiled_with_cuda()) and paddle.device.cuda.device_count() > 0
 
 
+def _paddle_cpu_options() -> dict:
+    return {"cpu_threads": CPU_THREADS} if DEVICE == "cpu" and CPU_THREADS else {}
+
+
 def _init_engine() -> None:
     if APPLE_BACKEND:
         try:
@@ -77,7 +87,8 @@ def _init_engine() -> None:
         state.gpu_available = False
         return
 
-    if not state.gpu_available:
+    # CPU mode never needs a GPU: gpuAvailable keeps reporting what paddle sees (False with the CPU build).
+    if DEVICE == "gpu" and not state.gpu_available:
         state.init_error = "GPU not available (paddle.device.cuda.device_count() == 0)"
         return
 
@@ -91,6 +102,7 @@ def _init_engine() -> None:
         text_recognition_model_name=MODEL_REC,
         device=DEVICE,
         return_word_box=True,
+        **_paddle_cpu_options(),
     )
     # Prototype 1.5I: this single page-pipeline instance also serves the selected-line
     # high-resolution second-pass (/ocr/lines) -- Prototype 1.5D/1.5H's separate
@@ -166,6 +178,7 @@ def health():
         "model": f"{MODEL_DET}+{MODEL_REC}",
         "device": DEVICE,
         "gpuAvailable": state.gpu_available,
+        **({"cpuThreads": CPU_THREADS} if DEVICE == "cpu" else {}),
         "modelLoaded": state.engine is not None,
         "error": state.init_error,
         "formulaModel": FORMULA_MODEL,
@@ -177,6 +190,11 @@ def health():
             "formulaGpuPlacement": state.formula_gpu_placement,
         } if APPLE_BACKEND else {}),
     }
+
+
+def _unavailable_error() -> str:
+    """The 503 error code of the OCR endpoints when the engine did not load ("gpu_unavailable" kept for the GPU)."""
+    return "gpu_unavailable" if DEVICE == "gpu" else "engine_unavailable"
 
 
 def to_bbox(values) -> list[float]:
@@ -200,7 +218,7 @@ async def ocr_page(file: UploadFile = File(...)):
     if state.engine is None:
         raise HTTPException(
             status_code=503,
-            detail={"error": "gpu_unavailable", "message": state.init_error or "OCR engine not initialized"},
+            detail={"error": _unavailable_error(), "message": state.init_error or "OCR engine not initialized"},
         )
 
     t_start = time.monotonic()
@@ -271,7 +289,7 @@ async def ocr_lines(files: list[UploadFile] = File(...)):
     if state.engine is None:
         raise HTTPException(
             status_code=503,
-            detail={"error": "gpu_unavailable", "message": state.init_error or "OCR engine not initialized"},
+            detail={"error": _unavailable_error(), "message": state.init_error or "OCR engine not initialized"},
         )
     if not files:
         raise HTTPException(status_code=400, detail={"error": "empty_request", "message": "No line images were uploaded."})
@@ -340,11 +358,13 @@ class FormulaResultsDTO(BaseModel):
 
 
 def _formula_model():
-    """The formula model, loaded once on first use (GPU, the same device policy as the OCR engine)."""
+    """The formula model, loaded once on first use (the same device policy as the OCR engine)."""
     with state.formula_lock:
         if state.formula_model is None and state.formula_error is None:
-            if not state.gpu_available:
+            if DEVICE == "gpu" and not state.gpu_available:
                 state.formula_error = state.init_error or "GPU not available"
+            elif state.init_error is not None:
+                state.formula_error = state.init_error
             else:
                 try:
                     if APPLE_BACKEND:
@@ -356,10 +376,18 @@ def _formula_model():
                     else:
                         from paddlex import create_model
 
-                        state.formula_model = create_model(model_name=FORMULA_MODEL, device=DEVICE)
+                        state.formula_model = create_model(model_name=FORMULA_MODEL, device=DEVICE, **_formula_cpu_options())
                 except Exception as exc:  # missing dependency / model download failure
                     state.formula_error = f"formula model unavailable: {exc}"
         return state.formula_model
+
+
+def _formula_cpu_options() -> dict:
+    if not _paddle_cpu_options():
+        return {}
+    from paddlex.inference import PaddlePredictorOption
+
+    return {"pp_option": PaddlePredictorOption(cpu_threads=CPU_THREADS)}
 
 
 @app.post("/formula", response_model=FormulaResultsDTO)

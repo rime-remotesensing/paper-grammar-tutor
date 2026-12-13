@@ -83,6 +83,7 @@ def test_existing_cuda_path_retains_its_contract(monkeypatch):
         return object()
 
     monkeypatch.setattr(main, "APPLE_BACKEND", False)
+    monkeypatch.setattr(main, "DEVICE", "gpu")
     monkeypatch.setattr(main, "state", main._EngineState())
     monkeypatch.setattr(main, "_detect_gpu", lambda: True)
     monkeypatch.setitem(sys.modules, "paddleocr", SimpleNamespace(PaddleOCR=build))
