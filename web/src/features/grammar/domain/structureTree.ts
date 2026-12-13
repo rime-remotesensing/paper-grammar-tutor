@@ -68,6 +68,12 @@ export interface StructureTreeNode {
   /** For a coordinated predicate without its own auxiliary: the first predicate's auxiliary span it
    * shares ("were" of "were collected and converted"); reference metadata, never part of `text`. */
   sharedAuxiliarySpan?: Span
+  /** For an element written after coordinated predicates and shown beside them rather than under one
+   * of them (syntax/sharedDependents.ts): the verbs it is read with. With `sharedScope` 'all' it
+   * belongs to every one of them (共通目的語 / 共通補語); with 'possible' it modifies all of them or only
+   * the nearest one (the word order does not decide). */
+  sharedBy?: Span[]
+  sharedScope?: 'all' | 'possible'
   /** Phase 5: the first part of a correlative coordination ("not only" of "not only A but also B"),
    * set on the first member; the later member's `connector` holds the second part ("but also"). */
   correlativeLead?: Span

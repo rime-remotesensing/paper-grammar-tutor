@@ -16,7 +16,7 @@ import type { SyntaxAuthorityMeta } from '../syntaxTrack.ts'
 import { getBasicSkeletonDisplayText, getSubjectHeadDisplayText, getVerbDisplayText, restoreBasicSkeletonMathRuns } from '../basicSkeletonPresentation.ts'
 import { restoreTextForRange } from '../mathRunPresentation.ts'
 import type { Projection } from '../textProjection.ts'
-import { primaryUnitOf, topClauseOf, topPredicateOf, type Argument, type CanonicalSyntax, type Element, type InputKind, type PhraseDependent, type SyntaxUnit } from './canonicalSyntax.ts'
+import { primaryUnitOf, topClauseOf, topPredicateOf, type Argument, type CanonicalSyntax, type Element, type InputKind, type PhraseDependent, type SharedArgument, type SyntaxUnit } from './canonicalSyntax.ts'
 import { correlativeOf } from './correlative.ts'
 
 export type StructureDisplayState = 'structure' | 'syntax-unavailable' | 'validation-failed' | 'undetermined'
@@ -52,6 +52,17 @@ export interface CoordinatedPredicateView {
   indirectObject: string | null
   object: string | null
   complement: string | null
+  /** Arguments shared by this predicate and earlier ones, shown once after this (the last sharing)
+   * predicate ("O: the data（collected・analyzed に共通）"). */
+  shared: SharedArgumentView[]
+}
+
+export interface SharedArgumentView {
+  /** 'IO' | 'O' | 'C' */
+  slot: 'IO' | 'O' | 'C'
+  text: string
+  /** The sharing verbs, e.g. "collected・analyzed". */
+  sharedBy: string
 }
 
 export interface PhraseView {
@@ -90,6 +101,9 @@ const PHRASE_LABEL: Record<PhraseDependent['relation'], string> = {
   label: '番号・ラベル',
   other: 'その他',
 }
+
+const SHARED_SLOTS = ['indirectObject', 'object', 'complement'] as const
+const SHARED_SLOT_LABEL: Record<SharedArgument['slot'], SharedArgumentView['slot']> = { indirectObject: 'IO', object: 'O', complement: 'C' }
 
 function kindLabelOf(unit: SyntaxUnit, csr: CanonicalSyntax): string {
   switch (unit.kind) {
@@ -210,26 +224,56 @@ export function buildSyntaxView(input: BuildSyntaxViewInput): SyntaxView {
       const end = Math.max(...tokens.map((t) => t.end))
       return restoreTextForRange(csr.text.slice(start, end), start, end, projection, sourceText)
     }
-    const coordinated: CoordinatedPredicateView[] = later.map((p) => {
+    // arguments shared by the predicates ("collected and analyzed THE DATA") are shown once
+    const group = [predicate, ...later]
+    const groupIds = new Set(group.map((p) => p.id))
+    const shared = top.sharedArguments.filter((a) => a.predicateIds.length > 1 && a.predicateIds.every((id) => groupIds.has(id)))
+    const isShared = (p: typeof predicate, slot: SharedArgument['slot']) => {
+      const own = p[slot]
+      return own !== null && shared.some((a) => a.slot === slot && a.predicateIds.includes(p.id) && a.element.start === own.start && a.element.end === own.end)
+    }
+    const slotText = (p: typeof predicate, slot: SharedArgument['slot']) => {
+      const e = p[slot]
+      if (!e || isShared(p, slot) || (slot === 'complement' && coreUncertain)) return null
+      return render(e, projection, sourceText)
+    }
+    const sharedView = (a: SharedArgument): SharedArgumentView | null => (a.slot === 'complement' && coreUncertain ? null : {
+      slot: SHARED_SLOT_LABEL[a.slot],
+      text: render(a.element, projection, sourceText),
+      sharedBy: a.predicateIds.map((id) => group.find((p) => p.id === id)!).map((p) => render(p.verb, projection, sourceText)).join('・'),
+    })
+    // every predicate shares every shared argument and has no other, and only conjunctions / commas
+    // stand between the verbs: one V row ("Deriving and Combining") with the shared arguments
+    const verbsOnly = group.every((p, i) => i === 0 || unitTokens.filter((t) => t.start >= group[i - 1]!.verb.end && t.end <= p.verb.start).every((t) => t.upos === 'PUNCT' || t.upos === 'CCONJ'))
+    const merged = shared.length > 0 && corr === null && verbsOnly
+      && shared.every((a) => a.predicateIds.length === group.length)
+      && group.every((p) => SHARED_SLOTS.every((slot) => p[slot] === null || isShared(p, slot)))
+    const sharedText = (slot: SharedArgument['slot']) => {
+      const a = shared.find((x) => x.slot === slot)
+      return a ? sharedView(a)?.text ?? null : null
+    }
+    const coordinated: CoordinatedPredicateView[] = merged ? [] : later.map((p) => {
       const corrConnector = corr?.connectors.get(p.verb.headTokenId)
       return {
         connector: corrConnector ? spanOf(corrConnector) : p.connector ? render(p.connector, projection, sourceText) : null,
         verb: render(p.verb, projection, sourceText),
-        indirectObject: p.indirectObject ? render(p.indirectObject, projection, sourceText) : null,
-        object: p.object ? render(p.object, projection, sourceText) : null,
-        complement: p.complement && !coreUncertain ? render(p.complement, projection, sourceText) : null,
+        indirectObject: slotText(p, 'indirectObject'),
+        object: slotText(p, 'object'),
+        complement: slotText(p, 'complement'),
+        shared: shared.filter((a) => a.predicateIds.at(-1) === p.id).map(sharedView).filter((v) => v !== null),
       }
     })
     // the pattern of every predicate, in order, when they differ ("SVC / SV")
-    const patterns = [predicate, ...later].map((p) => (p.fivePattern.applicable ? p.fivePattern.pattern : null))
+    const patterns = group.map((p) => (p.fivePattern.applicable ? p.fivePattern.pattern : null))
     const patternText = pattern.applicable && new Set(patterns).size > 1 && patterns.every((x) => x !== null) ? patterns.join(' / ') : pattern.text
+    const firstShares = (slot: SharedArgument['slot']) => isShared(predicate, slot)
     clause = {
       heading,
       subject,
-      verb: getVerbDisplayText(core, projection, sourceText) ?? null,
-      indirectObject: core.indirectObject ? basic.indirectObject ?? null : null,
-      object: core.object ? basic.object ?? null : null,
-      complement: core.complement && !coreUncertain ? basic.complement ?? null : null,
+      verb: merged ? spanOf([group[0]!.verb, group.at(-1)!.verb]) : getVerbDisplayText(core, projection, sourceText) ?? null,
+      indirectObject: merged ? sharedText('indirectObject') : core.indirectObject && !firstShares('indirectObject') ? basic.indirectObject ?? null : null,
+      object: merged ? sharedText('object') : core.object && !firstShares('object') ? basic.object ?? null : null,
+      complement: merged ? sharedText('complement') : core.complement && !coreUncertain && !firstShares('complement') ? basic.complement ?? null : null,
       patternText,
       patternApplicable: pattern.applicable,
       correlativeLead: corr ? spanOf(corr.lead) : null,
