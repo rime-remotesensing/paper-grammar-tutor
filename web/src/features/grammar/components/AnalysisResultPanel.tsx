@@ -322,6 +322,16 @@ export function AnalysisResultPanel({ session, projection, llmProjection, provid
                           <dd><MathText text={p.complement} inlineDisplay /></dd>
                         </>
                       )}
+                      {/* an argument shared by this predicate and earlier ones, shown once */}
+                      {p.shared.map((s) => (
+                        <Fragment key={`shared-${s.slot}`}>
+                          <dt>{s.slot}</dt>
+                          <dd>
+                            <MathText text={s.text} inlineDisplay />
+                            <span className="core-subject-head">（{s.sharedBy} に共通）</span>
+                          </dd>
+                        </Fragment>
+                      ))}
                     </Fragment>
                   ))}
                   <dt>型</dt>

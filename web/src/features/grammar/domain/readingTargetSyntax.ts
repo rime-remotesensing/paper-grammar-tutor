@@ -49,6 +49,17 @@ const ROLE: Partial<Record<StructureTreeNode['role'] | string, string>> = {
 }
 
 function roleOf(target: TreeReadingTarget, head: StanzaToken | null): string {
+  const role = baseRoleOf(target, head)
+  // an element written after coordinated predicates and read with them (the Tree shows it beside them)
+  const shared = target.sharedWith
+  if (!shared) return role
+  const verbs = shared.verbs.map((v) => `「${v}」`).join('')
+  return shared.scope === 'all'
+    ? `${role}（並列する述語${verbs}に共通）`
+    : `${role}（並列する述語${verbs}の全体、または「${shared.verbs.at(-1)}」だけに係る。どちらかは文脈で判断）`
+}
+
+function baseRoleOf(target: TreeReadingTarget, head: StanzaToken | null): string {
   if (target.unitKind === 'prepositionalPhrase' && target.parentTargetId === null) return '入力全体（前置詞句）'
   // Phase 5: a clause-level target is named by its clause kind (the Tree shows the same label)
   if (target.clauseLabel) return target.clauseLabel
@@ -120,7 +131,7 @@ export function readingTargetFacts(target: TreeReadingTarget, tokens: readonly S
     head: head?.text ?? null,
     headPos: head?.upos ?? null,
     verbForm: vf,
-    attachesTo: modifierLike ? target.parentDisplayText : null,
+    attachesTo: target.sharedWith ? target.sharedWith.verbs.join(' / ') : modifierLike ? target.parentDisplayText : null,
     coordinated,
     tokenIds: covered.map((t) => t.id),
     uncertain: uncertainty !== null,

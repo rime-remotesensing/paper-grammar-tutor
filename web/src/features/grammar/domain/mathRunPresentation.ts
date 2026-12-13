@@ -70,7 +70,8 @@ export function restoreMathRunsInStructureTree(nodes: StructureTreeNode[], proje
     const marker = node.marker ? restoreSpan(node.marker, projection, sourceText) : node.marker
     const antecedentSpan = node.antecedentSpan ? restoreSpan(node.antecedentSpan, projection, sourceText) : node.antecedentSpan
     const sharedAuxiliarySpan = node.sharedAuxiliarySpan ? restoreSpan(node.sharedAuxiliarySpan, projection, sourceText) : node.sharedAuxiliarySpan
+    const sharedBy = node.sharedBy?.map((s) => restoreSpan(s, projection, sourceText))
     const children = restoreMathRunsInStructureTree(node.children, projection, sourceText)
-    return { ...node, text, presentationSpan, connector, marker, antecedentSpan, sharedAuxiliarySpan, children }
+    return { ...node, text, presentationSpan, connector, marker, antecedentSpan, sharedAuxiliarySpan, ...(sharedBy ? { sharedBy } : {}), children }
   })
 }

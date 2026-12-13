@@ -148,7 +148,11 @@ function TreeRow({ node, parent, interaction }: { node: StructureTreeNode; paren
   const parentText = parent ? deriveStructureNodePresentation(parent).text || parent.text : null
   // a relative clause names its antecedent; any other modifier, the row it hangs on
   const modified = node.role === 'relativeClause' && node.antecedentSpan ? node.antecedentSpan.text : parentText
-  const target = MODIFIER_ROLES.has(node.role) && modified ? `修飾先: ${modified}` : undefined
+  // an element shown beside coordinated predicates names the verbs it belongs to / may modify
+  const sharedTarget = node.sharedBy && node.sharedBy.length > 0
+    ? `${node.sharedScope === 'all' ? '共有する述語' : '修飾先の候補'}: ${node.sharedBy.map((s) => s.text).join(' / ')}${node.sharedScope === 'all' ? '' : '（全体、または最後の述語）'}`
+    : undefined
+  const target = sharedTarget ?? (MODIFIER_ROLES.has(node.role) && modified ? `修飾先: ${modified}` : undefined)
   return (
     <span className="structure-tree-row">
       {node.children.length > 0 ? (

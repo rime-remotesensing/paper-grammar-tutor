@@ -26,6 +26,9 @@ export interface TreeReadingTarget {
   unitKind?: 'prepositionalPhrase'
   /** Phase 3C: parse facts for the LLM (readingTargetSyntax.ts); absent until enriched. */
   syntax?: ReadingTargetSyntaxFacts
+  /** An element shown beside coordinated predicates (StructureTreeNode.sharedBy): the verbs it belongs
+   * to ('all') or may modify ('possible': all of them, or only the last). */
+  sharedWith?: { verbs: string[]; scope: 'all' | 'possible' }
 }
 
 /** Phase 3C — what the parse says about one Reading Guide target (readingTargetSyntax.ts). */
@@ -123,6 +126,7 @@ export function deriveTreeReadingTargets(
         ...(node.clauseLabel ? { clauseLabel: node.clauseLabel } : {}),
         parentTargetId: parentTarget?.targetId ?? null,
         parentDisplayText: parentTarget?.displayText ?? null,
+        ...(node.sharedBy && node.sharedBy.length > 0 ? { sharedWith: { verbs: node.sharedBy.map((v) => v.text), scope: node.sharedScope ?? 'possible' } } : {}),
       }
       targets.push(target)
       currentTarget = target
@@ -164,6 +168,7 @@ export function treeReadingTargetSignature(targets: readonly TreeReadingTarget[]
       target.parentDisplayText ?? '',
       (target.componentNodeKeys ?? []).join(','),
       target.unitKind ?? '',
+      target.sharedWith ? `${target.sharedWith.scope}=${target.sharedWith.verbs.join(',')}` : '',
       target.syntax ? JSON.stringify(target.syntax) : '',
     ].join(':'))
     .join('|')

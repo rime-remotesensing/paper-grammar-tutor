@@ -42,6 +42,7 @@ import {
 import type { StructureDisplayRole, StructureTreeNode } from '../structureTree.ts'
 import { clauseFunctionOf, clauseLabelOf, isFormalObject, type ClauseFunction } from './clauseForm.ts'
 import { correlativeOf } from './correlative.ts'
+import { sharedDependentsOfChain, type SharedDependent } from './sharedDependents.ts'
 
 
 /** Dependents of a predicate that are part of the verb group or handled as its arguments. */
@@ -552,37 +553,51 @@ function clauseBody(head: StanzaToken, ctx: Ctx, chain: number[], isTop: boolean
   const corr = chain.length > 1 ? correlativeOf(chain.map((id) => ctx.byId.get(id)!), ctx.tokens) : null
   for (const t of corr ? [...corr.lead, ...[...corr.connectors.values()].flat()] : []) ctx.rendered.add(t.id)
 
+  // dependents written after coordinated predicates and read with several of them (a shared object /
+  // complement, a modifier of all or of the nearest, an aside of the whole): shown once, beside the
+  // predicates, after them -- never under the first predicate alone
+  const sharedDeps = sharedDependentsOfChain(chain, ctx.tokens, ctx.byHead)
+  const liftedIds = new Set(sharedDeps.filter((s) => s.token.id !== s.owner.id).map((s) => s.token.id))
+  const sharedComplementOwners = new Set(sharedDeps.filter((s) => s.token.id === s.owner.id).map((s) => s.owner.id))
+  const convertedOf: ConvertedPredicates = new Map()
+  /** Where each predicate's node was placed: -1 = beside the subject's predicates, else a branch. */
+  const placement = new Map<number, number>()
+
   chain.forEach((id, idx) => {
     const p = ctx.byId.get(id)!
     const pf = buildPredicateFrame(p, frame, ctx.byHead, idx === 0)
     const converted = convertPredicateFrame(pf, ctx.text, ctx.tokens, ctx.byHead, boundary)
+    convertedOf.set(p.id, { pf, converted })
     const verb = converted.verb!
     const slots: StructureTreeNode[] = []
     const consumed: Span[] = []
-    if (pf.iobjToken && converted.indirectObject) { slots.push(constituentNode('indirectObject', pf.iobjToken, converted.indirectObject, ctx)); consumed.push(converted.indirectObject) }
+    if (pf.iobjToken && converted.indirectObject) {
+      if (!liftedIds.has(pf.iobjToken.id)) slots.push(constituentNode('indirectObject', pf.iobjToken, converted.indirectObject, ctx))
+      consumed.push(converted.indirectObject)
+    }
     if (pf.objToken && converted.object) {
       // the formal object "it" of "make it difficult to X" (the to-infinitive is the real object)
-      slots.push(constituentNode('object', pf.objToken, converted.object, ctx, isFormalObject(pf.objToken, ctx.tokens) ? { roleLabel: '目的語（形式目的語）' } : {}))
+      if (!liftedIds.has(pf.objToken.id)) slots.push(constituentNode('object', pf.objToken, converted.object, ctx, isFormalObject(pf.objToken, ctx.tokens) ? { roleLabel: '目的語（形式目的語）' } : {}))
       consumed.push(converted.object)
     }
     if (pf.ccompToken && converted.object && !pf.objToken) {
-      slots.push(clauseNode(pf.ccompToken, ctx, { span: converted.object, antecedent: null, role: 'object', fn: 'object' }))
+      if (!liftedIds.has(pf.ccompToken.id)) slots.push(clauseNode(pf.ccompToken, ctx, { span: converted.object, antecedent: null, role: 'object', fn: 'object' }))
       consumed.push(converted.object)
     }
     if (converted.complement) {
       if (pf.cop.length > 0) {
         // copular predicate: the lexical head itself is the complement
-        slots.push(complementOfCopula(p, converted.complement, ctx))
+        if (!sharedComplementOwners.has(p.id)) slots.push(complementOfCopula(p, converted.complement, ctx))
       } else {
         const compHead = (pf.objToken && findPostnominalComplementToken(pf.objToken, ctx.byHead)) ?? pf.xcompToken ?? p
-        slots.push(constituentNode('complement', compHead, converted.complement, ctx))
+        if (!liftedIds.has(compHead.id)) slots.push(constituentNode('complement', compHead, converted.complement, ctx))
       }
       consumed.push(converted.complement)
     }
     const expl = (ctx.byHead.get(p.id) ?? []).find((c) => normalizeDep(c.deprel) === 'expl' && c.id !== pf.objToken?.id)
     if (expl) { ctx.rendered.add(expl.id); slots.push(node('expletive', toSpan(spanFromTokens(ctx.text, [expl])!))) }
 
-    const deps = dependentsOf(p, ctx, consumed, verb, boundary)
+    const deps = dependentsOf(p, ctx, consumed, verb, boundary, liftedIds)
     const own: StructureTreeNode[] = []
     for (const d of deps) {
       // material before the clause's subject opens the clause (前置き / preposed subordinate clause)
@@ -601,22 +616,45 @@ function clauseBody(head: StanzaToken, ctx: Ctx, chain: number[], isTop: boolean
     }
     // a coordinated predicate with its own subject opens a coordinated clause
     const ownSubj = idx > 0 ? (ctx.byHead.get(p.id) ?? []).find((c) => ['nsubj', 'csubj'].includes(normalizeDep(c.deprel))) : undefined
+    // the verbs coordinated with a copula ("is and remains stable") are predicates of their own
+    const copulaNodes = sharedComplementOwners.has(p.id)
+      ? sharedDeps.find((s) => s.owner.id === p.id && s.token.id === p.id)!.sharers.slice(1).map((c) => {
+          ctx.rendered.add(c.id)
+          const ccTok = ccOf(c, ctx)
+          if (ccTok) ctx.rendered.add(ccTok.id)
+          return node('coordinatedPredicate', toSpan(spanFromTokens(ctx.text, [c])!), [], ccTok ? { connector: toSpan(spanFromTokens(ctx.text, [ccTok])!) } : {})
+        })
+      : []
     if (ownSubj && ownSubj.id !== subjToken?.id) {
       const grounded = groundConstituentSpan(ownSubj, ctx.byHead, ctx.tokens, boundary, ctx.text)
       if (grounded) {
         const branch = constituentNode('subject', ownSubj, grounded.span, ctx, { collapsible: false })
-        branches.push({ ...branch, children: sortNodes([...branch.children, predNode]), ...(connector ? { connector } : {}) })
+        branches.push({ ...branch, children: sortNodes([...branch.children, predNode, ...copulaNodes]), ...(connector ? { connector } : {}) })
+        placement.set(p.id, branches.length - 1)
         previousEnd = verb.end
         return
       }
     }
     if (branches.length > 0) {
       const last = branches[branches.length - 1]!
-      branches[branches.length - 1] = { ...last, children: sortNodes([...last.children, connector ? { ...predNode, connector } : predNode]) }
-    } else predicateNodes.push(connector ? { ...predNode, connector } : predNode)
+      branches[branches.length - 1] = { ...last, children: sortNodes([...last.children, connector ? { ...predNode, connector } : predNode, ...copulaNodes]) }
+      placement.set(p.id, branches.length - 1)
+    } else {
+      predicateNodes.push(connector ? { ...predNode, connector } : predNode, ...copulaNodes)
+      placement.set(p.id, -1)
+    }
     previousEnd = verb.end
   })
   void previousEnd
+
+  // the shared / possibly shared dependents, beside the predicates they are read with
+  for (const sd of sharedDeps) {
+    const n = sharedDependentNode(sd, convertedOf, ctx, boundary)
+    if (!n) continue
+    const at = placement.get(sd.owner.id) ?? -1
+    if (at < 0) predicateNodes.push(n)
+    else branches[at] = { ...branches[at]!, children: sortNodes([...branches[at]!.children, n]) }
+  }
 
   // the predicates are shown under their subject; a coordinated clause with its own subject is a
   // sibling branch (grouped with the first by its connector). A clausal subject (csubj) is a clause
@@ -640,6 +678,49 @@ function clauseBody(head: StanzaToken, ctx: Ctx, chain: number[], isTop: boolean
   return { before: sortNodes(before), main: sortNodes(main), after: sortNodes(after) }
 }
 
+type ConvertedPredicates = Map<number, { pf: ReturnType<typeof buildPredicateFrame>; converted: ReturnType<typeof convertPredicateFrame> }>
+
+/**
+ * The node of a dependent read with several coordinated predicates (sharedDependents.ts), shown beside
+ * them: a shared argument as 共通目的語 / 共通補語 (the verbs it belongs to in its label), a modifier with
+ * the verbs it may modify (all of them, or only the nearest one), an aside of the whole coordination
+ * without a sharing claim.
+ */
+function sharedDependentNode(sd: SharedDependent, convertedOf: ConvertedPredicates, ctx: Ctx, boundary: ReadonlySet<number>): StructureTreeNode | null {
+  const owner = convertedOf.get(sd.owner.id)
+  if (!owner) return null
+  const verbOf = (id: number) => convertedOf.get(id)?.converted.verb ?? spanFromTokens(ctx.text, [ctx.byId.get(id)!])!
+  const sharedBy = sd.sharerHeadIds.map((id) => toSpan(verbOf(id)))
+  const names = sharedBy.map((s) => s.text).join('・')
+  const { pf, converted } = owner
+  const shared = (n: StructureTreeNode, scope: 'all' | 'possible', roleLabel?: string): StructureTreeNode => ({ ...n, ...(roleLabel ? { roleLabel } : {}), sharedBy, sharedScope: scope })
+  if (sd.kind === 'argument') {
+    if (sd.slot === 'object' && converted.object) {
+      if (pf.objToken?.id === sd.token.id) return shared(constituentNode('object', sd.token, converted.object, ctx), 'all', `共通目的語（${names}）`)
+      if (pf.ccompToken?.id === sd.token.id) {
+        const clause = clauseNode(sd.token, ctx, { span: converted.object, antecedent: null, role: 'object', fn: 'object' })
+        return shared(clause, 'all', `${clause.clauseLabel ?? '名詞節（目的語）'}・${names} に共通`)
+      }
+    }
+    if (sd.slot === 'indirectObject' && converted.indirectObject && pf.iobjToken?.id === sd.token.id) {
+      return shared(constituentNode('indirectObject', sd.token, converted.indirectObject, ctx), 'all', `共通間接目的語（${names}）`)
+    }
+    if (sd.slot === 'complement' && converted.complement) {
+      const n = sd.token.id === sd.owner.id
+        ? complementOfCopula(sd.owner, converted.complement, ctx)
+        : constituentNode('complement', sd.token, converted.complement, ctx)
+      return shared(n, 'all', `共通補語（${names}）`)
+    }
+    return null
+  }
+  const n = dependentNode(sd.token, sd.owner, ctx, [], converted.verb!, boundary)
+  if (!n) return null
+  if (sd.kind === 'aside') return n
+  // a modifier written after the predicates: of all of them, or of the nearest one only
+  const nearest = sharedBy[sharedBy.length - 1]!.text
+  return shared(n, 'possible', n.clauseType ? undefined : `修飾（${names} 全体、または ${nearest} に係る）`)
+}
+
 /** A copular predicate's complement: the lexical head with its own dependents, minus the subject,
  * the copula and anything shown elsewhere. */
 function complementOfCopula(p: StanzaToken, span: Span, ctx: Ctx): StructureTreeNode {
@@ -652,38 +733,56 @@ function complementOfCopula(p: StanzaToken, span: Span, ctx: Ctx): StructureTree
  * nodes: modifiers (前置詞句・副詞, the modifier's own clauses inside), clauses (subordinate, complement,
  * non-finite, paratactic), labels, asides. A dependent wholly inside an argument span is shown there.
  */
-function dependentsOf(p: StanzaToken, ctx: Ctx, consumed: Span[], verb: Span, boundary: ReadonlySet<number>): StructureTreeNode[] {
+function dependentsOf(p: StanzaToken, ctx: Ctx, consumed: Span[], verb: Span, boundary: ReadonlySet<number>, skip: ReadonlySet<number> = new Set()): StructureTreeNode[] {
   const out: StructureTreeNode[] = []
   for (const d of ctx.byHead.get(p.id) ?? []) {
-    if (ctx.rendered.has(d.id) || boundary.has(d.id)) continue
-    const dep = normalizeDep(d.deprel)
-    if (PREDICATE_INTERNAL.has(dep)) continue
-    if (d.start >= verb.start && d.end <= verb.end) continue // inside the verb group ("were initially selected")
-    const sub = subtreeTokens(d, ctx)
-    const span = trimmedSpan(withoutParentheticalCitations(sub.filter((t) => !ctx.rendered.has(t.id) || t.id === d.id), ctx), ctx)
-    if (!span) continue
-    if (consumed.some((c) => span.start >= c.start && span.end <= c.end)) continue
-    if (dep === 'conj') continue // coordinated clauses: handled by the clause body
-    if (isParentheticalCitation(span)) { for (const t of sub) ctx.rendered.add(t.id); continue }
-    if (CLAUSAL.has(dep) && isPredicateLikeToken(d, ctx.byHead)) {
-      out.push(clauseNode(d, ctx, { span, antecedent: null }))
-      continue
-    }
-    if (LABEL_DEPS.has(dep) && d.start < p.start) {
-      ctx.rendered.add(d.id)
-      out.push(node('label', span))
-      for (const t of sub) ctx.rendered.add(t.id)
-      continue
-    }
-    if (dep === 'appos' || dep === 'parataxis') {
-      out.push(appositionNode(d, span, ctx))
-      continue
-    }
-    const grounded = groundConstituentSpan(d, ctx.byHead, ctx.tokens, new Set(), ctx.text)
-    const own = grounded && grounded.span.start <= d.start && d.end <= grounded.span.end ? grounded.span : span
-    out.push(constituentNode('modifier', d, own, ctx))
+    if (skip.has(d.id)) continue
+    const n = dependentNode(d, p, ctx, consumed, verb, boundary)
+    if (n) out.push(n)
   }
   return out
+}
+
+/** True when `text` is one bracketed group: "(Step 1)", not "(a) and (b)". */
+function wrappedInBrackets(text: string): boolean {
+  const pairs: Record<string, string> = { '(': ')', '[': ']' }
+  const close = pairs[text[0] ?? '']
+  if (!close || !text.endsWith(close)) return false
+  let depth = 0
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === text[0]) depth++
+    else if (text[i] === close) depth--
+    if (depth === 0 && i < text.length - 1) return false
+  }
+  return true
+}
+
+/** The node of one dependent `d` of predicate head `p` (see dependentsOf); null when it is part of the
+ * verb group, an argument slot, a citation, or already shown. */
+function dependentNode(d: StanzaToken, p: StanzaToken, ctx: Ctx, consumed: Span[], verb: Span, boundary: ReadonlySet<number>): StructureTreeNode | null {
+  if (ctx.rendered.has(d.id) || boundary.has(d.id)) return null
+  const dep = normalizeDep(d.deprel)
+  if (PREDICATE_INTERNAL.has(dep)) return null
+  if (d.start >= verb.start && d.end <= verb.end) return null // inside the verb group ("were initially selected")
+  const sub = subtreeTokens(d, ctx)
+  const span = trimmedSpan(withoutParentheticalCitations(sub.filter((t) => !ctx.rendered.has(t.id) || t.id === d.id), ctx), ctx)
+  if (!span) return null
+  if (consumed.some((c) => span.start >= c.start && span.end <= c.end)) return null
+  if (dep === 'conj') return null // coordinated clauses: handled by the clause body
+  if (isParentheticalCitation(span)) { for (const t of sub) ctx.rendered.add(t.id); return null }
+  if (CLAUSAL.has(dep) && isPredicateLikeToken(d, ctx.byHead)) return clauseNode(d, ctx, { span, antecedent: null })
+  if (LABEL_DEPS.has(dep) && d.start < p.start) {
+    ctx.rendered.add(d.id)
+    for (const t of sub) ctx.rendered.add(t.id)
+    return node('label', span)
+  }
+  if (dep === 'appos' || dep === 'parataxis') return appositionNode(d, span, ctx)
+  // a bracketed dependent the parse relates to the predicate without naming the relation ("... (Step 1)")
+  // is an aside, shown with its brackets
+  if (dep === 'dep' && wrappedInBrackets(span.text)) return constituentNode('supplement', d, span, ctx, { noCoordination: true })
+  const grounded = groundConstituentSpan(d, ctx.byHead, ctx.tokens, new Set(), ctx.text)
+  const own = grounded && grounded.span.start <= d.start && d.end <= grounded.span.end ? grounded.span : span
+  return constituentNode('modifier', d, own, ctx)
 }
 
 // ---------------------------------------------------------------------------- coverage

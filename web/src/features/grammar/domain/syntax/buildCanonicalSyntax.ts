@@ -43,12 +43,14 @@ import {
   type PhraseNode,
   type PhraseRelation,
   type PredicateNode,
+  type SharedArgument,
   type SyntaxToken,
   type SyntaxUnit,
   type TokenOrigin,
   type Uncertainty,
 } from './canonicalSyntax.ts'
 import { classifyUnit, detectPartialSelection, finitenessOf, inconsistentSubjectAttachments, moodOf, type UnitClassification } from './inputKind.ts'
+import { coordinatedCopulas, sharedDependentsOfChain } from './sharedDependents.ts'
 
 export interface BuildCanonicalSyntaxOptions {
   projection?: Projection | null
@@ -308,6 +310,32 @@ function buildClauses(text: string, unitTokens: StanzaToken[], cls: UnitClassifi
     const marker = frame.marker ? elementFromTokens(text, [frame.marker], frame.marker.id) : null
     const parent = frame.parentClauseId !== null ? frames.find((f) => f.clauseId === frame.parentClauseId) : undefined
     const predicates: PredicateNode[] = []
+    const predicateByHead = new Map<number, PredicateNode>()
+    const patternOf = (p: PredicateNode) => fivePatternFor(derivePattern({ verb: p.verb, indirectObject: p.indirectObject, object: p.object, complement: p.complement }), p.subject, relation, p.finiteness, cls.kind)
+    /** The verbs coordinated with the copula of predicate `p` ("is and remains stable"): predicates of
+     * their own, with p's subject and complement. */
+    const addCoordinatedCopulas = (p: PredicateNode, lexicalHead: StanzaToken) => {
+      for (const c of coordinatedCopulas(lexicalHead, byHead)) {
+        const verb = elementFromTokens(text, [c], c.id)
+        if (!verb) continue
+        const cc = (byHead.get(c.id) ?? []).find((x) => normalizeDep(x.deprel) === 'cc' && x.start < c.start)
+        const node: PredicateNode = {
+          id: `${clauseId(frame)}-v${c.id}`,
+          verb,
+          finiteness: finitenessOf(c, byHead),
+          mood: moodOf(c, byHead),
+          subject: p.subject,
+          object: null,
+          indirectObject: null,
+          complement: p.complement,
+          connector: cc ? elementFromTokens(text, [cc], cc.id) : null,
+          fivePattern: p.fivePattern,
+        }
+        node.fivePattern = patternOf(node)
+        predicates.push(node)
+        predicateByHead.set(c.id, node)
+      }
+    }
 
     if (isTop) {
       // The unit's top clause: the existing whole-sentence converter, unchanged.
@@ -333,7 +361,7 @@ function buildClauses(text: string, unitTokens: StanzaToken[], cls: UnitClassifi
         if (!verb) return
         const predHead = byId.get(verb.headTokenId) ?? head
         const predFiniteness = idx === 0 ? finiteness : finitenessOf(predHead, byHead)
-        predicates.push({
+        const node: PredicateNode = {
           id: `${clauseId(frame)}-p${idx + 1}`,
           verb,
           finiteness: predFiniteness,
@@ -344,7 +372,13 @@ function buildClauses(text: string, unitTokens: StanzaToken[], cls: UnitClassifi
           complement: pc.complement ? elementFromSpan(pc.complement, unitTokens, pc.complementPresentationText ?? null) : null,
           connector: pc.connector ? elementFromSpan(pc.connector, unitTokens) : null,
           fivePattern: fivePatternFor(pc.pattern, subject, relation, predFiniteness, cls.kind),
-        })
+        }
+        predicates.push(node)
+        const lexical = headId !== undefined ? byId.get(headId) : undefined
+        if (lexical) {
+          predicateByHead.set(lexical.id, node)
+          addCoordinatedCopulas(node, lexical)
+        }
       })
     } else {
       // Any other clause: same frame converter, scoped to this clause's own predicates.
@@ -361,7 +395,7 @@ function buildClauses(text: string, unitTokens: StanzaToken[], cls: UnitClassifi
         const subjectElement = grounded ? elementFromSpan(grounded.span, unitTokens, grounded.presentationText, pf.subjToken!.id) : null
         const subject: Argument | null = subjectElement ? { realization: 'overt', element: subjectElement } : null
         const predFiniteness = finitenessOf(predHead, byHead)
-        predicates.push({
+        const node: PredicateNode = {
           id: `${clauseId(frame)}-p${idx + 1}`,
           verb,
           finiteness: predFiniteness,
@@ -372,8 +406,31 @@ function buildClauses(text: string, unitTokens: StanzaToken[], cls: UnitClassifi
           complement: converted.complement ? elementFromSpan(converted.complement, unitTokens, converted.complementPresentationText) : null,
           connector: null,
           fivePattern: fivePatternFor(converted.pattern, subject, relation, predFiniteness, cls.kind),
-        })
+        }
+        predicates.push(node)
+        predicateByHead.set(predHead.id, node)
+        addCoordinatedCopulas(node, predHead)
       })
+    }
+
+    // arguments shared by the coordinated predicates: every sharing predicate carries the element
+    const sharedArguments: SharedArgument[] = []
+    for (const sd of sharedDependentsOfChain(frame.predicateHeadIds, unitTokens, byHead)) {
+      if (sd.kind !== 'argument' || !sd.slot) continue
+      const slot = sd.slot
+      const owner = predicateByHead.get(sd.owner.id)
+      const element = owner?.[slot]
+      const sharers = sd.sharerHeadIds.map((id) => predicateByHead.get(id))
+      if (!owner || !element || sharers.some((s) => s === undefined)) continue
+      const nodes = sharers as PredicateNode[]
+      // a sharer that already has another element in the slot does not share (never overwritten)
+      if (nodes.some((s) => s[slot] !== null && (s[slot]!.start !== element.start || s[slot]!.end !== element.end))) continue
+      for (const s of nodes) {
+        if (s[slot] !== null) continue
+        s[slot] = element
+        s.fivePattern = patternOf(s)
+      }
+      sharedArguments.push({ slot, element, predicateIds: nodes.map((s) => s.id) })
     }
 
     clauses.push({
@@ -383,6 +440,7 @@ function buildClauses(text: string, unitTokens: StanzaToken[], cls: UnitClassifi
       parentId: parent ? clauseId(parent) : null,
       marker,
       predicates,
+      sharedArguments,
     })
   }
   return { clauses, topClauseId: topFrame ? clauseId(topFrame) : null, uncertainties }
