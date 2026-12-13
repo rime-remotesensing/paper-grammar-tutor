@@ -1,6 +1,6 @@
 # インストールと起動
 
-Paper Grammar Tutor は Docker で動作します。画面、PDF レイアウト解析、OCR・数式認識、構文解析、LLM の各サービスを Docker Compose で起動します。Node.js、Python、CUDA、Ollama を個別にインストールする必要はありません。Docker を使わずに実行する手順は提供していません。
+Windows と Linux では、Paper Grammar Tutor は Docker で動作します。画面、PDF レイアウト解析、OCR・数式認識、構文解析、LLM の各サービスを Docker Compose で起動します。Node.js、Python、CUDA、Ollama を個別にインストールする必要はありません。Windows と Linux で Docker を使わずに実行する手順は提供していません。
 
 ## 動作環境
 
@@ -23,6 +23,8 @@ Linux 版の検証の範囲は次のとおりです。
 - 未検証：ネイティブの Linux 実機（Linux カーネル上で直接動く Docker Engine、Linux 版の NVIDIA ドライバと NVIDIA Container Toolkit、Linux のデスクトップに表示したブラウザ）での動作は確認していません。
 
 上の表は GPU モードの動作環境です。AMD・Intel の GPU は検証していません。GPU のない環境では、すべての処理を Docker の CPU で実行する CPU モード（`.\scripts\start.ps1 -CPU`、`./scripts/start.sh --cpu`）を使えます。CPU モードは Windows・Linux・macOS の x86-64 と ARM64 を対象とし、Windows（x86-64）で検証しました。Linux と macOS の実機、Windows の ARM64 の実機では未検証です。必要なメモリや処理時間は [CPU モード](CPU_MODE.md) を参照してください。
+
+macOS では、Apple Silicon の GPU を使う GPU モード（[macOS の GPU モード](MACOS.md)）か、CPU モードを使います。このページの手順は Windows と Linux を対象としています。
 
 ## Windows の準備
 
