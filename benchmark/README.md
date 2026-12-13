@@ -33,7 +33,7 @@
 
    | 置き場所 | 内容 | 入手先 |
    | --- | --- | --- |
-   | `benchmark/local-data/papers/` | PDF 選択・数式の評価に使う論文 PDF：`1312.6114.pdf`、`1412.6980.pdf`、`1502.03167.pdf`、`1512.03385.pdf`、`1609.02907.pdf`（arXiv）、`ocab280.pdf`、`s41586-021-03819-2.pdf`（Nature、上付き引用番号の確認） | 各出版元 |
+   | `benchmark/local-data/papers/` | PDF 選択・数式の評価に使う論文 PDF：`1312.6114.pdf`、`1412.6980.pdf`、`1502.03167.pdf`、`1512.03385.pdf`、`1609.02907.pdf`（arXiv）、`ocab280.pdf`、`s41586-021-03819-2.pdf`（Nature、上付き引用番号の確認）、`rs70504973.pdf`（Remote Sensing 7(5) 4973、MDPI。数式エディターの数式の確認） | 各出版元 |
    | `benchmark/local-data/ud/` | `UD_English-EWT_master_en_ewt-ud-test.conllu`、`UD_English-GUM_master_en_gum-ud-test.conllu` | Universal Dependencies の公式 GitHub（UD_English-EWT、UD_English-GUM の master） |
    | `benchmark/local-data/` の下、`benchmark/` と同じ相対パス | 実在する論文の本文を含む評価ケースと記録（下記） | 評価を実施した開発者の手元にのみあります |
    | `benchmark/local-data/real-pdf-tests/` | 論文 PDF に対する PDF レイアウトサービスの回帰テスト（`test_fixtures.py`） | 同上。実行方法は `services/pymupdf_layout/README.md` |
@@ -41,7 +41,7 @@
    評価の英文の多くは、上記の論文から取った文です。論文の本文（その解析結果・翻訳を含む記録を含む）は公開できないため、次のファイルは Git に含めず、`benchmark/local-data/` の下に `benchmark/` と同じ相対パスで置いています。報告書がこれらのファイル名を挙げている場合は、その場所を指します。
 
    - 評価ケース：`safety-eval/cases-phase7.ts`、`safety-eval/cases-phase7-terms.ts`、`safety-eval/cases-regression.json`（スクリプトは `safety-eval/local-cases.ts` で読み込みます）、`phase6-eval/pdf-scenarios.json`、`phase6-eval/math-scenarios.json`、`phase6-eval/superscript-citation-real-scenarios.json`、`phase6-eval/confirm-scenarios.json`、`phase6-eval/analysis-cases.json`、`baselines/phase4-2026-12-08/inputs.json`、`baselines/phase5-2026-12-08/dev-cases.json`
-   - 記録：`baselines/phase4-2026-12-08/` の `raw/`、`measure/Bt-cpu.jsonl`、`baselines/phase5-2026-12-08/` の `dev-B1.json` と `final-check/`（`browser-check.json`、`dev-B2.json`、`inner-structure-cases.json`、`stages-*.txt`）、`phase6-eval/results/` の選択・確認・数式の記録と上付き引用番号の生の記録（`superscript-citation-e2e-raw*.json`）、`phase6-eval/probe/`、`phase7-eval/results/` の実行記録（`*.jsonl`）・レビュー（`review-*.md`）・PLaMo と用語の dev／final の記録
+   - 記録：`baselines/phase4-2026-12-08/` の `raw/`、`measure/Bt-cpu.jsonl`、`baselines/phase5-2026-12-08/` の `dev-B1.json` と `final-check/`（`browser-check.json`、`dev-B2.json`、`inner-structure-cases.json`、`stages-*.txt`）、`phase6-eval/results/` の選択・確認・数式の記録と上付き引用番号の生の記録（`superscript-citation-e2e-raw*.json`）、`phase6-eval/probe/`、`phase7-eval/results/` の実行記録（`*.jsonl`）・レビュー（`review-*.md`）・PLaMo と用語の dev／final の記録、`formula-eval/`（数式の選択の記録・切り出し画像・画面、`phase6-eval/rs-formula-*.json` の正解とシナリオ）
 
    Git に残る評価ケース（`parser-eval/cases-phase4.ts`、`phase5-eval/cases-phase5-heldout.ts` など）と集計結果は、本プロジェクトが作成した英文と数値だけを含みます。
 
@@ -60,6 +60,7 @@ npm run lint
 | 対象 | 場所 | 主なスクリプト | 採用時の記録・報告 |
 | --- | --- | --- | --- |
 | 構文解析（Stanza electra-large）、CSR、基本の骨格、Structure Tree | `parser-eval/`、`phase5-eval/` | `build-inputs.ts`、`run-parse.ts`、`display-eval.ts`、`score-heldout.ts`、`compare.ts`、`attachment-check.ts`、`ud-score.ts` | `baselines/phase4-2026-12-08/`、`baselines/phase5-2026-12-08/`、`parser-eval/PHASE4-REPORT.md`、`phase5-eval/PHASE5-REPORT.md` |
+| PDF の数式：選択から LaTeX 表示まで（数式エディターの数式、本文フォントの添字を持つ文中の数式、選択の方法） | `formula-eval/` | `capture.ts`、`replay.py`、`score.ts`、`page-scan.py` | `formula-eval/results/`、`formula-eval/REPORT.md` |
 | 並列述語と共有要素（共通目的語・共通補語、述語の後ろの修飾語） | `coordination-eval/` | `score.ts`（`phase5-eval/display-eval.ts` の出力を採点） | `coordination-eval/results/`、`coordination-eval/REPORT.md` |
 | PDF 選択、数式認識（PP-FormulaNet_plus-M）・LaTeX 表示 | `phase6-eval/` | `pdf-select.ts`、`tree-math-check.ts`、`py/` | `phase6-eval/results/`、`phase6-eval/REPORT.md` |
 | 語彙・表現・語法、Qwen による読解支援 | `phase7-eval/`、`safety-eval/` | `learning-run.ts`、`score-phase7.ts`、`learning-check.ts` | `phase7-eval/results/`、`phase7-eval/REPORT.md` |

@@ -1,0 +1,891 @@
+{
+ "description": "PDF formula evaluation of the equation-editor change (2026-12-13). before = main 9ff4c4d, after = the equation-editor change (branch fix/formula-region-recognition). Counts and pass / fail only: the selections, texts and LaTeX contain published papers and stay in benchmark/local-data/formula-eval/. Product parser and formula model unchanged (PP-FormulaNet_plus-M).",
+ "selectionScenarios": {
+  "set": "26 selections (7 ways x 3 formulas, two formulas at once, across pages, the 3 reported cases) of an MDPI paper whose formulas are set with an equation editor; 27 formula checks; gold fixed before the evaluation (local-data)",
+  "before": {
+   "allChecks": "0/27",
+   "byCheck": {
+    "detected": "11/27",
+    "extracted": "0/27",
+    "grouped": "3/27",
+    "latex": "1/27",
+    "renders": "11/27",
+    "proseClean": "0/27"
+   },
+   "byFormula": {
+    "F1": "0/9",
+    "F2": "0/9",
+    "F3": "0/9"
+   },
+   "inline": {
+    "I1": "6/6",
+    "I2": "0/5",
+    "I3": "0/5",
+    "I4": "0/11",
+    "I5": "0/5",
+    "I6": "5/5",
+    "I7": "5/5",
+    "I8": "5/5"
+   },
+   "medianMs": 757,
+   "maxMs": 1683,
+   "scenarios": [
+    {
+     "id": "F1-only",
+     "checks": {
+      "F1": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F1-only-reverse",
+     "checks": {
+      "F1": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F1-partial",
+     "checks": {
+      "F1": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F1-before",
+     "checks": {
+      "F1": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F1-after",
+     "checks": {
+      "F1": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F1-around",
+     "checks": {
+      "F1": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F1-around-reverse",
+     "checks": {
+      "F1": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F2-only",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": true,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F2-only-reverse",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": true,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F2-partial",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": true,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F2-before",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": true,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F2-after",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": true,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F2-around",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": true,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F2-around-reverse",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": true,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F3-only",
+     "checks": {
+      "F3": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F3-only-reverse",
+     "checks": {
+      "F3": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F3-partial",
+     "checks": {
+      "F3": {
+       "detected": true,
+       "extracted": false,
+       "grouped": true,
+       "latex": false,
+       "renders": true,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F3-before",
+     "checks": {
+      "F3": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F3-after",
+     "checks": {
+      "F3": {
+       "detected": true,
+       "extracted": false,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F3-around",
+     "checks": {
+      "F3": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F3-around-reverse",
+     "checks": {
+      "F3": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F2F3-multiple",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": true,
+       "proseClean": false
+      },
+      "F3": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "F1-cross-page",
+     "checks": {
+      "F1": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "case1",
+     "checks": {
+      "F1": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "case2",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": false,
+       "grouped": true,
+       "latex": false,
+       "renders": true,
+       "proseClean": false
+      }
+     }
+    },
+    {
+     "id": "case3",
+     "checks": {
+      "F3": {
+       "detected": false,
+       "extracted": false,
+       "grouped": false,
+       "latex": false,
+       "renders": false,
+       "proseClean": false
+      }
+     }
+    }
+   ]
+  },
+  "after": {
+   "allChecks": "18/27",
+   "byCheck": {
+    "detected": "27/27",
+    "extracted": "27/27",
+    "grouped": "27/27",
+    "latex": "18/27",
+    "renders": "27/27",
+    "proseClean": "27/27"
+   },
+   "byFormula": {
+    "F1": "9/9",
+    "F2": "0/9",
+    "F3": "9/9"
+   },
+   "inline": {
+    "I1": "6/6",
+    "I2": "5/5",
+    "I3": "5/5",
+    "I4": "10/10",
+    "I5": "5/5",
+    "I6": "5/5",
+    "I7": "5/5",
+    "I8": "5/5"
+   },
+   "medianMs": 501,
+   "maxMs": 1378,
+   "scenarios": [
+    {
+     "id": "F1-only",
+     "checks": {
+      "F1": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F1-only-reverse",
+     "checks": {
+      "F1": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F1-partial",
+     "checks": {
+      "F1": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F1-before",
+     "checks": {
+      "F1": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F1-after",
+     "checks": {
+      "F1": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F1-around",
+     "checks": {
+      "F1": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F1-around-reverse",
+     "checks": {
+      "F1": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F2-only",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": false,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F2-only-reverse",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": false,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F2-partial",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": false,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F2-before",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": false,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F2-after",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": false,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F2-around",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": false,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F2-around-reverse",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": false,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F3-only",
+     "checks": {
+      "F3": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F3-only-reverse",
+     "checks": {
+      "F3": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F3-partial",
+     "checks": {
+      "F3": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F3-before",
+     "checks": {
+      "F3": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F3-after",
+     "checks": {
+      "F3": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F3-around",
+     "checks": {
+      "F3": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F3-around-reverse",
+     "checks": {
+      "F3": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F2F3-multiple",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": false,
+       "renders": true,
+       "proseClean": true
+      },
+      "F3": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "F1-cross-page",
+     "checks": {
+      "F1": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "case1",
+     "checks": {
+      "F1": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "case2",
+     "checks": {
+      "F2": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": false,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    },
+    {
+     "id": "case3",
+     "checks": {
+      "F3": {
+       "detected": true,
+       "extracted": true,
+       "grouped": true,
+       "latex": true,
+       "renders": true,
+       "proseClean": true
+      }
+     }
+    }
+   ]
+  }
+ },
+ "phase6Scenarios": {
+  "set": "phase6-eval pdf (9) + math (4) + confirm (6) scenarios, 5 arXiv papers and 1 journal paper",
+  "replayIdentical": "19/19",
+  "browserEditorIdenticalToBefore": "19/19",
+  "floatingEqualsNormal": "19/19"
+ },
+ "pageScan": {
+  "1312.6114.pdf": {
+   "before": {
+    "display": 42,
+    "inline": 288
+   },
+   "after": {
+    "display": 42,
+    "inline": 288
+   },
+   "removed": 0,
+   "added": 0
+  },
+  "1412.6980.pdf": {
+   "before": {
+    "display": 30,
+    "inline": 301
+   },
+   "after": {
+    "display": 30,
+    "inline": 301
+   },
+   "removed": 0,
+   "added": 0
+  },
+  "1502.03167.pdf": {
+   "before": {
+    "display": 25,
+    "inline": 206
+   },
+   "after": {
+    "display": 25,
+    "inline": 206
+   },
+   "removed": 0,
+   "added": 0
+  },
+  "1512.03385.pdf": {
+   "before": {
+    "display": 21,
+    "inline": 93
+   },
+   "after": {
+    "display": 21,
+    "inline": 93
+   },
+   "removed": 0,
+   "added": 0
+  },
+  "1609.02907.pdf": {
+   "before": {
+    "display": 40,
+    "inline": 190
+   },
+   "after": {
+    "display": 40,
+    "inline": 190
+   },
+   "removed": 0,
+   "added": 0
+  },
+  "ocab280.pdf": {
+   "before": {
+    "display": 9,
+    "inline": 165
+   },
+   "after": {
+    "display": 9,
+    "inline": 165
+   },
+   "removed": 0,
+   "added": 0
+  },
+  "rs70504973.pdf": {
+   "before": {
+    "display": 3,
+    "inline": 35
+   },
+   "after": {
+    "display": 5,
+    "inline": 59
+   },
+   "removed": 13,
+   "added": 39
+  }
+ },
+ "memoryMaxRssMb": {
+  "phase6Replay": {
+   "before": 108.6,
+   "after": 108
+  },
+  "selectionReplay": {
+   "before": 101.8,
+   "after": 94
+  }
+ },
+ "serviceTests": {
+  "before": "295 passed",
+  "after": "318 passed (23 new in tests/test_equation_editor_formulas.py; 16 of the new tests fail on the code before)"
+ },
+ "selectionLatencyMs": {
+  "method": "replay.py, selection only (no formula recognition), 3 runs of every scenario",
+  "phase6": {
+   "before": {
+    "median": 287,
+    "p90": 988,
+    "max": 1837
+   },
+   "after": {
+    "median": 288,
+    "p90": 946,
+    "max": 1711
+   }
+  },
+  "equationEditorSelections": {
+   "before": {
+    "median": 228,
+    "p90": 760,
+    "max": 1118
+   },
+   "after": {
+    "median": 74,
+    "p90": 249,
+    "max": 737
+   }
+  }
+ }
+}
