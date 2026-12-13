@@ -19,19 +19,25 @@
  *
  * node --no-warnings benchmark/safety-eval/learning-run.ts --src <src> --set phase7-dev|phase7-final|quality|...
  *   (or --ids a,b) --out <file.jsonl> [--model qwen2.5:7b-instruct] [--warm 0|1] [--inject <fault>]
+ *   [--cases <cases.json>]
  * faults: learning-fail | rg-fail | learning-malformed
+ * --cases: a JSON list of { id, set?, text } used instead of the local case sets (benchmark/local-data).
  */
-import { appendFileSync, mkdirSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { ALL_CASES, QUALITY_IDS } from './learning-run-cases.ts'
 
 const arg = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : undefined }
 const variant = 'product'
 const srcRoot = arg('src') ?? (() => { throw new Error('--src required') })()
 const outFile = arg('out') ?? (() => { throw new Error('--out required') })()
 const set = arg('set')
-const ids = set === 'quality' ? QUALITY_IDS : set ? ALL_CASES.filter((c) => c.set === set).map((c) => c.id) : (arg('ids') ?? '').split(',').filter(Boolean)
+const casesFile = arg('cases')
+type Case = { id: string; set: string; text: string }
+const { ALL_CASES, QUALITY_IDS }: { ALL_CASES: Case[]; QUALITY_IDS: readonly string[] } = casesFile
+  ? { ALL_CASES: (JSON.parse(readFileSync(casesFile, 'utf8')) as Array<{ id: string; set?: string; text: string }>).map((c) => ({ ...c, set: c.set ?? 'cases' })), QUALITY_IDS: [] }
+  : await import('./learning-run-cases.ts')
+const ids = casesFile && !set && !arg('ids') ? ALL_CASES.map((c) => c.id) : set === 'quality' ? QUALITY_IDS : set ? ALL_CASES.filter((c) => c.set === set).map((c) => c.id) : (arg('ids') ?? '').split(',').filter(Boolean)
 const warm = (arg('warm') ?? '0') === '1'
 const inject = arg('inject') ?? 'none'
 const model = arg('model') ?? 'qwen2.5:7b-instruct'

@@ -111,6 +111,8 @@ README と文書のスクリーンショットに使うデモ用の架空の論�
 
 このベースイメージには NVIDIA の CUDA 12.9 と cuDNN 9.9 が含まれ、**NVIDIA Deep Learning Container License**（イメージの `/NGC-DL-CONTAINER-LICENSE`）が適用されます。成人であること（未成年は親権者等の同意）などの条件を含む、利用者と NVIDIA の間の契約です。イメージを取得・利用する前に確認してください。
 
+CPUモード（`compose.cpu.yaml`）のイメージは、CUDA のベースイメージを使わず、`python:3.12.3-slim-bookworm`（Debian の `libgl1`、`libglib2.0-0`、`libgomp1` を追加）の上に PyPI の **PaddlePaddle（CPU 版）**（Apache-2.0）を入れ、その上に上の表の PaddleOCR 以下を同じ版で入れます。PaddlePaddle（CPU 版）は linux/amd64 と linux/arm64 のどちらも 3.2.2 です（3.3 系の CPU 版は oneDNN で OCR が失敗し、PyPI に arm64 の 3.3 系もないため）。NumPy 2.2.6 と Pillow 12.1.0 は GPU 用イメージと同じ版に固定します。NVIDIA Deep Learning Container License の対象となるイメージは使いません。
+
 ### stanza-syntax
 
 `python:3.12.3-slim-bookworm` の上に次をインストールし、ビルド時に Stanza の英語モデルを取得してイメージに組み込みます。

@@ -1,0 +1,5 @@
+[{"id":"demo-words","file":"demo-paper.pdf","start":{"page":1,"text":"Dense time series"},"end":{"page":1,"text":"satellite images"}},
+ {"id":"demo-sentence-2","file":"demo-paper.pdf","start":{"page":1,"text":"Clouds, haze"},"end":{"page":1,"text":"humid regions,"}},
+ {"id":"demo-p2","file":"demo-paper.pdf","start":{"page":2,"text":"To evaluate the method"},"end":{"page":2,"text":"acquisition dates."}},
+ {"id":"glyph-line1","file":"missing-glyph.pdf","start":{"page":1,"text":"In the first"},"end":{"page":1,"text":"every parcel."}},
+ {"id":"gap-line2","file":"missing-glyph-gap.pdf","start":{"page":1,"text":"The learning"},"end":{"page":1,"text":"whole training."}}]

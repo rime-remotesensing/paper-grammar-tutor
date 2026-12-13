@@ -1,0 +1,10 @@
+[
+ {
+  "id": "missing-glyph-recovery",
+  "file": "missing-glyph.pdf",
+  "start": { "page": 1, "text": "In the first" },
+  "end": { "page": 1, "text": "whole training." },
+  "expected": "In the first experiment we set t = 200 and a = 5 for every parcel. The learning rate was fixed at r = 0.01 during the whole training.",
+  "note": "every = has no usable character code (U+0002 in the text layer): recovered by OCR of the page image"
+ }
+]

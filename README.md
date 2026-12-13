@@ -34,6 +34,8 @@ Windows と Linux の製品版は Docker で動作します。Node.js、Python�
 
 Linux 対応は試験対応です。対象は、Ubuntu 22.04 LTS / 24.04 LTS（x86-64）で NVIDIA GPU を搭載した環境です。Windows 上の WSL2 の Docker Engine と Ubuntu 22.04 / 24.04 のユーザーランドで検証しましたが、**ネイティブの Linux 実機では未検証**です（[詳細](docs/GETTING_STARTED.md#動作環境)）。
 
+GPU のない環境では、すべての処理を Docker の CPU で実行する **CPU モード**を使えます（Windows・Linux・macOS、x86-64 と ARM64）。モデルと機能は GPU モードと同じで、処理時間が長くなります。Windows（x86-64）で検証しました。Linux と macOS の実機、Windows の ARM64 の実機では未検証です。起動は `.\scripts\start.ps1 -CPU` または `./scripts/start.sh --cpu` です（[CPU モード](docs/CPU_MODE.md)）。
+
 ## Quick Start
 
 Apple Silicon向けmacOS版は、Windows・Linux版と同じCPU・GPUの役割分担を目標とした、実機未検証の開発版です。macOS実機での動作、GPU配置、処理速度、認識精度は未検証で、動作保証はありません。導入・実機検証手順は [macOS対応](docs/MACOS.md) を参照してください。
