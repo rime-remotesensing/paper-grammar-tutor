@@ -152,7 +152,7 @@ describe('Phase 5: inner structure of phrases in the Structure Tree', () => {
     expect(group?.kind === 'group' && group.group.boundaryConnectors).toEqual(['not only', 'but also'])
     expect(flat(nodes).some((n) => n.role === 'modifier' && ['not', 'only', 'also'].includes(n.text))).toBe(false)
     expect(view.clause?.correlativeLead).toBe('not only')
-    expect(view.clause?.coordinated).toEqual([{ connector: 'but also', verb: 'reduces', indirectObject: null, object: 'the uncertainty associated with burned area estimation', complement: null }])
+    expect(view.clause?.coordinated).toEqual([{ connector: 'but also', verb: 'reduces', indirectObject: null, object: 'the uncertainty associated with burned area estimation', complement: null, shared: [] }])
     expect(vocab('only').role).toBe('相関語句「not only … but also」の一部')
   })
 
