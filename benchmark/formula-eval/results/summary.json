@@ -21,7 +21,7 @@
     "I1": "6/6",
     "I2": "0/5",
     "I3": "0/5",
-    "I4": "0/11",
+    "I4": "0/10",
     "I5": "0/5",
     "I6": "5/5",
     "I7": "5/5",
@@ -753,7 +753,9 @@
      }
     }
    ]
-  }
+  },
+  "inlineTargets": "decided once per scenario from the recorded browser selection text (whole-token match), the same for both runs",
+  "formulaLatexCheck": "formula (1) and (3) equal to the gold after normalisation in every scenario; formula (2) equal to the gold once its first capital S is read as s (the only difference)"
  },
  "phase6Scenarios": {
   "set": "phase6-eval pdf (9) + math (4) + confirm (6) scenarios, 5 arXiv papers and 1 journal paper",
@@ -845,6 +847,18 @@
    },
    "removed": 13,
    "added": 39
+  },
+  "rs8070535.pdf": {
+   "before": {
+    "display": 22,
+    "inline": 206
+   },
+   "after": {
+    "display": 22,
+    "inline": 206
+   },
+   "removed": 0,
+   "added": 0
   }
  },
  "memoryMaxRssMb": {
@@ -887,5 +901,28 @@
     "max": 737
    }
   }
+ },
+ "realPdfTests": {
+  "file": "benchmark/local-data/real-pdf-tests/test_fixtures.py (21 tests)",
+  "mdpi": {
+   "paper": "Griffith & Chun (2016), Remote Sensing 8(7) 535, MDPI, open access",
+   "pdf": "benchmark/local-data/papers/rs8070535.pdf (publisher PDF; the test anchors are on the pages the test expects)",
+   "result": "test_mdpi_single_column_regression passed before and after; the same selection with math regions on and a page scan of the paper are identical before and after"
+  },
+  "soenen": {
+   "paper": "Soenen, Peddle & Coburn (2005), IEEE TGRS 43(9) 2148-2159, doi:10.1109/TGRS.2005.852480",
+   "result": "not verified (19 tests and 1 shared with MDPI): no openly available copy of the publisher PDF"
+  },
+  "elsevier": {
+   "paper": "Xu et al. (2017), Remote Sensing of Environment, doi:10.1016/j.rse.2017.02.024 (open access)",
+   "result": "not verified (1 test): the publisher site refuses automated download; the repository copy has a cover page (the test pages shift), so it is not the same file and was not used"
+  }
+ },
+ "overDetection": {
+  "italicVariableRule": "page scans of 7 papers other than the target: display counts unchanged",
+  "scriptRule": "the same scans: inline counts unchanged (no citation, footnote, unit or chemical formula turned into a formula); existing superscript-citation service tests pass",
+  "mergeRule": "19 Phase 6 scenarios identical; page scans unchanged",
+  "numberTag": "19 Phase 6 scenarios identical, including numbered display formulas; prose brackets kept in the target paper",
+  "wordTidy": "applied to 224 recorded model outputs of phase6-eval: 12 changed (words of wrong or correct outputs written as \\text), KaTeX rendering unchanged for all 12"
  }
 }

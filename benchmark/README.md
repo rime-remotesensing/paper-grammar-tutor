@@ -33,7 +33,7 @@
 
    | 置き場所 | 内容 | 入手先 |
    | --- | --- | --- |
-   | `benchmark/local-data/papers/` | PDF 選択・数式の評価に使う論文 PDF：`1312.6114.pdf`、`1412.6980.pdf`、`1502.03167.pdf`、`1512.03385.pdf`、`1609.02907.pdf`（arXiv）、`ocab280.pdf`、`s41586-021-03819-2.pdf`（Nature、上付き引用番号の確認）、`rs70504973.pdf`（Remote Sensing 7(5) 4973、MDPI。数式エディターの数式の確認） | 各出版元 |
+   | `benchmark/local-data/papers/` | PDF 選択・数式の評価に使う論文 PDF：`1312.6114.pdf`、`1412.6980.pdf`、`1502.03167.pdf`、`1512.03385.pdf`、`1609.02907.pdf`（arXiv）、`ocab280.pdf`、`s41586-021-03819-2.pdf`（Nature、上付き引用番号の確認）、`rs70504973.pdf`（Remote Sensing 7(5) 4973、MDPI。数式エディターの数式の確認）、`rs8070535.pdf`（Remote Sensing 8(7) 535、MDPI。`real-pdf-tests` の MDPI の論文） | 各出版元 |
    | `benchmark/local-data/ud/` | `UD_English-EWT_master_en_ewt-ud-test.conllu`、`UD_English-GUM_master_en_gum-ud-test.conllu` | Universal Dependencies の公式 GitHub（UD_English-EWT、UD_English-GUM の master） |
    | `benchmark/local-data/` の下、`benchmark/` と同じ相対パス | 実在する論文の本文を含む評価ケースと記録（下記） | 評価を実施した開発者の手元にのみあります |
    | `benchmark/local-data/real-pdf-tests/` | 論文 PDF に対する PDF レイアウトサービスの回帰テスト（`test_fixtures.py`） | 同上。実行方法は `services/pymupdf_layout/README.md` |

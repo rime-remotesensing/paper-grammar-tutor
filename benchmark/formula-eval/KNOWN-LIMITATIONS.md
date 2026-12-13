@@ -15,6 +15,6 @@
 
 ## 評価の制約
 
-8. `benchmark/local-data/real-pdf-tests/test_fixtures.py`（Elsevier・MDPI・Soenen の論文 PDF を使う回帰テスト）は、この PC に PDF がないため実行できず、21 件がスキップされました。
+8. `benchmark/local-data/real-pdf-tests/test_fixtures.py`（21 件）のうち、MDPI の論文（Griffith & Chun 2016、出版社の公開 PDF を `local-data/papers/rs8070535.pdf` に保存）で実行できる 1 件は合格しました。**未検証**：Soenen ら（2005, IEEE TGRS 43(9), doi:10.1109/TGRS.2005.852480）の 19 件と MDPI と共用の 1 件（公開されている同一の PDF がない）、Elsevier（Xu et al. 2017, Remote Sensing of Environment, doi:10.1016/j.rse.2017.02.024）の 1 件（出版社のサイトは自動取得を受け付けず、リポジトリの版は表紙が付いてページがずれる別のファイルのため使っていない）。
 9. 正解は評価の前に AI が PDF から作成したもの（利用者の参考表記をもとに PDF の表記に合わせた）で、人による確認はしていません。
 10. 2 段組みをまたぐ選択は、対象の論文が 1 段組みのため、Phase 6 の評価（2 段組みの arXiv 論文）でだけ確認しています。

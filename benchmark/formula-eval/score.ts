@@ -11,8 +11,11 @@
  *  - renders    : KaTeX renders it;
  *  - proseClean : between the formula's placeholder and the prose on each side the text holds nothing but
  *                 punctuation or the equation number (no leaked formula pieces);
- * and for the inline formulas of the gold found in the selected text: with scripts, the region's LaTeX
- * (normalised) equals the gold; without scripts, the text keeps them verbatim.
+ * and for the inline formulas of the gold that the scenario selects: with scripts, the region's LaTeX
+ * (normalised) equals the gold; without scripts, the text keeps them verbatim (or the LaTeX equals).
+ * Which inline formulas a scenario selects is decided once, from the browser's selection text recorded
+ * with the scenario (the same for every run): the gold's plain spelling as a whole token, not part of a
+ * longer formula ("xA" inside "xAi+1" is another formula) -- never from a run's own output.
  * The gold is never adapted to results.
  *
  * node --no-warnings benchmark/formula-eval/score.ts --gold <gold.json> --scenarios <scenarios.json>
@@ -32,8 +35,8 @@ interface Gold { file: string; page: number; display: Array<{ id: string; tag: s
 interface Region { placeholder: string; display: boolean; page: number; bbox: number[]; tag: string | null; latex: string | null; error: string | null }
 interface Record { id: string; text: string | null; browserSelection?: string | null; regions: Region[]; selectionMs: number; formulaTiming?: { total?: number } }
 
-export function normalizeLatex(latex: string): string {
-  let s = latex
+function normalizeLatex(latex: string): string {
+  let s = latex.replace(/\\\\/g, '⏎') // a row break, before \<space> is removed
   s = s.replace(/\\begin\{aligned\}|\\end\{aligned\}|&(?=\s*[A-Za-z\\{(]?)(?![^]*\\end\{matrix\})/g, '')
   s = s.replace(/\\(?:text|mathrm|mathit|textit|operatorname)\s*\{([^{}]*)\}/g, '$1')
   s = s.replace(/\\(?:left|right|big|Big|bigg|Bigg)\s*/g, '')
@@ -46,6 +49,17 @@ export function normalizeLatex(latex: string): string {
 const inside = (inner: number[], outer: number[], tol: number) => inner[0] >= outer[0] - tol && inner[1] >= outer[1] - tol && inner[2] <= outer[2] + tol && inner[3] <= outer[3] + tol
 const overlaps = (a: number[], b: number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
 const centreIn = (a: number[], b: number[]) => { const x = (a[0] + a[2]) / 2, y = (a[1] + a[3]) / 2; return b[0] <= x && x <= b[2] && b[1] <= y && y <= b[3] }
+/** `token` in `text` (whitespace-insensitive), not continued by a letter, digit or script character on either side. */
+function hasToken(text: string, token: string): boolean {
+  const flat = text.replace(/\s+/g, ' ')
+  const t = token.replace(/\s+/g, ' ')
+  for (let at = flat.indexOf(t); at >= 0; at = flat.indexOf(t, at + 1)) {
+    const before = flat[at - 1] ?? ' ', after = flat[at + t.length] ?? ' '
+    if (!/[\p{L}\p{N}]/u.test(before) && !/[\p{L}\p{N}+\-−]/u.test(after)) return true
+  }
+  return false
+}
+
 function renders(latex: string): boolean { try { katex.renderToString(latex, { throwOnError: true, displayMode: true }); return true } catch { return false } }
 
 /** Text beside the formula's placeholder up to the nearest prose word (2+ letters) on each side. */
@@ -91,13 +105,12 @@ for (const run of runs) {
       })
     }
     for (const g of gold.inline) {
+      if (!hasToken(rec.browserSelection ?? '', g.text)) continue // not selected by this scenario
       const r = regions.find((x) => !x.display && x.latex && normalizeLatex(x.latex) === normalizeLatex(g.latex))
       const visibleText = text.replace(PLACEHOLDER, ' ')
-      if (g.scripts) {
-        if (r) inline.push({ scenario: sc.id, id: g.id, ok: true, how: 'latex' })
-        else if (visibleText.includes(g.text)) inline.push({ scenario: sc.id, id: g.id, ok: false, how: 'scripts lost in plain text' })
-      } else if (visibleText.includes(g.text)) inline.push({ scenario: sc.id, id: g.id, ok: true, how: 'plain text kept' })
-      else if (r) inline.push({ scenario: sc.id, id: g.id, ok: true, how: 'latex' })
+      if (r) inline.push({ scenario: sc.id, id: g.id, ok: true, how: 'latex' })
+      else if (!g.scripts && hasToken(visibleText, g.text)) inline.push({ scenario: sc.id, id: g.id, ok: true, how: 'plain text kept' })
+      else inline.push({ scenario: sc.id, id: g.id, ok: false, how: g.scripts ? 'not written as LaTeX' : 'lost' })
     }
   }
   const tally = Object.fromEntries(CHECKS.map((k) => [k, `${rows.filter((r) => r[k]).length}/${rows.length}`]))
