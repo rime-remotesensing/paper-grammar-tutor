@@ -17,9 +17,9 @@
 
 ## 実行環境
 
-製品の実行環境は Docker だけです。`compose.yaml` の 6 つのサービス（web、pymupdf-layout、paddle-ocr、stanza-syntax、Qwen 用の ollama、PLaMo 用の ollama-translate）を、`scripts/start.ps1` と `scripts/stop.ps1`（Linux では `scripts/start.sh` と `scripts/stop.sh`）で起動・停止します。通常の起動では既存のイメージを再ビルドしません。再ビルドは `-Rebuild`（`--rebuild`）で明示します（変更したサービスだけなら `-Service`（`--service`）を付けます）。Docker を使わない実行方法は追加しないでください。
+製品の実行環境は Docker です（例外は macOS の GPU モードで、Qwen と OCR・数式認識を macOS 上で直接実行します。[MACOS.md](MACOS.md)）。`compose.yaml` の 6 つのサービス（web、pymupdf-layout、paddle-ocr、stanza-syntax、Qwen 用の ollama、PLaMo 用の ollama-translate）を、`scripts/start.ps1` と `scripts/stop.ps1`（Linux では `scripts/start.sh` と `scripts/stop.sh`）で起動・停止します。通常の起動では既存のイメージを再ビルドしません。再ビルドは `-Rebuild`（`--rebuild`）で明示します（変更したサービスだけなら `-Service`（`--service`）を付けます）。CPU モードでは `compose.yaml` に `compose.cpu.yaml` を重ねます（`-CPU`、`--cpu`。[CPU_MODE.md](CPU_MODE.md)）。macOS の GPU モード以外に、Docker を使わない実行方法は追加しないでください。
 
-Windows と Linux は、同じ `compose.yaml`、Dockerfile、サービスのコードを使います。OS ごとに異なるのは起動・停止・状態確認のスクリプトだけです。起動の手順や確認の内容を変えるときは、`*.ps1` と `*.sh` の両方を同じように変更してください。`*.sh` は `.gitattributes` で常に LF にしています。
+Windows、Linux と macOS の CPU モードは、同じ `compose.yaml`、Dockerfile、サービスのコードを使います。OS ごとに異なるのは起動・停止・状態確認のスクリプトだけです。起動の手順や確認の内容を変えるときは、`*.ps1` と `*.sh` の両方を同じように変更してください。`*.sh` は `.gitattributes` で常に LF にしています。
 
 開発用の道具だけをホストで使います。画面（TypeScript）の型検査・lint・単体テスト・本番ビルドはホストの Node.js で実行します。Node.js のバージョンは、Docker のビルドと同じ 24.19.0 を推奨します。Python のサービスは、それぞれの製品イメージの中でテストします。ホストに Python や venv は不要です。
 

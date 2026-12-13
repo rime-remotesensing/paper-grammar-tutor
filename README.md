@@ -1,6 +1,6 @@
 # Paper Grammar Tutor
 
-英語の科学技術論文を、英語のまま読み進めるための読解支援ツールです。PDF から選んだ英文について、文の骨格と構造、文脈に合った語彙、再利用できる表現・語法を示します。参考訳も表示できますが、全文翻訳ツールではありません。解析はすべて手元のコンピューターで行います。
+英語の科学技術論文を、英語のまま読み進めるための読解支援ツールです。PDF から選んだ英文について、文の骨格と構造、文脈に合った語彙、再利用できる表現・語法を示します。参考訳も表示できますが、全文翻訳ツールではありません。解析はすべて手元のコンピューターで行い、PDF や英文を外部のクラウドサービスへ送りません。
 
 ![デモ用の架空の論文のPDFを読みながら、選択した英文の基本の骨格、Structure Tree、原文のハイライト、選択した部分の読み方を確認している画面](docs/images/analysis.png)
 
@@ -20,100 +20,88 @@
 - **数式の認識と LaTeX 表示**：PDF の数式を LaTeX に変換し、入力欄で編集できます。解析結果でも数式として表示します。
 - **日本語訳と専門用語の訳**：翻訳モデル PLaMo 3 Translate（任意）または Qwen が、参考訳と専門用語の訳を作ります。
 - **Floating Analysis**：解析結果を別ウィンドウに表示し、PDF を読みながら参照できます。
-- **ローカル処理**：PDF や英文を外部のクラウドサービスへ送りません。
 
 ## 動作環境
 
-| | Windows | Linux（試験対応） |
-| --- | --- | --- |
-| OS | Windows 10 / 11 | Ubuntu 22.04 LTS / 24.04 LTS（x86-64） |
-| Docker | Docker Desktop（WSL2 backend） | Docker Engine、Docker Compose（v2）、NVIDIA Container Toolkit |
-| GPU | NVIDIA GPU と NVIDIA ドライバ（検証機：VRAM 12 GB と 16 GB） | NVIDIA GPU と NVIDIA ドライバ（CUDA 12.9 対応、R575 以降） |
+Windows・Linux・macOS で動作します。実行モードは 2 つあります。
 
-Windows と Linux の製品版は Docker で動作します。Node.js、Python、Ollama などを個別にインストールする必要はありません。Windows と Linux は同じ Docker イメージとモデルを使います。
+- **GPU モード**：OCR・数式認識と、解説を作る AI モデル（Qwen）を GPU で実行します。解析が速く、通常はこちらを使います。
+- **CPU モード**：すべてを CPU で実行します。GPU がなくても使えます。モデルと機能は GPU モードと同じで、解析に時間がかかります（検証環境での目安は 1 文あたり 1〜2 分程度）。
 
-Linux 対応は試験対応です。対象は、Ubuntu 22.04 LTS / 24.04 LTS（x86-64）で NVIDIA GPU を搭載した環境です。Windows 上の WSL2 の Docker Engine と Ubuntu 22.04 / 24.04 のユーザーランドで検証しましたが、**ネイティブの Linux 実機では未検証**です（[詳細](docs/GETTING_STARTED.md#動作環境)）。
+| OS | CPU | GPU モード | CPU モード | 実機での検証 |
+| --- | --- | --- | --- | --- |
+| Windows 10 / 11 | x86-64 | ○（NVIDIA GPU） | ○ | 検証済み |
+| Windows 11 | ARM64 | — | ○ | 未検証 |
+| Linux | x86-64 | ○（NVIDIA GPU） | ○ | 未検証 |
+| Linux | ARM64 | — | ○ | 未検証 |
+| macOS | Apple Silicon | ○（Apple GPU） | ○ | 未検証 |
+| macOS | Intel | — | ○ | 未検証 |
 
-### CPU モード
+Windows x86-64 以外は、実機では検証していない試験対応です。macOS の GPU モードは、実機で未検証の開発版です。
 
-GPU のない環境では、すべての処理を Docker の CPU で実行する **CPU モード**を使えます。Windows・Linux・macOS で同じ構成（`compose.yaml` と `compose.cpu.yaml`）を使います。モデル、プロンプト、推論設定、機能は GPU モードと同じで、処理時間が長くなります。Qwen が生成する文言は解析のたびに変わることがあり、GPU モードと完全に同じ結果になるとは限りません。
+### 必要なもの
 
-| OS | CPU | 起動 | 検証の状況 |
+| | Windows | Linux | macOS |
 | --- | --- | --- | --- |
-| Windows 10 / 11 | x86-64 | `.\scripts\start.ps1 -CPU` | 検証済み |
-| Windows 11 | ARM64 | `.\scripts\start.ps1 -CPU` | 実機では未検証 |
-| Linux | x86-64 / ARM64 | `./scripts/start.sh --cpu` | 実機では未検証 |
-| macOS | Apple Silicon / Intel | `./scripts/start.sh --cpu` | 実機では未検証 |
+| 共通 | [Docker Desktop](https://www.docker.com/products/docker-desktop/)（WSL2 backend） | Docker Engine と Docker Compose（v2） | [Docker Desktop](https://www.docker.com/products/docker-desktop/) |
+| GPU モードで追加 | NVIDIA GPU と NVIDIA ドライバ | NVIDIA GPU、NVIDIA ドライバ（R575 以降）、NVIDIA Container Toolkit | macOS 14.4 以降と [Ollama の macOS 版](https://ollama.com/download/mac) |
 
-- メモリ：Docker に 16 GB 以上を推奨します（すべてのモデルを読み込んだときの実測の最大は 13.1 GiB）。
-- 処理時間（検証機の 8 コア 16 スレッドの CPU）：1 文の解析が終わるまで約 50〜120 秒（GPU モードでは 4〜10 秒）、起動後の最初の 1 文は約 145 秒です。ページの OCR は 1〜6 秒、数式 1 つは中央値 2.2 秒です。
-
-詳細は [CPU モード](docs/CPU_MODE.md) を参照してください。
+- **メモリ**：CPU モードでは、Docker に 16 GB 以上のメモリを割り当てることを推奨します（必須ではありません）。NVIDIA GPU の GPU モードは、VRAM 12 GB と 16 GB の GPU で検証しています。
+- **ディスク**：Docker イメージとモデルのために、数十 GB の空き容量が必要です。
+- Node.js や Python を個別にインストールする必要はありません。初回の起動時に、必要なイメージとモデル（Qwen 約 4.7 GB など）を自動で取得します。
 
 ## Quick Start
 
-Apple Silicon向けmacOS版は、Windows・Linux版と同じCPU・GPUの役割分担を目標とした、実機未検証の開発版です。macOS実機での動作、GPU配置、処理速度、認識精度は未検証で、動作保証はありません。導入・実機検証手順は [macOS対応](docs/MACOS.md) を参照してください。
+このリポジトリを clone するか、GitHub から ZIP をダウンロードして展開し、そのフォルダで起動スクリプトを実行します。GPU モードと CPU モードは、どちらか一方のコマンドを選んで起動します。起動が終わるとブラウザで <http://localhost:5173> が開きます。
 
-### Windows
-
-1. [Docker Desktop](https://www.docker.com/products/docker-desktop/) をインストールし、WSL2 backend と GPU を使える状態にします。
-2. このリポジトリを clone するか、ZIP をダウンロードして展開します。
-3. リポジトリのフォルダで PowerShell を開き、起動します。
-
-   ```powershell
-   .\scripts\start.ps1
-   ```
-
-4. ブラウザで <http://localhost:5173> を開きます。
-
-### Linux（試験対応）
-
-1. NVIDIA ドライバ、Docker Engine と Docker Compose、NVIDIA Container Toolkit を導入します。NVIDIA Container Toolkit を Docker に設定した後は、Docker デーモンを再起動します（`sudo systemctl restart docker`）。手順は [Linux の準備](docs/GETTING_STARTED.md#linux-の準備) にあります。
-2. このリポジトリを clone します。
-3. リポジトリのディレクトリで起動します。
-
-   ```bash
-   ./scripts/start.sh
-   ```
-
-4. ブラウザで <http://localhost:5173> を開きます。
-
-初回は Docker イメージとモデル（Qwen2.5 約 4.7 GB など）を取得するため、時間がかかります。
-
-### 翻訳モデル PLaMo 3 Translate を使う場合（任意）
-
-参考訳と専門用語の訳に PLaMo 3 Translate を使うと、専門用語や数式を含む文の翻訳がより正確になります。PLaMo には本ソフトウェアとは別の **PLaMo Community License** が適用されます。[利用条件](licenses/plamo/README.md)を確認し、同意する場合のみ、次のように起動します。モデル（約 1.8 GB）は公式配布元から取得されます。
+### Windows（PowerShell）
 
 ```powershell
-.\scripts\start.ps1 -AcceptPlamoLicense       # Windows
+.\scripts\start.ps1          # GPU モード
+.\scripts\start.ps1 -CPU     # CPU モード
+.\scripts\stop.ps1           # 停止
 ```
+
+### Linux
 
 ```bash
-./scripts/start.sh --accept-plamo-license     # Linux
+./scripts/start.sh           # GPU モード
+./scripts/start.sh --cpu     # CPU モード
+./scripts/stop.sh            # 停止
 ```
 
-同意しない場合は、通常どおり（`.\scripts\start.ps1` または `./scripts/start.sh`）起動します。PLaMo は取得されず、参考訳と専門用語の訳は Qwen が作ります。
+GPU モードでは、先に NVIDIA Container Toolkit を Docker に設定してください（[Linux の準備](docs/GETTING_STARTED.md#linux-の準備)）。
 
-停止・再ビルド・設定・トラブルシューティングは [インストールと起動](docs/GETTING_STARTED.md) を参照してください。
+### macOS
 
-## Architecture
+```bash
+bash scripts/macos.sh start      # GPU モード（Apple Silicon）
+bash scripts/macos.sh stop       # GPU モードの停止
 
-すべてのサービスが手元の Docker 上で動作します。
+bash scripts/start.sh --cpu      # CPU モード（Apple Silicon・Intel）
+bash scripts/stop.sh             # CPU モードの停止
+```
 
-| サービス | 役割 | 実行 |
+GPU モードでは、Qwen を macOS 版の Ollama で、OCR と数式認識を macOS 上で直接実行します。そのほかの処理は Docker で動きます。2 つのモードは同時に起動できません。切り替えるときは、動いている方を停止してから起動します。
+
+### 翻訳モデル PLaMo 3 Translate（任意）
+
+参考訳と専門用語の訳に PLaMo 3 Translate を使うと、専門用語や数式を含む文の翻訳がより正確になります。PLaMo には本ソフトウェアとは別の **PLaMo Community License** が適用されます。[利用条件](licenses/plamo/README.md)を確認し、同意する場合のみ、起動のコマンドに次のオプションを付けます。モデル（約 1.8 GB）は公式配布元から取得されます。
+
+| 起動スクリプト | 付けるオプション | 例 |
 | --- | --- | --- |
-| Web | 画面（React + Vite）。PDF ビューアと解析結果の表示 | nginx |
-| PyMuPDF layout | PDF から英文を読む順に復元し、数式の位置を特定 | CPU |
-| PaddleOCR | OCR による読み直しと、数式の LaTeX 認識（PP-FormulaNet_plus-M） | GPU |
-| Stanza syntax | 英文の依存構造解析。基本の骨格と Structure Tree の元になる解析 | CPU |
-| Ollama（Qwen2.5 7B Instruct） | 語彙・表現・読み方の解説 | GPU |
-| 翻訳用 Ollama（PLaMo 3 Translate 2B） | 参考訳と専門用語の訳（任意） | CPU |
+| Windows（`start.ps1`） | `-AcceptPlamoLicense` | `.\scripts\start.ps1 -CPU -AcceptPlamoLicense` |
+| Linux・macOS（`start.sh`、`macos.sh start`） | `--accept-plamo-license` | `bash scripts/macos.sh start --accept-plamo-license` |
 
-## Documentation
+同意しない場合は PLaMo を取得せず、参考訳と専門用語の訳は Qwen が作ります。PLaMo が一時的に使えないときも Qwen に切り替わります。どちらのモデルで訳したかは、参考訳の下に表示されます。
 
-- [インストールと起動](docs/GETTING_STARTED.md)：起動・停止・再ビルド、設定、トラブルシューティング
+## ドキュメント
+
+- [インストールと起動](docs/GETTING_STARTED.md)：Windows・Linux の準備、起動・停止・再ビルド、設定、トラブルシューティング
+- [CPU モード](docs/CPU_MODE.md)：対応環境、必要なメモリ、処理時間、既知の制約
+- [macOS の GPU モード](docs/MACOS.md)：Apple Silicon での起動と診断
 - [使い方](docs/USAGE.md)：画面の各部分の読み方と、既知の制約
-- [開発への参加](docs/CONTRIBUTING.md)：開発の進め方、テスト、ブランチと作業ディレクトリの規則
+- [開発への参加](docs/CONTRIBUTING.md)：開発の進め方、テスト、ブランチと評価資産の規則
 - [設計判断メモ](docs/design-notes.md)：PDF 選択と数式処理の設計判断
 - [第三者ライセンス](licenses/THIRD_PARTY_NOTICES.md)：依存ソフトウェアとモデルのライセンス
 
