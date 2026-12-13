@@ -4,16 +4,16 @@
  * given text into view. Shows whether `querySelector('canvas')` is the full-page canvas.
  *
  * node --no-warnings benchmark/phase6-eval/canvas-probe.ts --url <app> --pdf <file> --page <n> --text <anchor>
+ *   Paths (safety-eval/browser/session.ts): the throw-away Chrome profile
+ *   (--profile, removed at the end) goes under PGT_BENCHMARK_TMP, else benchmark/results/; --chrome / PGT_CHROME.
  */
-import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { evaluate, launchChrome, newPage, PAGE_HELPERS } from '../safety-eval/browser/cdp.ts'
+import { evaluate, newPage, PAGE_HELPERS } from '../safety-eval/browser/cdp.ts'
+import { arg, startChrome } from '../safety-eval/browser/session.ts'
 
-const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined }
 const url = arg('url')!, pdf = arg('pdf')!, pageNo = Number(arg('page')), text = arg('text')!
-const chrome = arg('chrome') ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const port = 9333
-const proc = await launchChrome(chrome, path.join(tmpdir(), 'pgt-phase6-chrome-probe'), port)
+const chrome = await startChrome('phase6-canvas-probe', port)
 try {
   const { cdp } = await newPage(port, url)
   await evaluate(cdp, PAGE_HELPERS)
@@ -44,5 +44,5 @@ try {
   })()`)
   console.log(JSON.stringify(out, null, 1))
 } finally {
-  proc.kill()
+  chrome.close()
 }

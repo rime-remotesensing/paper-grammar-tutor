@@ -2,7 +2,7 @@
  * Phase 2C browser measurement — minimal Chrome DevTools Protocol client (Node's built-in
  * WebSocket; no extra dependency) plus the page helpers shared by browser-timeline.ts and
  * browser-faults.ts. Chrome runs headless with a throw-away profile directory given by the
- * caller; no browser security feature is disabled (the app is served by the measurement dev
+ * caller (session.ts); no browser security feature is disabled (the app is served by the measurement dev
  * server, vite.measure.config.mjs, which proxies the Stanza service same-origin).
  */
 import { spawn, type ChildProcess } from 'node:child_process'
@@ -46,17 +46,20 @@ export async function connect(wsUrl: string): Promise<Cdp> {
 }
 
 /** PGT_E2E_PROXY=host:port: the browser reaches the app and its services (fixed local ports) through
- * this proxy, e.g. benchmark/cpu-mode-eval/netproxy.py in the network of a stack run beside the product. */
+ * this proxy, e.g. benchmark/cpu-mode-eval/netproxy.py in the network of a stack run beside the product.
+ * Scripts call it through session.ts (startChrome), which chooses the profile folder and cleans up. On
+ * POSIX Chrome gets its own process group, so that its child processes can be stopped with it. */
 export async function launchChrome(chromePath: string, profileDir: string, port: number): Promise<ChildProcess> {
   const proxy = process.env.PGT_E2E_PROXY ? [`--proxy-server=${process.env.PGT_E2E_PROXY}`, '--proxy-bypass-list=<-loopback>'] : []
   const child = spawn(chromePath, [
     '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profileDir}`, ...proxy,
     '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--window-size=1400,1000', 'about:blank',
-  ], { stdio: 'ignore' })
+  ], { stdio: 'ignore', detached: process.platform !== 'win32' })
   for (let i = 0; i < 100; i++) {
     try { const r = await fetch(`http://127.0.0.1:${port}/json/version`); if (r.ok) return child } catch { /* not yet */ }
     await new Promise((r) => setTimeout(r, 100))
   }
+  child.kill()
   throw new Error('Chrome did not start')
 }
 

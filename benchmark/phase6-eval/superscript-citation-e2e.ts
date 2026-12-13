@@ -13,17 +13,18 @@
  *
  * node --no-warnings benchmark/phase6-eval/superscript-citation-e2e.ts --url http://127.0.0.1:5173 \
  *   --papers <dir with the PDFs> --scenarios benchmark/phase6-eval/superscript-citation-scenarios.json \
- *   --out benchmark/results/superscript-citation-e2e.json --profile <empty Chrome profile dir> [--only <id,...>]
+ *   [--out <results.json>] [--profile <empty or new folder>] [--only <id,...>]
+ *   Paths (safety-eval/browser/session.ts): the default output and the throw-away Chrome profile
+ *   (--profile, removed at the end) go under PGT_BENCHMARK_TMP, else benchmark/results/; --chrome / PGT_CHROME.
  * The synthetic PDF (links-e2e.pdf) is written by py/superscript_links_pdf.py.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { closePage, evaluate, launchChrome, newPage, PAGE_HELPERS, type Cdp } from '../safety-eval/browser/cdp.ts'
+import { closePage, evaluate, newPage, PAGE_HELPERS, type Cdp } from '../safety-eval/browser/cdp.ts'
+import { arg, need, outputPath, startChrome } from '../safety-eval/browser/session.ts'
 
-const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined }
-const url = arg('url')!, out = arg('out')!, scenariosPath = arg('scenarios')!, papers = arg('papers')!
-const chrome = arg('chrome') ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const profile = arg('profile')!
+const url = need('url'), scenariosPath = need('scenarios'), papers = need('papers')
+const out = outputPath('out', ['phase6-eval', 'superscript-citation-e2e.json'])
 const port = 9371
 const js = JSON.stringify
 const only = arg('only')?.split(',')
@@ -87,7 +88,7 @@ const TREE = String.raw`async (doc, pin) => {
   return r
 }`
 
-const proc = await launchChrome(chrome, profile, port)
+const chrome = await startChrome('phase6-superscript-citation', port)
 const results: any[] = []
 try {
   for (const s of scenarios) {
@@ -158,5 +159,5 @@ try {
       await closePage(port, page)
     }
   }
-} finally { proc.kill() }
+} finally { chrome.close() }
 writeFileSync(out, JSON.stringify(results, null, 1) + '\n')

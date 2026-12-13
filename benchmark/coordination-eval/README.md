@@ -10,7 +10,7 @@
 | `results/before.json`、`results/after.json` | 変更前（main `22c6a11`）と変更後の表示（`display-eval.ts` の出力） |
 | `results/score.json` | 変更前後の得点と、不合格の項目 |
 | `results/regression.json` | 既存の評価文（開発用 294、hold-out 40、内部構造 18、Phase 6 11、Phase 7 77）での変更前後の差分の件数。実在の論文の文を含むため、件数だけを記録します |
-| `browser/` | 実際の画面での確認：`browser-check.ts`（通常表示と Floating Analysis の骨格・Tree・ハイライト・読み方・展開）、`floating-screenshot.ts`、保存先の決定 `paths.ts`、2026-12-13 の記録 `browser-check.json`、画面 `shots/` |
+| `browser/` | 実際の画面での確認：`browser-check.ts`（通常表示と Floating Analysis の骨格・Tree・ハイライト・読み方・展開）、`floating-screenshot.ts`、2026-12-13 の記録 `browser-check.json`、画面 `shots/` |
 | `KNOWN-LIMITATIONS.md` | 既知の制約と、今回の修正に含めない別の問題 |
 
 ## 期待する解釈の書き方（`cases.json`）
@@ -44,14 +44,4 @@ node --no-warnings benchmark/coordination-eval/browser/browser-check.ts
 node --no-warnings benchmark/coordination-eval/browser/floating-screenshot.ts c1-deriving "Deriving and Combining Time Series of Conditional NF Probabilities (Step 1)"
 ```
 
-保存先（`browser/paths.ts`）：
-
-| 出力 | 既定 | 変更 |
-| --- | --- | --- |
-| 作業用フォルダ（下記の基準） | この checkout の `benchmark/results/`（Git 管理外） | 環境変数 `PGT_BENCHMARK_TMP` |
-| 記録（JSON） | `<作業用フォルダ>/coordination/browser-check.json` | `--out` |
-| スクリーンショット | `<作業用フォルダ>/coordination/shots/` | `--shots` |
-| Chrome の使い捨てプロファイル | `<作業用フォルダ>/chrome-profiles/<スクリプト名>`（実行のたびに作り直し、終了後に削除） | `--profile` |
-| Chrome の実行ファイル | Windows / macOS の通常のインストール場所、Linux は `google-chrome` | `--chrome` または環境変数 `PGT_CHROME` |
-
-OS の一時フォルダ（Windows ではシステムドライブ）には何も書きません。repository と同じドライブに置かれるため、作業用ファイルを特定のドライブに置く運用では、そのドライブに checkout するか `PGT_BENCHMARK_TMP` でそのドライブのフォルダを指定してください。報告に使う記録だけを `browser/` にコピーします。
+既定の保存先は `<作業用フォルダ>/coordination/browser-check.json`（`--out`）と `<作業用フォルダ>/coordination/shots/`（`--shots`）です。作業用フォルダ、Chrome のプロファイルと実行ファイル、終了時の後始末は、ほかの評価スクリプトと共通です（`../README.md` の「準備」3）。報告に使う記録だけを `browser/` にコピーします。

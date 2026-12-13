@@ -18,7 +18,17 @@
    | Web | 5173 |
 
 2. `web/` で `npm ci` を実行します。評価スクリプトは repository root から host の Node.js で実行し、作業中の画面のソース `web/src` を直接読み込みます（`--src web/src`）。評価スクリプト自体は Node.js の組み込みモジュールだけを使い、読み込んだ製品のコードが使うライブラリは `web/node_modules` から解決されます。評価用の追加のインストールは不要です。`benchmark/package.json` は、評価スクリプトを ES モジュールとして扱わせるためと、型検査・lint のコマンドのためのもので、依存ライブラリはありません。Windows では大文字のドライブ文字のパスから実行してください（`docs/CONTRIBUTING.md`）。
-3. 出力（一時ファイル）は `benchmark/results/` に置きます（Git 管理外）。報告に使う記録だけを、各ディレクトリの `results/` または `baselines/` に入れます。
+3. 出力（一時ファイル）は作業用フォルダに置きます。既定はこの checkout の `benchmark/results/`（Git 管理外）で、環境変数 `PGT_BENCHMARK_TMP` で別のフォルダにできます。報告に使う記録だけを、各ディレクトリの `results/` または `baselines/` に入れます。OS の一時フォルダ（Windows ではシステムドライブ）には書きません。作業用ファイルを特定のドライブに置く運用では、そのドライブに checkout するか、`PGT_BENCHMARK_TMP` でそのドライブのフォルダを指定します。
+
+   Chrome を使うスクリプト（`phase6-eval/pdf-select.ts`・`canvas-probe.ts`・`tree-math-check.ts`・`superscript-citation-e2e.ts`、`phase7-eval/learning-check.ts`・`fallback-retry-check.ts`、`cpu-mode-eval/ocr-e2e.ts`、`coordination-eval/browser/`）は、保存先と後始末を `safety-eval/browser/session.ts` で共通に扱います。
+
+   | 対象 | 既定 | 変更 |
+   | --- | --- | --- |
+   | 記録・画面（`--out`、`--shots` を持つスクリプト） | `<作業用フォルダ>/<評価のディレクトリ>/…` | `--out`、`--shots` |
+   | Chrome の使い捨てプロファイル | `<作業用フォルダ>/chrome-profiles/<スクリプトの名前>` | `--profile`（空か新しいフォルダ。ほかの内容があるフォルダは使わず、削除もしません） |
+   | Chrome の実行ファイル | Windows・macOS の通常のインストール場所、Linux は `google-chrome` | `--chrome`、環境変数 `PGT_CHROME` |
+
+   プロファイルは実行のたびに新しく作り、終了時に Chrome（子プロセスを含む）を止めて削除します。例外や Ctrl+C（SIGINT / SIGTERM / SIGHUP）で終わった場合も同じです。`fallback-retry-check.ts` は、停止した翻訳サービスを同じように必ず起動し直します。強制終了（タスクの kill など）では後始末が動かないため、次の実行の開始時に、前回のプロファイルを作り直します。
 4. Git に入れられない入力は `benchmark/local-data/`（Git 管理外）に置きます。
 
    | 置き場所 | 内容 | 入手先 |

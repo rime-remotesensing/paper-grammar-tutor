@@ -5,19 +5,18 @@
  * the "unavailable" message. Run against the GPU product and a CPU-mode stack to compare both.
  *
  * node --no-warnings benchmark/cpu-mode-eval/ocr-e2e.ts --url http://127.0.0.1:5173 --papers <dir>
- *   --scenarios benchmark/cpu-mode-eval/ocr-scenarios.json --out <results.json> [--profile <dir>]
+ *   --scenarios benchmark/cpu-mode-eval/ocr-scenarios.json [--out <results.json>] [--profile <dir>]
+ *   Paths (safety-eval/browser/session.ts): the default output and the throw-away Chrome profile
+ *   (--profile, removed at the end) go under PGT_BENCHMARK_TMP, else benchmark/results/; --chrome / PGT_CHROME.
  * A stack beside the product is reached through benchmark/cpu-mode-eval/netproxy.py (PGT_E2E_PROXY).
  */
 import { readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { closePage, evaluate, launchChrome, newPage, PAGE_HELPERS, type Cdp } from '../safety-eval/browser/cdp.ts'
+import { closePage, evaluate, newPage, PAGE_HELPERS, type Cdp } from '../safety-eval/browser/cdp.ts'
+import { arg, need, outputPath, startChrome } from '../safety-eval/browser/session.ts'
 
-const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined }
-const need = (n: string) => arg(n) ?? (() => { throw new Error(`--${n} required`) })()
-const url = need('url'), papers = need('papers'), out = need('out')
-const chrome = arg('chrome') ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const profile = arg('profile') ?? path.join(tmpdir(), 'pgt-cpu-ocr-chrome-profile')
+const url = need('url'), papers = need('papers')
+const out = outputPath('out', ['cpu-mode-eval', 'ocr-e2e.json'])
 const port = Number(arg('port') ?? '9381')
 const js = JSON.stringify
 
@@ -70,7 +69,7 @@ const SETTLED = String.raw`(() => {
   return { candidates, warnings, unavailable: !!unavailable }
 })()`
 
-const proc = await launchChrome(chrome, profile, port)
+const chrome = await startChrome('cpu-mode-ocr-e2e', port)
 const results: any[] = []
 try {
   for (const s of scenarios) {
@@ -101,5 +100,5 @@ try {
     console.log(`${s.id}: select ${selectMs} ms, OCR ${ocrMs} ms, ${result?.unavailable ? 'UNAVAILABLE' : `${result?.candidates?.length ?? 0} candidate(s)`} ${failure ?? ''}`)
     await closePage(port, page)
   }
-} finally { proc.kill() }
+} finally { chrome.close() }
 writeFileSync(out, JSON.stringify(results, null, 1) + '\n')

@@ -4,17 +4,18 @@
  * sentence is analysed again in the SAME page (same in-memory cache) -- the translation must now come
  * from PLaMo, not from the cached fallback. A third analysis checks that the PLaMo result is cached.
  *
- * node --no-warnings benchmark/phase7-eval/fallback-retry-check.ts --url <app> --compose-dir <product worktree> --out <out.json>
+ * node --no-warnings benchmark/phase7-eval/fallback-retry-check.ts --url <app> --compose-dir <product worktree> [--out <out.json>]
+ *   Paths (safety-eval/browser/session.ts): the default output and the throw-away Chrome profile
+ *   (--profile, removed at the end) go under PGT_BENCHMARK_TMP, else benchmark/results/; --chrome / PGT_CHROME.
+ * The translation service it stops is started again however the script ends (also when interrupted).
  */
 import { execSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import path from 'node:path'
-import { evaluate, launchChrome, newPage, PAGE_HELPERS } from '../safety-eval/browser/cdp.ts'
+import { evaluate, newPage, PAGE_HELPERS } from '../safety-eval/browser/cdp.ts'
+import { arg, need, onCleanup, outputPath, startChrome } from '../safety-eval/browser/session.ts'
 
-const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined }
-const url = arg('url')!, out = arg('out')!, composeDir = arg('compose-dir')!
-const chrome = arg('chrome') ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+const url = need('url'), composeDir = need('compose-dir')
+const out = outputPath('out', ['phase7-eval', 'fallback-retry-check.json'])
 const translationUrl = arg('translation-url') ?? 'http://127.0.0.1:11436'
 const port = 9336
 const TEXT = 'Under mild assumptions, the cumulative regret of the proposed algorithm is bounded by $O(\\sqrt{T})$.'
@@ -42,8 +43,10 @@ const READ = String.raw`(async () => {
   }
 })()`
 
-const proc = await launchChrome(chrome, path.join(tmpdir(), 'pgt-phase7-chrome-fallback'), port)
+const chrome = await startChrome('phase7-fallback-retry', port)
 const steps: unknown[] = []
+// the stopped translation service is started again however the script ends (also on Ctrl+C)
+const restartTranslation = onCleanup(() => { compose('start') })
 try {
   const { cdp } = await newPage(port, url)
   await evaluate(cdp, PAGE_HELPERS)
@@ -67,7 +70,7 @@ try {
   await analyse('2: service back, same sentence, same page')
   await analyse('3: same sentence again (PLaMo result cached)')
 } finally {
-  proc.kill()
-  compose('start')
+  chrome.close()
+  restartTranslation()
 }
 writeFileSync(out, JSON.stringify(steps, null, 1))

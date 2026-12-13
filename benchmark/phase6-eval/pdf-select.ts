@@ -5,19 +5,18 @@
  * the English editor (#sentence-input) finally holds, compared with the expected text.
  *
  * node --no-warnings benchmark/phase6-eval/pdf-select.ts --url http://127.0.0.1:5188 --papers <dir>
- *   --scenarios benchmark/local-data/phase6-eval/pdf-scenarios.json --out <results.json> [--only id1,id2]
+ *   --scenarios benchmark/local-data/phase6-eval/pdf-scenarios.json [--out <results.json>] [--only id1,id2]
  *   [--floating]  (also run with the analysis area in the Floating Analysis window)
+ *   Paths (safety-eval/browser/session.ts): the default output and the throw-away Chrome profile
+ *   (--profile, removed at the end) go under PGT_BENCHMARK_TMP, else benchmark/results/; --chrome / PGT_CHROME.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { closePage, evaluate, launchChrome, newPage, PAGE_HELPERS, type Cdp } from '../safety-eval/browser/cdp.ts'
+import { closePage, evaluate, newPage, PAGE_HELPERS, type Cdp } from '../safety-eval/browser/cdp.ts'
+import { arg, need, outputPath, startChrome } from '../safety-eval/browser/session.ts'
 
-const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined }
-const need = (n: string) => arg(n) ?? (() => { throw new Error(`--${n} required`) })()
-const url = need('url'), papers = need('papers'), out = need('out')
-const chrome = arg('chrome') ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const profile = arg('profile') ?? path.join(tmpdir(), 'pgt-phase6-chrome-profile')
+const url = need('url'), papers = need('papers')
+const out = outputPath('out', ['phase6-eval', 'pdf-select.json'])
 const only = arg('only')?.split(',')
 const floating = process.argv.includes('--floating')
 const trace = process.argv.includes('--trace')
@@ -73,7 +72,7 @@ function compare(expected: string, actual: string) {
   return { exact: norm(expected) === norm(actual), missing, extra }
 }
 
-const proc = await launchChrome(chrome, profile, port)
+const chrome = await startChrome('phase6-pdf-select', port)
 const results: any[] = []
 try {
   for (const s of scenarios) {
@@ -113,6 +112,6 @@ try {
     if (actual && !cmp?.exact) console.log(`   actual: ${actual.slice(0, 400)}`)
     await closePage(port, page)
   }
-} finally { proc.kill() }
+} finally { chrome.close() }
 writeFileSync(out, JSON.stringify(results, null, 1) + '\n')
 console.log(JSON.stringify({ scenarios: results.length, ok: results.filter((r) => r.ok).length }))

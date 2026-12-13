@@ -5,16 +5,16 @@
  * of a chosen Structure Tree row (pinned) -- and checks that no raw LaTeX is visible outside the
  * rendered formulas.
  *
- * node --no-warnings benchmark/phase7-eval/learning-check.ts --url <app> --out <out.json>
+ * node --no-warnings benchmark/phase7-eval/learning-check.ts --url <app> [--out <out.json>]
+ *   Paths (safety-eval/browser/session.ts): the default output and the throw-away Chrome profile
+ *   (--profile, removed at the end) go under PGT_BENCHMARK_TMP, else benchmark/results/; --chrome / PGT_CHROME.
  */
 import { writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import path from 'node:path'
-import { evaluate, launchChrome, newPage, PAGE_HELPERS } from '../safety-eval/browser/cdp.ts'
+import { evaluate, newPage, PAGE_HELPERS } from '../safety-eval/browser/cdp.ts'
+import { arg, need, outputPath, startChrome } from '../safety-eval/browser/session.ts'
 
-const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined }
-const url = arg('url')!, out = arg('out')!
-const chrome = arg('chrome') ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+const url = need('url')
+const out = outputPath('out', ['phase7-eval', 'learning-check.json'])
 const port = 9335
 
 const CASES = [
@@ -69,7 +69,7 @@ const READ = String.raw`async (doc, rowText) => {
   return r
 }`
 
-const proc = await launchChrome(chrome, path.join(tmpdir(), 'pgt-phase7-chrome-check'), port)
+const chrome = await startChrome('phase7-learning-check', port)
 const results: unknown[] = []
 try {
   for (const c of CASES) {
@@ -96,6 +96,6 @@ try {
     console.log(c.id, readyMs, 'ms')
   }
 } finally {
-  proc.kill()
+  chrome.close()
 }
 writeFileSync(out, JSON.stringify(results, null, 1))

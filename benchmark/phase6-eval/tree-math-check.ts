@@ -5,16 +5,16 @@
  * LaTeX source is visible, pinning the row highlights the formula in the source sentence, and the
  * where clause (relative word, inline formulas) is there when expanded.
  *
- * node --no-warnings benchmark/phase6-eval/tree-math-check.ts --url <app> --out <out.json>
+ * node --no-warnings benchmark/phase6-eval/tree-math-check.ts --url <app> [--out <out.json>]
+ *   Paths (safety-eval/browser/session.ts): the default output and the throw-away Chrome profile
+ *   (--profile, removed at the end) go under PGT_BENCHMARK_TMP, else benchmark/results/; --chrome / PGT_CHROME.
  */
 import { writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import path from 'node:path'
-import { evaluate, launchChrome, newPage, PAGE_HELPERS } from '../safety-eval/browser/cdp.ts'
+import { evaluate, newPage, PAGE_HELPERS } from '../safety-eval/browser/cdp.ts'
+import { need, outputPath, startChrome } from '../safety-eval/browser/session.ts'
 
-const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined }
-const url = arg('url')!, out = arg('out')!
-const chrome = arg('chrome') ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+const url = need('url')
+const out = outputPath('out', ['phase6-eval', 'tree-math-check.json'])
 const port = 9334
 const NDVI = 'The normalized difference vegetation index (NDVI) is calculated as\n\n$$\\mathrm{NDVI}=\\frac{\\rho_{\\mathrm{NIR}}-\\rho_{\\mathrm{Red}}}{\\rho_{\\mathrm{NIR}}+\\rho_{\\mathrm{Red}}}$$\n\nwhere $\\rho_{\\mathrm{NIR}}$ and $\\rho_{\\mathrm{Red}}$ represent the reflectance in the near-infrared and red bands, respectively.'
 
@@ -56,7 +56,7 @@ const CHECK = String.raw`async (doc) => {
   return r
 }`
 
-const proc = await launchChrome(chrome, path.join(tmpdir(), 'pgt-phase6-chrome-tree'), port)
+const chrome = await startChrome('phase6-tree-math', port)
 const result: Record<string, unknown> = {}
 try {
   const { cdp } = await newPage(port, url)
@@ -76,7 +76,7 @@ try {
     result.floating = await evaluate(cdp, `(${CHECK})(documentPictureInPicture.window.document)`)
   }
 } finally {
-  proc.kill()
+  chrome.close()
 }
 writeFileSync(out, JSON.stringify(result, null, 1))
 console.log(JSON.stringify(result, null, 1))
