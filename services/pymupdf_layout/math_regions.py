@@ -55,6 +55,8 @@ TRUSTED_ENCODING_FONT = re.compile(
 # text-layer characters that are not readable text: control codes, private use, replacement char
 # -- a formula font without a Unicode mapping
 UNREADABLE_CHAR = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ue000-\uf8ff\ufffd]")
+ITALIC_FONT = re.compile(r"Italic|Oblique|-(?:Bold)?It$|-BI$", re.IGNORECASE)
+ITALIC_VARIABLE_MAX = 3
 DISPLAY_MATH_SHARE = 0.6
 ROW_BAND_EXTENSION = 0.25
 DISPLAY_ROW_GAP = 1.2
@@ -129,6 +131,10 @@ class Region:
     tag: Optional[str] = None
     source_text: str = ""
     tag_members: list[tuple[int, int]] = field(default_factory=list)
+    # an inline formula of a text font (find_script_formulas): the character range of its one line
+    # (offsets in the line's span texts joined) and its LaTeX, written from the PDF's characters
+    char_range: Optional[tuple[int, int]] = None
+    latex: Optional[str] = None
 
 
 @dataclass
@@ -216,8 +222,14 @@ def _is_display_row(lines: Sequence[LineLike], members: list[tuple[int, int]], c
         return False, [], None
     math = sum(len(lines[l].spans[s].text.strip()) for l, s in visible if is_math_span(lines[l].spans[s], cm_text))
     # text-font characters of a formula row: digits, single letters (variables in an italic text
-    # font), punctuation and operator names are neutral -- only words count against the formula
-    text_words = [w.lower() for l, s in visible if not is_math_span(lines[l].spans[s], cm_text) for w in re.findall(r"[A-Za-z]{2,}", lines[l].spans[s].text)]
+    # font), punctuation and operator names are neutral -- only words count against the formula.
+    # A short italic token of a text font is a variable name too: an equation editor (MathType,
+    # Word) sets "AB", "uv", even "for" in the body's italic font, with only its symbols in a
+    # symbol font -- prose italics (emphasis, "et al.", a species name) are longer words, or share
+    # their row with upright words
+    text_words = [w.lower() for l, s in visible if not is_math_span(lines[l].spans[s], cm_text)
+                  for w in re.findall(r"[A-Za-z]{2,}", lines[l].spans[s].text)
+                  if not (ITALIC_FONT.search(_base_font(lines[l].spans[s].font)) and len(w) <= ITALIC_VARIABLE_MAX)]
     counted = sum(len(w) for w in text_words if w not in OPERATOR_WORDS)
     words = [w for w in text_words if len(w) >= 3 and w not in OPERATOR_WORDS]
     display = math > 0 and math / (math + counted) >= DISPLAY_MATH_SHARE and all(w in DISPLAY_WORDS for w in words)
@@ -321,6 +333,26 @@ def find_regions(lines: Sequence[LineLike], columns: Sequence[str], cm_text: boo
     return sorted(regions, key=lambda reg: min(l for l, _ in reg.members))
 
 
+def has_prose_beside(page_lines: Sequence[LineLike], region: Region, region_lines: Sequence[LineLike], cm_text: bool) -> bool:
+    """A line of the page that is not the region's own (its member / tag indexes refer to
+    `region_lines`), at the height of the region's box (its centre within it), beside it and
+    carrying prose words: the region is a piece of a sentence's line (an inline sum whose limits
+    PyMuPDF sets as lines of their own), never a display formula, which stands on its own line."""
+    own = {id(region_lines[l]) for l, _ in region.members + region.tag_members}
+    x0, y0, x1, y1 = region.bbox
+    for line in page_lines:
+        if id(line) in own:
+            continue
+        cy = (line.bbox[1] + line.bbox[3]) / 2
+        if not (y0 <= cy <= y1) or line.bbox[2] < x0 - 0.05 or line.bbox[0] > x1 + 0.05:
+            continue
+        words = [w.lower() for span in line.spans if not is_math_span(span, cm_text)
+                 for w in TEXT_WORD.findall(span.text) if not (ITALIC_FONT.search(_base_font(span.font)) and len(w) <= ITALIC_VARIABLE_MAX)]
+        if any(w not in DISPLAY_WORDS and w not in OPERATOR_WORDS for w in words):
+            return True
+    return False
+
+
 def _split_across_prose_lines(lines, run):
     """An inline formula never spans two prose lines: when its spans come from two or more WIDE
     lines (prose, not a fraction's narrow numerator / denominator) that do not overlap vertically,
@@ -379,6 +411,210 @@ def _text(lines, members):
     the text layer cannot spell become "?"."""
     text = " ".join(lines[l].spans[s].text.strip() for l, s in members if lines[l].spans[s].text.strip())
     return re.sub(r"\s+", " ", UNREADABLE_CHAR.sub("?", text)).strip()
+
+
+# --- inline formulas of a text font with sub- / superscripts ------------------------------
+#
+# An equation editor (MathType, Word) or a publisher's typesetting writes an inline formula in the
+# body's own font: "Q(AB|uv" in Times italic / roman with a smaller "k" lowered beside it, "r" with a
+# raised "AB". No span is in a math font, so the formula is not found by its font; as plain text
+# its scripts collapse into the word ("uvk", "rAB"). The script itself is the evidence: a clearly
+# smaller span raised or lowered against the character before it, when that character is a
+# variable -- an italic letter of a short italic token, a Greek letter, a digit or closing bracket
+# of such a token. An upright word before it (a citation "[49]", a footnote, "km²", "CO₂") or a
+# period ("et al.¹") is never a variable. The formula is the run of non-blank characters around
+# the scripts, plus a following "= <number>"; its LaTeX is written from the PDF's characters (no
+# guess), or the formula is left as text when a character has no known spelling.
+
+SCRIPT_SIZE_RATIO = 0.8
+SCRIPT_SHIFT = 0.08  # share of the base's height the script's centre lies above / below the base's
+SCRIPT_TOUCH = 0.006  # page widths between a base and its script
+SCRIPT_CHARS = re.compile(r"^[A-Za-z0-9+\-−=,′'*∗ ]{1,6}$|^[α-ωΑ-Ω]{1,2}$")
+RUN_CHARS = re.compile(r"[A-Za-z0-9α-ωΑ-Ωϵϑϕℓ()\[\]|/+\-−=<>≤≥′'∗*,.∈]")
+TRAILING_PUNCT = ",.;:"
+FOLLOWING_RELATION = re.compile(r"^(\s*)([=<>≤≥≈≠])(\s*)(−?\d+(?:\.\d+)?)(?![\w.])")
+
+
+def _is_italic(span: SpanLike) -> bool:
+    return bool(ITALIC_FONT.search(_base_font(span.font)))
+
+
+def _script_kind(span: SpanLike, base: SpanLike, before: SpanLike) -> Optional[str]:
+    """'^' / '_' when `span` is a superscript / subscript of `base`: clearly smaller, touching the
+    span `before` it (the base, or the base's other script: "r" with "AB" above, then "k" below),
+    its centre raised / lowered against the base's."""
+    if not span.text.strip() or span.size > SCRIPT_SIZE_RATIO * base.size or span.bbox[0] - before.bbox[2] > SCRIPT_TOUCH:
+        return None
+    if not SCRIPT_CHARS.match(span.text.strip()):
+        return None
+    height = max(base.bbox[3] - base.bbox[1], 1e-6)
+    shift = ((span.bbox[1] + span.bbox[3]) / 2 - (base.bbox[1] + base.bbox[3]) / 2) / height
+    return "^" if shift <= -SCRIPT_SHIFT else "_" if shift >= SCRIPT_SHIFT else None
+
+
+def _variable_base(text: str, at: int, italic: bool) -> bool:
+    """Whether the character at `at` of a base span's text can carry a script."""
+    ch = text[at]
+    if ch in GREEK:
+        return True
+    if not italic:
+        return ch in ")]" and at > 0
+    if ch.isdigit() or ch in ")]":
+        return at > 0 and (text[at - 1].isalnum() or text[at - 1] in "()[]|")
+    if not ch.isalpha():
+        return False
+    token = re.search(r"[A-Za-z]+$", text[: at + 1])
+    return token is not None and len(token.group(0)) <= ITALIC_VARIABLE_MAX
+
+
+def find_script_formulas(lines: Sequence[LineLike], skip: set[tuple[int, int]], cm_text: bool) -> list[Region]:
+    """Inline formulas of a text font recognisable by their sub- / superscripts (see above), each as a
+    character range of one line with its LaTeX. Spans in `skip` (members of other regions) and math
+    spans are never part of one."""
+    out: list[Region] = []
+    for li, line in enumerate(lines):
+        spans = list(line.spans)
+        starts = [0]
+        for sp in spans:
+            starts.append(starts[-1] + len(sp.text))
+        full = "".join(sp.text for sp in spans)
+        # scripts: (span index, kind, base span index); a script may follow another script of the same base
+        scripts: dict[int, tuple[str, int]] = {}
+        nested: set[int] = set()  # bases with a script of a script ("t" with "k" below and "sn" below that)
+        for si in range(1, len(spans)):
+            if (li, si) in skip or is_math_span(spans[si], cm_text):
+                continue
+            prev = si - 1
+            base = scripts[prev][1] if prev in scripts else prev
+            if (li, base) in skip or not spans[base].text.strip() or is_math_span(spans[base], cm_text):
+                continue
+            if prev in scripts and spans[si].text.strip() and spans[si].size <= SCRIPT_SIZE_RATIO * spans[prev].size and spans[si].bbox[0] - spans[prev].bbox[2] <= SCRIPT_TOUCH:
+                nested.add(base)  # LaTeX of nested scripts is not written from positions: left as text
+                continue
+            kind = _script_kind(spans[si], spans[base], spans[prev])
+            if kind is None or (prev in scripts and scripts[prev][0] == kind):
+                continue
+            base_text = spans[base].text.rstrip()
+            if not base_text:
+                continue
+            if not _variable_base(base_text, len(base_text) - 1, _is_italic(spans[base])):
+                continue
+            if kind == "^" and spans[si].text.strip().isdigit() and not (_is_italic(spans[base]) and base_text[-1].isalpha() and len(re.search(r"[A-Za-z]*$", base_text).group(0)) == 1):
+                continue  # a raised number after anything but a one-letter variable: a citation / footnote mark
+            scripts[si] = (kind, base)
+        scripts = {si: v for si, v in scripts.items() if v[1] not in nested}
+        if not scripts:
+            continue
+        # group scripts into runs of non-blank characters around them
+        taken_until = -1
+        for si in sorted(scripts):
+            if starts[si] < taken_until:
+                continue
+            base = scripts[si][1]
+            last = si
+            while last + 1 in scripts and scripts[last + 1][1] == base:
+                last += 1  # the base's further script ("r" with "AB" above and "k" below)
+            first = starts[base] + len(spans[base].text.rstrip()) - 1
+            begin = first
+            while begin > 0 and not full[begin - 1].isspace() and RUN_CHARS.match(full[begin - 1]):
+                begin -= 1
+            end = starts[last] + len(spans[last].text.rstrip())
+            while end < len(full) and not full[end].isspace() and RUN_CHARS.match(full[end]):
+                end += 1
+            while end > begin and full[end - 1] in TRAILING_PUNCT:
+                end -= 1
+            # unmatched brackets at the edges belong to the sentence ("(the value r^AB)")
+            while full[begin] in "([" and full[begin:end].count("(") + full[begin:end].count("[") > full[begin:end].count(")") + full[begin:end].count("]"):
+                begin += 1
+            while full[end - 1] in ")]" and full[begin:end].count(")") + full[begin:end].count("]") > full[begin:end].count("(") + full[begin:end].count("["):
+                end -= 1
+            relation = FOLLOWING_RELATION.match(full[end:])
+            if relation:
+                end += relation.end()
+            span_idx = [k for k in range(len(spans)) if starts[k] < end and begin < starts[k + 1]]
+            if any((li, k) in skip or is_math_span(spans[k], cm_text) for k in span_idx):
+                continue
+            latex = _script_run_latex(full, begin, end, starts, scripts)
+            if latex is None:
+                continue
+            taken_until = end
+            members = [(li, k) for k in span_idx if spans[k].text.strip()]
+            out.append(Region(members=members, bbox=_range_bbox(spans, starts, begin, end), display=False, source_text=full[begin:end].strip(), char_range=(begin, end), latex=latex))
+    return out
+
+
+def _range_bbox(spans, starts: list[int], begin: int, end: int):
+    """Box of characters [begin, end) of a line: the part of each span they cover, its width shared
+    evenly among the span's characters (a span knows only its own box)."""
+    box = None
+    for k, sp in enumerate(spans):
+        a, b = max(begin, starts[k]), min(end, starts[k + 1])
+        if a >= b or not sp.text[a - starts[k]:b - starts[k]].strip():
+            continue
+        n = max(len(sp.text), 1)
+        w = sp.bbox[2] - sp.bbox[0]
+        part = (sp.bbox[0] + w * (a - starts[k]) / n, sp.bbox[1], sp.bbox[0] + w * (b - starts[k]) / n, sp.bbox[3])
+        box = part if box is None else _union(box, part)
+    return box
+
+
+def _script_run_latex(full: str, begin: int, end: int, starts: list[int], scripts: dict[int, tuple[str, int]]) -> Optional[str]:
+    """LaTeX of full[begin:end]: its characters, each script span written as ^{...} / _{...} of the
+    character before its base's end; None when a character has no known spelling."""
+    script_at = {}
+    for si, (kind, _base) in scripts.items():
+        if begin <= starts[si] < end:
+            script_at[starts[si]] = (kind, starts[si + 1])  # the script's own text (blank tail stripped below)
+    out: list[str] = []
+    i = begin
+    pending: dict[str, str] = {}
+
+    def flush():
+        for kind in ("^", "_"):
+            if kind in pending:
+                out.append(f"{kind}{{{pending.pop(kind)}}}")
+
+    while i < end:
+        if i in script_at:
+            kind, stop = script_at[i]
+            inner = _plain_latex(full[i:min(stop, end)].strip())
+            if inner is None:
+                return None
+            pending[kind] = inner.strip()
+            i = min(stop, end)
+            continue
+        flush()
+        ch = full[i]
+        i += 1
+        if ch.isspace():
+            out.append(" ")
+            continue
+        piece = _plain_latex(ch)
+        if piece is None:
+            return None
+        out.append(piece + (" " if re.search(r"\\[A-Za-z]+$", piece) else ""))  # "\mid s", never "\mids"
+    flush()
+    latex = re.sub(r"\s+", " ", "".join(out)).strip()
+    return latex or None
+
+
+def _plain_latex(text: str) -> Optional[str]:
+    parts = []
+    for ch in text:
+        if ch.isspace():
+            continue
+        if ch.isascii() and ch.isalnum():
+            parts.append(ch)
+        elif ch in GREEK:
+            parts.append(GREEK[ch] + " ")
+        elif ch == "|":
+            parts.append(r"\mid ")
+        elif ch in SYMBOLS:
+            sym = SYMBOLS[ch]
+            parts.append(sym + (" " if sym.startswith("\\") and sym[-1].isalpha() else ""))
+        else:
+            return None
+    return "".join(parts).strip()
 
 
 # --- LaTeX from the PDF's own text (simple inline formulas) ----------------------------
@@ -475,14 +711,30 @@ def apply_regions(lines: Sequence[LineLike], texts: Sequence[str], regions: Sequ
     applied: list[tuple[int, Region]] = []
     next_id = first_id
     for region in regions:
+        if region.char_range is not None:
+            # an inline formula of a text font: a character range of one line
+            l = region.members[0][0]
+            full = "".join(sp.text for sp in lines[l].spans)
+            s0, e0 = region.char_range
+            spot = (s0, e0) if out[l] == full else _find_standalone(out[l], full[s0:e0].strip())
+            if spot is None or any(spot[0] < e1 and s1 < spot[1] for s1, e1, _ in edits.get(l, [])):
+                continue
+            edits.setdefault(l, []).append((spot[0], spot[1], f" {placeholder(next_id)} "))
+            applied.append((next_id, region))
+            next_id += 1
+            continue
         by_line: dict[int, list[int]] = {}
         for l, s in region.members + region.tag_members:
             by_line.setdefault(l, []).append(s)
+        # a line holding only the equation number is optional: when its number cannot be located (a
+        # partially selected number line), the formula is still placed and the number left as it is
+        tag_only = {l for l, _ in region.tag_members} - {l for l, _ in region.members}
         anchor_line = region.members[0][0]
         rid = next_id
         plans: list[tuple[int, int, int]] = []
+        kept: dict[int, str] = {}  # line -> text kept beside the formula (an equation number)
         ok = True
-        for l, span_idxs in by_line.items():
+        for l, span_idxs in sorted(by_line.items(), key=lambda item: item[0] in tag_only):
             line = lines[l]
             mine = sorted(set(span_idxs))
             if not "".join(line.spans[i].text for i in mine).strip():
@@ -500,12 +752,22 @@ def apply_regions(lines: Sequence[LineLike], texts: Sequence[str], regions: Sequ
                         if b is not None:
                             run_start = b
                 continue
+            if region.display and l not in tag_only and all(_is_formula_line(line, l, region)):
+                # a partially selected line of a display formula: the browser's text of a formula
+                # piece holds neighbouring pieces in no order ("\uf04d \uf04d (2)") -- the whole line
+                # is the formula's; only an equation number written in it stays
+                plans.append((l, 0, len(out[l])))
+                kept[l] = " ".join(m.group(0) for m in EQUATION_NUMBER_IN_TEXT.finditer(out[l]))
+                continue
             piece = "".join(line.spans[i].text for i in mine)
-            if mine != list(range(mine[0], mine[-1] + 1)):
-                ok = False
-                break
-            found = _find_standalone(out[l], piece.strip())
+            found = _find_standalone(out[l], piece.strip()) if mine == list(range(mine[0], mine[-1] + 1)) else None
             if found is None:
+                if l in tag_only:
+                    # only part of the number selected ("1" of "(1)"): that part is no text of its own
+                    rest = re.sub(r"[\s()]", "", out[l])
+                    if rest and region.tag and rest in region.tag:
+                        plans.append((l, 0, len(out[l])))
+                    continue
                 ok = False
                 break
             plans.append((l, found[0], found[1]))
@@ -517,7 +779,8 @@ def apply_regions(lines: Sequence[LineLike], texts: Sequence[str], regions: Sequ
         next_id += 1
         anchor = min(plans, key=lambda p: (p[0] != anchor_line, p[0], p[1]))
         for l, s0, e0 in plans:
-            edits.setdefault(l, []).append((s0, e0, f" {placeholder(rid)} " if (l, s0, e0) == anchor else " "))
+            keep = f"{kept[l]} " if kept.get(l) else ""
+            edits.setdefault(l, []).append((s0, e0, (f" {placeholder(rid)} " if (l, s0, e0) == anchor else " ") + keep))
         applied.append((rid, region))
     for l, line_edits in edits.items():
         text = out[l]
@@ -525,6 +788,15 @@ def apply_regions(lines: Sequence[LineLike], texts: Sequence[str], regions: Sequ
             text = text[:s0] + rep + text[e0:]
         out[l] = text
     return out, applied
+
+
+EQUATION_NUMBER_IN_TEXT = re.compile(r"\(\s*\d{1,3}(?:\.\d{1,3})?[a-z]?\s*\)")
+
+
+def _is_formula_line(line: LineLike, index: int, region: Region):
+    """Per span of `line`: whether it is a member of `region` (blank spans count as members)."""
+    members = {s for l, s in region.members if l == index}
+    return [s in members or not span.text.strip() for s, span in enumerate(line.spans)]
 
 
 def _find_standalone(text: str, piece: str) -> Optional[tuple[int, int]]:
