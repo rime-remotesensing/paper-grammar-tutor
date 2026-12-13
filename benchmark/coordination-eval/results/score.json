@@ -1,0 +1,390 @@
+{
+  "before": {
+    "total": {
+      "cases": 43,
+      "casesPassed": 18,
+      "checks": 196,
+      "checksPassed": 135
+    },
+    "byCategory": {
+      "shared": {
+        "cases": 15,
+        "casesPassed": 0,
+        "checks": 84,
+        "checksPassed": 38
+      },
+      "individual": {
+        "cases": 8,
+        "casesPassed": 8,
+        "checks": 41,
+        "checksPassed": 41
+      },
+      "notShared": {
+        "cases": 6,
+        "casesPassed": 6,
+        "checks": 22,
+        "checksPassed": 22
+      },
+      "modifier": {
+        "cases": 3,
+        "casesPassed": 1,
+        "checks": 9,
+        "checksPassed": 7
+      },
+      "inputKind": {
+        "cases": 3,
+        "casesPassed": 2,
+        "checks": 12,
+        "checksPassed": 8
+      },
+      "complex": {
+        "cases": 8,
+        "casesPassed": 1,
+        "checks": 28,
+        "checksPassed": 19
+      }
+    },
+    "byCheck": {
+      "kind": {
+        "passed": 5,
+        "total": 5
+      },
+      "skeleton": {
+        "passed": 30,
+        "total": 65
+      },
+      "shared": {
+        "passed": 0,
+        "total": 25
+      },
+      "aside": {
+        "passed": 0,
+        "total": 1
+      },
+      "treeChecks": {
+        "passed": 43,
+        "total": 43
+      },
+      "notAsserted": {
+        "passed": 12,
+        "total": 12
+      },
+      "own": {
+        "passed": 27,
+        "total": 27
+      },
+      "noShared": {
+        "passed": 13,
+        "total": 13
+      },
+      "noSharedObject": {
+        "passed": 5,
+        "total": 5
+      }
+    },
+    "failures": [
+      {
+        "id": "s01",
+        "failed": [
+          "skeleton.V: \"Deriving\" (expected \"Deriving and Combining\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"Time Series of Conditional NF Probabilities\" not shown as shared",
+          "aside: \"(Step 1)\" not an aside"
+        ]
+      },
+      {
+        "id": "s02",
+        "failed": [
+          "skeleton.V: \"collected\" (expected \"collected and analyzed\")",
+          "skeleton.pattern: \"SVO / SV\" (expected \"SVO\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"the data\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s03",
+        "failed": [
+          "skeleton.V: \"collected\" (expected \"collected and analyzed\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"the data and images\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s04",
+        "failed": [
+          "skeleton.V: \"is\" (expected \"is and remains\")",
+          "shared: \"stable\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s05",
+        "failed": [
+          "skeleton.V: \"collected\" (expected \"collected, processed, and analyzed\")",
+          "skeleton.coordinated: 2 (expected 0)",
+          "shared: \"the data\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s06",
+        "failed": [
+          "skeleton.V: \"proposed\" (expected \"proposed and validated\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"a new index for drought monitoring\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s07",
+        "failed": [
+          "skeleton.V: \"Estimating\" (expected \"Estimating and mapping\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"soil moisture\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s08",
+        "failed": [
+          "shared: \"the field data\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s09",
+        "failed": [
+          "skeleton.V: \"calibrated\" (expected \"calibrated and tested\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"the instruments that were installed at each site\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s10",
+        "failed": [
+          "skeleton.V: \"downloaded\" (expected \"downloaded, filtered, and mosaicked\")",
+          "skeleton.O: null (expected \"the Sentinel-2 images of the study area\")",
+          "skeleton.coordinated: 2 (expected 0)",
+          "shared: \"the Sentinel-2 images of the study area\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s11",
+        "failed": [
+          "skeleton.V: \"extracts\" (expected \"extracts and aggregates\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"features\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s12",
+        "failed": [
+          "skeleton.V: \"Detecting\" (expected \"Detecting and Quantifying\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"Forest Disturbance\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s13",
+        "failed": [
+          "skeleton.V: \"normalized\" (expected \"normalized and compared\")",
+          "skeleton.O: null (expected \"the reflectance values of the two sensors\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"the reflectance values of the two sensors\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s14",
+        "failed": [
+          "skeleton.V: \"evaluate\" (expected \"evaluate and improve\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"the robustness of segmentation models\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s15",
+        "failed": [
+          "skeleton.V: \"stores\" (expected \"stores and visualizes\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"the observations\" not shown as shared"
+        ]
+      },
+      {
+        "id": "m01",
+        "failed": [
+          "shared: \"the data\" not shown as shared"
+        ]
+      },
+      {
+        "id": "m03",
+        "failed": [
+          "shared: \"the model\" not shown as shared"
+        ]
+      },
+      {
+        "id": "k03",
+        "failed": [
+          "skeleton.V: \"collects\" (expected \"collects and analyzes\")",
+          "skeleton.pattern: \"SVO / SV\" (expected \"SVO\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"long-term records of river discharge\" not shown as shared"
+        ]
+      },
+      {
+        "id": "x01",
+        "failed": [
+          "shared: \"the images\" not shown as shared"
+        ]
+      },
+      {
+        "id": "x02",
+        "failed": [
+          "shared: \"convective storms\" not shown as shared"
+        ]
+      },
+      {
+        "id": "x04",
+        "failed": [
+          "shared: \"the training data\" not shown as shared"
+        ]
+      },
+      {
+        "id": "x05",
+        "failed": [
+          "skeleton.V: \"measure\" (expected \"measure and transmit\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"soil moisture and temperature\" not shown as shared"
+        ]
+      },
+      {
+        "id": "x06",
+        "failed": [
+          "shared: \"outliers\" not shown as shared"
+        ]
+      },
+      {
+        "id": "x07",
+        "failed": [
+          "shared: \"the data\" not shown as shared"
+        ]
+      },
+      {
+        "id": "x08",
+        "failed": [
+          "shared: \"the experiment\" not shown as shared"
+        ]
+      }
+    ]
+  },
+  "after": {
+    "total": {
+      "cases": 43,
+      "casesPassed": 39,
+      "checks": 196,
+      "checksPassed": 186
+    },
+    "byCategory": {
+      "shared": {
+        "cases": 15,
+        "casesPassed": 13,
+        "checks": 84,
+        "checksPassed": 76
+      },
+      "individual": {
+        "cases": 8,
+        "casesPassed": 8,
+        "checks": 41,
+        "checksPassed": 41
+      },
+      "notShared": {
+        "cases": 6,
+        "casesPassed": 6,
+        "checks": 22,
+        "checksPassed": 22
+      },
+      "modifier": {
+        "cases": 3,
+        "casesPassed": 3,
+        "checks": 9,
+        "checksPassed": 9
+      },
+      "inputKind": {
+        "cases": 3,
+        "casesPassed": 3,
+        "checks": 12,
+        "checksPassed": 12
+      },
+      "complex": {
+        "cases": 8,
+        "casesPassed": 6,
+        "checks": 28,
+        "checksPassed": 26
+      }
+    },
+    "byCheck": {
+      "kind": {
+        "passed": 5,
+        "total": 5
+      },
+      "skeleton": {
+        "passed": 59,
+        "total": 65
+      },
+      "shared": {
+        "passed": 21,
+        "total": 25
+      },
+      "aside": {
+        "passed": 1,
+        "total": 1
+      },
+      "treeChecks": {
+        "passed": 43,
+        "total": 43
+      },
+      "notAsserted": {
+        "passed": 12,
+        "total": 12
+      },
+      "own": {
+        "passed": 27,
+        "total": 27
+      },
+      "noShared": {
+        "passed": 13,
+        "total": 13
+      },
+      "noSharedObject": {
+        "passed": 5,
+        "total": 5
+      }
+    },
+    "failures": [
+      {
+        "id": "s10",
+        "failed": [
+          "skeleton.V: \"downloaded\" (expected \"downloaded, filtered, and mosaicked\")",
+          "skeleton.O: null (expected \"the Sentinel-2 images of the study area\")",
+          "skeleton.coordinated: 2 (expected 0)",
+          "shared: \"the Sentinel-2 images of the study area\" not shown as shared"
+        ]
+      },
+      {
+        "id": "s13",
+        "failed": [
+          "skeleton.V: \"normalized\" (expected \"normalized and compared\")",
+          "skeleton.O: null (expected \"the reflectance values of the two sensors\")",
+          "skeleton.coordinated: 1 (expected 0)",
+          "shared: \"the reflectance values of the two sensors\" not shown as shared"
+        ]
+      },
+      {
+        "id": "x07",
+        "failed": [
+          "shared: \"the data\" not shown as shared"
+        ]
+      },
+      {
+        "id": "x08",
+        "failed": [
+          "shared: \"the experiment\" not shown as shared"
+        ]
+      }
+    ]
+  }
+}

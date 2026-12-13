@@ -16,7 +16,8 @@
  * node --no-warnings benchmark/phase5-eval/display-eval.ts --src <product src> --parser A|Bt
  *   --raw <a.jsonl[,b.jsonl]> --cases <cases.json> --out <out.json> [--live http://127.0.0.1:8021 --live-out <x.jsonl>]
  *
- * --cases: JSON [{ id, set, text }] (texts are trimmed by the product's trimSentenceForAnalysis).
+ * --cases: JSON [{ id, set, text }] or { cases: [{ id, category, text, ... }] } (texts are trimmed by the product's
+ *   trimSentenceForAnalysis).
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -76,7 +77,7 @@ async function parseOf(text: string): Promise<any> {
 
 const MISMATCH_NOTICE = '基本の骨格と文の構造で一致しない要素があります。解析結果の一部が不確実です。'
 
-interface FlatNode { depth: number; path: string; role: string; text: string; start: number; end: number; shown: [number, number] | null; badges: [number, number][]; clauseType?: string; marker?: string; connector?: string; children: number }
+interface FlatNode { depth: number; path: string; role: string; text: string; start: number; end: number; shown: [number, number] | null; badges: [number, number][]; clauseType?: string; marker?: string; connector?: string; roleLabel?: string; sharedBy?: string[]; sharedScope?: string; children: number }
 
 /** The range of the analysis text a node shows as its own row. A clause-level node that is rendered
  * as a header (clauseType + children: marker and type label only) shows its marker only. */
@@ -90,7 +91,7 @@ function shownRange(node: any): [number, number] | null {
 function flatten(nodes: any[], depth = 0, parentPath = '', out: FlatNode[] = []): FlatNode[] {
   nodes.forEach((n, i) => {
     const pth = parentPath ? `${parentPath}.${i}` : String(i)
-    out.push({ depth, path: pth, role: n.role, text: n.text, start: n.start, end: n.end, shown: shownRange(n), badges: [n.connector, n.marker, n.correlativeLead].filter(Boolean).map((b: any) => [b.start, b.end] as [number, number]), clauseType: n.clauseType, marker: n.marker?.text, connector: n.connector?.text, children: n.children.length })
+    out.push({ depth, path: pth, role: n.role, text: n.text, start: n.start, end: n.end, shown: shownRange(n), badges: [n.connector, n.marker, n.correlativeLead].filter(Boolean).map((b: any) => [b.start, b.end] as [number, number]), clauseType: n.clauseType, marker: n.marker?.text, connector: n.connector?.text, roleLabel: n.roleLabel, sharedBy: n.sharedBy?.map((x: any) => x.text), sharedScope: n.sharedScope, children: n.children.length })
     flatten(n.children, depth + 1, pth, out)
   })
   return out
@@ -123,7 +124,9 @@ function treeChecks(flat: FlatNode[], tokens: any[]) {
   return { contentTokens: content.length, missing, duplicated, siblingDup, outOfOrder: order }
 }
 
-const cases = JSON.parse(readFileSync(arg('cases')!, 'utf8')) as Array<{ id: string; set: string; text: string }>
+// a case file is an array of cases, or an object with `cases` (whose `category` stands for `set`)
+const loadedCases = JSON.parse(readFileSync(arg('cases')!, 'utf8'))
+const cases = (Array.isArray(loadedCases) ? loadedCases : loadedCases.cases).map((c: any) => ({ ...c, set: c.set ?? c.category })) as Array<{ id: string; set: string; text: string }>
 const rows: any[] = []
 const started = performance.now()
 for (const c of cases) {

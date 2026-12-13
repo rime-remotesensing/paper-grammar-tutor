@@ -1,0 +1,870 @@
+[
+ {
+  "id": "c1-deriving",
+  "text": "Deriving and Combining Time Series of Conditional NF Probabilities (Step 1)",
+  "initial": {
+   "kind": "動名詞句（定形動詞なし・主節なし）",
+   "skeleton": [
+    [
+     "V",
+     "Deriving and Combining"
+    ],
+    [
+     "O",
+     "Time Series of Conditional NF Probabilities"
+    ],
+    [
+     "型",
+     "該当なし（定形動詞がないため）"
+    ]
+   ],
+   "tree": [
+    {
+     "depth": 0,
+     "text": "Deriving",
+     "label": "述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 0,
+     "text": "Combining",
+     "label": "並列述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 0,
+     "text": "Time Series of Conditional NF Probabilities",
+     "label": "共通目的語（Deriving・Combining）",
+     "title": "共有する述語: Deriving / Combining",
+     "toggle": "false",
+     "inCoordinationBox": false
+    },
+    {
+     "depth": 0,
+     "text": "(Step 1)",
+     "label": "補足・同格",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": false
+    }
+   ],
+   "connectors": [
+    "and"
+   ]
+  },
+  "row": "Time Series of Conditional NF Probabilities（共通目的語（Deriving・Combining）、共有する述語: Deriving / Combining）",
+  "pinned": {
+   "highlight": "Time Series",
+   "readingNote": "選択した部分の読み方 Time Series まず「Time Series」を読みます。次に、「of Conditional NF Probabilities」という前置詞句が続きます。",
+   "pressed": [
+    "Time Series of Conditional NF Probabilities（共通目的語（Deriving・Combining）、共有する述語: Deriving / Combining）、選択固定中"
+   ]
+  },
+  "toggled": {
+   "before": "false",
+   "after": "true",
+   "rowsAfter": 5
+  },
+  "toggledBack": "false",
+  "floating": {
+   "kind": "動名詞句（定形動詞なし・主節なし）",
+   "skeleton": [
+    [
+     "V",
+     "Deriving and Combining"
+    ],
+    [
+     "O",
+     "Time Series of Conditional NF Probabilities"
+    ],
+    [
+     "型",
+     "該当なし（定形動詞がないため）"
+    ]
+   ],
+   "tree": [
+    {
+     "depth": 0,
+     "text": "Deriving",
+     "label": "述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 0,
+     "text": "Combining",
+     "label": "並列述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 0,
+     "text": "Time Series of Conditional NF Probabilities",
+     "label": "共通目的語（Deriving・Combining）",
+     "title": "共有する述語: Deriving / Combining",
+     "toggle": "false",
+     "inCoordinationBox": false
+    },
+    {
+     "depth": 0,
+     "text": "(Step 1)",
+     "label": "補足・同格",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": false
+    }
+   ],
+   "connectors": [
+    "and"
+   ]
+  },
+  "floatingWindow": "652x452",
+  "shots": [
+   "c1-deriving-1-initial.png",
+   "c1-deriving-2-pinned.png",
+   "c1-deriving-3-toggled.png"
+  ]
+ },
+ {
+  "id": "c2-shared-object",
+  "text": "We collected and analyzed the data.",
+  "initial": {
+   "kind": "完全な文（主節あり）",
+   "skeleton": [
+    [
+     "S",
+     "We"
+    ],
+    [
+     "V",
+     "collected and analyzed"
+    ],
+    [
+     "O",
+     "the data"
+    ],
+    [
+     "型",
+     "SVO"
+    ]
+   ],
+   "tree": [
+    {
+     "depth": 0,
+     "text": "We",
+     "label": "主語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": false
+    },
+    {
+     "depth": 1,
+     "text": "collected",
+     "label": "述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "analyzed",
+     "label": "並列述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "the data",
+     "label": "共通目的語（collected・analyzed）",
+     "title": "共有する述語: collected / analyzed",
+     "toggle": null,
+     "inCoordinationBox": false
+    }
+   ],
+   "connectors": [
+    "and"
+   ]
+  },
+  "row": "the data（共通目的語（collected・analyzed）、共有する述語: collected / analyzed）",
+  "pinned": {
+   "highlight": "the data",
+   "readingNote": "選択した部分の読み方 この部分の読解メモはありません。",
+   "pressed": [
+    "the data（共通目的語（collected・analyzed）、共有する述語: collected / analyzed）、選択固定中"
+   ]
+  },
+  "toggled": null,
+  "toggledBack": null,
+  "floating": {
+   "kind": "完全な文（主節あり）",
+   "skeleton": [
+    [
+     "S",
+     "We"
+    ],
+    [
+     "V",
+     "collected and analyzed"
+    ],
+    [
+     "O",
+     "the data"
+    ],
+    [
+     "型",
+     "SVO"
+    ]
+   ],
+   "tree": [
+    {
+     "depth": 0,
+     "text": "We",
+     "label": "主語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": false
+    },
+    {
+     "depth": 1,
+     "text": "collected",
+     "label": "述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "analyzed",
+     "label": "並列述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "the data",
+     "label": "共通目的語（collected・analyzed）",
+     "title": "共有する述語: collected / analyzed",
+     "toggle": null,
+     "inCoordinationBox": false
+    }
+   ],
+   "connectors": [
+    "and"
+   ]
+  },
+  "floatingWindow": "652x452",
+  "shots": [
+   "c2-shared-object-1-initial.png",
+   "c2-shared-object-2-pinned.png",
+   null
+  ]
+ },
+ {
+  "id": "c3-own-objects",
+  "text": "We collected the samples and analyzed the data.",
+  "initial": {
+   "kind": "完全な文（主節あり）",
+   "skeleton": [
+    [
+     "S",
+     "We"
+    ],
+    [
+     "V",
+     "collected"
+    ],
+    [
+     "O",
+     "the samples"
+    ],
+    [
+     "V",
+     "and analyzed（並列述語）"
+    ],
+    [
+     "O",
+     "the data"
+    ],
+    [
+     "型",
+     "SVO"
+    ]
+   ],
+   "tree": [
+    {
+     "depth": 0,
+     "text": "We",
+     "label": "主語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": false
+    },
+    {
+     "depth": 1,
+     "text": "collected",
+     "label": "述語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 2,
+     "text": "the samples",
+     "label": "目的語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "analyzed",
+     "label": "並列述語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 2,
+     "text": "the data",
+     "label": "目的語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    }
+   ],
+   "connectors": [
+    "and"
+   ]
+  },
+  "row": "the samples（目的語）",
+  "pinned": {
+   "highlight": "the samples",
+   "readingNote": "選択した部分の読み方 the samples 「the samples」は「collected」の目的語です。「the」は冠詞で、「samples」は名詞です。",
+   "pressed": [
+    "the samples（目的語）、選択固定中"
+   ]
+  },
+  "toggled": null,
+  "toggledBack": null,
+  "floating": {
+   "kind": "完全な文（主節あり）",
+   "skeleton": [
+    [
+     "S",
+     "We"
+    ],
+    [
+     "V",
+     "collected"
+    ],
+    [
+     "O",
+     "the samples"
+    ],
+    [
+     "V",
+     "and analyzed（並列述語）"
+    ],
+    [
+     "O",
+     "the data"
+    ],
+    [
+     "型",
+     "SVO"
+    ]
+   ],
+   "tree": [
+    {
+     "depth": 0,
+     "text": "We",
+     "label": "主語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": false
+    },
+    {
+     "depth": 1,
+     "text": "collected",
+     "label": "述語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 2,
+     "text": "the samples",
+     "label": "目的語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "analyzed",
+     "label": "並列述語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 2,
+     "text": "the data",
+     "label": "目的語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    }
+   ],
+   "connectors": [
+    "and"
+   ]
+  },
+  "floatingWindow": "652x452",
+  "shots": [
+   "c3-own-objects-1-initial.png",
+   "c3-own-objects-2-pinned.png",
+   null
+  ]
+ },
+ {
+  "id": "c5-copula",
+  "text": "The model is and remains stable.",
+  "initial": {
+   "kind": "完全な文（主節あり）",
+   "skeleton": [
+    [
+     "S",
+     "The model（model）"
+    ],
+    [
+     "V",
+     "is and remains"
+    ],
+    [
+     "C",
+     "stable"
+    ],
+    [
+     "型",
+     "SVC"
+    ]
+   ],
+   "tree": [
+    {
+     "depth": 0,
+     "text": "The model",
+     "label": "主語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": false
+    },
+    {
+     "depth": 1,
+     "text": "is",
+     "label": "述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "remains",
+     "label": "並列述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "stable",
+     "label": "共通補語（is・remains）",
+     "title": "共有する述語: is / remains",
+     "toggle": null,
+     "inCoordinationBox": false
+    }
+   ],
+   "connectors": [
+    "and"
+   ]
+  },
+  "row": "stable（共通補語（is・remains）、共有する述語: is / remains）",
+  "pinned": {
+   "highlight": "stable",
+   "readingNote": "選択した部分の読み方 この部分の読解メモはありません。",
+   "pressed": [
+    "stable（共通補語（is・remains）、共有する述語: is / remains）、選択固定中"
+   ]
+  },
+  "toggled": null,
+  "toggledBack": null,
+  "floating": {
+   "kind": "完全な文（主節あり）",
+   "skeleton": [
+    [
+     "S",
+     "The model（model）"
+    ],
+    [
+     "V",
+     "is and remains"
+    ],
+    [
+     "C",
+     "stable"
+    ],
+    [
+     "型",
+     "SVC"
+    ]
+   ],
+   "tree": [
+    {
+     "depth": 0,
+     "text": "The model",
+     "label": "主語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": false
+    },
+    {
+     "depth": 1,
+     "text": "is",
+     "label": "述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "remains",
+     "label": "並列述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "stable",
+     "label": "共通補語（is・remains）",
+     "title": "共有する述語: is / remains",
+     "toggle": null,
+     "inCoordinationBox": false
+    }
+   ],
+   "connectors": [
+    "and"
+   ]
+  },
+  "floatingWindow": "652x452",
+  "shots": [
+   "c5-copula-1-initial.png",
+   "c5-copula-2-pinned.png",
+   null
+  ]
+ },
+ {
+  "id": "c8-slept",
+  "text": "We collected the data and slept.",
+  "initial": {
+   "kind": "完全な文（主節あり）",
+   "skeleton": [
+    [
+     "S",
+     "We"
+    ],
+    [
+     "V",
+     "collected"
+    ],
+    [
+     "O",
+     "the data"
+    ],
+    [
+     "V",
+     "and slept（並列述語）"
+    ],
+    [
+     "型",
+     "SVO / SV"
+    ]
+   ],
+   "tree": [
+    {
+     "depth": 0,
+     "text": "We",
+     "label": "主語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": false
+    },
+    {
+     "depth": 1,
+     "text": "collected",
+     "label": "述語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 2,
+     "text": "the data",
+     "label": "目的語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "slept",
+     "label": "並列述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    }
+   ],
+   "connectors": [
+    "and"
+   ]
+  },
+  "row": "the data（目的語）",
+  "pinned": {
+   "highlight": "the data",
+   "readingNote": "選択した部分の読み方 the data この名詞句は動詞の目的語として機能します。",
+   "pressed": [
+    "the data（目的語）、選択固定中"
+   ]
+  },
+  "toggled": null,
+  "toggledBack": null,
+  "floating": {
+   "kind": "完全な文（主節あり）",
+   "skeleton": [
+    [
+     "S",
+     "We"
+    ],
+    [
+     "V",
+     "collected"
+    ],
+    [
+     "O",
+     "the data"
+    ],
+    [
+     "V",
+     "and slept（並列述語）"
+    ],
+    [
+     "型",
+     "SVO / SV"
+    ]
+   ],
+   "tree": [
+    {
+     "depth": 0,
+     "text": "We",
+     "label": "主語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": false
+    },
+    {
+     "depth": 1,
+     "text": "collected",
+     "label": "述語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 2,
+     "text": "the data",
+     "label": "目的語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "slept",
+     "label": "並列述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    }
+   ],
+   "connectors": [
+    "and"
+   ]
+  },
+  "floatingWindow": "652x452",
+  "shots": [
+   "c8-slept-1-initial.png",
+   "c8-slept-2-pinned.png",
+   null
+  ]
+ },
+ {
+  "id": "c6-three",
+  "text": "We collected, processed, and analyzed the data.",
+  "initial": {
+   "kind": "完全な文（主節あり）",
+   "skeleton": [
+    [
+     "S",
+     "We"
+    ],
+    [
+     "V",
+     "collected, processed, and analyzed"
+    ],
+    [
+     "O",
+     "the data"
+    ],
+    [
+     "型",
+     "SVO"
+    ]
+   ],
+   "tree": [
+    {
+     "depth": 0,
+     "text": "We",
+     "label": "主語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": false
+    },
+    {
+     "depth": 1,
+     "text": "collected",
+     "label": "述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "processed",
+     "label": "並列述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "analyzed",
+     "label": "並列述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "the data",
+     "label": "共通目的語（collected・processed・analyzed）",
+     "title": "共有する述語: collected / processed / analyzed",
+     "toggle": null,
+     "inCoordinationBox": false
+    }
+   ],
+   "connectors": [
+    "and"
+   ]
+  },
+  "row": "the data（共通目的語（collected・processed・analyzed）、共有する述語: collected / processed / analyzed）",
+  "pinned": {
+   "highlight": "the data",
+   "readingNote": "選択した部分の読み方 the data 最後に「the data」を読みます。",
+   "pressed": [
+    "the data（共通目的語（collected・processed・analyzed）、共有する述語: collected / processed / analyzed）、選択固定中"
+   ]
+  },
+  "toggled": null,
+  "toggledBack": null,
+  "floating": {
+   "kind": "完全な文（主節あり）",
+   "skeleton": [
+    [
+     "S",
+     "We"
+    ],
+    [
+     "V",
+     "collected, processed, and analyzed"
+    ],
+    [
+     "O",
+     "the data"
+    ],
+    [
+     "型",
+     "SVO"
+    ]
+   ],
+   "tree": [
+    {
+     "depth": 0,
+     "text": "We",
+     "label": "主語",
+     "title": null,
+     "toggle": "true",
+     "inCoordinationBox": false
+    },
+    {
+     "depth": 1,
+     "text": "collected",
+     "label": "述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "processed",
+     "label": "並列述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "analyzed",
+     "label": "並列述語",
+     "title": null,
+     "toggle": null,
+     "inCoordinationBox": true
+    },
+    {
+     "depth": 1,
+     "text": "the data",
+     "label": "共通目的語（collected・processed・analyzed）",
+     "title": "共有する述語: collected / processed / analyzed",
+     "toggle": null,
+     "inCoordinationBox": false
+    }
+   ],
+   "connectors": [
+    "and"
+   ]
+  },
+  "floatingWindow": "652x452",
+  "shots": [
+   "c6-three-1-initial.png",
+   "c6-three-2-pinned.png",
+   null
+  ]
+ }
+]

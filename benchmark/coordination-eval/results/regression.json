@@ -1,0 +1,177 @@
+{
+  "description": "Existing evaluation sets, display-eval.ts with the product parser (Stanza 1.14.0 accurate-dep, port 8010) on 2026-12-13: before = main 22c6a11, after = the coordinated-predicate sharing change. Counts only (most sentences are text of published papers and stay in benchmark/local-data/). A case is changed when any facet differs. The only facet that differs is the skeleton, and only by the new field `shared: []` (empty) on every further V row; ignoring that empty field no case changes (changedCasesIgnoringEmptySharedField).",
+  "sets": {
+    "dev": {
+      "cases": "benchmark/local-data/baselines/phase5-2026-12-08/dev-cases.json (local)",
+      "count": 294,
+      "changedCases": 25,
+      "changedFacets": {
+        "skeleton": 25
+      },
+      "before": {
+        "states": {
+          "structure": 293,
+          "validation-failed": 1
+        },
+        "missing": 0,
+        "duplicated": 0,
+        "outOfOrder": 0,
+        "skeletonMismatches": 0,
+        "grounding": 0,
+        "treeWithheld": 0,
+        "sharedNodes": 0
+      },
+      "after": {
+        "states": {
+          "structure": 293,
+          "validation-failed": 1
+        },
+        "missing": 0,
+        "duplicated": 0,
+        "outOfOrder": 0,
+        "skeletonMismatches": 0,
+        "grounding": 0,
+        "treeWithheld": 0,
+        "sharedNodes": 0
+      },
+      "skeletonChangedIgnoringEmptySharedField": 0,
+      "changedCasesIgnoringEmptySharedField": 0
+    },
+    "heldout": {
+      "cases": "benchmark/baselines/phase5-2026-12-08/heldout-cases.json",
+      "count": 40,
+      "changedCases": 3,
+      "changedFacets": {
+        "skeleton": 3
+      },
+      "before": {
+        "states": {
+          "structure": 40
+        },
+        "missing": 0,
+        "duplicated": 0,
+        "outOfOrder": 0,
+        "skeletonMismatches": 0,
+        "grounding": 0,
+        "treeWithheld": 0,
+        "sharedNodes": 0
+      },
+      "after": {
+        "states": {
+          "structure": 40
+        },
+        "missing": 0,
+        "duplicated": 0,
+        "outOfOrder": 0,
+        "skeletonMismatches": 0,
+        "grounding": 0,
+        "treeWithheld": 0,
+        "sharedNodes": 0
+      },
+      "skeletonChangedIgnoringEmptySharedField": 0,
+      "changedCasesIgnoringEmptySharedField": 0
+    },
+    "inner": {
+      "cases": "benchmark/local-data/baselines/phase5-2026-12-08/final-check/inner-structure-cases.json (local)",
+      "count": 18,
+      "changedCases": 3,
+      "changedFacets": {
+        "skeleton": 3
+      },
+      "before": {
+        "states": {
+          "structure": 18
+        },
+        "missing": 0,
+        "duplicated": 0,
+        "outOfOrder": 0,
+        "skeletonMismatches": 0,
+        "grounding": 0,
+        "treeWithheld": 0,
+        "sharedNodes": 0
+      },
+      "after": {
+        "states": {
+          "structure": 18
+        },
+        "missing": 0,
+        "duplicated": 0,
+        "outOfOrder": 0,
+        "skeletonMismatches": 0,
+        "grounding": 0,
+        "treeWithheld": 0,
+        "sharedNodes": 0
+      },
+      "skeletonChangedIgnoringEmptySharedField": 0,
+      "changedCasesIgnoringEmptySharedField": 0
+    },
+    "p6": {
+      "cases": "benchmark/local-data/phase6-eval/analysis-cases.json (local)",
+      "count": 11,
+      "changedCases": 0,
+      "changedFacets": {},
+      "before": {
+        "states": {
+          "structure": 10,
+          "undetermined": 1
+        },
+        "missing": 0,
+        "duplicated": 0,
+        "outOfOrder": 0,
+        "skeletonMismatches": 0,
+        "grounding": 0,
+        "treeWithheld": 0,
+        "sharedNodes": 0
+      },
+      "after": {
+        "states": {
+          "structure": 10,
+          "undetermined": 1
+        },
+        "missing": 0,
+        "duplicated": 0,
+        "outOfOrder": 0,
+        "skeletonMismatches": 0,
+        "grounding": 0,
+        "treeWithheld": 0,
+        "sharedNodes": 0
+      },
+      "skeletonChangedIgnoringEmptySharedField": 0,
+      "changedCasesIgnoringEmptySharedField": 0
+    },
+    "p7": {
+      "cases": "benchmark/local-data/safety-eval/cases-phase7.ts + cases-phase7-terms.ts, distinct sentences (local)",
+      "count": 77,
+      "changedCases": 8,
+      "changedFacets": {
+        "skeleton": 8
+      },
+      "before": {
+        "states": {
+          "structure": 77
+        },
+        "missing": 0,
+        "duplicated": 0,
+        "outOfOrder": 0,
+        "skeletonMismatches": 0,
+        "grounding": 0,
+        "treeWithheld": 0,
+        "sharedNodes": 0
+      },
+      "after": {
+        "states": {
+          "structure": 77
+        },
+        "missing": 0,
+        "duplicated": 0,
+        "outOfOrder": 0,
+        "skeletonMismatches": 0,
+        "grounding": 0,
+        "treeWithheld": 0,
+        "sharedNodes": 0
+      },
+      "skeletonChangedIgnoringEmptySharedField": 0,
+      "changedCasesIgnoringEmptySharedField": 0
+    }
+  }
+}
