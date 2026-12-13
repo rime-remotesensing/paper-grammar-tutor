@@ -4,6 +4,7 @@
  * Every request targets 127.0.0.1 only; this client never has a configurable remote host.
  */
 
+import type { ComputeMode } from '../../../config/settings'
 import { paddleHealthSchema } from '../schemas/paddleOcr.schema'
 
 export interface PaddleAvailability {
@@ -18,8 +19,12 @@ export interface PaddleAvailability {
  * unreachable: this project's whole reason for using PaddleOCR as the primary engine is
  * its GPU-speed accuracy, and silently accepting a degraded/CPU response here would be
  * exactly the silent-fallback failure mode this design is meant to avoid.
+ *
+ * CPU mode (`mode` 'cpu', the app built for compose.cpu.yaml) is chosen explicitly at start-up, never
+ * as a fallback: the service must then report the CPU device with its model loaded. Its
+ * `gpuAvailable` (truthfully false) is not required, and a GPU service is not accepted either.
  */
-export async function checkPaddleHealth(baseUrl: string, timeoutMs: number): Promise<PaddleAvailability> {
+export async function checkPaddleHealth(baseUrl: string, timeoutMs: number, mode: ComputeMode = 'gpu'): Promise<PaddleAvailability> {
   try {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), timeoutMs)
@@ -39,6 +44,11 @@ export async function checkPaddleHealth(baseUrl: string, timeoutMs: number): Pro
     }
     const health = parsed.data
     if (health.status !== 'ok') return { available: false, reason: 'サービスの状態がokではありません。' }
+    if (mode === 'cpu') {
+      if (health.modelLoaded !== true) return { available: false, reason: 'モデルが読み込まれていません。' }
+      if (health.device !== 'cpu') return { available: false, reason: 'CPUモードのOCRサービスではありません。' }
+      return { available: true, reason: null }
+    }
     if (health.gpuAvailable !== true) return { available: false, reason: 'GPUが利用できません。' }
     if (health.modelLoaded !== true) return { available: false, reason: 'モデルが読み込まれていません。' }
     if (health.device !== 'gpu') return { available: false, reason: 'GPUデバイスが選択されていません。' }

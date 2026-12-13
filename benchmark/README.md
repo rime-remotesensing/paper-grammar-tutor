@@ -55,6 +55,7 @@ npm run lint
 | PLaMo による全文訳・専門用語訳 | `phase7-eval/` | `term-run.ts`（条件 A / T）、`plamo-run.ts` | `phase7-eval/results/plamo/`、`phase7-eval/PLAMO-REPORT.md` |
 | 処理時間・リソース使用量 | 各ディレクトリ | `learning-run.ts`（呼び出しごとの時間）、`parser-eval/burst.ts`、`safety-eval/sample-resources.ts` | 各報告書 |
 | 翻訳のフォールバックとキャッシュ | `phase7-eval/` | `fallback-retry-check.ts` | `phase7-eval/results/fallback-retry-check.json` |
+| CPU モードと GPU モードの比較 | `cpu-mode-eval/` | `compare-learning.ts`、`ocr-e2e.ts`、`py/ocr_parity.py`、`py/recovery_probe.py`（上の評価スクリプトも CPU モードで使用） | `cpu-mode-eval/README.md`、`cpu-mode-eval/results/` |
 
 ## 再実行の例（repository root から）
 

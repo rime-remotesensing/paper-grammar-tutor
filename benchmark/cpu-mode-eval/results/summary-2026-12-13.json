@@ -1,0 +1,398 @@
+{
+ "date": "2026-12-13",
+ "machine": {
+  "cpu": "AMD Ryzen 7 9700X (8 cores, 16 threads)",
+  "gpu": "NVIDIA RTX 4070 Ti SUPER 16 GB (GPU mode only)",
+  "dockerMemoryGiB": 30,
+  "host": "Windows 11, Docker Desktop (WSL2)"
+ },
+ "learningRun": {
+  "gpu-cpu": {
+   "completeBoth": 10,
+   "sameSkeleton": 10,
+   "sameTree": 10,
+   "sameTranslation": 10,
+   "translationFromPlamo": [
+    10,
+    10
+   ],
+   "sameReadingTargets": 10,
+   "meanVocabularyWordJaccard": 1,
+   "sameMeaningForSharedWords": "57/66",
+   "vocabularyItems": [
+    66,
+    66
+   ],
+   "readingSteps": [
+    39,
+    38
+   ],
+   "expressions": [
+    12,
+    14
+   ],
+   "leaks": [
+    0,
+    0
+   ]
+  },
+  "gpu-gpu": {
+   "completeBoth": 10,
+   "sameSkeleton": 10,
+   "sameTree": 10,
+   "sameTranslation": 10,
+   "translationFromPlamo": [
+    10,
+    10
+   ],
+   "sameReadingTargets": 10,
+   "meanVocabularyWordJaccard": 1,
+   "sameMeaningForSharedWords": "59/66",
+   "vocabularyItems": [
+    66,
+    66
+   ],
+   "readingSteps": [
+    39,
+    40
+   ],
+   "expressions": [
+    12,
+    13
+   ],
+   "leaks": [
+    0,
+    0
+   ]
+  },
+  "allDoneMs": {
+   "gpu": [
+    17787,
+    9898,
+    6442,
+    4478,
+    4364,
+    8499,
+    6940,
+    3862,
+    5025,
+    5572
+   ],
+   "cpu": [
+    144453,
+    117726,
+    67683,
+    60794,
+    49950,
+    122133,
+    85529,
+    67968,
+    61133,
+    71813
+   ]
+  }
+ },
+ "ocrParity": {
+  "totals": {
+   "pages": 5,
+   "pagesWithSameLineTexts": 5,
+   "lineImages": 1,
+   "lineImagesSameText": 1,
+   "formulas": 52,
+   "formulasSameLatex": 52,
+   "formulasRecognisedBoth": 52
+  },
+  "pages": [
+   {
+    "lines": [
+     86,
+     86
+    ],
+    "sameLineTexts": 86,
+    "wordPairs": 1395,
+    "sameWordTexts": 1395,
+    "maxWordBoxDiffPx": 2.0,
+    "maxLineConfidenceDiff": 0.002,
+    "gpuMs": [
+     1125.0,
+     953.0
+    ],
+    "cpuMs": [
+     6141.0,
+     6015.0
+    ]
+   },
+   {
+    "lines": [
+     91,
+     91
+    ],
+    "sameLineTexts": 91,
+    "wordPairs": 826,
+    "sameWordTexts": 826,
+    "maxWordBoxDiffPx": 0.0,
+    "maxLineConfidenceDiff": 0.002111,
+    "gpuMs": [
+     750.0,
+     828.0
+    ],
+    "cpuMs": [
+     4297.0,
+     4234.0
+    ]
+   },
+   {
+    "lines": [
+     35,
+     35
+    ],
+    "sameLineTexts": 35,
+    "wordPairs": 606,
+    "sameWordTexts": 606,
+    "maxWordBoxDiffPx": 0.0,
+    "maxLineConfidenceDiff": 0.005551,
+    "gpuMs": [
+     703.0,
+     672.0
+    ],
+    "cpuMs": [
+     3469.0,
+     3094.0
+    ]
+   },
+   {
+    "lines": [
+     5,
+     5
+    ],
+    "sameLineTexts": 5,
+    "wordPairs": 98,
+    "sameWordTexts": 98,
+    "maxWordBoxDiffPx": 0.0,
+    "maxLineConfidenceDiff": 1.9e-05,
+    "gpuMs": [
+     329.0,
+     156.0
+    ],
+    "cpuMs": [
+     1109.0,
+     985.0
+    ]
+   },
+   {
+    "lines": [
+     47,
+     47
+    ],
+    "sameLineTexts": 47,
+    "wordPairs": 571,
+    "sameWordTexts": 571,
+    "maxWordBoxDiffPx": 4.0,
+    "maxLineConfidenceDiff": 0.000181,
+    "gpuMs": [
+     500.0,
+     515.0
+    ],
+    "cpuMs": [
+     3078.0,
+     2985.0
+    ]
+   }
+  ],
+  "line": [
+   {
+    "sameText": true,
+    "gpuMs": 47.0,
+    "cpuMs": 187.0
+   }
+  ],
+  "formulaMs": {
+   "gpuMedian": 270.25,
+   "gpuMax": 3434.0,
+   "cpuMedian": 2154.1,
+   "cpuMax": 24756.7
+  },
+  "formulaLoad": {
+   "gpu": {
+    "ms": 469.0,
+    "serviceTimingMs": {
+     "load": 0.8,
+     "total": 472.0
+    }
+   },
+   "cpu": {
+    "ms": 4844.0,
+    "serviceTimingMs": {
+     "load": 3234.9,
+     "total": 4807.9
+    }
+   }
+  },
+  "formulaBatchMs": {
+   "gpu": 24703.0,
+   "cpu": 184687.0
+  }
+ },
+ "ocrReadAgainE2E": {
+  "identicalCandidatesAndWarnings": [
+   5,
+   5
+  ],
+  "ocrMs": {
+   "gpu": [
+    1203,
+    1109,
+    849,
+    342,
+    464
+   ],
+   "cpu": [
+    6679,
+    6475,
+    4446,
+    1041,
+    938
+   ]
+  }
+ },
+ "pdfSelectionE2E": {
+  "normal": {
+   "identicalOutputs": [
+    10,
+    10
+   ]
+  },
+  "floating": {
+   "identicalOutputs": [
+    10,
+    10
+   ]
+  }
+ },
+ "browserLearningCheck": {
+  "gpuVsGpu": {
+   "cases": 5,
+   "sameTranslation": 5,
+   "sameVocabularyWords": 5,
+   "vocabularyEntriesIdentical": 35,
+   "vocabularyEntries": 38,
+   "sameExpressions": 0,
+   "sameReadingNote": 0
+  },
+  "gpuVsCpu": {
+   "cases": 5,
+   "sameTranslation": 5,
+   "sameVocabularyWords": 4,
+   "vocabularyEntriesIdentical": 34,
+   "vocabularyEntries": 38,
+   "sameExpressions": 0,
+   "sameReadingNote": 0
+  },
+  "cpuChecks": {
+   "translationFromPlamo": 10,
+   "views": 10,
+   "rawLatexVisible": 0,
+   "chineseVisible": 0,
+   "floatingVocabularyEqualsNormal": 5
+  },
+  "readyMs": {
+   "gpu": [
+    6983,
+    11030,
+    15638,
+    12184,
+    6491
+   ],
+   "gpu2": [
+    10373,
+    11215,
+    9802,
+    12266,
+    7012
+   ],
+   "cpu": [
+    141952,
+    74883,
+    102650,
+    159198,
+    57453
+   ]
+  }
+ },
+ "treeMathCheck": {
+  "cpuIdenticalToGpu": true
+ },
+ "translationFallbackCpu": [
+  {
+   "step": "1: translation service stopped",
+   "ms": 32449,
+   "qwenFallback": true,
+   "plamo": false
+  },
+  {
+   "step": "2: service back, same sentence, same page",
+   "ms": 35701,
+   "qwenFallback": false,
+   "plamo": true
+  },
+  {
+   "step": "3: same sentence again (PLaMo result cached)",
+   "ms": 1025,
+   "qwenFallback": false,
+   "plamo": true
+  }
+ ],
+ "gpuModeNewCodeVsProduct": {
+  "totals": {
+   "pages": 5,
+   "pagesWithSameLineTexts": 5,
+   "lineImages": 1,
+   "lineImagesSameText": 1,
+   "formulas": 3,
+   "formulasSameLatex": 3,
+   "formulasRecognisedBoth": 3
+  },
+  "maxWordBoxDiffPx": 0.0,
+  "maxLineConfidenceDiff": 0.0
+ },
+ "memoryPeakGiB": {
+  "allModelsLoadedBrowserRun": {
+   "total": 13.06,
+   "ollamaQwen": 5.69,
+   "paddleOcr": 2.83,
+   "stanza": 2.35,
+   "ollamaPlamo": 2.19,
+   "pymupdf": 0.1,
+   "web": 0.02
+  },
+  "learningRunTotal": 11.04,
+  "ocrRunPaddle": 2.86
+ },
+ "arm64Emulation": {
+  "note": "linux/arm64 under QEMU on the x86-64 test machine; not real ARM64 hardware. Times are emulation times, not ARM64 performance.",
+  "paddleOcrImage": {
+   "built": true,
+   "paddlepaddle": "3.2.2",
+   "buildSeconds": 317
+  },
+  "lineOcr": {
+   "sameText": true,
+   "confidenceDiff": 2e-07
+  },
+  "formula": {
+   "sameLatex": true
+  },
+  "pageOcr": "not completed: one page exceeded 600 s under emulation",
+  "qwenOllama0_32_9": {
+   "sameOutputAsAmd64": true,
+   "prompt": "short translation, temperature 0, 24 tokens max",
+   "processor": "100% CPU"
+  },
+  "reusedFromMacosWork": [
+   "Stanza image build and inference",
+   "PyMuPDF image build",
+   "Web image build",
+   "PLaMo on Ollama 0.40.21 (API response)"
+  ]
+ }
+}

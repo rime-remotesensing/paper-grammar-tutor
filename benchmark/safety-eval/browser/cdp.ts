@@ -45,9 +45,12 @@ export async function connect(wsUrl: string): Promise<Cdp> {
   }
 }
 
+/** PGT_E2E_PROXY=host:port: the browser reaches the app and its services (fixed local ports) through
+ * this proxy, e.g. benchmark/cpu-mode-eval/netproxy.py in the network of a stack run beside the product. */
 export async function launchChrome(chromePath: string, profileDir: string, port: number): Promise<ChildProcess> {
+  const proxy = process.env.PGT_E2E_PROXY ? [`--proxy-server=${process.env.PGT_E2E_PROXY}`, '--proxy-bypass-list=<-loopback>'] : []
   const child = spawn(chromePath, [
-    '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profileDir}`,
+    '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profileDir}`, ...proxy,
     '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--window-size=1400,1000', 'about:blank',
   ], { stdio: 'ignore' })
   for (let i = 0; i < 100; i++) {
@@ -76,8 +79,12 @@ export async function closePage(port: number, page: { cdp: Cdp; targetId: string
   await fetch(`http://127.0.0.1:${port}/json/close/${page.targetId}`)
 }
 
+/** PGT_E2E_WAIT_SCALE=n: every wait of the browser checks (evaluate and __pgt.waitFor) is n times longer,
+ * for a stack that answers more slowly than the GPU product, such as the CPU mode. */
+const WAIT_SCALE = Number(process.env.PGT_E2E_WAIT_SCALE ?? '1') || 1
+
 export async function evaluate<T = any>(cdp: Cdp, expression: string, timeoutMs = 180000): Promise<T> {
-  const r = await cdp.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, timeout: timeoutMs })
+  const r = await cdp.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, timeout: timeoutMs * WAIT_SCALE })
   if (r.exceptionDetails) throw new Error(`page error: ${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`)
   return r.result.value as T
 }
@@ -88,6 +95,7 @@ export const PAGE_HELPERS = String.raw`
 window.__pgt = {
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   async waitFor(fn, timeoutMs = 60000) {
+    timeoutMs *= ${WAIT_SCALE}
     const t = performance.now()
     for (;;) { const v = fn(); if (v) return v; if (performance.now() - t > timeoutMs) throw new Error('timeout waiting'); await new Promise((r) => setTimeout(r, 25)) }
   },

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "h5-01",
+    "set": "phase5-heldout",
+    "text": "The buoy measures wave height, stores hourly averages on board, and sends compressed summaries to the shore station."
+  },
+  {
+    "id": "h5-08",
+    "set": "phase5-heldout",
+    "text": "Although the correction improves accuracy in dry seasons, it degrades performance when clouds are frequent."
+  },
+  {
+    "id": "h5-11",
+    "set": "phase5-heldout",
+    "text": "The second experiment, which used a coarser grid, produced noticeably smoother fields."
+  },
+  {
+    "id": "h5-21",
+    "set": "phase5-heldout",
+    "text": "The scaling exponent β controls the shape of the response curve."
+  },
+  {
+    "id": "h5-29",
+    "set": "phase5-heldout",
+    "text": "The correlation coefficient r exceeds 0.9 for all stations."
+  },
+  {
+    "id": "h5-37",
+    "set": "phase5-heldout",
+    "text": "When the soil is saturated, additional rainfall becomes surface runoff, which increases the risk of flash floods in steep catchments."
+  },
+  {
+    "id": "h5-40",
+    "set": "phase5-heldout",
+    "text": "The results show that the hybrid model outperforms both baselines and that its advantage grows with forecast lead time."
+  },
+  {
+    "id": "n03",
+    "set": "phase4",
+    "text": "Our model reduces the computational cost of inference by a factor of two."
+  },
+  {
+    "id": "n47",
+    "set": "phase4",
+    "text": "The loss is minimized when α = 0.5 and β is small."
+  },
+  {
+    "id": "n48",
+    "set": "phase4",
+    "text": "We define the residual as r = y − ŷ, where ŷ denotes the predicted value."
+  }
+]

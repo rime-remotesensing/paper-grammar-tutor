@@ -34,6 +34,22 @@ Windows と Linux の製品版は Docker で動作します。Node.js、Python�
 
 Linux 対応は試験対応です。対象は、Ubuntu 22.04 LTS / 24.04 LTS（x86-64）で NVIDIA GPU を搭載した環境です。Windows 上の WSL2 の Docker Engine と Ubuntu 22.04 / 24.04 のユーザーランドで検証しましたが、**ネイティブの Linux 実機では未検証**です（[詳細](docs/GETTING_STARTED.md#動作環境)）。
 
+### CPU モード
+
+GPU のない環境では、すべての処理を Docker の CPU で実行する **CPU モード**を使えます。Windows・Linux・macOS で同じ構成（`compose.yaml` と `compose.cpu.yaml`）を使います。モデル、プロンプト、推論設定、機能は GPU モードと同じで、処理時間が長くなります。Qwen が生成する文言は解析のたびに変わることがあり、GPU モードと完全に同じ結果になるとは限りません。
+
+| OS | CPU | 起動 | 検証の状況 |
+| --- | --- | --- | --- |
+| Windows 10 / 11 | x86-64 | `.\scripts\start.ps1 -CPU` | 検証済み |
+| Windows 11 | ARM64 | `.\scripts\start.ps1 -CPU` | 実機では未検証 |
+| Linux | x86-64 / ARM64 | `./scripts/start.sh --cpu` | 実機では未検証 |
+| macOS | Apple Silicon / Intel | `./scripts/start.sh --cpu` | 実機では未検証 |
+
+- メモリ：Docker に 16 GB 以上を推奨します（すべてのモデルを読み込んだときの実測の最大は 13.1 GiB）。
+- 処理時間（検証機の 8 コア 16 スレッドの CPU）：1 文の解析が終わるまで約 50〜120 秒（GPU モードでは 4〜10 秒）、起動後の最初の 1 文は約 145 秒です。ページの OCR は 1〜6 秒、数式 1 つは中央値 2.2 秒です。
+
+詳細は [CPU モード](docs/CPU_MODE.md) を参照してください。
+
 ## Quick Start
 
 Apple Silicon向けmacOS版は、Windows・Linux版と同じCPU・GPUの役割分担を目標とした、実機未検証の開発版です。macOS実機での動作、GPU配置、処理速度、認識精度は未検証で、動作保証はありません。導入・実機検証手順は [macOS対応](docs/MACOS.md) を参照してください。

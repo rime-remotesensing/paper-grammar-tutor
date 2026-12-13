@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Shared helpers of the Linux scripts (start.sh / stop.sh / status.sh); sourced, not run.
+# Shared helpers of the Linux and macOS scripts (start.sh / stop.sh / status.sh); sourced, not run.
 # The counterparts of the helpers that the PowerShell scripts (start.ps1 / status.ps1) define.
 
 # The repository root; every docker compose call runs there (compose.yaml, .env).
@@ -58,6 +58,54 @@ pgt_require_docker() {
 # pgt_ollama_has_model SERVICE MODEL -- MODEL is in SERVICE's `ollama list` (exact name, first column).
 pgt_ollama_has_model() {
     local list
-    list="$(docker compose exec -T "$1" ollama list)" || return 2
+    list="$(pgt_compose exec -T "$1" ollama list)" || return 2
     printf '%s\n' "$list" | awk -v model="$2" 'NR > 1 && $1 == model { found = 1 } END { exit !found }'
+}
+
+# pgt_resolve_mode CPU_FLAG GPU_FLAG -- the mode to start in (cpu / gpu): --cpu / --gpu, else
+# PGT_COMPUTE_MODE (environment or .env), else gpu. Sets PGT_MODE.
+pgt_resolve_mode() {
+    if [ "$1" -eq 1 ] && [ "$2" -eq 1 ]; then pgt_die '--cpu と --gpu は同時に指定できません。'; fi
+    if [ "$1" -eq 1 ]; then PGT_MODE=cpu
+    elif [ "$2" -eq 1 ]; then PGT_MODE=gpu
+    else
+        PGT_MODE="$(pgt_config PGT_COMPUTE_MODE gpu | tr '[:upper:]' '[:lower:]')"
+        case "$PGT_MODE" in
+            cpu|gpu) ;;
+            *) pgt_die "PGT_COMPUTE_MODE は cpu か gpu を指定してください (現在: $PGT_MODE)。" ;;
+        esac
+    fi
+}
+
+# pgt_compose ARGS... -- docker compose with the files of PGT_MODE: GPU = compose.yaml alone (as
+# before), CPU = compose.yaml + compose.cpu.yaml.
+pgt_compose() {
+    if [ "${PGT_MODE:-gpu}" = cpu ]; then
+        docker compose -f compose.yaml -f compose.cpu.yaml "$@"
+    else
+        docker compose "$@"
+    fi
+}
+
+# pgt_existing_mode -- the mode of the project's existing containers (running or stopped): cpu / gpu,
+# mixed when they differ, nothing when there are none. CPU-mode containers carry the label
+# app.paper-grammar-tutor.compute=cpu.
+pgt_existing_mode() {
+    local ids id label mode=''
+    ids="$(docker compose ps -a -q)" || return 1
+    for id in $ids; do
+        label="$(docker inspect --format '{{index .Config.Labels "app.paper-grammar-tutor.compute"}}' "$id")" || return 1
+        [ "$label" = cpu ] || label=gpu
+        if [ -z "$mode" ]; then mode="$label"; elif [ "$mode" != "$label" ]; then mode=mixed; fi
+    done
+    printf '%s' "$mode"
+}
+
+pgt_mode_label() {
+    case "$1" in
+        cpu) printf '%s' 'CPUモード（すべての処理をCPUで実行）' ;;
+        gpu) printf '%s' 'GPUモード（PaddleOCRとQwenをNVIDIA GPUで実行）' ;;
+        mixed) printf '%s' 'CPUモードとGPUモードのコンテナが混在しています' ;;
+        *) printf '%s' '停止中' ;;
+    esac
 }

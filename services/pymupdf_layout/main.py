@@ -219,7 +219,8 @@ FORMULA_RENDER_DPI = 300
 # an inline formula is small: rendered larger so the recogniser sees its glyphs at a usable size
 FORMULA_RENDER_DPI_INLINE = 600
 FORMULA_PAD_PT = 2.0
-PADDLE_OCR_TIMEOUT_S = 10.0
+# The OCR call of a missing-glyph recovery (compose.cpu.yaml raises it for CPU inference).
+PADDLE_OCR_TIMEOUT_S = float(os.environ.get("PGT_PADDLE_OCR_TIMEOUT_S", "10"))
 OCR_CONFIDENCE_THRESHOLD = 0.90
 
 # Prototype 2.5J: local-geometry "same corridor" test for the cross-equation continuation

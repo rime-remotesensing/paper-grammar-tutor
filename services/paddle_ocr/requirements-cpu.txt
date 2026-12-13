@@ -1,0 +1,11 @@
+# CPU mode (compose.cpu.yaml, docker/paddle-ocr/Dockerfile base-cpu): PaddlePaddle's CPU build from PyPI,
+# the same release on linux/amd64 and linux/arm64. Not 3.3.x (the GPU image's 3.3.1): its oneDNN kernels
+# fail on the PP-OCRv6 models ("ConvertPirAttribute2RuntimeAttribute not support"), and without oneDNN
+# a page takes about 7 times longer. (PyPI has no linux/arm64 wheel of 3.3.x; PaddlePaddle's own CPU
+# package index does have 3.3.1 for linux/arm64, but 3.3.x is not used for the reason above.) 3.2.2 is
+# the newest release that runs the models with oneDNN, on PyPI for both architectures.
+paddlepaddle==3.2.2
+# The versions of the GPU image's base (paddlepaddle/paddle:3.3.1-gpu-cuda12.9-cudnn9.9), so the image
+# pre- and post-processing of both modes is the same.
+numpy==2.2.6
+pillow==12.1.0
