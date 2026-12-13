@@ -3,19 +3,22 @@
  * analyses one sentence, opens Floating Analysis, pins the shared row there and saves the window's
  * top (Basic Skeleton) and its Structure Tree.
  *
- * node --no-warnings benchmark/coordination-eval/browser/floating-screenshot.ts <id> <sentence> [--url <app>] [--shots <dir>]
+ * node --no-warnings benchmark/coordination-eval/browser/floating-screenshot.ts <id> <sentence> [--url <app>]
+ *   [--shots <dir>] [--profile <dir>] [--chrome <path>]
+ * Paths as in browser-check.ts (paths.ts): under PGT_BENCHMARK_TMP, else benchmark/results/ of this
+ * checkout; never the OS temporary folder. The Chrome profile is removed after the run.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { connect, evaluate, launchChrome, newPage, PAGE_HELPERS } from '../../safety-eval/browser/cdp.ts'
+import { arg, chromeExecutable, chromeProfile, outputPath } from './paths.ts'
 const port = 9344
 const [id, text] = [process.argv[2]!, process.argv[3]!]
-const opt = (n: string, d: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1]! : d }
-const url = opt('url', 'http://127.0.0.1:5173')
-const shots = opt('shots', 'benchmark/results/coordination-shots')
+const url = arg('url') ?? 'http://127.0.0.1:5173'
+const shots = outputPath('shots', 'coordination', 'shots')
 mkdirSync(shots, { recursive: true })
-const proc = await launchChrome('C:/Program Files/Google/Chrome/Application/chrome.exe', path.join(tmpdir(), 'pgt-coord-pip'), port)
+const profile = chromeProfile('coordination-floating')
+const proc = await launchChrome(chromeExecutable(), profile.dir, port)
 try {
   const { cdp } = await newPage(port, url)
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 1250, deviceScaleFactor: 1, mobile: false })
@@ -44,4 +47,8 @@ try {
     const s2 = await c2.send('Page.captureScreenshot', { format: 'png' })
     writeFileSync(path.join(shots, `${id}-5-floating-tree.png`), Buffer.from(s2.data, 'base64')); console.log('saved tree')
   }
-} finally { proc.kill() }
+} finally {
+  proc.kill()
+  await new Promise((r) => setTimeout(r, 1000))
+  profile.dispose()
+}

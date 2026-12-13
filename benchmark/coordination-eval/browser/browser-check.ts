@@ -3,21 +3,26 @@
  * sentence into the text-mode editor, analyses it, records the Basic Skeleton (kind, rows, pattern),
  * the Structure Tree rows (label, tooltip, nesting), then pins the shared (or object) row and records
  * the source highlight and the reading note, expands / collapses that row, and opens Floating Analysis.
- * Screenshots go to --shots.
  *
- * node --no-warnings benchmark/coordination-eval/browser/browser-check.ts --url http://127.0.0.1:5173 --out <json> --shots <dir>
- * (Floating Analysis window screenshots: floating-screenshot.ts)
+ * node --no-warnings benchmark/coordination-eval/browser/browser-check.ts [--url http://127.0.0.1:5173]
+ *   [--out <json>] [--shots <dir>] [--profile <dir>] [--chrome <path>] [--only <id,...>]
+ * Defaults (paths.ts): the record, screenshots and the throw-away Chrome profile go under the scratch
+ * root -- PGT_BENCHMARK_TMP, else benchmark/results/ of this checkout -- never to the OS temporary
+ * folder; the profile is removed after the run. Chrome: --chrome, PGT_CHROME, else the platform's usual
+ * location. (Floating Analysis window screenshots: floating-screenshot.ts)
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { evaluate, launchChrome, newPage, PAGE_HELPERS, type Cdp } from '../../safety-eval/browser/cdp.ts'
+import { arg, chromeExecutable, chromeProfile, outputPath } from './paths.ts'
 
-const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined }
-const url = arg('url')!, out = arg('out')!, shots = arg('shots')!
-const chrome = arg('chrome') ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+const url = arg('url') ?? 'http://127.0.0.1:5173'
+const out = outputPath('out', 'coordination', 'browser-check.json')
+const shots = outputPath('shots', 'coordination', 'shots')
+const chrome = chromeExecutable()
 const port = 9341
 mkdirSync(shots, { recursive: true })
+mkdirSync(path.dirname(out), { recursive: true })
 
 const CASES = [
   { id: 'c1-deriving', text: 'Deriving and Combining Time Series of Conditional NF Probabilities (Step 1)' },
@@ -51,7 +56,8 @@ async function shot(cdp: Cdp, selector: string, file: string) {
   return file
 }
 
-const proc = await launchChrome(chrome, path.join(tmpdir(), 'pgt-coord-chrome-check'), port)
+const profile = chromeProfile('coordination-browser-check')
+const proc = await launchChrome(chrome, profile.dir, port)
 const results: unknown[] = []
 try {
   for (const c of CASES) {
@@ -104,5 +110,8 @@ try {
   }
 } finally {
   proc.kill()
+  await new Promise((r) => setTimeout(r, 1000))
+  profile.dispose()
 }
 writeFileSync(out, JSON.stringify(results, null, 1))
+console.log(`record: ${out}\nscreenshots: ${shots}`)
