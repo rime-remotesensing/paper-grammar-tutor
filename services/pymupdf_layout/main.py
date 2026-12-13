@@ -1111,6 +1111,39 @@ def _with_math(page_number: int, page_blocks: PageBlocks, lines: list[Line], tex
     with math_regions.using_symbolic_fonts(page_blocks.symbolicFonts):
         cm_text = math_regions.body_uses_cm_text(_page_lines(page_blocks))
         found = math_regions.find_regions(lines, columns, cm_text)
+        # a display formula the selected lines alone do not show: an equation editor writes a formula
+        # as dozens of small lines in no reading order, and a selection ending inside one (at a
+        # subscript of its last term) holds only some of them -- too few to look like a formula. For
+        # selected lines with a math glyph that no display region holds, the formula is decided on
+        # the page from all its lines; the selection only decides that it is included. Lines the
+        # selection's own regions already show as a display formula keep them.
+        in_display = {l for r in found if r.display for l, _ in r.members + r.tag_members}
+        page_formulas = []
+        for pf in _selected_display_formulas(page_blocks, lines, exclude=in_display):
+            if {l for l, _ in pf.members} & in_display:
+                continue
+            # the same formula as a display region of the selection's own (which holds only some of
+            # its pieces): that region takes the other pieces, it is not a second formula
+            host = next((r for r in found if r.display and _boxes_overlap(r.bbox, pf.bbox)), None)
+            if host is not None:
+                taken = {l for l, _ in pf.members + pf.tag_members}
+                for r in [r for r in found if r is not host and not r.display and {l for l, _ in r.members} & taken]:
+                    found.remove(r)
+                host.members = sorted(set(host.members) | set(pf.members))
+                host.tag_members = sorted(set(host.tag_members) | set(pf.tag_members))
+                host.bbox = _union_box(host.bbox, pf.bbox)
+                host.tag = host.tag or pf.tag
+                in_display |= taken
+                continue
+            page_formulas.append(pf)
+        if page_formulas:
+            taken = {l for pf in page_formulas for l, _ in pf.members + pf.tag_members}
+            # the selection's inline pieces of those formulas ("=", "+" cut out alone) give way
+            found = [r for r in found if not {l for l, _ in r.members} & taken] + page_formulas
+        found = _one_region_per_page_formula(page_blocks, lines, found)
+        # inline formulas of the body's own font, recognisable by their sub- / superscripts
+        found += math_regions.find_script_formulas(lines, {m for r in found for m in r.members + r.tag_members}, cm_text)
+        found = sorted(found, key=lambda r: min(l for l, _ in r.members))
         new_texts, applied = math_regions.apply_regions(lines, texts, found, collector.next_id)
         for region_id, region in applied:
             bbox, tag, source = region.bbox, region.tag, region.source_text
@@ -1120,8 +1153,10 @@ def _with_math(page_number: int, page_blocks: PageBlocks, lines: list[Line], tex
                     bbox = (min(bbox[0], whole.bbox[0]), min(bbox[1], whole.bbox[1]), max(bbox[2], whole.bbox[2]), max(bbox[3], whole.bbox[3]))
                     tag = tag or whole.tag
                     source = whole.source_text or source
+            if region.display and tag:
+                _drop_equation_number(lines, new_texts, region, bbox, tag)
             collector.regions.append(
-                MathRegion(id=region_id, placeholder=math_regions.placeholder(region_id), pageNumber=page_number, bbox=bbox, display=region.display, tag=tag, sourceText=source, latex=math_regions.text_latex(lines, region))
+                MathRegion(id=region_id, placeholder=math_regions.placeholder(region_id), pageNumber=page_number, bbox=bbox, display=region.display, tag=tag, sourceText=source, latex=region.latex or math_regions.text_latex(lines, region))
             )
     collector.next_id += len(applied)
     return new_texts
@@ -1131,11 +1166,10 @@ LOCAL_FORMULA_WINDOW = 0.06  # page heights above / below the formula looked at 
 MAX_DISPLAY_FORMULA_HEIGHT = 0.2
 
 
-def _page_display_regions(page_blocks: PageBlocks, y0: float, y1: float) -> list[tuple["math_regions.Region", set[int]]]:
-    """Phase 6.2: the display formulas around [y0, y1] of the page at their full extent (whatever
-    part of one a selection covers), with the identities of their member lines. Only the lines near
-    the formula are looked at -- the region finder groups the few lines of a selection, a whole page
-    would chain into one."""
+def _page_display_formulas(page_blocks: PageBlocks, y0: float, y1: float) -> list[tuple["math_regions.Region", list[Line]]]:
+    """The display formulas around [y0, y1] of the page at their full extent, each with the page
+    lines its member / tag indexes refer to. Only the lines near the formula are looked at -- the
+    region finder groups the few lines of a selection, a whole page would chain into one."""
     lines = [line for line, _ in _reading_order_lines(page_blocks)
              if line.bbox[3] >= y0 - LOCAL_FORMULA_WINDOW and line.bbox[1] <= y1 + LOCAL_FORMULA_WINDOW]
     if not lines:
@@ -1146,7 +1180,143 @@ def _page_display_regions(page_blocks: PageBlocks, y0: float, y1: float) -> list
     with math_regions.using_symbolic_fonts(page_blocks.symbolicFonts):
         cm_text = math_regions.body_uses_cm_text(lines)
         regions = [r for r in math_regions.find_regions(lines, columns, cm_text) if r.display and r.bbox[3] - r.bbox[1] <= MAX_DISPLAY_FORMULA_HEIGHT]
-    return [(r, {id(lines[l]) for l, _ in r.members}) for r in regions]
+    return [(r, lines) for r in regions]
+
+
+def _page_display_regions(page_blocks: PageBlocks, y0: float, y1: float) -> list[tuple["math_regions.Region", set[int]]]:
+    """Phase 6.2: the display formulas around [y0, y1] of the page at their full extent (whatever
+    part of one a selection covers), with the identities of their member lines."""
+    return [(r, {id(lines[l]) for l, _ in r.members}) for r, lines in _page_display_formulas(page_blocks, y0, y1)]
+
+
+def _drop_equation_number(lines: list[Line], texts: list[str], region: "math_regions.Region", bbox, tag: str) -> None:
+    """The formula carries its number (shown as \\tag): "(N)" is removed from the formula's own lines and
+    from a line at the formula's height to its right holding only the number -- never from prose."""
+    number = re.compile(r"\(\s*" + re.escape(tag) + r"\s*\)")
+    own = {l for l, _ in region.members + region.tag_members}
+    for i, line in enumerate(lines):
+        cy = (line.bbox[1] + line.bbox[3]) / 2
+        beside = bbox[1] <= cy <= bbox[3] and line.bbox[0] >= bbox[2] - 0.005 and number.fullmatch(texts[i].strip() or "-")
+        if i in own or beside:
+            texts[i] = number.sub(" ", texts[i])
+
+
+def _one_region_per_page_formula(page_blocks: PageBlocks, lines: list[Line], found: list["math_regions.Region"]) -> list["math_regions.Region"]:
+    """The selection's display regions that are touching parts of ONE display formula of the page (the
+    rows a selection alone groups differently: a fraction's main row and its denominator) become one
+    region, together with the formula's other selected lines touching it (its numerator); the formula's
+    inline pieces of the selection give way. Parts with prose between them stay apart."""
+    groups: dict[frozenset, list] = {}
+    for r in found:
+        if not r.display:
+            continue
+        ids = {id(lines[l]) for l, _ in r.members}
+        whole = next((members for _region, members in _page_display_regions(page_blocks, r.bbox[1], r.bbox[3]) if ids and ids <= members), None)
+        if whole is not None:
+            groups.setdefault(frozenset(whole), []).append(r)
+    out = list(found)
+    for whole, parts_of_whole in groups.items():
+        for parts in _touching_groups(parts_of_whole):
+            bbox = parts[0].bbox
+            for p in parts[1:]:
+                bbox = _union_box(bbox, p.bbox)
+            taken = {l for p in parts for l, _ in p.members + p.tag_members}
+            added: set[int] = set()
+            grew = True
+            while grew:  # the formula's selected lines touching the region (numerator, limits), transitively
+                grew = False
+                for i, line in enumerate(lines):
+                    if i in taken or i in added or id(line) not in whole:
+                        continue
+                    gap = max(bbox[1], line.bbox[1]) - min(bbox[3], line.bbox[3])
+                    if gap <= 0.5 * (line.bbox[3] - line.bbox[1]) and bbox[0] - 0.005 <= line.bbox[0] and line.bbox[2] <= bbox[2] + 0.005:
+                        added.add(i)
+                        bbox = _union_box(bbox, line.bbox)
+                        grew = True
+            if len(parts) < 2 and not added:
+                continue
+            tag_members = sorted({m for p in parts for m in p.tag_members})
+            members = sorted({(i, k) for i in added for k in range(len(lines[i].spans))} | {m for p in parts for m in p.members})
+            merged = math_regions.Region(members=members, bbox=bbox, display=True, tag=next((p.tag for p in parts if p.tag), None), source_text=" ".join(p.source_text for p in parts), tag_members=tag_members)
+            lines_of = {l for l, _ in members}
+            out = [r for r in out if r not in parts and (r.display or not {l for l, _ in r.members} <= lines_of)] + [merged]
+    return out
+
+
+SAME_ROW_GAP = 0.3  # page widths between pieces of one row of one page formula
+
+
+def _touching_groups(parts: list["math_regions.Region"]) -> list[list["math_regions.Region"]]:
+    """Parts of one page formula next to each other, transitively: overlapping horizontally and touching
+    vertically (a main row and its denominator), or on one row (the pieces left and right of a fraction
+    whose middle the selection left out). Two formulas with prose between them are never one group."""
+    parent = list(range(len(parts)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i, a in enumerate(parts):
+        for j in range(i + 1, len(parts)):
+            b = parts[j]
+            gap = max(a.bbox[1], b.bbox[1]) - min(a.bbox[3], b.bbox[3])
+            limit = 0.5 * min(a.bbox[3] - a.bbox[1], b.bbox[3] - b.bbox[1])
+            stacked = gap <= limit and a.bbox[0] < b.bbox[2] and b.bbox[0] < a.bbox[2]
+            same_row = gap < 0 and max(a.bbox[0], b.bbox[0]) - min(a.bbox[2], b.bbox[2]) <= SAME_ROW_GAP
+            if stacked or same_row:
+                parent[find(i)] = find(j)
+    groups: dict[int, list] = {}
+    for i, p in enumerate(parts):
+        groups.setdefault(find(i), []).append(p)
+    return list(groups.values())
+
+
+def _boxes_overlap(a, b) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _union_box(a, b):
+    return (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
+
+
+FORMULA_WINDOW_MERGE = 0.02  # page heights: selected formula lines this close are looked at together
+
+
+def _selected_display_formulas(page_blocks: PageBlocks, lines: list[Line], exclude: set[int] = frozenset()) -> list["math_regions.Region"]:
+    """The page's display formulas that the selected `lines` reach into, as regions over `lines`
+    (member / tag spans of the selected lines only; box, tag and PDF text of the whole formula).
+    Looked for around the selected lines (other than `exclude`) that carry a math glyph -- every
+    display formula has one (the share of math the region finder requires) -- so a long prose
+    selection costs nothing."""
+    with math_regions.using_symbolic_fonts(page_blocks.symbolicFonts):
+        cm_text = math_regions.body_uses_cm_text(_page_lines(page_blocks))
+        spots = sorted((line.bbox[1], line.bbox[3]) for i, line in enumerate(lines) if i not in exclude and any(math_regions.is_math_span(span, cm_text) for span in line.spans))
+    windows: list[list[float]] = []
+    for top, bottom in spots:
+        if windows and top <= windows[-1][1] + FORMULA_WINDOW_MERGE:
+            windows[-1][1] = max(windows[-1][1], bottom)
+        else:
+            windows.append([top, bottom])
+    index = {id(line): i for i, line in enumerate(lines)}
+    out: list[math_regions.Region] = []
+    seen: set[tuple[float, ...]] = set()
+    for top, bottom in windows:
+        for region, page_lines in _page_display_formulas(page_blocks, top, bottom):
+            key = tuple(round(v, 4) for v in region.bbox)
+            if key in seen:
+                continue
+            with math_regions.using_symbolic_fonts(page_blocks.symbolicFonts):
+                if math_regions.has_prose_beside(_page_lines(page_blocks), region, page_lines, cm_text):
+                    continue  # a piece of a sentence's line, not a formula on a line of its own
+            members = [(index[id(page_lines[l])], s) for l, s in region.members if id(page_lines[l]) in index]
+            if not members:
+                continue
+            seen.add(key)
+            tag_members = [(index[id(page_lines[l])], s) for l, s in region.tag_members if id(page_lines[l]) in index]
+            out.append(math_regions.Region(members=sorted(members), bbox=region.bbox, display=True, tag=region.tag, source_text=region.source_text, tag_members=tag_members))
+    return out
 
 
 def _whole_display_formula(page_blocks: PageBlocks, member_lines: set[int], bbox) -> Optional["math_regions.Region"]:
@@ -1206,6 +1376,17 @@ def _gap_in_math_region(page_number: int, gap_bbox: tuple[float, float, float, f
         if gx0 < x1 + 0.005 and x0 - 0.005 < gx1 and gy0 < y1 + 0.005 and y0 - 0.005 < gy1:
             return True
     return False
+
+
+def _lines_in_one_math_region(page_number: int, line_a: Line, line_b: Line) -> bool:
+    """Both lines' centres lie in one formula region of the current selection (only when the request
+    asked for math regions)."""
+    collector = _math_collector.get()
+    if collector is None:
+        return False
+    centre = lambda line: ((line.bbox[0] + line.bbox[2]) / 2, (line.bbox[1] + line.bbox[3]) / 2)  # noqa: E731
+    inside = lambda p, b: b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3]  # noqa: E731
+    return any(region.pageNumber == page_number and inside(centre(line_a), region.bbox) and inside(centre(line_b), region.bbox) for region in collector.regions)
 
 
 def _lines_have_math(page_blocks: PageBlocks, lines: list[Line]) -> bool:
@@ -1528,6 +1709,11 @@ def _attempt_gap_recovery(
     entirely, live-traced as a spurious `anchor_not_found` on a real, genuinely-recoverable
     gap. Callers that already know the true reading order (never inferred from geometry alone)
     pass `reading_order=True` to use `line_a`/`line_b` exactly as given, unsorted."""
+    if _lines_in_one_math_region(page_number, line_a, line_b):
+        # two pieces of one formula (an equation editor writes a formula as many small lines): the
+        # formula is recognised from its image as a whole, the gap between its pieces is no missing
+        # character of the English text
+        return None
     left_line, right_line = (line_a, line_b) if reading_order or line_a.bbox[0] <= line_b.bbox[0] else (line_b, line_a)
     crop_rect = _lines_pt_bbox_union(left_line, right_line, width, height)
     if extra_crop_bbox is not None:
@@ -2483,6 +2669,32 @@ def _endpoint_is_formula_fragment(page_blocks: PageBlocks, block: Block) -> bool
     return False
 
 
+FORMULA_ENDPOINT_MARGIN = 0.002  # page widths / heights around a display formula's box
+
+
+def _display_formula_line_at(page_blocks: PageBlocks, x: float, y: float) -> Optional[tuple[Block, Line]]:
+    """When the request asked for math regions and (x, y) lies in a display formula of the page (one on
+    a line of its own, not an inline piece of a sentence), the formula's line nearest to the point,
+    with its block."""
+    if _math_collector.get() is None:
+        return None
+    owner = {id(line): block for block in page_blocks.blocks for line in block.lines}
+    m = FORMULA_ENDPOINT_MARGIN
+    for region, lines in _page_display_formulas(page_blocks, y, y):
+        x0, y0, x1, y1 = region.bbox
+        if not (x0 - m <= x <= x1 + m and y0 - m <= y <= y1 + m):
+            continue
+        with math_regions.using_symbolic_fonts(page_blocks.symbolicFonts):
+            if math_regions.has_prose_beside(_page_lines(page_blocks), region, lines, math_regions.body_uses_cm_text(_page_lines(page_blocks))):
+                continue
+        members = [lines[l] for l, _ in region.members if id(lines[l]) in owner]
+        if not members:
+            continue
+        nearest = min(members, key=lambda line: (max(line.bbox[0] - x, 0, x - line.bbox[2]) ** 2 + max(line.bbox[1] - y, 0, y - line.bbox[3]) ** 2))
+        return owner[id(nearest)], nearest
+    return None
+
+
 def _resolve_endpoint(document_id: str, ep: SelectionEndpoint) -> tuple[PageBlocks, Block, Line, bool]:
     """Returns (page_blocks, block, line, is_unresolved_equation_number). The last element
     is True only when the endpoint resolved to a genuine equation-number-like block AND its
@@ -2493,6 +2705,13 @@ def _resolve_endpoint(document_id: str, ep: SelectionEndpoint) -> tuple[PageBloc
     itself is unchanged from 2.5B/E, only what happens next is new."""
     page_blocks = _extract_page_blocks(document_id, ep.pageNumber)
     x, y = ep.xNorm, ep.yNorm
+    formula = _display_formula_line_at(page_blocks, x, y)
+    if formula is not None:
+        # the endpoint is inside a display formula: the formula's piece nearest to it is the endpoint
+        # line (the browser's boundary text of a formula is its pieces in no order -- matched against
+        # the page's lines it would jump to a neighbouring prose line, leaving formula pieces in the
+        # text before or after the formula)
+        return page_blocks, formula[0], formula[1], False
     block = _find_block_at(page_blocks.blocks, x, y)
     if block is None:
         raise HTTPException(status_code=422, detail={"error": "no_block", "message": "no text block found on page"})
@@ -3256,6 +3475,25 @@ def _render_formula_png(doc: "pymupdf.Document", page_number: int, bbox: tuple[f
     return page.get_pixmap(dpi=FORMULA_RENDER_DPI if display else FORMULA_RENDER_DPI_INLINE, clip=clip).tobytes("png")
 
 
+# a word a formula is written with ("for t in T", "if x > 0", "otherwise") that the formula model
+# returns as bare letters: in math mode "for t" would print as the product "fort"
+FORMULA_TEXT_WORD = re.compile(r"(?:(?<=\s)|(?<=\\quad)|(?<=\\qquad)|(?<=&)|^)(for|if|otherwise|where|when|and|with|else|such\s+that)(?=\s|$|\\|&)")
+TEXT_COMMAND = re.compile(r"\\(?:text|mathrm|textrm|textit|mbox|operatorname)\s*\{[^{}]*\}")
+
+
+def _tidy_formula_latex(latex: Optional[str]) -> Optional[str]:
+    """The recognised LaTeX with the words of a formula ("for", "if", "otherwise" ...) written as text."""
+    if not latex:
+        return latex
+    out, at = [], 0
+    for m in TEXT_COMMAND.finditer(latex):  # words already written as text stay as they are
+        out.append(FORMULA_TEXT_WORD.sub(lambda w: rf"\text{{{w.group(1)} }}", latex[at:m.start()]))
+        out.append(m.group(0))
+        at = m.end()
+    out.append(FORMULA_TEXT_WORD.sub(lambda w: rf"\text{{{w.group(1)} }}", latex[at:]))
+    return "".join(out)
+
+
 @app.post("/layout/formula", response_model=FormulaResponse)
 def layout_formula(req: FormulaRequest):
     """Phase 6.2: LaTeX of each formula region of a registered document, in request order. The
@@ -3286,7 +3524,7 @@ def layout_formula(req: FormulaRequest):
         return FormulaResponse(results=[FormulaResult(error=f"formula_service_{resp.status_code}{':' + detail if detail else ''}") for _ in req.regions], timingMs={"render": round((t_render - t0) * 1000, 1)})
     body = resp.json()
     formulas = body.get("formulas") or []
-    results = [FormulaResult(latex=f.get("latex"), error=f.get("error")) for f in formulas]
+    results = [FormulaResult(latex=_tidy_formula_latex(f.get("latex")), error=f.get("error")) for f in formulas]
     results += [FormulaResult(error="missing_result")] * (len(req.regions) - len(results))
     t_done = time.monotonic()
     return FormulaResponse(model=body.get("model"), results=results[: len(req.regions)], timingMs={"render": round((t_render - t0) * 1000, 1), "total": round((t_done - t0) * 1000, 1)})

@@ -8,6 +8,13 @@ differ. Same-block selections continue to use the browser's own native selection
 directly — this service is never consulted for those. It also locates display formulas and
 asks the PaddleOCR service to recognize them as LaTeX.
 
+Formulas are found from fonts and geometry only (`math_regions.py`). A display formula is decided
+on the page from all of its lines, so a selection that reaches only part of it (an equation editor
+such as MathType writes a formula as dozens of small lines in no reading order, its variables in the
+body's italic font) still yields the whole formula, and an endpoint inside a display formula stays
+in it. Inline formulas of the body font whose sub- / superscripts are smaller spans set beside a
+variable are written as LaTeX from the PDF's characters (`find_script_formulas`).
+
 It runs as the `pymupdf-layout` compose service, started by `.\scripts\start.ps1` or `./scripts/start.sh`.
 
 ## Why a separate Python service
