@@ -39,7 +39,15 @@ export function layoutSiblingsWithCoordinationGroups(siblings: readonly Structur
   while (i < sorted.length) {
     const family = familyOf(sorted[i]!)
     let j = i + 1
-    while (family && j < sorted.length && familyOf(sorted[j]!)?.key === family.key) j++
+    while (family && j < sorted.length) {
+      if (familyOf(sorted[j]!)?.key === family.key) { j++; continue }
+      // an element shared by the predicates before it ("augmented and resampled THE DATA and tuned ...")
+      // stays inside the box when a further predicate follows, so the coordination is not split
+      let k = j
+      while (k < sorted.length && sorted[k]!.sharedBy) k++
+      if (family.key === 'predicate' && k > j && k < sorted.length && familyOf(sorted[k]!)?.key === family.key) { j = k; continue }
+      break
+    }
     const run = sorted.slice(i, j)
     const grouped = family !== null && run.length >= 2 && (family.structural || run.slice(1).every((m) => m.connector))
     if (grouped) items.push({ kind: 'group', group: { members: run, boundaryConnectors: run.map((m, k) => (k === 0 ? m.correlativeLead?.text ?? null : m.connector?.text ?? null)) } })

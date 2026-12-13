@@ -25,7 +25,9 @@
 
 // v2: PhraseNode.head -> headPhrase, which no longer contains the preposition
 // v3 (Phase 5): primaryUnitIndex; leading figure / table labels demoted before units are split
-export const CSR_SCHEMA_VERSION = 3 as const
+// v4: ClauseNode.sharedArguments (an object / complement shared by coordinated predicates) and the
+//     verbs coordinated with a copula ("is and remains stable") as predicates of their own
+export const CSR_SCHEMA_VERSION = 4 as const
 
 /** Grammatical kind of one unit (≈ one sentence or one selected fragment). Titles and
  * headings are NOT kinds: they cannot be recognised from grammar alone, so a verbless title is a
@@ -122,6 +124,18 @@ export interface ClauseNode {
   /** Subordinator / complementizer / infinitival "to" introducing the clause. */
   marker: Element | null
   predicates: PredicateNode[]
+  /** Arguments shared by coordinated predicates of this clause (each sharing predicate also carries
+   * the element in its own slot). */
+  sharedArguments: SharedArgument[]
+}
+
+/** An argument shared by coordinated predicates of one clause ("We collected and analyzed THE DATA"):
+ * the parse attaches it to the first of them, written after the last (syntax/sharedDependents.ts). */
+export interface SharedArgument {
+  slot: 'object' | 'indirectObject' | 'complement'
+  element: Element
+  /** Ids (PredicateNode.id) of the predicates sharing it, in source order. */
+  predicateIds: string[]
 }
 
 export type PhraseRelation = 'modifier' | 'postmodifier' | 'relativeClause' | 'appositive' | 'coordinate' | 'label' | 'other'
