@@ -8,7 +8,11 @@ param(
     [string[]]$Service = @(),
     # Phase 7: you have read and accept the PLaMo Community License (licenses/plamo/); only then is the
     # translation model downloaded from its official distribution. Same as PGT_PLAMO_LICENSE=accept.
-    [switch]$AcceptPlamoLicense
+    [switch]$AcceptPlamoLicense,
+    # Run every service on the CPU (compose.cpu.yaml): no NVIDIA GPU needed. Same as PGT_COMPUTE_MODE=cpu.
+    [switch]$CPU,
+    # Run PaddleOCR and Qwen on the NVIDIA GPU (the default; overrides PGT_COMPUTE_MODE=cpu).
+    [switch]$GPU
 )
 
 Set-StrictMode -Version Latest
@@ -17,26 +21,13 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $repoRoot
 
-function Get-ConfiguredValue {
-    param([string]$Name, [string]$Default)
-    $processValue = [Environment]::GetEnvironmentVariable($Name)
-    if ($processValue) { return $processValue }
-    $envPath = Join-Path $repoRoot '.env'
-    if (Test-Path -LiteralPath $envPath) {
-        $line = Get-Content -LiteralPath $envPath | Where-Object { $_ -match "^\s*$([regex]::Escape($Name))\s*=" } | Select-Object -Last 1
-        if ($line) {
-            $value = ($line -split '=', 2)[1].Trim().Trim('"').Trim("'")
-            if ($value) { return $value }
-        }
-    }
-    return $Default
-}
+. (Join-Path $PSScriptRoot 'common.ps1')
 
 function Wait-ComposeHealth {
     param([string]$Service, [int]$TimeoutSeconds)
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
     while ((Get-Date) -lt $deadline) {
-        $containerId = (docker compose ps -q $Service).Trim()
+        $containerId = (docker compose @composeFiles ps -q $Service).Trim()
         if ($containerId) {
             $status = (docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' $containerId).Trim()
             if ($status -eq 'healthy' -or $status -eq 'running') {
@@ -44,13 +35,13 @@ function Wait-ComposeHealth {
                 return
             }
             if ($status -eq 'unhealthy' -or $status -eq 'exited' -or $status -eq 'dead') {
-                docker compose logs --tail 80 $Service
+                docker compose @composeFiles logs --tail 80 $Service
                 throw "$Service の起動に失敗しました (status: $status)。"
             }
         }
         Start-Sleep -Seconds 3
     }
-    docker compose logs --tail 80 $Service
+    docker compose @composeFiles logs --tail 80 $Service
     throw "$Service のhealth待機がタイムアウトしました。"
 }
 
@@ -64,6 +55,25 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Docker daemonに接続できません。Docker Desktopを起動してください。' }
     docker compose version *> $null
     if ($LASTEXITCODE -ne 0) { throw 'Docker Composeを利用できません。' }
+
+    # CPU or GPU mode, chosen explicitly (-CPU / -GPU / PGT_COMPUTE_MODE); never switched automatically.
+    # The containers of the other mode must be stopped first (stop.ps1), so a start, a rebuild and the
+    # status always concern one mode.
+    $mode = Resolve-ComputeMode $CPU.IsPresent $GPU.IsPresent
+    $composeFiles = Get-ComposeFileArgs $mode
+    $existingMode = Get-ExistingComputeMode
+    if ($existingMode -and $existingMode -ne $mode) {
+        throw "既存のコンテナは「$(Get-ComputeModeLabel $existingMode)」です。$(Get-ComputeModeLabel $mode)に切り替えるには、先に .\scripts\stop.ps1 で停止してください。"
+    }
+    Write-Host "実行モード: $(Get-ComputeModeLabel $mode)" -ForegroundColor Cyan
+    # CPU mode keeps Qwen, PLaMo, Stanza and PaddleOCR in memory at once (about 13 GiB measured, docs/CPU_MODE.md).
+    # Only a warning: the Docker memory limit is the user's choice.
+    if ($mode -eq 'cpu') {
+        $dockerMemory = 0L
+        if ([long]::TryParse(((docker info --format '{{.MemTotal}}' 2>$null) | Out-String).Trim(), [ref]$dockerMemory) -and $dockerMemory -gt 0 -and $dockerMemory -lt 15GB) {
+            Write-Warning ("Dockerに割り当てたメモリは {0:N1} GiB です。CPUモードでは 16 GB 以上を推奨します（docs/CPU_MODE.md）。" -f ($dockerMemory / 1GB))
+        }
+    }
 
     $ports = [ordered]@{
         web = [int](Get-ConfiguredValue 'PGT_WEB_PORT' '5173')
@@ -80,13 +90,13 @@ try {
     if ($Rebuild) {
         $target = if ($Service.Count -gt 0) { $Service -join ', ' } else { 'all services' }
         Write-Host "Docker imageを再buildします ($target)。変更のないlayerはcacheを再利用します。"
-        docker compose build @Service
+        docker compose @composeFiles build @Service
         if ($LASTEXITCODE -ne 0) { throw 'docker compose build に失敗しました。' }
     } else {
         Write-Host '既存のDocker imageでserviceを起動します（未作成のimageだけをbuildします。初回は時間がかかります）。'
         Write-Host '  sourceを更新した後は .\scripts\start.ps1 -Rebuild で再buildしてください。'
     }
-    docker compose up -d
+    docker compose @composeFiles up -d
     if ($LASTEXITCODE -ne 0) { throw 'docker compose up に失敗しました。' }
 
     Write-Host 'service healthを待機しています。'
@@ -98,7 +108,12 @@ try {
     Wait-ComposeHealth 'paddle-ocr' 1800
 
     $paddleHealth = Invoke-RestMethod -Uri "http://127.0.0.1:$($ports.paddle)/health" -TimeoutSec 10
-    if ($paddleHealth.status -ne 'ok' -or $paddleHealth.gpuAvailable -ne $true -or $paddleHealth.modelLoaded -ne $true -or $paddleHealth.device -ne 'gpu') {
+    if ($mode -eq 'cpu') {
+        # CPU mode: the OCR model is loaded on the CPU; gpuAvailable truthfully reports false.
+        if ($paddleHealth.status -ne 'ok' -or $paddleHealth.modelLoaded -ne $true -or $paddleHealth.device -ne 'cpu') {
+            throw "Paddle CPU healthが不正です: $($paddleHealth | ConvertTo-Json -Compress)"
+        }
+    } elseif ($paddleHealth.status -ne 'ok' -or $paddleHealth.gpuAvailable -ne $true -or $paddleHealth.modelLoaded -ne $true -or $paddleHealth.device -ne 'gpu') {
         throw "Paddle GPU healthが不正です: $($paddleHealth | ConvertTo-Json -Compress)"
     }
 
@@ -111,11 +126,11 @@ try {
     Write-Host "  stanza model : $($stanzaHealth.model)" -ForegroundColor Green
 
     $model = Get-ConfiguredValue 'PGT_OLLAMA_MODEL' 'qwen2.5:7b-instruct'
-    $models = docker compose exec -T ollama ollama list
+    $models = docker compose @composeFiles exec -T ollama ollama list
     if ($LASTEXITCODE -ne 0) { throw 'Ollama model一覧を取得できません。' }
     if (-not ($models -match "(?m)^$([regex]::Escape($model))\s")) {
         Write-Host "Ollama model $model を初回downloadします。"
-        docker compose exec -T ollama ollama pull $model
+        docker compose @composeFiles exec -T ollama ollama pull $model
         if ($LASTEXITCODE -ne 0) { throw "Ollama model $model のdownloadに失敗しました。" }
     } else {
         Write-Host "Ollama model $model はcache済みです。" -ForegroundColor Green
@@ -127,7 +142,7 @@ try {
     # PGT_PLAMO_LICENSE=accept). Without it the app translates with Qwen alone.
     $translationModel = Get-ConfiguredValue 'PGT_TRANSLATION_MODEL' 'hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M'
     if ($translationModel -ne 'off') {
-        $translationModels = docker compose exec -T ollama-translate ollama list
+        $translationModels = docker compose @composeFiles exec -T ollama-translate ollama list
         if ($LASTEXITCODE -ne 0) { throw '翻訳model一覧を取得できません。' }
         $licenseAccepted = $AcceptPlamoLicense -or ((Get-ConfiguredValue 'PGT_PLAMO_LICENSE' '') -eq 'accept')
         if ($translationModels -match "(?m)^$([regex]::Escape($translationModel))\s") {
@@ -139,14 +154,14 @@ try {
             Write-Host '  商用目的（組織内部での利用を含む）では、事前登録などライセンス第3条の条件があります。'
         } else {
             Write-Host "PLaMo Community Licenseへの同意を確認しました。翻訳model $translationModel を公式配布元から取得します。"
-            docker compose exec -T ollama-translate ollama pull $translationModel
+            docker compose @composeFiles exec -T ollama-translate ollama pull $translationModel
             if ($LASTEXITCODE -ne 0) { throw "翻訳model $translationModel のdownloadに失敗しました。" }
         }
     }
 
     & (Join-Path $PSScriptRoot 'status.ps1')
     $url = "http://localhost:$($ports.web)"
-    Write-Host "起動完了: $url" -ForegroundColor Green
+    Write-Host "起動完了 ($(Get-ComputeModeLabel $mode)): $url" -ForegroundColor Green
     if (-not $NoBrowser) { Start-Process $url }
 } catch {
     Write-Error $_

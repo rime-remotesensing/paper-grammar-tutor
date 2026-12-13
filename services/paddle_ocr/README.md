@@ -25,6 +25,16 @@ line bbox response shape (`rec_boxes` / `text_word_boxes` being pre-computed axi
 - GPU: validated on NVIDIA RTX 4070 Ti SUPER (16 GB) and RTX 5070 (12 GB); peak usage measured at
   ~1.5 GB above baseline for OCR (Prototype 1.3B).
 
+### CPU mode
+
+`compose.cpu.yaml` builds the same Dockerfile with `PGT_COMPUTE=cpu`: `python:3.12.3-slim-bookworm`
+with the CPU wheel `paddlepaddle==3.2.2` (linux/amd64 and linux/arm64; see `requirements-cpu.txt`
+for why not 3.3), the same `paddleocr`/`paddlex` and the same models. `PGT_PADDLE_DEVICE=cpu` makes
+the service run OCR and formulas on the CPU on purpose; `PGT_PADDLE_CPU_THREADS` optionally sets the
+thread count. The output matched the GPU service (same line, word and LaTeX texts; boxes within
+4 px), at roughly 4-10x the time (`benchmark/cpu-mode-eval/`). This is an explicit mode chosen by
+the user, not a fallback: the GPU service below still refuses to start on the CPU.
+
 ## Running
 
 The service is started by `.\scripts\start.ps1` or `./scripts/start.sh` (`docker compose up`). Model weights are not in
@@ -38,7 +48,8 @@ curl http://127.0.0.1:8008/health
 
 Check the response before relying on it for OCR — `status`, `gpuAvailable`,
 `modelLoaded` must all be truthy/`"ok"` and `device` must be `"gpu"` (see `GET /health`
-below); the app and the start scripts apply this same "actually usable" check, not just a bare HTTP 200.
+below). In CPU mode `gpuAvailable` is `false` (the real value) and the check is instead `status`
+`"ok"`, `modelLoaded` true and `device` `"cpu"`; the app and the start scripts apply this same "actually usable" check, not just a bare HTTP 200.
 
 Tests run inside the product image, against the working copy mounted read-only (no host Python
 or venv), from the repository root:
@@ -64,7 +75,10 @@ After a change, rebuild and restart the service with `.\scripts\start.ps1 -Rebui
 }
 ```
 
-If the configured GPU is not available at startup, the service **does not silently fall
+In CPU mode the response also carries `"cpuThreads"` (the configured count, or `null` for
+PaddlePaddle's default).
+
+If the configured GPU is not available at startup, the GPU service **does not silently fall
 back to CPU** (PP-OCRv6 medium on CPU takes 27-60s/page — see Prototype 1.3 — an
 unacceptable, silent regression for something billed as "the GPU service"). Instead,
 `gpuAvailable`/`modelLoaded` are `false`, `error` explains why, `/ocr/page` returns

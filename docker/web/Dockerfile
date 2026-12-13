@@ -21,6 +21,10 @@ ARG VITE_PGT_TRANSLATION_MODEL=hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M
 ENV VITE_PGT_TRANSLATION_MODEL=$VITE_PGT_TRANSLATION_MODEL
 ARG VITE_PGT_TRANSLATION_OLLAMA_URL=http://localhost:11436
 ENV VITE_PGT_TRANSLATION_OLLAMA_URL=$VITE_PGT_TRANSLATION_OLLAMA_URL
+# CPU mode (compose.cpu.yaml passes cpu): the longer waits of CPU inference and the CPU OCR service;
+# anything else = the GPU mode (web/src/config/settings.ts COMPUTE_MODE)
+ARG VITE_PGT_COMPUTE_MODE=gpu
+ENV VITE_PGT_COMPUTE_MODE=$VITE_PGT_COMPUTE_MODE
 RUN npm run build
 
 FROM nginx:1.29.1-alpine

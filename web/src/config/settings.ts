@@ -1,10 +1,28 @@
 export const DEFAULT_OLLAMA_BASE_URL = 'http://localhost:11434'
 
+/** What the services run on: 'gpu' (compose.yaml) or 'cpu' (compose.cpu.yaml: every model on the CPU).
+ * Read at build time from VITE_PGT_COMPUTE_MODE (compose.cpu.yaml sets it for the web image); evaluation
+ * scripts running the code under Node may set the same name in the process environment. Unset or any
+ * other value = 'gpu'. It selects the longer CPU waits below (the GPU values are unchanged) and which
+ * OCR service the app accepts: a GPU build never uses a CPU OCR service, nor a CPU build a GPU one. */
+export type ComputeMode = 'gpu' | 'cpu'
+
+function configuredComputeMode(): ComputeMode {
+  const vite = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_PGT_COMPUTE_MODE
+  const node = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VITE_PGT_COMPUTE_MODE
+  return (vite || node) === 'cpu' ? 'cpu' : 'gpu'
+}
+
+export const COMPUTE_MODE: ComputeMode = configuredComputeMode()
+const CPU = COMPUTE_MODE === 'cpu'
+
 export const DEFAULT_TEMPERATURE = 0.1
 
 export const HEALTH_CHECK_TIMEOUT_MS = 5_000
 export const LIST_MODELS_TIMEOUT_MS = 5_000
-export const GENERATE_TIMEOUT_MS = 120_000
+/** One Qwen call. CPU mode: qwen2.5:7b on the CPU reads the prompt and writes the answer several times
+ * slower than on the GPU (measured in the CPU-mode evaluation, benchmark/cpu-mode-eval). */
+export const GENERATE_TIMEOUT_MS = CPU ? 600_000 : 120_000
 
 /** Passed as Ollama's `keep_alive` on every /api/chat call so the model stays resident in
  * memory between analyses instead of unloading on Ollama's 5-minute default and paying a
@@ -73,7 +91,7 @@ export const PADDLE_HEALTH_TIMEOUT_MS = 3_000
  * loaded by the time `/health` reports `modelLoaded: true`, so a "cold" inference within
  * a session shouldn't occur) without leaving the user staring at a hung UI indefinitely
  * if the service becomes unresponsive mid-session. */
-export const PADDLE_OCR_TIMEOUT_MS = 10_000
+export const PADDLE_OCR_TIMEOUT_MS = CPU ? 120_000 : 10_000
 
 /**
  * Render scale for the user-selected-line high-resolution second-pass (Prototype 1.5D).
@@ -163,7 +181,7 @@ const translationModel = configuredTranslation('VITE_PGT_TRANSLATION_MODEL', 'hf
 export const TRANSLATION_MODEL: string | null = translationModel === 'off' ? null : translationModel
 /** One translation call (a sentence or a term). CPU inference takes 0.3-2 s; the first call also loads
  * the model (~10 s). */
-export const TRANSLATION_TIMEOUT_MS = 30_000
+export const TRANSLATION_TIMEOUT_MS = CPU ? 120_000 : 30_000
 /** Reachability check of the translation service before translating (Ollama answers /api/version at
  * once, even while it is loading a model). A stopped or unreachable service then falls back to Qwen
  * within this time instead of the translation timeout above. */
@@ -182,17 +200,17 @@ export const TRANSLATION_CPU_THREADS = 8
 
 /** A single-sentence dependency parse; generous relative to `/health` for CPU-only inference
  * on very long (80+ word) sentences. */
-export const STANZA_SYNTAX_ANALYZE_TIMEOUT_MS = 15_000
+export const STANZA_SYNTAX_ANALYZE_TIMEOUT_MS = CPU ? 60_000 : 15_000
 
 
 /** `/layout/selection` measured 3-72ms across every fixture tested in Prototype 2.4B-R7 —
  * this leaves generous headroom without leaving the user staring at a hung selection
  * indefinitely if the service becomes unresponsive mid-session. */
-export const PYMUPDF_SELECTION_TIMEOUT_MS = 5_000
+export const PYMUPDF_SELECTION_TIMEOUT_MS = CPU ? 60_000 : 5_000
 
 /** Phase 6.2: `/layout/formula` -- ~0.5 s per formula once the formula model is loaded; the
  * first request of a session loads it (~10 s), the very first one also downloads it once. */
-export const PYMUPDF_FORMULA_TIMEOUT_MS = 180_000
+export const PYMUPDF_FORMULA_TIMEOUT_MS = CPU ? 900_000 : 180_000
 
 /**
  * Padding added around each selected line's bbox before cropping for the high-res
@@ -218,4 +236,4 @@ export const PADDLE_HIGH_RES_PADDING_FRAC = 0.1
  * faster. Measured ~35ms/line once warm (vs ~13ms/line for the recognition-only
  * approach it replaced) — still small next to the 6x render's own cost on a cache miss,
  * so the timeout is not cut tight. */
-export const PADDLE_LINES_TIMEOUT_MS = 10_000
+export const PADDLE_LINES_TIMEOUT_MS = CPU ? 60_000 : 10_000

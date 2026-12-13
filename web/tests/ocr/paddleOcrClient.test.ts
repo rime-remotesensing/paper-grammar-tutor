@@ -108,6 +108,36 @@ describe('checkPaddleHealth', () => {
   })
 })
 
+describe('checkPaddleHealth in CPU mode', () => {
+  const cpuHealth = (overrides: Record<string, unknown> = {}) => validHealthBody({ device: 'cpu', gpuAvailable: false, ...overrides })
+
+  it('accepts the CPU service with its model loaded, gpuAvailable reported truthfully as false', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(cpuHealth())))
+    const result = await checkPaddleHealth('http://127.0.0.1:8008', 3000, 'cpu')
+    expect(result).toEqual({ available: true, reason: null })
+  })
+
+  it('rejects a GPU service: CPU mode is a mode of its own, not a fallback', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(validHealthBody())))
+    const result = await checkPaddleHealth('http://127.0.0.1:8008', 3000, 'cpu')
+    expect(result.available).toBe(false)
+    expect(result.reason).toContain('CPU')
+  })
+
+  it('rejects the CPU service when its model is not loaded or its status is not ok', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(cpuHealth({ modelLoaded: false }))))
+    expect((await checkPaddleHealth('http://127.0.0.1:8008', 3000, 'cpu')).available).toBe(false)
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(cpuHealth({ status: 'degraded' }))))
+    expect((await checkPaddleHealth('http://127.0.0.1:8008', 3000, 'cpu')).available).toBe(false)
+  })
+
+  it('still rejects the CPU service in the default GPU mode', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(cpuHealth())))
+    expect((await checkPaddleHealth('http://127.0.0.1:8008', 3000)).available).toBe(false)
+    expect((await checkPaddleHealth('http://127.0.0.1:8008', 3000, 'gpu')).available).toBe(false)
+  })
+})
+
 describe('requestPaddleOcr', () => {
   it('returns the parsed JSON body on success', async () => {
     const body = { imageWidth: 100, imageHeight: 200, lines: [] }
