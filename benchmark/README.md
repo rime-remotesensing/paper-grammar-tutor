@@ -50,6 +50,7 @@ npm run lint
 | 対象 | 場所 | 主なスクリプト | 採用時の記録・報告 |
 | --- | --- | --- | --- |
 | 構文解析（Stanza electra-large）、CSR、基本の骨格、Structure Tree | `parser-eval/`、`phase5-eval/` | `build-inputs.ts`、`run-parse.ts`、`display-eval.ts`、`score-heldout.ts`、`compare.ts`、`attachment-check.ts`、`ud-score.ts` | `baselines/phase4-2026-12-08/`、`baselines/phase5-2026-12-08/`、`parser-eval/PHASE4-REPORT.md`、`phase5-eval/PHASE5-REPORT.md` |
+| 並列述語と共有要素（共通目的語・共通補語、述語の後ろの修飾語） | `coordination-eval/` | `score.ts`（`phase5-eval/display-eval.ts` の出力を採点） | `coordination-eval/results/`、`coordination-eval/REPORT.md` |
 | PDF 選択、数式認識（PP-FormulaNet_plus-M）・LaTeX 表示 | `phase6-eval/` | `pdf-select.ts`、`tree-math-check.ts`、`py/` | `phase6-eval/results/`、`phase6-eval/REPORT.md` |
 | 語彙・表現・語法、Qwen による読解支援 | `phase7-eval/`、`safety-eval/` | `learning-run.ts`、`score-phase7.ts`、`learning-check.ts` | `phase7-eval/results/`、`phase7-eval/REPORT.md` |
 | PLaMo による全文訳・専門用語訳 | `phase7-eval/` | `term-run.ts`（条件 A / T）、`plamo-run.ts` | `phase7-eval/results/plamo/`、`phase7-eval/PLAMO-REPORT.md` |
