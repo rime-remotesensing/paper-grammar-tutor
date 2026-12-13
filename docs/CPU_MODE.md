@@ -1,6 +1,6 @@
 # CPU モード
 
-GPU を使わずに、すべての処理を Docker の CPU で実行するモードです。GPU を持たない Windows・Linux・macOS で使うためのもので、GPU モードはこれまでどおり残っています。モデル、重み、量子化、プロンプト、推論設定は GPU モードと同じです。機能も同じで、処理時間だけが長くなります。
+GPU を使わずに、すべての処理を Docker の CPU で実行するモードです。GPU を持たない Windows・Linux・macOS で使うためのもので、GPU モードはこれまでどおり残っています。モデル、重み、量子化、プロンプト、推論設定は GPU モードと同じで、機能も同じです。処理時間は長くなります。OCR、数式認識、構文解析、PLaMo の参考訳は、検証した入力で GPU モードと同じ結果になりました。Qwen が生成する語彙の意味や解説の文言は、GPU モードでも解析のたびに変わることがあり、CPU モードとの間でも同じ程度の違いが出ます（「[解析結果の比較](#解析結果の比較)」）。
 
 | 処理 | CPU モードの実行環境 |
 | --- | --- |
@@ -20,12 +20,12 @@ CPU モードは、Docker の Linux コンテナとして動きます。x86-64 �
 | --- | --- | --- | --- | --- |
 | Windows 10 / 11 | x86-64 | Docker Desktop（WSL2 backend） | `scripts\*.ps1 -CPU` | 検証済み（Ryzen 7 9700X、GPU をコンテナに渡さない状態） |
 | Linux | x86-64 | Docker Engine と Docker Compose v2 | `scripts/*.sh --cpu` | 実機では未検証。同じ `linux/amd64` イメージを Windows の Docker（WSL2）で検証 |
-| Linux | ARM64 | Docker Engine と Docker Compose v2 | `scripts/*.sh --cpu` | 実機では未検証。x86-64 の PC のエミュレーションで、OCR・数式・Qwen が x86-64 と同じ結果になることを確認 |
+| Linux | ARM64 | Docker Engine と Docker Compose v2 | `scripts/*.sh --cpu` | 実機では未検証。x86-64 の PC のエミュレーションで、行の OCR、数式 1 件、Qwen の短い生成が x86-64 と同じ出力になることを確認 |
 | macOS | Apple Silicon | Docker Desktop | `scripts/*.sh --cpu` | 実機では未検証。Linux ARM64 と同じイメージ |
 | macOS | Intel | Docker Desktop | `scripts/*.sh --cpu` | 実機では未検証。Linux x86-64 と同じイメージ |
 | Windows 11 | ARM64 | Docker Desktop for Windows on Arm（WSL2） | `scripts\*.ps1 -CPU` | 実機では未検証。Linux ARM64 と同じイメージで動く見込み |
 
-ARM64 のエミュレーションでの確認の内容は [benchmark/cpu-mode-eval/](../benchmark/cpu-mode-eval/README.md#arm64) にあります。ARM64 の実機での処理時間は測っていません。
+ARM64 のエミュレーションでの確認の内容は、`develop` ブランチの `benchmark/cpu-mode-eval/README.md` にあります。ARM64 の実機での処理時間は測っていません。
 
 macOS では、`start.sh` は CPU モードだけを起動します（`--cpu` は省略できます）。Apple Silicon の GPU を使う開発版は、これまでどおり `scripts/macos.sh` です（[macOS対応](MACOS.md)）。どちらか一方だけを起動してください。他方が動いている場合は、起動スクリプトが止めるよう案内して終了します。
 
@@ -107,7 +107,7 @@ Windows 版の検証機（Ryzen 7 9700X、8 コア 16 スレッド、Docker に 
 
 ## 解析結果の比較
 
-同じ入力に対して、CPU モードと GPU モードの結果を比べました（詳細は [benchmark/cpu-mode-eval/](../benchmark/cpu-mode-eval/README.md)）。
+同じ入力に対して、CPU モードと GPU モードの結果を比べました（詳細は `develop` ブランチの `benchmark/cpu-mode-eval/README.md`）。Qwen の生成には揺れがあるため、解析の品質が GPU モードと完全に同じであることを示すものではありません。
 
 - OCR：5 ページの行と単語の文字列、行画像の OCR、52 個の数式の LaTeX がすべて一致しました。文字の枠の位置の差は 4 px 以内です。
 - PDF からの英文選択、欠落文字の補完、OCR による読み直し：通常表示と Floating Analysis のどちらも、すべての出力が一致しました。
@@ -121,5 +121,5 @@ Windows 版の検証機（Ryzen 7 9700X、8 コア 16 スレッド、Docker に 
 - 処理時間が GPU モードの数倍から十数倍かかります。特に Qwen による語彙・表現・読み方の生成と、数式の多い選択の LaTeX 認識に時間がかかります。
 - 解析を複数同時に行うと、CPU を分け合うため、それぞれが遅くなります。
 - Docker に割り当てるメモリが 16 GB より少ないと、モデルを読み込めないことがあります。
-- PaddlePaddle 3.3 の CPU 版は、oneDNN を使うと OCR が失敗するため使いません。3.2.2 を使います。
+- PaddlePaddle 3.3 系の CPU 版は、oneDNN を使うと OCR が失敗するため使いません。3.2.2 を使います（PyPI から取得。PyPI には 3.3 系の linux/arm64 版はありませんが、PaddlePaddle 公式の CPU 用パッケージインデックスには 3.3.1 の linux/arm64 版があります）。
 - Linux と macOS の実機、Windows の ARM64 の実機では検証していません。

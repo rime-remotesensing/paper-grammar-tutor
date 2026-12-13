@@ -32,7 +32,7 @@ with the CPU wheel `paddlepaddle==3.2.2` (linux/amd64 and linux/arm64; see `requ
 for why not 3.3), the same `paddleocr`/`paddlex` and the same models. `PGT_PADDLE_DEVICE=cpu` makes
 the service run OCR and formulas on the CPU on purpose; `PGT_PADDLE_CPU_THREADS` optionally sets the
 thread count. The output matched the GPU service (same line, word and LaTeX texts; boxes within
-4 px), at roughly 4-10x the time (`benchmark/cpu-mode-eval/`). This is an explicit mode chosen by
+4 px), at roughly 4-10x the time (`benchmark/cpu-mode-eval/` on the `develop` branch). This is an explicit mode chosen by
 the user, not a fallback: the GPU service below still refuses to start on the CPU.
 
 ## Running
